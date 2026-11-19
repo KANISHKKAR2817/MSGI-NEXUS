@@ -1,0 +1,314 @@
+import {
+  User, AlumniItem, GlobalChapter, Job, Mentor, EventItem, ProjectItem,
+  StartupItem, CourseItem, CommunityItem, CampaignItem, CareerTwinData,
+  OpportunityRadarItem, AgentWorkflowState, NotificationItem
+} from '../types';
+
+const API_BASE = '/api/v1';
+
+function getAuthHeaders(): HeadersInit {
+  const token = localStorage.getItem('nexus_token');
+  const headers: HeadersInit = {
+    'Content-Type': 'application/json',
+  };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  return headers;
+}
+
+export const api = {
+  // Auth & Session
+  async login(email: string, password: string) {
+    const res = await fetch(`${API_BASE}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    if (!res.ok) throw new Error((await res.json()).detail || 'Login failed');
+    return res.json();
+  },
+
+  async quickSwitch(role: string) {
+    const res = await fetch(`${API_BASE}/auth/quick-switch`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role }),
+    });
+    if (!res.ok) throw new Error((await res.json()).detail || 'Switch failed');
+    return res.json();
+  },
+
+  async getMe(): Promise<User> {
+    const res = await fetch(`${API_BASE}/auth/me`, {
+      headers: getAuthHeaders(),
+    });
+    if (!res.ok) throw new Error('Failed to load user profile');
+    return res.json();
+  },
+
+  // Module 01: Alumni Network
+  async getAlumni(filters?: { q?: string; country?: string; willing_to_mentor?: boolean }): Promise<{ total: number; items: AlumniItem[] }> {
+    const params = new URLSearchParams();
+    if (filters?.q) params.append('q', filters.q);
+    if (filters?.country) params.append('country', filters.country);
+    if (filters?.willing_to_mentor !== undefined) params.append('willing_to_mentor', String(filters.willing_to_mentor));
+    const res = await fetch(`${API_BASE}/network/alumni?${params.toString()}`);
+    return res.json();
+  },
+
+  async getAlumniRecommendations(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/network/recommendations`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async sendConnection(recipient_id: string, note: string) {
+    const res = await fetch(`${API_BASE}/network/connect`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ recipient_id, note }),
+    });
+    return res.json();
+  },
+
+  async getMyConnections(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/network/connections`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  // Module 02: Global Connect
+  async getChapters(): Promise<GlobalChapter[]> {
+    const res = await fetch(`${API_BASE}/global-connect/chapters`);
+    return res.json();
+  },
+
+  async getGlobalStats(): Promise<any> {
+    const res = await fetch(`${API_BASE}/global-connect/stats`);
+    return res.json();
+  },
+
+  async getMapData(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/global-connect/map-data`);
+    return res.json();
+  },
+
+  // Module 03: CareerBridge
+  async getJobs(filters?: { q?: string; work_type?: string; job_type?: string }): Promise<Job[]> {
+    const params = new URLSearchParams();
+    if (filters?.q) params.append('q', filters.q);
+    if (filters?.work_type) params.append('work_type', filters.work_type);
+    if (filters?.job_type) params.append('job_type', filters.job_type);
+    const res = await fetch(`${API_BASE}/career/jobs?${params.toString()}`);
+    return res.json();
+  },
+
+  async applyToJob(job_id: string, cover_note: string) {
+    const res = await fetch(`${API_BASE}/career/apply`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ job_id, cover_note }),
+    });
+    return res.json();
+  },
+
+  async createJob(payload: any) {
+    const res = await fetch(`${API_BASE}/career/jobs`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
+    return res.json();
+  },
+
+  // Module 04: MentorMatch
+  async getMentors(topic?: string): Promise<Mentor[]> {
+    const params = topic ? `?topic=${encodeURIComponent(topic)}` : '';
+    const res = await fetch(`${API_BASE}/mentorship/mentors${params}`);
+    return res.json();
+  },
+
+  async requestMentorship(mentor_id: string, topic: string, goals: string) {
+    const res = await fetch(`${API_BASE}/mentorship/request`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ mentor_id, topic, goals }),
+    });
+    return res.json();
+  },
+
+  async getMyMentorships(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/mentorship/my-mentorships`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  // Module 06: Events & Reunions
+  async getEvents(): Promise<EventItem[]> {
+    const res = await fetch(`${API_BASE}/events`);
+    return res.json();
+  },
+
+  async registerEvent(event_id: string) {
+    const res = await fetch(`${API_BASE}/events/${event_id}/register`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+    });
+    return res.json();
+  },
+
+  // Module 07: Innovation Hub
+  async getProjects(): Promise<ProjectItem[]> {
+    const res = await fetch(`${API_BASE}/collaboration/projects`);
+    return res.json();
+  },
+
+  async joinProject(project_id: string) {
+    const res = await fetch(`${API_BASE}/collaboration/projects/${project_id}/join`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+    });
+    return res.json();
+  },
+
+  // Module 08: Startup Ecosystem
+  async getStartups(): Promise<StartupItem[]> {
+    const res = await fetch(`${API_BASE}/startups`);
+    return res.json();
+  },
+
+  // Module 09: Learning Academy
+  async getCourses(): Promise<CourseItem[]> {
+    const res = await fetch(`${API_BASE}/learning/courses`);
+    return res.json();
+  },
+
+  async enrollCourse(course_id: string) {
+    const res = await fetch(`${API_BASE}/learning/courses/${course_id}/enroll`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+    });
+    return res.json();
+  },
+
+  // Module 10: Communities
+  async getCommunities(): Promise<CommunityItem[]> {
+    const res = await fetch(`${API_BASE}/communities`);
+    return res.json();
+  },
+
+  async getCommunityPosts(slug: string): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/communities/${slug}/posts`);
+    return res.json();
+  },
+
+  async createPost(slug: string, title: string, content: string, tags: string) {
+    const res = await fetch(`${API_BASE}/communities/${slug}/posts`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ title, content, tags }),
+    });
+    return res.json();
+  },
+
+  // Module 11: Social Impact
+  async getCampaigns(): Promise<CampaignItem[]> {
+    const res = await fetch(`${API_BASE}/social-impact/campaigns`);
+    return res.json();
+  },
+
+  async donate(campaign_id: string, amount: number, is_anonymous: boolean = false) {
+    const res = await fetch(`${API_BASE}/social-impact/donate`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({
+        campaign_id,
+        amount,
+        is_anonymous,
+        payment_token: 'tok_verified_secure_checkout_session',
+      }),
+    });
+    return res.json();
+  },
+
+  // Module 12: Institutional Intelligence
+  async getInstitutionalAnalytics(): Promise<any> {
+    const res = await fetch(`${API_BASE}/institution/analytics`);
+    return res.json();
+  },
+
+  async getDocuments(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/institution/documents`);
+    return res.json();
+  },
+
+  // Signature Innovations: Career Twin
+  async getCareerTwin(): Promise<CareerTwinData> {
+    const res = await fetch(`${API_BASE}/innovations/career-twin`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  // Signature Innovations: Opportunity Radar
+  async getOpportunityRadar(category?: string): Promise<{ total_radar_opportunities: number; target_affinity: string; items: OpportunityRadarItem[] }> {
+    const params = category ? `?category=${encodeURIComponent(category)}` : '';
+    const res = await fetch(`${API_BASE}/innovations/opportunity-radar${params}`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  // Signature Innovations: Relationship Graph
+  async getRelationshipGraph(): Promise<{ nodes: any[]; links: any[]; insights: string[] }> {
+    const res = await fetch(`${API_BASE}/innovations/relationship-graph`);
+    return res.json();
+  },
+
+  // Signature Innovations: Institutional Memory (RAG)
+  async queryRAG(query: string): Promise<{ query: string; grounded_response: string; citations: any[] }> {
+    const res = await fetch(`${API_BASE}/innovations/rag/query`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ query }),
+    });
+    return res.json();
+  },
+
+  // Agentic AI Command Centre & Orchestrator
+  async createWorkflow(goal: string): Promise<AgentWorkflowState> {
+    const res = await fetch(`${API_BASE}/agents/workflows`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ goal }),
+    });
+    return res.json();
+  },
+
+  async getWorkflow(workflow_id: string): Promise<any> {
+    const res = await fetch(`${API_BASE}/agents/workflows/${workflow_id}`);
+    return res.json();
+  },
+
+  async approveWorkflow(workflow_id: string, approved: boolean): Promise<any> {
+    const res = await fetch(`${API_BASE}/agents/workflows/${workflow_id}/approve`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ approved }),
+    });
+    return res.json();
+  },
+
+  async getAgentRoster(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/agents/roster`);
+    return res.json();
+  },
+
+  // Notifications
+  async getNotifications(): Promise<NotificationItem[]> {
+    const res = await fetch(`${API_BASE}/notifications`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async markNotificationRead(id: string) {
+    const res = await fetch(`${API_BASE}/notifications/${id}/read`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+    });
+    return res.json();
+  },
+};

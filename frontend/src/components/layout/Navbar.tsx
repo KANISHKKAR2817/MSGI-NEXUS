@@ -1,0 +1,174 @@
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import { UserRole, NotificationItem } from '../../types';
+import { api } from '../../services/api';
+import {
+  Bell,
+  Search,
+  Sparkles,
+  ChevronDown,
+  User as UserIcon,
+  ShieldCheck,
+  CheckCircle2,
+  ExternalLink
+} from 'lucide-react';
+import { Link } from 'react-router-dom';
+
+export const Navbar: React.FC = () => {
+  const { user, quickSwitchRole, logout } = useAuth();
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [showNotifs, setShowNotifs] = useState(false);
+  const [showRoleMenu, setShowRoleMenu] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      api.getNotifications().then(setNotifications).catch(() => {});
+    }
+  }, [user]);
+
+  const roles: { role: UserRole; label: string; desc: string }[] = [
+    { role: 'student', label: 'Student Persona', desc: 'Aryan Sen (Final Year CSE, Tokyo Aspirant)' },
+    { role: 'alumni', label: 'Alumni Persona', desc: 'Kenji Sato (Senior AI Engineer @ Sony AI)' },
+    { role: 'faculty', label: 'Faculty Persona', desc: 'Prof. Elena Vance (AI Lab Director)' },
+    { role: 'recruiter', label: 'Recruiter Persona', desc: 'Hiroshi Takahashi (VP Talent @ Rakuten)' },
+    { role: 'admin', label: 'Administrator Persona', desc: 'Dr. Arthur Sterling (Institutional Dean)' },
+  ];
+
+  const unreadCount = notifications.filter(n => !n.is_read).length;
+
+  return (
+    <header className="sticky top-0 z-40 bg-navy-950/95 backdrop-blur-md border-b border-gold-500/20 text-white shadow-lg">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        {/* Brand & Logo */}
+        <Link to="/" className="flex items-center gap-3 group">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-navy-800 to-navy-900 border border-gold-500/40 flex items-center justify-center shadow-md group-hover:border-gold-500 transition-all">
+            <svg className="w-6 h-6 text-gold-500" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="44" stroke="currentColor" strokeWidth="4" />
+              <path d="M30 70 L50 30 L70 70 M38 55 L62 55" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+              <circle cx="50" cy="48" r="4" fill="#FFFFFF" />
+            </svg>
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="font-display font-bold tracking-wider text-lg text-white">
+                MSGI <span className="gold-gradient-text">NEXUS</span>
+              </span>
+              <span className="text-[10px] uppercase tracking-widest font-semibold px-1.5 py-0.5 rounded bg-gold-500/10 text-gold-400 border border-gold-500/30">
+                PROD
+              </span>
+            </div>
+            <p className="text-[10px] text-slate-400 hidden sm:block tracking-wide">
+              Intelligent Connections. Limitless Possibilities.
+            </p>
+          </div>
+        </Link>
+
+        {/* Global Search */}
+        <div className="flex-1 max-w-md hidden md:block">
+          <div className="relative">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Search verified alumni, jobs, research, chapters..."
+              className="w-full bg-navy-900/80 border border-slate-700/80 rounded-lg pl-9 pr-4 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-gold-500 transition-colors"
+            />
+          </div>
+        </div>
+
+        {/* Right Actions: Persona Switcher, Notifications, User */}
+        <div className="flex items-center gap-3">
+          {/* Quick Persona Switcher */}
+          <div className="relative">
+            <button
+              onClick={() => setShowRoleMenu(!showRoleMenu)}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-navy-900 border border-gold-500/30 hover:border-gold-500 text-xs text-gold-300 font-medium transition-all shadow-sm"
+              title="Switch demo persona to test role experiences"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-gold-400" />
+              <span className="capitalize hidden sm:inline">Role: {user?.role || 'Guest'}</span>
+              <span className="capitalize sm:hidden">{user?.role || 'Guest'}</span>
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+            </button>
+
+            {showRoleMenu && (
+              <div className="absolute right-0 mt-2 w-72 bg-navy-900 border border-gold-500/30 rounded-xl shadow-2xl p-2 z-50 animate-in fade-in slide-in-from-top-2">
+                <div className="px-3 py-2 border-b border-slate-800 text-[11px] font-semibold uppercase text-gold-400 tracking-wider">
+                  Select Interactive Experience
+                </div>
+                <div className="space-y-1 mt-1">
+                  {roles.map(r => (
+                    <button
+                      key={r.role}
+                      onClick={() => {
+                        quickSwitchRole(r.role);
+                        setShowRoleMenu(false);
+                      }}
+                      className={`w-full text-left px-3 py-2 rounded-lg text-xs transition-colors flex items-start gap-2.5 ${
+                        user?.role === r.role
+                          ? 'bg-gold-500/15 text-gold-300 font-semibold border border-gold-500/30'
+                          : 'text-slate-300 hover:bg-navy-800 hover:text-white'
+                      }`}
+                    >
+                      <ShieldCheck className="w-4 h-4 mt-0.5 text-gold-400 shrink-0" />
+                      <div>
+                        <div className="font-medium text-white">{r.label}</div>
+                        <div className="text-[10px] text-slate-400">{r.desc}</div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Notifications Dropdown */}
+          <div className="relative">
+            <button
+              onClick={() => setShowNotifs(!showNotifs)}
+              className="relative p-2 rounded-lg bg-navy-900/60 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition-colors"
+            >
+              <Bell className="w-4 h-4" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-gold-500 text-navy-950 font-bold text-[10px] rounded-full flex items-center justify-center shadow">
+                  {unreadCount}
+                </span>
+              )}
+            </button>
+
+            {showNotifs && (
+              <div className="absolute right-0 mt-2 w-80 bg-navy-900 border border-slate-800 rounded-xl shadow-2xl p-3 z-50">
+                <div className="flex items-center justify-between pb-2 border-b border-slate-800 text-xs">
+                  <span className="font-semibold text-white">Notifications ({unreadCount})</span>
+                  <span className="text-[10px] text-gold-400 cursor-pointer">Mark all read</span>
+                </div>
+                <div className="divide-y divide-slate-800/60 max-h-64 overflow-y-auto">
+                  {notifications.map(n => (
+                    <div key={n.id} className="py-2.5 text-xs">
+                      <div className="font-medium text-slate-200">{n.title}</div>
+                      <div className="text-[11px] text-slate-400 mt-0.5 leading-snug">{n.message}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* User Profile Thumbnail */}
+          {user && (
+            <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
+              <img
+                src={user.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}
+                alt={user.full_name}
+                className="w-8 h-8 rounded-full object-cover border border-gold-500/40"
+              />
+              <div className="hidden lg:block text-left">
+                <div className="text-xs font-semibold text-white leading-tight">{user.full_name}</div>
+                <div className="text-[10px] text-gold-400 capitalize">{user.role}</div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+};

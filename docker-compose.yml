@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: msgi-nexus-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:///./msgi_nexus.db
+      - SECRET_KEY=msgi-nexus-super-secure-production-key-2026-auth-token
+      - AI_PROVIDER=gemini-embedded
+    volumes:
+      - ./msgi_nexus.db:/app/msgi_nexus.db
+      - ./uploads:/app/uploads
+    restart: always
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.frontend
+    container_name: msgi-nexus-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: always

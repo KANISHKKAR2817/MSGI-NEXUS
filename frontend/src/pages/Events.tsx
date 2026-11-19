@@ -1,0 +1,132 @@
+import React, { useState, useEffect } from 'react';
+import { api } from '../services/api';
+import { EventItem } from '../types';
+import {
+  Calendar,
+  MapPin,
+  Users,
+  Video,
+  CheckCircle2,
+  QrCode,
+  Sparkles
+} from 'lucide-react';
+
+export const Events: React.FC = () => {
+  const [events, setEvents] = useState<EventItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [regSuccess, setRegSuccess] = useState<any | null>(null);
+
+  const fetchEvents = () => {
+    setIsLoading(true);
+    api.getEvents().then(res => {
+      setEvents(res);
+      setIsLoading(false);
+    }).catch(() => setIsLoading(false));
+  };
+
+  useEffect(() => {
+    fetchEvents();
+  }, []);
+
+  const handleRegister = async (eventId: string) => {
+    try {
+      const res = await api.registerEvent(eventId);
+      setRegSuccess(res);
+      fetchEvents();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="border-b border-slate-200 pb-5">
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] uppercase font-bold tracking-widest text-gold-600 bg-gold-50 px-2.5 py-0.5 rounded border border-gold-200">
+            Module 06
+          </span>
+          <h1 className="text-xl sm:text-2xl font-display font-bold text-navy-950">
+            Events, Reunions & Global Technical Summits
+          </h1>
+        </div>
+        <p className="text-xs text-slate-500 mt-1">
+          Marquee annual summits, department seminars, chapter mixers, and milestone batch reunions.
+        </p>
+      </div>
+
+      {/* Registration Success Banner */}
+      {regSuccess && (
+        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-300 flex items-center justify-between gap-4 animate-in fade-in">
+          <div className="flex items-center gap-3">
+            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+            <div>
+              <div className="text-xs font-bold text-emerald-900">{regSuccess.message}</div>
+              <div className="text-[11px] text-emerald-700">Digital Pass & QR Check-in Code: <strong>{regSuccess.qr_checkin_code}</strong></div>
+            </div>
+          </div>
+          <button
+            onClick={() => setRegSuccess(null)}
+            className="text-xs font-bold text-emerald-800 hover:text-emerald-950 px-3 py-1 rounded bg-white border border-emerald-200"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* Event Cards */}
+      {isLoading ? (
+        <div className="py-12 text-center text-xs text-slate-500">Loading events...</div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {events.map((evt) => (
+            <div key={evt.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md hover:border-gold-500/40 transition-all flex flex-col">
+              <img
+                src={evt.banner_url || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800'}
+                alt={evt.title}
+                className="w-full h-44 object-cover"
+              />
+              <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-[10px] uppercase font-bold text-gold-700">
+                    <span>{evt.event_type}</span>
+                    <span>{evt.department}</span>
+                  </div>
+                  <h3 className="text-sm font-bold text-navy-950 leading-snug">{evt.title}</h3>
+                  <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">{evt.description}</p>
+                </div>
+
+                <div className="text-xs text-slate-500 space-y-1.5 pt-2 border-t border-slate-100">
+                  <div className="flex items-center gap-2">
+                    <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                    <span>{evt.date_time}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {evt.is_virtual ? <Video className="w-3.5 h-3.5 text-blue-500" /> : <MapPin className="w-3.5 h-3.5 text-red-500" />}
+                    <span className="truncate">{evt.location}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-[11px] text-slate-500">
+                    <Users className="w-3.5 h-3.5 text-slate-400" />
+                    <span>{evt.registered_count} / {evt.capacity} registered</span>
+                  </div>
+                </div>
+
+                <div className="pt-2 flex items-center justify-between">
+                  <span className="text-[10px] font-mono font-semibold text-slate-500 flex items-center gap-1">
+                    <QrCode className="w-3.5 h-3.5 text-slate-400" /> {evt.qr_code}
+                  </span>
+                  <button
+                    onClick={() => handleRegister(evt.id)}
+                    className="px-4 py-2 rounded-xl bg-navy-950 text-gold-300 font-bold text-xs hover:bg-navy-900 transition-colors shadow-sm"
+                  >
+                    Confirm RSVP
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};

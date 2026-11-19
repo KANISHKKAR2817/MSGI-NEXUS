@@ -1,0 +1,450 @@
+import datetime
+import uuid
+import json
+from sqlalchemy import (
+    Column, String, Integer, Float, Boolean, DateTime, Text, ForeignKey, Enum as SQLEnum
+)
+from sqlalchemy.orm import relationship
+from backend.app.database import Base
+
+def generate_uuid():
+    return str(uuid.uuid4())
+
+# ==========================================
+# USER & RBAC
+# ==========================================
+class User(Base):
+    __tablename__ = "users"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    email = Column(String(255), unique=True, index=True, nullable=False)
+    hashed_password = Column(String(255), nullable=False)
+    full_name = Column(String(255), nullable=False)
+    role = Column(String(50), default="student", nullable=False)  # student, alumni, faculty, recruiter, admin
+    department = Column(String(100), default="Computer Science & Engineering")
+    headline = Column(String(255), default="Member of MSGI Community")
+    bio = Column(Text, default="")
+    avatar_url = Column(String(500), default="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300")
+    phone = Column(String(50), default="")
+    location = Column(String(100), default="Tokyo, Japan")
+    is_active = Column(Boolean, default=True)
+    is_verified = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
+
+    # Relationships
+    student_profile = relationship("StudentProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")
+    alumni_profile = relationship("AlumniProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")
+    faculty_profile = relationship("FacultyProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")
+    recruiter_profile = relationship("RecruiterProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")
+    career_twin = relationship("CareerTwin", back_populates="user", uselist=False, cascade="all, delete-orphan")
+
+# ==========================================
+# PROFILES
+# ==========================================
+class StudentProfile(Base):
+    __tablename__ = "student_profiles"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    user_id = Column(String(36), ForeignKey("users.id"), unique=True, nullable=False)
+    student_id = Column(String(50), default="STU-2026-081")
+    batch_year = Column(Integer, default=2026)
+    degree = Column(String(100), default="B.Tech Computer Science")
+    cgpa = Column(Float, default=3.85)
+    skills = Column(Text, default="Python, PyTorch, React, TypeScript, FastApi, Machine Learning, SQL")
+    interests = Column(Text, default="Generative AI, Robotics, Global Tech Opportunities, Cloud Architecture")
+    career_goals = Column(Text, default="AI Engineer at global tech company in Tokyo or Singapore")
+    resume_url = Column(String(500), default="")
+    github_url = Column(String(255), default="https://github.com")
+    linkedin_url = Column(String(255), default="https://linkedin.com")
+    
+    user = relationship("User", back_populates="student_profile")
+
+class AlumniProfile(Base):
+    __tablename__ = "alumni_profiles"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    user_id = Column(String(36), ForeignKey("users.id"), unique=True, nullable=False)
+    graduation_year = Column(Integer, default=2021)
+    degree = Column(String(100), default="B.Tech Information Technology")
+    current_company = Column(String(150), default="Sony AI")
+    current_designation = Column(String(150), default="Senior AI Research Engineer")
+    industry = Column(String(100), default="Artificial Intelligence")
+    experience_years = Column(Integer, default=5)
+    location_country = Column(String(100), default="Japan")
+    location_city = Column(String(100), default="Tokyo")
+    lat = Column(Float, default=35.6762)
+    lng = Column(Float, default=139.6503)
+    skills = Column(Text, default="Deep Learning, Computer Vision, LangGraph, Python, System Design")
+    achievements = Column(Text, default="Published 4 IEEE research papers, Mentored 20+ junior engineers")
+    willing_to_refer = Column(Boolean, default=True)
+    willing_to_mentor = Column(Boolean, default=True)
+    linkedin_url = Column(String(255), default="https://linkedin.com")
+
+    user = relationship("User", back_populates="alumni_profile")
+
+class FacultyProfile(Base):
+    __tablename__ = "faculty_profiles"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    user_id = Column(String(36), ForeignKey("users.id"), unique=True, nullable=False)
+    department = Column(String(100), default="School of AI & Advanced Computing")
+    designation = Column(String(150), default="Associate Professor & Lab Director")
+    research_interests = Column(Text, default="Agentic AI Systems, Multi-Agent Orchestration, Neural Symbolic Computing")
+    office_hours = Column(String(100), default="Tuesdays & Thursdays, 2:00 PM - 5:00 PM")
+    publications_count = Column(Integer, default=32)
+    open_for_collaboration = Column(Boolean, default=True)
+    
+    user = relationship("User", back_populates="faculty_profile")
+
+class RecruiterProfile(Base):
+    __tablename__ = "recruiter_profiles"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    user_id = Column(String(36), ForeignKey("users.id"), unique=True, nullable=False)
+    company_name = Column(String(150), default="Rakuten Symphony")
+    company_website = Column(String(255), default="https://symphony.rakuten.com")
+    industry = Column(String(100), default="Cloud Telecommunications & AI")
+    company_size = Column(String(50), default="5000+ employees")
+    verified_partner = Column(Boolean, default=True)
+    hiring_roles = Column(Text, default="AI Engineers, Full Stack Developers, Data Scientists, DevOps")
+
+    user = relationship("User", back_populates="recruiter_profile")
+
+# ==========================================
+# MODULE 01 & 02: NETWORKING & GLOBAL CONNECT
+# ==========================================
+class Connection(Base):
+    __tablename__ = "connections"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    requester_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    recipient_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    status = Column(String(20), default="pending")  # pending, accepted, rejected
+    note = Column(String(500), default="")
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+class GlobalChapter(Base):
+    __tablename__ = "global_chapters"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    name = Column(String(150), nullable=False)
+    country = Column(String(100), nullable=False)
+    city = Column(String(100), nullable=False)
+    continent = Column(String(50), default="Asia")
+    lat = Column(Float, nullable=False)
+    lng = Column(Float, nullable=False)
+    lead_alumni_name = Column(String(100), default="Kenji Sato")
+    member_count = Column(Integer, default=145)
+    description = Column(Text, default="Active regional hub fostering alumni exchange, industry connections and student internships.")
+    banner_url = Column(String(500), default="https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=600")
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+# ==========================================
+# MODULE 03: CAREERBRIDGE
+# ==========================================
+class Job(Base):
+    __tablename__ = "jobs"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    title = Column(String(200), nullable=False)
+    company = Column(String(150), nullable=False)
+    company_logo = Column(String(500), default="")
+    location = Column(String(100), default="Tokyo, Japan (Hybrid)")
+    work_type = Column(String(50), default="hybrid")  # remote, hybrid, onsite
+    job_type = Column(String(50), default="full-time")  # full-time, internship, contract
+    salary_range = Column(String(100), default="¥8.5M - ¥12.0M / year")
+    description = Column(Text, nullable=False)
+    requirements = Column(Text, default="Python, FastAPI, TypeScript, PyTorch, Distributed Systems")
+    department_affinity = Column(String(100), default="Computer Science & Engineering")
+    recruiter_id = Column(String(36), ForeignKey("users.id"), nullable=True)
+    is_active = Column(Boolean, default=True)
+    views_count = Column(Integer, default=24)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+class Application(Base):
+    __tablename__ = "applications"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    job_id = Column(String(36), ForeignKey("jobs.id"), nullable=False)
+    applicant_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    resume_url = Column(String(500), default="")
+    cover_note = Column(Text, default="")
+    status = Column(String(50), default="submitted")  # submitted, reviewing, shortlisted, interviewed, offered, rejected
+    match_score = Column(Integer, default=88)
+    match_reasons = Column(Text, default="Strong alignment in Python, Machine Learning, and Target Tokyo location.")
+    applied_at = Column(DateTime, default=datetime.datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
+
+# ==========================================
+# MODULE 04: MENTORMATCH
+# ==========================================
+class MentorshipMatch(Base):
+    __tablename__ = "mentorship_matches"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    mentor_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    mentee_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    topic = Column(String(200), default="Global AI Career Pathway & Technical Interview Preparation")
+    goals = Column(Text, default="Prepare for Tokyo AI roles, review GitHub portfolio, resume alignment.")
+    status = Column(String(50), default="active")  # requested, active, completed, cancelled
+    sessions_completed = Column(Integer, default=2)
+    next_session = Column(String(100), default="Next Tuesday, 7:00 PM JST")
+    mentor_rating = Column(Float, default=4.9)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+# ==========================================
+# MODULE 06: EVENTS & REUNIONS
+# ==========================================
+class Event(Base):
+    __tablename__ = "events"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    title = Column(String(200), nullable=False)
+    event_type = Column(String(50), default="conference")  # reunion, webinar, conference, workshop, networking
+    organizer_id = Column(String(36), ForeignKey("users.id"), nullable=True)
+    organizer_name = Column(String(100), default="MSGI Global Alumni Association")
+    department = Column(String(100), default="Institutional Wide")
+    date_time = Column(String(100), default="December 15, 2026 • 10:00 AM JST")
+    location = Column(String(150), default="MSGI Grand Hall & Virtual Metaverse")
+    is_virtual = Column(Boolean, default=True)
+    virtual_link = Column(String(255), default="https://meet.msgi.nexus/event-2026")
+    capacity = Column(Integer, default=500)
+    registered_count = Column(Integer, default=342)
+    banner_url = Column(String(500), default="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800")
+    description = Column(Text, nullable=False)
+    qr_code = Column(String(255), default="MSGI-NEXUS-EVT-2026")
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+class EventRegistration(Base):
+    __tablename__ = "event_registrations"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    event_id = Column(String(36), ForeignKey("events.id"), nullable=False)
+    user_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    status = Column(String(50), default="confirmed")  # confirmed, waitlist, attended
+    registered_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+# ==========================================
+# MODULE 07: INNOVATION & COLLABORATION HUB
+# ==========================================
+class Project(Base):
+    __tablename__ = "projects"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    title = Column(String(200), nullable=False)
+    abstract = Column(Text, nullable=False)
+    department = Column(String(100), default="Computer Science & Engineering")
+    lead_name = Column(String(100), default="Prof. Elena Vance & Aryan Sen")
+    lead_user_id = Column(String(36), ForeignKey("users.id"), nullable=True)
+    status = Column(String(50), default="ongoing")  # idea, ongoing, completed
+    required_skills = Column(Text, default="PyTorch, Graph Neural Networks, FastAPI, React")
+    collaborators_count = Column(Integer, default=4)
+    github_url = Column(String(255), default="https://github.com/msgi-nexus/neural-agent-graph")
+    demo_url = Column(String(255), default="https://demo.nexus.msgi.edu/agent-graph")
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+# ==========================================
+# MODULE 08: STARTUP ECOSYSTEM
+# ==========================================
+class Startup(Base):
+    __tablename__ = "startups"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    name = Column(String(150), nullable=False)
+    tagline = Column(String(255), nullable=False)
+    founder_name = Column(String(100), default="Akira Tanaka (Class of 2019)")
+    founder_id = Column(String(36), ForeignKey("users.id"), nullable=True)
+    industry = Column(String(100), default="Autonomous Logistics & AI")
+    stage = Column(String(50), default="Series A")  # idea, pre-seed, seed, series-a, growth
+    website = Column(String(255), default="https://droneflow.io")
+    pitch_deck_url = Column(String(500), default="https://storage.msgi.nexus/decks/droneflow.pdf")
+    funding_raised = Column(String(50), default="$4.2M USD")
+    hiring_status = Column(String(50), default="Actively Hiring")
+    description = Column(Text, nullable=False)
+    logo_url = Column(String(500), default="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200")
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+# ==========================================
+# MODULE 09: LEARNING ACADEMY
+# ==========================================
+class Course(Base):
+    __tablename__ = "courses"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    title = Column(String(200), nullable=False)
+    instructor_name = Column(String(100), default="Dr. Maya Lin, Senior Staff AI Scientist")
+    category = Column(String(100), default="Artificial Intelligence")
+    level = Column(String(50), default="Advanced")  # Beginner, Intermediate, Advanced
+    duration_hours = Column(Integer, default=18)
+    modules_count = Column(Integer, default=6)
+    enrolled_count = Column(Integer, default=489)
+    rating = Column(Float, default=4.94)
+    thumbnail_url = Column(String(500), default="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600")
+    description = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+class CourseEnrollment(Base):
+    __tablename__ = "course_enrollments"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    course_id = Column(String(36), ForeignKey("courses.id"), nullable=False)
+    user_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    progress_percentage = Column(Integer, default=65)
+    status = Column(String(50), default="in_progress")  # in_progress, completed
+    enrolled_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+# ==========================================
+# MODULE 10: COMMUNITIES
+# ==========================================
+class Community(Base):
+    __tablename__ = "communities"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    name = Column(String(150), nullable=False)
+    slug = Column(String(100), unique=True, nullable=False)
+    category = Column(String(50), default="technical")  # department, batch, technical, interest
+    description = Column(Text, nullable=False)
+    member_count = Column(Integer, default=328)
+    cover_image = Column(String(500), default="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600")
+    is_private = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+class CommunityPost(Base):
+    __tablename__ = "community_posts"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    community_id = Column(String(36), ForeignKey("communities.id"), nullable=False)
+    author_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    author_name = Column(String(100), default="Tatsuya Mori")
+    title = Column(String(255), nullable=False)
+    content = Column(Text, nullable=False)
+    tags = Column(String(255), default="AI, Careers, Tokyo, Robotics")
+    likes_count = Column(Integer, default=42)
+    comments_count = Column(Integer, default=8)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+# ==========================================
+# MODULE 11: SOCIAL IMPACT & PHILANTHROPY
+# ==========================================
+class DonationCampaign(Base):
+    __tablename__ = "donation_campaigns"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    title = Column(String(200), nullable=False)
+    category = Column(String(100), default="Scholarship Endowment")  # scholarship, emergency_fund, research_grant, campus_infrastructure
+    target_amount = Column(Float, default=10000000.0)
+    raised_amount = Column(Float, default=7450000.0)
+    currency = Column(String(10), default="JPY")
+    donors_count = Column(Integer, default=184)
+    description = Column(Text, nullable=False)
+    banner_url = Column(String(500), default="https://images.unsplash.com/photo-1532619675605-1ede6c2ed2b0?w=600")
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+class Donation(Base):
+    __tablename__ = "donations"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    campaign_id = Column(String(36), ForeignKey("donation_campaigns.id"), nullable=False)
+    donor_id = Column(String(36), ForeignKey("users.id"), nullable=True)
+    donor_name = Column(String(100), default="Generous MSGI Alum")
+    amount = Column(Float, nullable=False)
+    currency = Column(String(10), default="JPY")
+    is_anonymous = Column(Boolean, default=False)
+    payment_status = Column(String(50), default="completed")
+    transaction_ref = Column(String(100), default="TXN-NEXUS-89102")
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+# ==========================================
+# MODULE 12: INSTITUTIONAL INTELLIGENCE & DOCUMENTS (RAG)
+# ==========================================
+class InstitutionalDocument(Base):
+    __tablename__ = "institutional_documents"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    title = Column(String(255), nullable=False)
+    category = Column(String(100), default="Institutional Policy")  # policy, accreditation, report, research, handbook
+    access_level = Column(String(50), default="public")  # public, internal, restricted
+    summary = Column(Text, default="")
+    full_content = Column(Text, nullable=False)
+    file_type = Column(String(20), default="text")
+    author = Column(String(100), default="Office of the Academic Dean")
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+class DocumentChunk(Base):
+    __tablename__ = "document_chunks"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    document_id = Column(String(36), ForeignKey("institutional_documents.id"), nullable=False)
+    chunk_index = Column(Integer, default=0)
+    chunk_text = Column(Text, nullable=False)
+    embedding_json = Column(Text, default="[]")  # Precomputed semantic embeddings
+
+class AuditLog(Base):
+    __tablename__ = "audit_logs"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    user_id = Column(String(36), nullable=True)
+    action = Column(String(100), nullable=False)
+    resource = Column(String(100), nullable=False)
+    details = Column(Text, default="")
+    ip_address = Column(String(50), default="127.0.0.1")
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+# ==========================================
+# FIVE SIGNATURE INNOVATIONS & AGENT WORKFLOWS
+# ==========================================
+class CareerTwin(Base):
+    __tablename__ = "career_twins"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    user_id = Column(String(36), ForeignKey("users.id"), unique=True, nullable=False)
+    target_role = Column(String(150), default="AI Research Engineer (Robotics & LLMs)")
+    target_country = Column(String(100), default="Japan")
+    readiness_score = Column(Integer, default=82)  # Percentage
+    skills_possessed = Column(Text, default="Python, PyTorch, React, TypeScript, FastApi, Machine Learning, SQL")
+    skills_missing = Column(Text, default="ROS2, TensorRT, Japanese Business JLPT N2, Embedded CUDA")
+    roadmap_steps_json = Column(Text, default="[]")
+    last_sync = Column(DateTime, default=datetime.datetime.utcnow)
+
+    user = relationship("User", back_populates="career_twin")
+
+class AgentWorkflow(Base):
+    __tablename__ = "agent_workflows"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    user_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    goal = Column(Text, nullable=False)
+    status = Column(String(50), default="planning")  # planning, running, awaiting_approval, completed, failed
+    plan_json = Column(Text, default="[]")
+    results_json = Column(Text, default="{}")
+    current_step = Column(String(100), default="")
+    requires_approval = Column(Boolean, default=False)
+    approval_details = Column(Text, default="")
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
+
+class AgentExecutionLog(Base):
+    __tablename__ = "agent_execution_logs"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    workflow_id = Column(String(36), ForeignKey("agent_workflows.id"), nullable=False)
+    agent_name = Column(String(100), nullable=False)
+    tool_called = Column(String(100), default="")
+    input_payload = Column(Text, default="")
+    output_payload = Column(Text, default="")
+    execution_time_ms = Column(Integer, default=120)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+class Notification(Base):
+    __tablename__ = "notifications"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    user_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    title = Column(String(200), nullable=False)
+    message = Column(Text, nullable=False)
+    type = Column(String(50), default="system")  # system, career, mentorship, event, network, agent
+    link = Column(String(255), default="")
+    is_read = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
