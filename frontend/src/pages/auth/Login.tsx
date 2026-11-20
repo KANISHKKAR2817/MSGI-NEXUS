@@ -1,8 +1,7 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { NetworkCanvas } from '../../components/auth/NetworkCanvas';
-import { MSECLogo } from '../../components/common/MSECLogo';
 import {
   Lock,
   Mail,
@@ -16,7 +15,18 @@ import {
   Award,
   Sparkles,
   ShieldCheck,
-  CheckCircle2
+  CheckCircle2,
+  ExternalLink,
+  Info,
+  X,
+  Building,
+  BookOpen,
+  GraduationCap,
+  Landmark,
+  Compass,
+  Calendar,
+  Layers,
+  ChevronRight
 } from 'lucide-react';
 
 export const Login: React.FC = () => {
@@ -26,6 +36,7 @@ export const Login: React.FC = () => {
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [isVideoPlaying, setIsVideoPlaying] = useState(true);
+  const [isAboutOpen, setIsAboutOpen] = useState(false);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -33,6 +44,15 @@ export const Login: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [oauthNotice, setOauthNotice] = useState<string | null>(null);
+
+  // Close About drawer on escape key
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsAboutOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   // Return to intended page or default role landing
   const from = (location.state as any)?.from?.pathname || '/dashboard';
@@ -85,9 +105,9 @@ export const Login: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen text-[#172B45] flex flex-col justify-center relative overflow-x-hidden bg-[#102947]">
+    <div className="min-h-screen text-[#172B45] flex flex-col justify-between relative overflow-x-hidden bg-[#102947]">
       {/* ========================================================= */}
-      {/* 2. FULL-SCREEN MSEC CAMPUS VIDEO BACKGROUND               */}
+      {/* FULL-SCREEN MSEC CAMPUS VIDEO BACKGROUND                  */}
       {/* ========================================================= */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
         <video
@@ -97,56 +117,148 @@ export const Login: React.FC = () => {
           muted
           playsInline
           className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
-            isVideoPlaying ? 'opacity-90' : 'opacity-0'
+            isVideoPlaying ? 'opacity-85' : 'opacity-0'
           }`}
         >
           <source src="/videos/login-bg.mp4" type="video/mp4" />
         </video>
 
         {/* Official Dark Navy Overlay & Subtle Navy Gradient */}
-        {/* Navy #102947 dominates while keeping the campus video clearly visible */}
         <div className="absolute inset-0 bg-[#102947]/75 backdrop-blur-[1px]" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#102947]/95 via-[#102947]/75 to-[#102947]/60" />
       </div>
 
-      {/* Main Content Container */}
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center min-h-[calc(100vh-6rem)]">
-
-          {/* ========================================================= */}
-          {/* 3 & 4. LEFT SIDE — COLLEGE IDENTITY & MSGI NEXUS BRANDING */}
-          {/* ========================================================= */}
-          <div className="lg:col-span-7 flex flex-col justify-between space-y-6 lg:space-y-8 pr-0 lg:pr-4">
-            
-            {/* College Crest & Official Identity Header */}
-            <div className="bg-[#102947]/80 backdrop-blur-xl border border-white/15 rounded-2xl p-6 sm:p-7 shadow-2xl space-y-4">
-              <div className="flex items-start sm:items-center gap-4">
-                <MSECLogo size={68} className="shrink-0" />
-                <div className="space-y-1">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#E5252A] text-white">
-                    <Award className="w-3 h-3" />
-                    NBA & NAAC Accredited
-                  </span>
-                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white tracking-tight leading-tight uppercase">
-                    Meenakshi Sundararajan <br />
-                    <span className="text-white">Engineering College</span>
-                  </h1>
-                  <p className="text-xs sm:text-sm text-slate-200 flex items-center gap-1.5 font-medium">
-                    <MapPin className="w-3.5 h-3.5 text-[#E5252A] shrink-0" />
-                    <span>Kodambakkam, Chennai, Tamil Nadu • Affiliated to Anna University • Approved by AICTE</span>
-                  </p>
-                </div>
-              </div>
-
-              {/* Red Accent Divider */}
-              <div className="w-16 h-1 bg-[#E5252A] rounded-full my-3" />
-
-              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed font-normal">
-                A distinguished institution of technical education founded under the aegis of the IIET Society, dedicated to academic distinction, ethical engineering, industry innovation, and global career leadership.
-              </p>
+      {/* ========================================================= */}
+      {/* 1. TOP INSTITUTIONAL HEADER (EXACT MSEC WEBSITE BANNER)   */}
+      {/* ========================================================= */}
+      <header className="w-full bg-[#102947]/95 border-b border-white/15 backdrop-blur-md sticky top-0 z-40 shadow-xl">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          
+          {/* Left: Exact Banner from msec.edu.in screenshot */}
+          <div className="flex items-center gap-3.5 sm:gap-4.5">
+            <div className="p-1 sm:p-1.5 rounded-lg border border-white/35 bg-[#0A2540] shrink-0 shadow-md">
+              <img
+                src="/images/msec-crest.png"
+                alt="Meenakshi Sundararajan Engineering College Crest"
+                className="w-12 h-12 sm:w-16 sm:h-16 md:w-18 md:h-18 object-contain"
+              />
             </div>
 
-            {/* MSGI NEXUS Platform Branding Block */}
+            <div>
+              <h1 className="text-base sm:text-xl md:text-2xl font-extrabold text-white tracking-tight leading-tight">
+                Meenakshi Sundararajan Engineering College
+              </h1>
+              <p className="text-[11px] sm:text-xs md:text-sm font-semibold text-white/95 mt-0.5">
+                (An Autonomous Institution) | Managed by IIET Society
+              </p>
+              <p className="text-[10px] sm:text-xs text-slate-200 mt-0.5">
+                Approved by AICTE, New Delhi | Affiliated to Anna University, Chennai
+              </p>
+              <p className="text-[10px] sm:text-xs text-slate-300 mt-0.5 font-medium hidden sm:block">
+                A Recognized Research Center by Anna University
+              </p>
+            </div>
+          </div>
+
+          {/* Right: Top-Right Badges & About MSEC Trigger */}
+          <div className="flex items-center flex-wrap gap-2.5 sm:gap-3 shrink-0 self-start md:self-center">
+            <div className="text-right hidden xl:block pr-3 border-r border-white/15">
+              <div className="text-[10px] uppercase font-bold text-slate-300 tracking-wider">TNEA Code</div>
+              <div className="text-base font-extrabold text-[#E5252A] font-mono leading-none">1309</div>
+            </div>
+
+            <a
+              href="https://msec.edu.in/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-semibold text-slate-200 hover:text-white px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 transition-all flex items-center gap-1.5"
+              title="Visit official college website"
+            >
+              <span>msec.edu.in</span>
+              <ExternalLink className="w-3.5 h-3.5 text-slate-300" />
+            </a>
+
+            {/* "About MSEC" Top-Right Button */}
+            <button
+              type="button"
+              onClick={() => setIsAboutOpen(true)}
+              className="text-xs font-bold text-white px-3.5 py-1.5 sm:py-2 rounded-lg bg-[#E5252A] hover:bg-[#c81e22] shadow-md shadow-[#E5252A]/30 transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+            >
+              <Info className="w-3.5 h-3.5" />
+              <span>About MSEC</span>
+            </button>
+          </div>
+
+        </div>
+      </header>
+
+      {/* ========================================================= */}
+      {/* MAIN CONTENT AREA — 2 COLUMN RESPONSIVE GRID              */}
+      {/* ========================================================= */}
+      <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 relative z-10 flex-1 flex flex-col justify-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+
+          {/* ========================================================= */}
+          {/* LEFT SIDE — EXACT INFORMATION FROM HTTPS://MSEC.EDU.IN/   */}
+          {/* ========================================================= */}
+          <div className="lg:col-span-7 flex flex-col space-y-6">
+            
+            {/* Card 1: 75 Years Legacy & Campus Overview from msec.edu.in */}
+            <div className="bg-[#102947]/85 backdrop-blur-xl border border-white/15 rounded-2xl p-6 sm:p-7 shadow-2xl space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#E5252A] text-white">
+                    75 Years Legacy
+                  </span>
+                  <span className="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#172D48] text-white border border-white/10">
+                    25 Years Engineering Excellence
+                  </span>
+                </div>
+                <span className="text-[11px] font-mono text-slate-300 hidden sm:inline">
+                  TNEA Code: 1309
+                </span>
+              </div>
+
+              <div>
+                <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+                  A Legacy That Shaped Generations. <br />
+                  <span className="text-white">An Ecosystem Designed for the Future.</span>
+                </h2>
+                <div className="w-16 h-1 bg-[#E5252A] rounded-full my-3" />
+                <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                  Set across 15 acres in the heart of the city (363, Arcot Road, Kodambakkam, Chennai), MSEC brings learning, innovation, and career opportunity together.
+                </p>
+              </div>
+
+              {/* Four Verified Capability Pillars */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+                {[
+                  { title: 'Autonomous', desc: 'Conferred 2024' },
+                  { title: 'NAAC "A" Grade', desc: 'AICTE Accredited' },
+                  { title: 'Research Center', desc: 'Anna University' },
+                  { title: 'NBA Accredited', desc: 'Core Engineering' },
+                ].map((item, idx) => (
+                  <div key={idx} className="p-2.5 rounded-xl bg-[#172D48]/70 border border-white/10 text-center">
+                    <div className="text-xs font-bold text-white truncate">{item.title}</div>
+                    <div className="text-[10px] text-slate-300 mt-0.5">{item.desc}</div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Centres of Excellence Snippet */}
+              <div className="pt-2 border-t border-white/10 text-xs text-slate-200 flex flex-wrap items-center gap-y-1 gap-x-3">
+                <span className="font-semibold text-white">Centres of Excellence:</span>
+                <span className="text-slate-300">MSIIC (Industry & Innovation)</span>
+                <span>•</span>
+                <span className="text-slate-300">MSCIIC</span>
+                <span>•</span>
+                <span className="text-slate-300">MSCDC (Career Development)</span>
+                <span>•</span>
+                <span className="text-slate-300">IIC</span>
+              </div>
+            </div>
+
+            {/* Card 2: MSGI NEXUS Ecosystem Block */}
             <div className="bg-[#172D48]/85 backdrop-blur-xl border border-white/15 rounded-2xl p-6 sm:p-7 shadow-2xl space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -154,10 +266,10 @@ export const Login: React.FC = () => {
                     N
                   </div>
                   <div>
-                    <div className="text-xl sm:text-2xl font-extrabold tracking-tight text-white flex items-center gap-2">
-                      MSGI <span className="text-[#FFFFFF]">NEXUS</span>
+                    <div className="text-lg sm:text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
+                      MSGI <span className="text-white">NEXUS</span>
                       <span className="text-[10px] font-mono uppercase bg-[#102947] text-white px-2 py-0.5 rounded-full border border-white/20">
-                        Official MSEC Portal
+                        Institutional Intelligence
                       </span>
                     </div>
                     <p className="text-xs font-bold tracking-wide text-[#E5252A] uppercase font-mono mt-0.5">
@@ -168,29 +280,29 @@ export const Login: React.FC = () => {
 
                 <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-[#102947]/70 border border-white/10 text-slate-200 text-xs">
                   <span className="w-2 h-2 rounded-full bg-[#E5252A] animate-pulse" />
-                  <span className="font-semibold text-[11px]">Campus Network Live</span>
+                  <span className="font-semibold text-[11px]">Autonomous Graph Online</span>
                 </div>
               </div>
 
               <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-                An intelligent institutional ecosystem connecting students, alumni, faculty, recruiters, and global opportunities across research labs, industry consortia, and international chapters.
+                Empowering MSEC students, verified global alumni, researchers, and hiring partners with autonomous career pathways, mentorship graphs, and institutional intelligence.
               </p>
 
               {/* Live Institutional Network Visualizer */}
-              <div className="relative h-48 sm:h-52 w-full bg-[#102947]/90 rounded-xl overflow-hidden border border-white/10">
+              <div className="relative h-44 sm:h-48 w-full bg-[#102947]/90 rounded-xl overflow-hidden border border-white/10">
                 <NetworkCanvas className="w-full h-full" palette="msec" />
                 <div className="absolute bottom-2.5 left-3.5 right-3.5 flex items-center justify-between text-[11px] text-slate-300 pointer-events-none">
                   <span className="flex items-center gap-1.5 text-white font-semibold">
                     <span className="w-2 h-2 rounded-full bg-[#E5252A] animate-pulse"></span>
-                    MSEC Relationship Graph Active
+                    MSEC Autonomous Graph Active
                   </span>
                   <span className="font-mono text-[10px] text-slate-300">14,250+ Verified Institutional Nodes</span>
                 </div>
               </div>
             </div>
 
-            {/* Instant Evaluator Persona Quick Access */}
-            <div className="bg-[#102947]/80 backdrop-blur-xl rounded-2xl p-4 sm:p-5 border border-white/15 shadow-2xl space-y-3">
+            {/* Card 3: Instant Evaluator 1-Click Persona Access */}
+            <div className="bg-[#102947]/85 backdrop-blur-xl rounded-2xl p-4 sm:p-5 border border-white/15 shadow-2xl space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs uppercase font-bold tracking-wider text-white flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 text-[#E5252A]" />
@@ -224,12 +336,42 @@ export const Login: React.FC = () => {
           </div>
 
           {/* ========================================================= */}
-          {/* 5. RIGHT SIDE — PREMIUM WHITE LOGIN CARD                  */}
+          {/* RIGHT SIDE — TOP-RIGHT ABOUT CARD & WHITE LOGIN CARD      */}
           {/* ========================================================= */}
-          <div className="lg:col-span-5 w-full">
-            <div className="bg-white rounded-2xl shadow-[0_20px_60px_rgba(16,41,71,0.4)] p-6 sm:p-8 sm:py-9 border border-[#DCE3EA] text-[#172B45] relative">
+          <div className="lg:col-span-5 w-full flex flex-col space-y-4">
+            
+            {/* Top-Right "About MSEC" Institutional Snapshot Card */}
+            <div className="bg-[#102947]/90 backdrop-blur-xl border border-white/20 rounded-2xl p-4 sm:p-5 shadow-xl text-white">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Building className="w-4 h-4 text-[#E5252A]" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-white">
+                    About MSEC
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsAboutOpen(true)}
+                  className="text-[11px] font-bold text-[#E5252A] hover:text-red-400 flex items-center gap-1 transition-colors cursor-pointer"
+                >
+                  <span>Explore Full Profile</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <p className="text-xs text-slate-200 mt-2 leading-relaxed">
+                Founded in 2001 under the IIET Society. An Autonomous Institution affiliated to Anna University and approved by AICTE, cultivating engineering leaders across a 15-acre campus in Kodambakkam, Chennai.
+              </p>
+
+              <div className="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-300 font-mono">
+                <span>Kodambakkam, Chennai - 600024</span>
+                <span className="text-[#E5252A] font-bold">Estd. 2001</span>
+              </div>
+            </div>
+
+            {/* Premium White Authentication Card */}
+            <div className="bg-white rounded-2xl shadow-[0_20px_60px_rgba(16,41,71,0.4)] p-6 sm:p-8 border border-[#DCE3EA] text-[#172B45] relative">
               
-              {/* College Mini Seal & Card Header */}
               <div className="space-y-2 mb-6">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] uppercase font-bold tracking-widest text-[#E5252A] bg-red-50 border border-red-100 px-2.5 py-1 rounded-full">
@@ -266,10 +408,10 @@ export const Login: React.FC = () => {
 
               {/* Main Login Form */}
               <form onSubmit={handleSubmit} className="space-y-4">
-                {/* Institutional Email Address */}
+                {/* Email Address */}
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-[#172B45] block" htmlFor="email-input">
-                    Email Address
+                    Institutional Email Address
                   </label>
                   <div className="relative">
                     <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#657386]" />
@@ -429,13 +571,229 @@ export const Login: React.FC = () => {
               </div>
 
             </div>
+
           </div>
 
         </div>
-      </div>
+      </main>
 
-      {/* Video Background Play/Pause Controller */}
-      <div className="fixed bottom-4 right-4 z-20 flex items-center gap-2">
+      {/* ========================================================= */}
+      {/* 2. "ABOUT MSEC" SLIDE-OVER DRAWER (EXACT FROM MSEC.EDU.IN)*/}
+      {/* ========================================================= */}
+      {isAboutOpen && (
+        <div className="fixed inset-0 z-50 overflow-hidden flex justify-end">
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
+            onClick={() => setIsAboutOpen(false)}
+          />
+
+          {/* Slide-over Content Drawer */}
+          <div className="relative w-full max-w-2xl bg-[#102947] border-l border-white/20 text-white shadow-2xl h-full overflow-y-auto p-6 sm:p-8 z-10 flex flex-col justify-between">
+            
+            <div className="space-y-6">
+              {/* Drawer Header */}
+              <div className="flex items-start justify-between pb-4 border-b border-white/15">
+                <div className="flex items-center gap-3.5">
+                  <div className="p-1.5 rounded-lg border border-white/30 bg-[#0A2540] shrink-0">
+                    <img
+                      src="/images/msec-crest.png"
+                      alt="MSEC Crest"
+                      className="w-12 h-12 object-contain"
+                    />
+                  </div>
+                  <div>
+                    <h3 className="text-lg sm:text-xl font-extrabold text-white leading-tight">
+                      Meenakshi Sundararajan Engineering College
+                    </h3>
+                    <p className="text-xs text-[#E5252A] font-semibold mt-0.5">
+                      (An Autonomous Institution) | Managed by IIET Society
+                    </p>
+                    <p className="text-[11px] text-slate-300">
+                      TNEA Counselling Code: 1309 • Estd. 2001
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setIsAboutOpen(false)}
+                  className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white transition-all cursor-pointer"
+                  title="Close About Drawer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Tagline & Legacy Hero */}
+              <div className="bg-[#172D48] rounded-xl p-4 sm:p-5 border border-white/10 space-y-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider bg-[#E5252A] text-white px-2 py-0.5 rounded">
+                    Our Legacy
+                  </span>
+                  <span className="text-xs font-semibold text-slate-300">
+                    Educating Minds, Inspiring Hearts
+                  </span>
+                </div>
+                <h4 className="text-base sm:text-lg font-bold text-white leading-snug">
+                  75 Years of Educational Legacy. <br />
+                  25 Years of Engineering Excellence.
+                </h4>
+                <p className="text-xs text-slate-200 leading-relaxed">
+                  A legacy that shaped generations. An ecosystem designed for the future. Set across 15 acres in the heart of the city (363, Arcot Road, Kodambakkam, Chennai), MSEC brings learning, innovation and opportunity together.
+                </p>
+              </div>
+
+              {/* Vision & Mission from msec.edu.in */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="p-4 rounded-xl bg-[#172D48]/70 border border-white/10 space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-[#E5252A] text-xs font-bold uppercase tracking-wider">
+                    <Compass className="w-3.5 h-3.5" />
+                    <span>Our Vision</span>
+                  </div>
+                  <p className="text-[11px] text-slate-200 leading-relaxed">
+                    To impart state-of-the-art technical education, including sterling values and shining character, producing engineers who contribute to nation building thereby achieving sustained development of society.
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-xl bg-[#172D48]/70 border border-white/10 space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-[#E5252A] text-xs font-bold uppercase tracking-wider">
+                    <Award className="w-3.5 h-3.5" />
+                    <span>Our Mission</span>
+                  </div>
+                  <p className="text-[11px] text-slate-200 leading-relaxed">
+                    MSEC constantly strives to be a Centre of Excellence with the singular aim of producing students of outstanding academic excellence and sterling character to benefit society, our nation, and the world.
+                  </p>
+                </div>
+              </div>
+
+              {/* Core Values */}
+              <div className="space-y-2">
+                <h5 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                  Institutional Core Values
+                </h5>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {[
+                    { title: 'Academic Excellence', desc: 'Industry-relevant skills' },
+                    { title: 'Community', desc: 'Social outreach & values' },
+                    { title: 'Innovation', desc: 'Hands-on problem solving' },
+                    { title: 'Global Perspective', desc: 'International benchmarks' },
+                  ].map((v, i) => (
+                    <div key={i} className="p-2.5 rounded-lg bg-white/5 border border-white/10">
+                      <div className="text-xs font-bold text-white">{v.title}</div>
+                      <div className="text-[10px] text-slate-300 mt-0.5">{v.desc}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Official Milestones from msec.edu.in/about.html */}
+              <div className="space-y-2.5">
+                <h5 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-[#E5252A]" />
+                  <span>Key Milestones (2001 - 2024)</span>
+                </h5>
+                <div className="space-y-2 text-xs text-slate-200 bg-[#172D48]/50 p-4 rounded-xl border border-white/10">
+                  <div className="flex items-start gap-2.5">
+                    <span className="font-mono font-bold text-[#E5252A] shrink-0">2001:</span>
+                    <span>Established with CSE, ECE, and IT departments under the IIET Society.</span>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <span className="font-mono font-bold text-[#E5252A] shrink-0">2011:</span>
+                    <span>Mechanical Engineering added; PG Construction Engineering Management introduced.</span>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <span className="font-mono font-bold text-[#E5252A] shrink-0">2019:</span>
+                    <span>NBA accreditation conferred for Civil, CSE, ECE, and Mechanical.</span>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <span className="font-mono font-bold text-[#E5252A] shrink-0">2021:</span>
+                    <span>Artificial Intelligence and Data Science (AI&DS) Department launched.</span>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <span className="font-mono font-bold text-[#E5252A] shrink-0">2022:</span>
+                    <span>NAAC Accredited with ‘A’ Grade by AICTE.</span>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <span className="font-mono font-bold text-[#E5252A] shrink-0">2023:</span>
+                    <span>Recognized under section 2(f) & 12(B) of UGC; NBA compliance for Civil, CSE, ECE.</span>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <span className="font-mono font-bold text-[#E5252A] shrink-0">2024:</span>
+                    <span>Conferred Autonomous Status; launched ME Programs, MSIIC, and MSCDC.</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Centres of Excellence */}
+              <div className="space-y-2">
+                <h5 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                  Centres of Excellence & Innovation
+                </h5>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  <div className="p-3 rounded-lg bg-white/5 border border-white/10">
+                    <div className="font-bold text-white">MSIIC</div>
+                    <div className="text-[11px] text-slate-300 mt-0.5">Industry & Innovation Centre bridging student prototypes to production.</div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-white/5 border border-white/10">
+                    <div className="font-bold text-white">MSCDC</div>
+                    <div className="text-[11px] text-slate-300 mt-0.5">Career Development Centre powering 100% placement readiness.</div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            {/* Drawer Footer Actions */}
+            <div className="pt-6 mt-6 border-t border-white/15 flex items-center justify-between gap-3">
+              <a
+                href="https://msec.edu.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-2.5 rounded-xl bg-[#E5252A] hover:bg-[#c81e22] text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md"
+              >
+                <span>Visit Official MSEC Website</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================= */}
+      {/* FOOTER BAR                                                */}
+      {/* ========================================================= */}
+      <footer className="w-full bg-[#102947]/95 border-t border-white/10 py-3 relative z-10 text-slate-300 text-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+          <p className="text-[11px]">
+            © {new Date().getFullYear()} Meenakshi Sundararajan Engineering College (Autonomous) • 363, Arcot Road, Kodambakkam, Chennai - 600024
+          </p>
+          <div className="flex items-center gap-4 text-[11px]">
+            <span>TNEA Code: 1309</span>
+            <span>•</span>
+            <button
+              type="button"
+              onClick={() => setIsAboutOpen(true)}
+              className="text-white hover:text-[#E5252A] transition-colors underline cursor-pointer"
+            >
+              About MSEC
+            </button>
+            <span>•</span>
+            <a
+              href="https://msec.edu.in/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white hover:text-[#E5252A] transition-colors"
+            >
+              msec.edu.in
+            </a>
+          </div>
+        </div>
+      </footer>
+
+      {/* Floating Video Play/Pause Micro-Controller */}
+      <div className="fixed bottom-12 right-4 z-20 flex items-center gap-2">
         <button
           type="button"
           onClick={() => {
@@ -467,6 +825,7 @@ export const Login: React.FC = () => {
           )}
         </button>
       </div>
+
     </div>
   );
 };

@@ -11,7 +11,7 @@ interface Node {
   pulse: number;
 }
 
-interface NetworkCanvasProps {
+export interface NetworkCanvasProps {
   className?: string;
   palette?: 'default' | 'msec';
 }
@@ -46,7 +46,7 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
             { type: 'institution', label: 'MSEC Chennai Main Campus' },
             { type: 'alumni', label: 'Priya S. (Sony AI Tokyo)' },
             { type: 'mentor', label: 'Dr. K. Balaji (MSEC Robotics)' },
-            { type: 'institution', label: 'MSEC Placement Cell' },
+            { type: 'institution', label: 'MSEC Placement Cell (MSCDC)' },
             { type: 'student', label: 'Aryan Sen (CSE Batch 2026)' },
             { type: 'alumni', label: 'Karthik R. (Google Cloud)' },
             { type: 'institution', label: 'Anna Univ Research Lab' },
@@ -56,7 +56,7 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
             { type: 'institution', label: 'MSEC Tokyo Alumni Hub' },
             { type: 'alumni', label: 'Vignesh M. (Microsoft Bay Area)' },
             { type: 'mentor', label: 'Dr. Ramesh (EDC Director)' },
-            { type: 'student', label: 'Surya K. (Hardware Hackathon)' },
+            { type: 'student', label: 'Surya K. (MSIIC Hackathon)' },
             { type: 'institution', label: 'MSEC Global Incubation Centre' },
           ]
         : [
@@ -92,11 +92,11 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
       if (palette === 'msec') {
         switch (type) {
           case 'institution':
-            return `rgba(229, 37, 42, ${alpha})`; // MSEC Institutional Red #E5252A
+            return `rgba(229, 37, 42, ${alpha})`; // MSEC Red #E5252A
           case 'alumni':
             return `rgba(56, 189, 248, ${alpha})`; // Sky blue
           case 'mentor':
-            return `rgba(255, 255, 255, ${alpha})`; // Pure white
+            return `rgba(255, 255, 255, ${alpha})`; // White
           case 'student':
             return `rgba(147, 197, 253, ${alpha})`; // Soft blue
         }
