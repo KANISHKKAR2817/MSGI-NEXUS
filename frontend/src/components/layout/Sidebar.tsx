@@ -16,8 +16,6 @@ import {
   MessageSquare,
   Heart,
   GraduationCap,
-  FileText,
-  Handshake,
   Bell,
   Award,
   Building2,
@@ -111,15 +109,6 @@ export const Sidebar: React.FC = () => {
       title: 'LEARNING',
       items: [
         { id: 'learning-academy', name: 'Learning Academy', path: '/learning', icon: GraduationCap },
-      ],
-    },
-    {
-      id: 'personal',
-      title: 'PERSONAL',
-      items: [
-        { id: 'my-applications', name: 'My Applications', path: '/career', icon: FileText, badge: 2 },
-        { id: 'my-mentorships', name: 'My Mentorships', path: '/mentorship', icon: Handshake, badge: 2 },
-        { id: 'notifications', name: 'Notifications', path: '/notifications', icon: Bell, badge: 3, badgeHighlight: true },
       ],
     },
   ];
@@ -278,7 +267,7 @@ export const Sidebar: React.FC = () => {
        * STATIC FLOATING SIDEBAR CARD
        * ===================================================================== */}
       <div className="w-full h-full rounded-2xl bg-gradient-to-b from-[#292316]/95 via-[#231D12]/95 to-[#1E190F]/95 border border-[#D6AD55]/20 backdrop-blur-2xl shadow-[0_24px_48px_-18px_rgba(0,0,0,0.78),inset_0_1px_0_rgba(232,214,168,0.08)] flex flex-col overflow-hidden">
-        
+
         {/* TOP BRANDING CARD: MSGI NEXUS + 3D Logo + Portal Indicator */}
         <div className="p-3.5 border-b border-[#D6AD55]/15 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -327,27 +316,24 @@ export const Sidebar: React.FC = () => {
                 >
                   <span>{group.title}</span>
                   <ChevronDown
-                    className={`w-3 h-3 text-[#A99D83] transition-transform duration-200 ${
-                      isGroupClosed ? '-rotate-90' : ''
-                    }`}
+                    className={`w-3 h-3 text-[#A99D83] transition-transform duration-200 ${isGroupClosed ? '-rotate-90' : ''
+                      }`}
                   />
                 </button>
 
                 {/* Category Items */}
                 <div
-                  className={`space-y-0.5 transition-all duration-200 overflow-hidden ${
-                    isGroupClosed ? 'max-h-0 opacity-0 pointer-events-none' : 'max-h-[500px] opacity-100'
-                  }`}
+                  className={`space-y-0.5 transition-all duration-200 overflow-hidden ${isGroupClosed ? 'max-h-0 opacity-0 pointer-events-none' : 'max-h-[500px] opacity-100'
+                    }`}
                 >
                   {group.items.map(item => (
                     <NavLink
                       key={item.id}
                       to={item.path}
                       className={({ isActive }) =>
-                        `relative flex items-center justify-between px-2.5 py-2 rounded-xl text-[12.5px] transition-all group ${
-                          isActive
-                            ? 'font-semibold text-[#F5C542] bg-gradient-to-r from-[#D6AD55]/20 to-[#D6AD55]/5 border border-[#D6AD55]/40 shadow-[inset_3px_0_0_#D6AD55]'
-                            : 'font-medium text-[#A99D83] hover:text-[#F4EBD8] hover:bg-[#D6AD55]/10 border border-transparent'
+                        `relative flex items-center justify-between px-2.5 py-2 rounded-xl text-[12.5px] transition-all group ${isActive
+                          ? 'font-semibold text-[#F5C542] bg-gradient-to-r from-[#D6AD55]/20 to-[#D6AD55]/5 border border-[#D6AD55]/40 shadow-[inset_3px_0_0_#D6AD55]'
+                          : 'font-medium text-[#A99D83] hover:text-[#F4EBD8] hover:bg-[#D6AD55]/10 border border-transparent'
                         }`
                       }
                     >
@@ -366,11 +352,10 @@ export const Sidebar: React.FC = () => {
                       {/* Count Badge */}
                       {item.badge !== undefined && (
                         <span
-                          className={`w-5 h-5 flex items-center justify-center rounded-full text-[10px] font-mono ${
-                            item.badgeHighlight
+                          className={`w-5 h-5 flex items-center justify-center rounded-full text-[10px] font-mono ${item.badgeHighlight
                               ? 'bg-[#D6AD55] text-[#211C12] font-bold shadow-[0_0_8px_rgba(214,173,85,0.4)]'
                               : 'bg-[#211C12] border border-[#D6AD55]/25 text-[#E8D6A8]'
-                          }`}
+                            }`}
                         >
                           {item.badge}
                         </span>
