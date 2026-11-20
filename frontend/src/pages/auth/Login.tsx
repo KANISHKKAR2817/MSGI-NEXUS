@@ -249,15 +249,15 @@ export const Login: React.FC = () => {
               </div>
             </div>
 
-            {/* Relationship Intelligence Graph Panel */}
-            <div className="relative h-64 sm:h-72 w-full bg-black/60 backdrop-blur-xl rounded-2xl overflow-hidden border border-[#785e2f]/40 shadow-2xl">
+            {/* Global Network Intelligence Map Panel */}
+            <div className="relative h-72 sm:h-80 w-full bg-black/60 backdrop-blur-xl rounded-2xl overflow-hidden border border-[#785e2f]/50 hover:border-[#F5C542]/40 shadow-2xl transition-colors duration-300">
               <NetworkCanvas className="w-full h-full" palette="gold" />
               <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-[11px] text-[#C8BDA6] pointer-events-none">
                 <span className="flex items-center gap-1.5 text-[#F5C542] font-semibold drop-shadow-sm">
-                  <span className="w-2 h-2 rounded-full bg-[#F5C542] animate-pulse"></span>
-                  Autonomous Relationship Graph Online
+                  <span className="w-2 h-2 rounded-full bg-[#F5C542] animate-pulse shadow-[0_0_8px_#F5C542]"></span>
+                  Global Network Epicenter: Chennai (MSEC) Active
                 </span>
-                <span className="font-mono text-[10px] text-[#A69A7D]">14,250+ Verified Institutional Nodes</span>
+                <span className="font-mono text-[10px] text-[#A69A7D] hidden sm:inline">14,250+ Verified Nodes in 32 Countries</span>
               </div>
             </div>
 
