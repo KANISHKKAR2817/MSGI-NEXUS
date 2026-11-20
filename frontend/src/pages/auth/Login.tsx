@@ -14,13 +14,18 @@ import {
   CheckCircle2,
   Globe,
   Compass,
-  Cpu
+  Cpu,
+  Play,
+  Pause
 } from 'lucide-react';
 
 export const Login: React.FC = () => {
   const { login, quickSwitchRole, isLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+
+  const videoRef = React.useRef<HTMLVideoElement | null>(null);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(true);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -81,10 +86,28 @@ export const Login: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#060B18] text-slate-100 flex flex-col justify-center relative overflow-hidden">
-      {/* Ambient background glows */}
+      {/* Ambient background glows & Ambient Video Backdrop */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div className="absolute -top-32 -left-32 w-[600px] h-[600px] rounded-full bg-blue-600/[0.14] blur-[130px]" />
-        <div className="absolute -top-20 -right-20 w-[550px] h-[550px] rounded-full bg-amber-400/[0.10] blur-[130px]" />
+        <video
+          ref={videoRef}
+          autoPlay
+          loop
+          muted
+          playsInline
+          className={`absolute inset-0 w-full h-full object-cover scale-105 transition-opacity duration-1000 ${
+            isVideoPlaying ? 'opacity-35' : 'opacity-0'
+          }`}
+        >
+          <source src="/videos/login-bg.mp4" type="video/mp4" />
+        </video>
+
+        {/* Sophisticated Obsidian Deep Film & Vignette Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-tr from-[#060B18]/95 via-[#060B18]/80 to-[#060B18]/90 backdrop-blur-[1px]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_30%,#060B18_95%)]" />
+
+        {/* Subtle Ambient Glowing Orbs */}
+        <div className="absolute -top-32 -left-32 w-[600px] h-[600px] rounded-full bg-blue-600/[0.16] blur-[130px]" />
+        <div className="absolute -top-20 -right-20 w-[550px] h-[550px] rounded-full bg-amber-400/[0.12] blur-[130px]" />
         <div className="absolute -bottom-48 left-1/2 -translate-x-1/2 w-[700px] h-[700px] rounded-full bg-teal-500/[0.08] blur-[140px]" />
       </div>
 
@@ -364,6 +387,40 @@ export const Login: React.FC = () => {
           </div>
 
         </div>
+      </div>
+
+      {/* Video Background Micro-Controller */}
+      <div className="fixed bottom-4 right-4 z-20 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            if (videoRef.current) {
+              if (isVideoPlaying) {
+                videoRef.current.pause();
+                setIsVideoPlaying(false);
+              } else {
+                videoRef.current.play();
+                setIsVideoPlaying(true);
+              }
+            }
+          }}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-inner border border-white/[0.12] hover:border-amber-400/50 text-[10px] text-slate-300 hover:text-white transition-all shadow-lg backdrop-blur-xl group"
+          title={isVideoPlaying ? "Pause ambient background video" : "Play ambient background video"}
+        >
+          {isVideoPlaying ? (
+            <>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <Pause className="w-3 h-3 text-amber-400" />
+              <span className="hidden sm:inline">Ambient Video Active</span>
+            </>
+          ) : (
+            <>
+              <span className="w-1.5 h-1.5 rounded-full bg-slate-500" />
+              <Play className="w-3 h-3 text-slate-400 group-hover:text-amber-400" />
+              <span className="hidden sm:inline">Ambient Video Paused</span>
+            </>
+          )}
+        </button>
       </div>
     </div>
   );
