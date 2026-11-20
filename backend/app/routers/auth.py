@@ -164,14 +164,14 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
 def register(payload: RegisterRequest, db: Session = Depends(get_db)):
     clean_role = payload.role.strip().lower()
 
-    # Rule: Institutional administrators cannot self-register publicly
-    if clean_role in ["admin", "administrator"]:
+    # Rule: Institutional administrators and recruiters cannot self-register publicly
+    if clean_role in ["admin", "administrator", "recruiter"]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Administrative accounts cannot be self-registered. Institutional authorization is required."
         )
 
-    allowed_roles = ["student", "alumni", "faculty", "recruiter"]
+    allowed_roles = ["student", "alumni", "faculty"]
     if clean_role not in allowed_roles:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -225,12 +225,6 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
             user_id=user.id,
             department=user.department,
             designation=payload.designation or "Assistant Professor"
-        ))
-    elif clean_role == "recruiter":
-        db.add(RecruiterProfile(
-            user_id=user.id,
-            company_name=payload.current_company or "Partner Enterprise",
-            company_website=payload.company_website or "https://example.com"
         ))
     db.commit()
 
@@ -362,14 +356,12 @@ def logout(current_user: User = Depends(get_current_user)):
 def quick_switch_demo(payload: QuickSwitchRequest, db: Session = Depends(get_db)):
     """
     Seamless role switcher for verification, demo evaluation, and multi-persona testing.
-    Switches to verified seed accounts for student, alumni, faculty, recruiter, admin.
+    Switches to verified seed accounts for student, alumni, and faculty.
     """
     role_email_map = {
         "student": "student@msgi.nexus",
         "alumni": "alumni@msgi.nexus",
-        "faculty": "faculty@msgi.nexus",
-        "recruiter": "recruiter@msgi.nexus",
-        "admin": "admin@msgi.nexus"
+        "faculty": "faculty@msgi.nexus"
     }
     target_email = role_email_map.get(payload.role.lower())
     if not target_email:

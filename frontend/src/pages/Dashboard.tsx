@@ -85,10 +85,6 @@ export const Dashboard: React.FC = () => {
               "You are leading the Tokyo Innovation Chapter. 2 student mentees are awaiting review on their technical portfolios."}
             {user?.role === 'faculty' &&
               "Neural Systems Lab has 2 active research projects and 48 verified alumni collaborators across Sony AI and Google DeepMind."}
-            {user?.role === 'recruiter' &&
-              "Rakuten Symphony talent portal active. 18 verified MSGI engineering candidates match your AI cloud job requisition."}
-            {user?.role === 'admin' &&
-              "MSGI Institutional Ecosystem is operating at 94.6% placement rate with all 12 autonomous AI agents active."}
           </p>
 
           <div className="flex flex-wrap gap-3 pt-2">

@@ -158,7 +158,7 @@ export const Sidebar: React.FC = () => {
         ))}
 
         {/* Faculty-Authorised Institutional Management (Section 5) */}
-        {(role === 'faculty' || role === 'admin') && (
+        {role === 'faculty' && (
           <div className="pt-3 mt-3 border-t border-white/[0.08]">
             <div className="px-2 pb-1.5 text-[9px] font-mono font-bold uppercase tracking-wider text-[#D9AA35] flex items-center justify-between">
               <span>Faculty Administration</span>

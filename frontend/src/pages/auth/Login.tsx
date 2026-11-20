@@ -125,9 +125,7 @@ export const Login: React.FC = () => {
       } else {
         // Redirect by role
         const role = res.user?.role;
-        if (role === 'admin') navigate('/institution');
-        else if (role === 'recruiter') navigate('/career');
-        else if (role === 'faculty') navigate('/collaboration');
+        if (role === 'faculty') navigate('/dashboard');
         else navigate(from);
       }
     } catch (err: any) {
@@ -135,15 +133,12 @@ export const Login: React.FC = () => {
     }
   };
 
-  const handleDemoQuickLogin = async (role: 'student' | 'alumni' | 'faculty' | 'recruiter' | 'admin') => {
+  const handleDemoQuickLogin = async (role: 'student' | 'alumni' | 'faculty') => {
     setErrorMsg(null);
     setOauthNotice(null);
     try {
       await quickSwitchRole(role);
-      if (role === 'admin') navigate('/institution');
-      else if (role === 'recruiter') navigate('/career');
-      else if (role === 'faculty') navigate('/collaboration');
-      else navigate('/dashboard');
+      navigate('/dashboard');
     } catch (err: any) {
       setErrorMsg(err.message || 'Demo persona login failed.');
     }

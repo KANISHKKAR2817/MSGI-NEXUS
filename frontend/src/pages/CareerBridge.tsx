@@ -96,7 +96,7 @@ export const CareerBridge: React.FC = () => {
           </p>
         </div>
 
-        {['recruiter', 'admin', 'alumni'].includes(user?.role || '') && (
+        {['alumni', 'faculty'].includes(user?.role || '') && (
           <button
             onClick={() => setShowCreateJob(true)}
             className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3D578] text-[#060B18] font-bold text-xs hover:brightness-110 transition-all flex items-center gap-2 self-start sm:self-auto shadow-sm"

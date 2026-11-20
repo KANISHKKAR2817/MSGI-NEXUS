@@ -13,7 +13,7 @@ export const AccessDenied: React.FC = () => {
 
   const handleSwitchToAdmin = async () => {
     try {
-      await quickSwitchRole('admin');
+      await quickSwitchRole('faculty');
       navigate('/institution');
     } catch (err) {
       console.error(err);

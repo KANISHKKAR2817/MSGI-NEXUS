@@ -22,7 +22,7 @@ export const Register: React.FC = () => {
   const { register, isLoading } = useAuth();
   const navigate = useNavigate();
 
-  const [role, setRole] = useState<'student' | 'alumni' | 'faculty' | 'recruiter'>('student');
+  const [role, setRole] = useState<'student' | 'alumni' | 'faculty'>('student');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -49,7 +49,7 @@ export const Register: React.FC = () => {
     'Biotechnology & Healthcare Tech',
   ];
 
-  const handleRoleChange = (newRole: 'student' | 'alumni' | 'faculty' | 'recruiter') => {
+  const handleRoleChange = (newRole: 'student' | 'alumni' | 'faculty') => {
     setRole(newRole);
     setErrorMsg(null);
     if (newRole === 'alumni') {
@@ -113,10 +113,6 @@ export const Register: React.FC = () => {
         payload.designation = designation || 'Senior Engineer';
       } else if (role === 'faculty') {
         payload.designation = designation || 'Associate Professor';
-      } else if (role === 'recruiter') {
-        payload.current_company = currentCompany || 'Hiring Partner';
-        payload.designation = designation || 'Lead Technical Recruiter';
-        payload.company_website = companyWebsite || 'https://company.com';
       }
 
       const res = await register(payload);
@@ -166,12 +162,11 @@ export const Register: React.FC = () => {
         </div>
 
         {/* Role Selector Tabs */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-3 gap-2.5">
           {[
             { id: 'student', label: 'Student', icon: GraduationCap, desc: 'Enrolled Degree Candidate' },
             { id: 'alumni', label: 'Alumni', icon: Briefcase, desc: 'Graduated Professional' },
             { id: 'faculty', label: 'Faculty', icon: BookOpen, desc: 'Academic & Research Lead' },
-            { id: 'recruiter', label: 'Recruiter', icon: Building2, desc: 'Corporate Hiring Partner' },
           ].map((tab) => {
             const Icon = tab.icon;
             const isSelected = role === tab.id;
@@ -235,7 +230,7 @@ export const Register: React.FC = () => {
 
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-slate-200 block">
-                  {role === 'recruiter' ? 'Official Work Email' : 'Institutional Email'}
+                  Institutional Email
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -359,45 +354,6 @@ export const Register: React.FC = () => {
                     value={designation}
                     onChange={(e) => setDesignation(e.target.value)}
                     placeholder="e.g. Professor & Lab Director"
-                    className="w-full bg-white/[0.04] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400/60"
-                  />
-                </div>
-              </div>
-            )}
-
-            {role === 'recruiter' && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-200 block">Company Name</label>
-                  <input
-                    type="text"
-                    required
-                    value={currentCompany}
-                    onChange={(e) => setCurrentCompany(e.target.value)}
-                    placeholder="e.g. Rakuten Symphony"
-                    className="w-full bg-white/[0.04] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400/60"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-200 block">Job Designation</label>
-                  <input
-                    type="text"
-                    required
-                    value={designation}
-                    onChange={(e) => setDesignation(e.target.value)}
-                    placeholder="e.g. Global University Lead"
-                    className="w-full bg-white/[0.04] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400/60"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-200 block">Company Website</label>
-                  <input
-                    type="url"
-                    value={companyWebsite}
-                    onChange={(e) => setCompanyWebsite(e.target.value)}
-                    placeholder="https://company.com"
                     className="w-full bg-white/[0.04] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400/60"
                   />
                 </div>

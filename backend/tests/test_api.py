@@ -33,7 +33,7 @@ def test_auth_login_and_me():
     assert "student_profile" in me_data
 
 def test_quick_switch():
-    for role in ["student", "alumni", "faculty", "recruiter", "admin"]:
+    for role in ["student", "alumni", "faculty"]:
         res = client.post("/api/v1/auth/quick-switch", json={"role": role})
         assert res.status_code == 200
         data = res.json()
