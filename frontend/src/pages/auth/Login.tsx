@@ -153,7 +153,7 @@ export const Login: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen text-[#F4E9CF] flex flex-col justify-between relative overflow-x-hidden bg-black font-sans selection:bg-[#F5C542] selection:text-black">
+    <div className="h-screen max-h-screen overflow-hidden text-[#F4E9CF] flex flex-col justify-between relative bg-black font-sans selection:bg-[#F5C542] selection:text-black">
       {/* ========================================================= */}
       {/* 1. HIGH-VISIBILITY CAMPUS VIDEO BACKGROUND                */}
       {/* ========================================================= */}
@@ -180,18 +180,18 @@ export const Login: React.FC = () => {
       {/* ========================================================= */}
       {/* 2. TOP HEADER BAR — FULLSCREEN FLUID WIDTH (EDGE-TO-EDGE) */}
       {/* ========================================================= */}
-      <header className="w-full bg-black/45 border-b border-[#785e2f]/40 shadow-2xl sticky top-0 z-40 backdrop-blur-md">
-        <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-14 py-2.5 sm:py-3 flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4">
+      <header className="w-full bg-black/45 border-b border-[#785e2f]/40 shadow-2xl sticky top-0 z-40 backdrop-blur-md shrink-0">
+        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-1.5 sm:py-2 flex flex-col md:flex-row items-center justify-between gap-2 sm:gap-3">
           
           {/* Left: TNEA CODE Badge + MSEC Crest + College Name & Subtitles */}
-          <div className="flex items-center gap-3.5 sm:gap-4 w-full md:w-auto justify-between md:justify-start">
+          <div className="flex items-center gap-2.5 sm:gap-3 w-full md:w-auto justify-between md:justify-start">
             
             {/* TNEA CODE 1309 Dark Gold Badge */}
-            <div className="flex flex-col items-center justify-center bg-[#292113]/90 rounded-xl px-3.5 py-1.5 border border-[#785e2f]/70 shadow-md shrink-0 select-none">
-              <span className="text-[9px] font-bold text-[#c8a860] leading-tight uppercase tracking-widest font-mono">
+            <div className="flex flex-col items-center justify-center bg-[#292113]/90 rounded-lg px-2.5 py-1 border border-[#785e2f]/70 shadow-md shrink-0 select-none">
+              <span className="text-[8px] font-bold text-[#c8a860] leading-tight uppercase tracking-widest font-mono">
                 TNEA CODE
               </span>
-              <span className="text-xl sm:text-2xl font-black text-[#F5C542] font-mono leading-none mt-0.5">
+              <span className="text-base sm:text-lg font-black text-[#F5C542] font-mono leading-none mt-0.5">
                 1309
               </span>
             </div>
@@ -201,19 +201,19 @@ export const Login: React.FC = () => {
               <img
                 src="/images/msec-crest.png"
                 alt="Meenakshi Sundararajan Engineering College Crest"
-                className="w-10 h-10 sm:w-11 sm:h-11 object-contain drop-shadow"
+                className="w-8 h-8 sm:w-9 sm:h-9 object-contain drop-shadow"
               />
             </div>
 
             {/* College Title & Institutional Details */}
             <div className="flex flex-col">
-              <h1 className="text-sm sm:text-base md:text-lg font-serif font-bold text-[#F4E9CF] tracking-tight leading-snug">
+              <h1 className="text-xs sm:text-sm md:text-base font-serif font-bold text-[#F4E9CF] tracking-tight leading-snug">
                 Meenakshi Sundararajan Engineering College
               </h1>
-              <p className="text-[10px] sm:text-[11px] text-[#C8BDA6] leading-tight mt-0.5">
+              <p className="text-[9px] sm:text-[10px] text-[#C8BDA6] leading-tight mt-0.5">
                 (An Autonomous Institution | Managed by IIET Society)
               </p>
-              <p className="text-[9px] sm:text-[10px] text-[#A69A7D] leading-tight mt-0.5 hidden sm:block">
+              <p className="text-[8.5px] sm:text-[9.5px] text-[#A69A7D] leading-tight mt-0.5 hidden sm:block">
                 Approved by AICTE, New Delhi | Affiliated to Anna University, Chennai • A Recognized Research Center
               </p>
             </div>
@@ -221,15 +221,15 @@ export const Login: React.FC = () => {
           </div>
 
           {/* Right: "Explore msec.edu.in", "About MSEC", External Link */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 self-end md:self-center">
+          <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
             
             {/* "Explore msec.edu.in" Gold Pill Button */}
             <button
               type="button"
               onClick={() => setIsWebsiteModalOpen(true)}
-              className="px-3.5 py-1.5 sm:py-2 rounded-xl bg-[#292113]/80 hover:bg-[#3d301b] text-[#F4E9CF] font-semibold text-xs border border-[#785e2f]/70 transition-all flex items-center gap-2 cursor-pointer shadow-sm active:scale-95"
+              className="px-3 py-1 sm:py-1.5 rounded-lg bg-[#292113]/80 hover:bg-[#3d301b] text-[#F4E9CF] font-semibold text-xs border border-[#785e2f]/70 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
             >
-              <Globe className="w-3.5 h-3.5 text-[#F5C542]" />
+              <Globe className="w-3 h-3 text-[#F5C542]" />
               <span>Explore msec.edu.in</span>
             </button>
 
@@ -237,9 +237,9 @@ export const Login: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsAboutOpen(true)}
-              className="px-3.5 py-1.5 sm:py-2 rounded-xl bg-[#292113]/80 hover:bg-[#3d301b] text-[#F4E9CF] font-semibold text-xs border border-[#785e2f]/70 transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-sm"
+              className="px-3 py-1 sm:py-1.5 rounded-lg bg-[#292113]/80 hover:bg-[#3d301b] text-[#F4E9CF] font-semibold text-xs border border-[#785e2f]/70 transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-sm"
             >
-              <Info className="w-3.5 h-3.5 text-[#F5C542]" />
+              <Info className="w-3 h-3 text-[#F5C542]" />
               <span>About MSEC</span>
             </button>
 
@@ -248,10 +248,10 @@ export const Login: React.FC = () => {
               href="https://msec.edu.in/"
               target="_blank"
               rel="noopener noreferrer"
-              className="p-1.5 sm:p-2 rounded-xl bg-[#292113]/80 hover:bg-[#3d301b] text-[#F4E9CF] border border-[#785e2f]/70 transition-all cursor-pointer"
+              className="p-1 sm:p-1.5 rounded-lg bg-[#292113]/80 hover:bg-[#3d301b] text-[#F4E9CF] border border-[#785e2f]/70 transition-all cursor-pointer"
               title="Open msec.edu.in in browser"
             >
-              <ExternalLink className="w-3.5 h-3.5 text-[#C8BDA6]" />
+              <ExternalLink className="w-3 h-3 text-[#C8BDA6]" />
             </a>
 
           </div>
@@ -260,94 +260,94 @@ export const Login: React.FC = () => {
       </header>
 
       {/* ========================================================= */}
-      {/* 3. MAIN WORKSPACE: FULLSCREEN FLUID DUAL-COLUMN LAYOUT    */}
+      {/* 3. MAIN WORKSPACE: STATIC ZERO-SCROLL VIEWPORT LAYOUT     */}
       {/* ========================================================= */}
-      <main className="w-full px-4 sm:px-8 lg:px-12 xl:px-14 py-4 sm:py-6 lg:py-8 relative z-10 flex-1 flex flex-col justify-center">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-14 2xl:gap-16 items-center w-full">
+      <main className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-1.5 sm:py-2.5 relative z-10 flex-1 flex items-center justify-center min-h-0 overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 xl:gap-10 items-center w-full max-h-full">
 
           {/* ========================================================= */}
           {/* LEFT SECTION — BRANDING & RELATIONSHIP GRAPH              */}
           {/* ========================================================= */}
-          <div className="lg:col-span-7 xl:col-span-7 2xl:col-span-7 flex flex-col space-y-5 lg:space-y-6">
+          <div className="lg:col-span-7 xl:col-span-7 2xl:col-span-7 flex flex-col space-y-2.5 xl:space-y-3.5">
             
             {/* Logo, Title & Tagline */}
-            <div className="space-y-3.5">
-              <div className="flex items-center gap-3.5">
+            <div className="space-y-1.5 sm:space-y-2">
+              <div className="flex items-center gap-3">
                 <img
                   src="/images/nexus-logo.png"
                   alt="MSGI NEXUS"
-                  className="h-14 sm:h-16 lg:h-18 w-auto object-contain drop-shadow-[0_4px_20px_rgba(245,197,66,0.4)] shrink-0 transition-transform duration-300 hover:scale-105 select-none"
+                  className="h-10 sm:h-12 lg:h-14 w-auto object-contain drop-shadow-[0_4px_16px_rgba(245,197,66,0.35)] shrink-0 transition-transform duration-300 hover:scale-105 select-none"
                 />
                 <div>
-                  <div className="text-xl sm:text-2xl lg:text-3xl font-serif font-bold tracking-tight text-[#F4E9CF] flex items-center gap-2.5 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
+                  <div className="text-lg sm:text-xl lg:text-2xl font-serif font-bold tracking-tight text-[#F4E9CF] flex items-center gap-2 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
                     MSGI <span className="gold-gradient-text">NEXUS</span>
                   </div>
-                  <p className="text-[11px] font-bold tracking-widest text-[#D9AA35] uppercase font-mono mt-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
+                  <p className="text-[10px] font-bold tracking-widest text-[#D9AA35] uppercase font-mono mt-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
                     INTELLIGENT CONNECTIONS. LIMITLESS POSSIBILITIES.
                   </p>
                 </div>
               </div>
 
               {/* Headline */}
-              <div className="space-y-2 pt-1">
-                <h2 className="text-3xl sm:text-4xl lg:text-[44px] xl:text-[48px] font-serif font-bold text-[#F4E9CF] tracking-tight leading-[1.15] drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+              <div className="space-y-1">
+                <h2 className="text-xl sm:text-2xl lg:text-3xl xl:text-[34px] font-serif font-bold text-[#F4E9CF] tracking-tight leading-[1.15] drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
                   Where Global Connections <br />
                   <span className="gold-gradient-text">Become Opportunities.</span>
                 </h2>
-                <p className="text-sm sm:text-base text-[#F4E9CF]/90 max-w-2xl leading-relaxed font-normal drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
+                <p className="text-xs sm:text-[13px] text-[#F4E9CF]/85 max-w-xl leading-relaxed font-normal drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)] line-clamp-2">
                   An intelligent institutional ecosystem connecting Meenakshi Sundararajan Engineering College students, accomplished alumni worldwide, faculty researchers, and leading industry partners across 32 countries.
                 </p>
               </div>
             </div>
 
             {/* Global Network Intelligence Map Panel */}
-            <div className="relative h-80 sm:h-96 lg:h-[450px] w-full bg-black/40 backdrop-blur-md rounded-2xl overflow-hidden border border-[#785e2f]/50 hover:border-[#F5C542]/40 shadow-2xl transition-colors duration-300">
+            <div className="relative h-60 sm:h-64 lg:h-[280px] xl:h-[320px] 2xl:h-[350px] w-full bg-black/40 backdrop-blur-md rounded-2xl overflow-hidden border border-[#785e2f]/50 hover:border-[#F5C542]/40 shadow-2xl transition-colors duration-300">
               <NetworkCanvas className="w-full h-full" palette="gold" />
-              <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-[11px] text-[#C8BDA6] pointer-events-none">
+              <div className="absolute bottom-2.5 left-4 right-4 flex items-center justify-between text-[10px] text-[#C8BDA6] pointer-events-none">
                 <span className="flex items-center gap-1.5 text-[#F5C542] font-semibold drop-shadow-sm">
                   <span className="w-2 h-2 rounded-full bg-[#F5C542] animate-pulse shadow-[0_0_8px_#F5C542]"></span>
                   Global Network Epicenter: Chennai (MSEC) Active
                 </span>
-                <span className="font-mono text-[10px] text-[#A69A7D] hidden sm:inline">14,250+ Verified Nodes in 32 Countries</span>
+                <span className="font-mono text-[9px] text-[#A69A7D] hidden sm:inline">14,250+ Verified Nodes in 32 Countries</span>
               </div>
             </div>
 
           </div>
 
           {/* ========================================================= */}
-          {/* RIGHT LOGIN CARD — FULLSCREEN PROPORTIONED LUXURY CARD    */}
+          {/* RIGHT LOGIN CARD — COMPACT VIEWPORT-PERFECT LUXURY CARD   */}
           {/* ========================================================= */}
           <div className="lg:col-span-5 xl:col-span-5 2xl:col-span-5 w-full flex justify-end">
-            <div className="w-full max-w-xl bg-black/40 backdrop-blur-md rounded-3xl p-6 sm:p-8 xl:p-9 border border-[#785e2f]/50 shadow-[0_20px_60px_rgba(0,0,0,0.7)] relative specular-highlight">
+            <div className="w-full max-w-lg lg:max-w-md xl:max-w-lg bg-black/40 backdrop-blur-md rounded-2xl p-4 sm:p-5 xl:p-5 border border-[#785e2f]/50 shadow-[0_15px_45px_rgba(0,0,0,0.7)] relative specular-highlight">
               
               {/* Badge */}
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] uppercase font-bold tracking-widest text-[#F5C542] bg-[#382D19]/60 border border-[#785e2f] px-2.5 py-0.5 rounded-full font-mono backdrop-blur-sm">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[9px] uppercase font-bold tracking-widest text-[#F5C542] bg-[#382D19]/60 border border-[#785e2f] px-2 py-0.5 rounded-full font-mono backdrop-blur-sm">
                   {ROLE_PRESETS[selectedRole].badge}
                 </span>
               </div>
 
               {/* Title & Subtitle */}
-              <div className="space-y-1 mb-4">
-                <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#F4E9CF] tracking-tight drop-shadow-sm">
+              <div className="space-y-0.5 mb-2.5">
+                <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#F4E9CF] tracking-tight drop-shadow-sm">
                   Welcome Back
                 </h3>
-                <p className="text-xs sm:text-sm text-[#C8BDA6]">
+                <p className="text-[11px] sm:text-xs text-[#C8BDA6]">
                   {ROLE_PRESETS[selectedRole].subtitle}
                 </p>
               </div>
 
-              {/* 3 Dedicated Role Logins: STUDENT • ALUMNI • FACULTY (Directly Inside Login Card) */}
-              <div className="space-y-2 mb-5">
-                <div className="flex items-center justify-between text-[11px] font-mono">
+              {/* 3 Dedicated Role Logins: STUDENT • ALUMNI • FACULTY */}
+              <div className="space-y-1.5 mb-3">
+                <div className="flex items-center justify-between text-[10px] font-mono">
                   <span className="uppercase tracking-wider text-[#F5C542] font-bold flex items-center gap-1.5 drop-shadow-sm">
-                    <Sparkles className="w-3.5 h-3.5 text-[#F5C542]" />
+                    <Sparkles className="w-3 h-3 text-[#F5C542]" />
                     SELECT LOGIN PORTAL • 1-CLICK ACCESS
                   </span>
-                  <span className="text-[10px] text-[#A69A7D]">3 Active Roles</span>
+                  <span className="text-[9px] text-[#A69A7D]">3 Active Roles</span>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-3 gap-1.5">
                   {[
                     {
                       role: 'student' as const,
@@ -384,44 +384,44 @@ export const Login: React.FC = () => {
                           setErrorMsg(null);
                         }}
                         onDoubleClick={() => handleDemoQuickLogin(demo.role)}
-                        className={`p-2.5 rounded-xl border text-left transition-all duration-200 cursor-pointer backdrop-blur-sm relative group ${
+                        className={`p-2 rounded-xl border text-left transition-all duration-200 cursor-pointer backdrop-blur-sm relative group ${
                           isCur
-                            ? 'bg-gradient-to-b from-[#F5C542]/20 to-[#382D19]/60 border-[#F5C542] shadow-[0_0_15px_rgba(245,197,66,0.25)]'
+                            ? 'bg-gradient-to-b from-[#F5C542]/20 to-[#382D19]/60 border-[#F5C542] shadow-[0_0_12px_rgba(245,197,66,0.25)]'
                             : 'bg-black/35 hover:bg-black/55 border-[#594522]/50 hover:border-[#F5C542]/60'
                         }`}
                         title={`Click to switch to ${demo.name}'s login. Double-click to sign in instantly.`}
                       >
-                        <div className="flex items-center justify-between mb-1">
+                        <div className="flex items-center justify-between mb-0.5">
                           <span
-                            className={`text-[9px] uppercase font-mono font-bold tracking-wider ${
+                            className={`text-[8.5px] uppercase font-mono font-bold tracking-wider ${
                               isCur ? 'text-[#F5C542]' : 'text-[#C8BDA6]'
                             }`}
                           >
                             {demo.badge}
                           </span>
                           <Icon
-                            className={`w-3.5 h-3.5 ${
+                            className={`w-3 h-3 ${
                               isCur ? 'text-[#F5C542]' : 'text-[#A69A7D] group-hover:text-[#F5C542]'
                             }`}
                           />
                         </div>
                         <div
-                          className={`text-xs font-bold truncate ${
+                          className={`text-[11px] font-bold truncate ${
                             isCur ? 'text-[#F4E9CF]' : 'text-[#C8BDA6] group-hover:text-[#F4E9CF]'
                           }`}
                         >
                           {demo.name}
                         </div>
-                        <div className="text-[9px] text-[#A69A7D] truncate mt-0.5">{demo.subtitle}</div>
+                        <div className="text-[8.5px] text-[#A69A7D] truncate mt-0.5">{demo.subtitle}</div>
                       </button>
                     );
                   })}
                 </div>
 
                 {/* 1-Click Fast Login Shortcut Pill inside the card */}
-                <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-black/40 border border-[#594522]/40 text-[11px]">
+                <div className="flex items-center justify-between px-2.5 py-1 rounded-lg bg-black/40 border border-[#594522]/40 text-[10px]">
                   <span className="text-[#C8BDA6]">
-                    Active Persona: <strong className="text-[#F4E9CF]">{ROLE_PRESETS[selectedRole].personaName}</strong>
+                    Active: <strong className="text-[#F4E9CF]">{ROLE_PRESETS[selectedRole].personaName}</strong>
                   </span>
                   <button
                     type="button"
@@ -429,33 +429,33 @@ export const Login: React.FC = () => {
                     className="text-[#F5C542] hover:text-[#fff2d1] font-mono font-bold flex items-center gap-1 cursor-pointer transition-colors"
                   >
                     <span>1-Click Sign In</span>
-                    <ArrowRight className="w-3 h-3" />
+                    <ArrowRight className="w-2.5 h-2.5" />
                   </button>
                 </div>
               </div>
 
               {/* Error Alert */}
               {errorMsg && (
-                <div className="mb-5 p-3.5 rounded-xl bg-red-950/60 backdrop-blur-md border border-red-500/40 text-red-200 text-xs flex items-start gap-2.5">
-                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                  <span className="font-medium leading-relaxed">{errorMsg}</span>
+                <div className="mb-3 p-2.5 rounded-lg bg-red-950/60 backdrop-blur-md border border-red-500/40 text-red-200 text-xs flex items-start gap-2">
+                  <AlertCircle className="w-3.5 h-3.5 text-red-400 shrink-0 mt-0.5" />
+                  <span className="font-medium leading-tight">{errorMsg}</span>
                 </div>
               )}
 
               {/* OAuth Notice */}
               {oauthNotice && (
-                <div className="mb-5 p-3.5 rounded-xl bg-[#292113]/90 backdrop-blur-md border border-[#F5C542]/30 text-[#F4E9CF] text-xs flex items-start gap-2.5">
-                  <AlertCircle className="w-4 h-4 text-[#F5C542] shrink-0 mt-0.5" />
-                  <span className="leading-relaxed">{oauthNotice}</span>
+                <div className="mb-3 p-2.5 rounded-lg bg-[#292113]/90 backdrop-blur-md border border-[#F5C542]/30 text-[#F4E9CF] text-xs flex items-start gap-2">
+                  <AlertCircle className="w-3.5 h-3.5 text-[#F5C542] shrink-0 mt-0.5" />
+                  <span className="leading-tight">{oauthNotice}</span>
                 </div>
               )}
 
               {/* Main Login Form */}
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-2.5">
                 {/* Email Address */}
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-semibold text-[#F4E9CF] block drop-shadow-sm" htmlFor="email-input">
+                    <label className="text-[11px] font-semibold text-[#F4E9CF] block drop-shadow-sm" htmlFor="email-input">
                       {ROLE_PRESETS[selectedRole].emailLabel}
                     </label>
                     <button
@@ -464,13 +464,13 @@ export const Login: React.FC = () => {
                         setEmail(ROLE_PRESETS[selectedRole].defaultEmail);
                         setPassword('Password123!');
                       }}
-                      className="text-[11px] text-[#F5C542] hover:text-[#f3db98] transition-colors font-mono font-medium cursor-pointer"
+                      className="text-[10px] text-[#F5C542] hover:text-[#f3db98] transition-colors font-mono font-medium cursor-pointer"
                     >
                       Quick-fill Demo
                     </button>
                   </div>
                   <div className="relative">
-                    <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A69A7D]" />
+                    <Mail className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#A69A7D]" />
                     <input
                       id="email-input"
                       type="email"
@@ -478,26 +478,26 @@ export const Login: React.FC = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder={ROLE_PRESETS[selectedRole].placeholder}
-                      className="w-full bg-black/35 backdrop-blur-sm border border-[#594522]/50 hover:bg-black/45 focus:bg-black/55 focus:border-[#F5C542] rounded-xl pl-10 pr-4 py-3 text-xs sm:text-sm text-[#F4E9CF] placeholder-[#786c52] focus:outline-none focus:ring-1 focus:ring-[#F5C542]/30 transition-all shadow-inner"
+                      className="w-full bg-black/35 backdrop-blur-sm border border-[#594522]/50 hover:bg-black/45 focus:bg-black/55 focus:border-[#F5C542] rounded-lg pl-9 pr-3 py-2 text-xs text-[#F4E9CF] placeholder-[#786c52] focus:outline-none focus:ring-1 focus:ring-[#F5C542]/30 transition-all shadow-inner"
                     />
                   </div>
                 </div>
 
                 {/* Password Field */}
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-semibold text-[#F4E9CF] drop-shadow-sm" htmlFor="password-input">
+                    <label className="text-[11px] font-semibold text-[#F4E9CF] drop-shadow-sm" htmlFor="password-input">
                       Password
                     </label>
                     <Link
                       to="/forgot-password"
-                      className="text-xs text-[#F5C542] hover:text-[#f3db98] transition-colors font-medium drop-shadow-sm"
+                      className="text-[10px] text-[#F5C542] hover:text-[#f3db98] transition-colors font-medium drop-shadow-sm"
                     >
                       Forgot password?
                     </Link>
                   </div>
                   <div className="relative">
-                    <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A69A7D]" />
+                    <Lock className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#A69A7D]" />
                     <input
                       id="password-input"
                       type={showPassword ? 'text' : 'password'}
@@ -505,32 +505,32 @@ export const Login: React.FC = () => {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Enter your security password"
-                      className="w-full bg-black/35 backdrop-blur-sm border border-[#594522]/50 hover:bg-black/45 focus:bg-black/55 focus:border-[#F5C542] rounded-xl pl-10 pr-10 py-3 text-xs sm:text-sm text-[#F4E9CF] placeholder-[#786c52] focus:outline-none focus:ring-1 focus:ring-[#F5C542]/30 transition-all shadow-inner"
+                      className="w-full bg-black/35 backdrop-blur-sm border border-[#594522]/50 hover:bg-black/45 focus:bg-black/55 focus:border-[#F5C542] rounded-lg pl-9 pr-9 py-2 text-xs text-[#F4E9CF] placeholder-[#786c52] focus:outline-none focus:ring-1 focus:ring-[#F5C542]/30 transition-all shadow-inner"
                     />
                     <button
                       type="button"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#A69A7D] hover:text-[#F4E9CF] transition-colors cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A69A7D] hover:text-[#F4E9CF] transition-colors cursor-pointer"
                     >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                     </button>
                   </div>
                 </div>
 
                 {/* Remember Me */}
-                <div className="flex items-center justify-between pt-1">
-                  <label className="flex items-center gap-2 cursor-pointer text-xs text-[#C8BDA6] select-none font-medium">
+                <div className="flex items-center justify-between pt-0.5">
+                  <label className="flex items-center gap-1.5 cursor-pointer text-[11px] text-[#C8BDA6] select-none font-medium">
                     <input
                       type="checkbox"
                       checked={rememberMe}
                       onChange={(e) => setRememberMe(e.target.checked)}
-                      className="rounded bg-black/50 border-[#594522] text-[#F5C542] focus:ring-[#F5C542]/30 w-3.5 h-3.5 cursor-pointer accent-[#F5C542]"
+                      className="rounded bg-black/50 border-[#594522] text-[#F5C542] focus:ring-[#F5C542]/30 w-3 h-3 cursor-pointer accent-[#F5C542]"
                     />
-                    <span>Remember me on this device</span>
+                    <span>Remember me</span>
                   </label>
-                  <span className="text-[10px] font-mono text-[#A69A7D] bg-black/50 px-2 py-0.5 rounded border border-[#594522]/40 flex items-center gap-1 backdrop-blur-sm">
-                    <ShieldCheck className="w-3 h-3 text-[#F5C542]" />
+                  <span className="text-[9px] font-mono text-[#A69A7D] bg-black/50 px-1.5 py-0.5 rounded border border-[#594522]/40 flex items-center gap-1 backdrop-blur-sm">
+                    <ShieldCheck className="w-2.5 h-2.5 text-[#F5C542]" />
                     256-bit TLS
                   </span>
                 </div>
@@ -539,38 +539,38 @@ export const Login: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#f7cb4d] via-[#F5C542] to-[#e5b834] hover:brightness-110 active:scale-[0.99] text-[#141009] font-bold text-xs sm:text-sm tracking-wide shadow-lg shadow-[#F5C542]/30 hover:shadow-[0_0_25px_rgba(245,197,66,0.5)] transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2 cursor-pointer"
+                  className="w-full py-2.5 sm:py-3 rounded-lg bg-gradient-to-r from-[#f7cb4d] via-[#F5C542] to-[#e5b834] hover:brightness-110 active:scale-[0.99] text-[#141009] font-bold text-xs sm:text-sm tracking-wide shadow-md shadow-[#F5C542]/20 hover:shadow-[0_0_20px_rgba(245,197,66,0.45)] transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-1 cursor-pointer"
                 >
                   {isLoading ? (
                     <div className="w-4 h-4 border-2 border-[#141009] border-t-transparent rounded-full animate-spin" />
                   ) : (
                     <>
-                      {ROLE_PRESETS[selectedRole].btnText} <ArrowRight className="w-4 h-4" />
+                      {ROLE_PRESETS[selectedRole].btnText} <ArrowRight className="w-3.5 h-3.5" />
                     </>
                   )}
                 </button>
               </form>
 
               {/* Divider */}
-              <div className="relative my-5">
+              <div className="relative my-2.5">
                 <div className="absolute inset-0 flex items-center">
                   <div className="w-full border-t border-[#594522]/40" />
                 </div>
-                <div className="relative flex justify-center text-[10px] uppercase font-bold text-[#A69A7D] tracking-wider">
-                  <span className="bg-black/50 backdrop-blur-sm px-3 py-0.5 rounded-full border border-[#594522]/40">
+                <div className="relative flex justify-center text-[9px] uppercase font-bold text-[#A69A7D] tracking-wider">
+                  <span className="bg-black/50 backdrop-blur-sm px-2.5 py-0.5 rounded-full border border-[#594522]/40">
                     OR AUTHENTICATE WITH
                   </span>
                 </div>
               </div>
 
               {/* Secondary Authentication — Google / GitHub */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => handleOAuthClick('Google Workspace')}
-                  className="py-2.5 px-3 rounded-xl bg-black/35 hover:bg-black/55 backdrop-blur-sm border border-[#594522]/50 hover:border-[#F5C542]/60 text-xs font-semibold text-[#F4E9CF] flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer"
+                  className="py-1.5 px-2.5 rounded-lg bg-black/35 hover:bg-black/55 backdrop-blur-sm border border-[#594522]/50 hover:border-[#F5C542]/60 text-[11px] font-semibold text-[#F4E9CF] flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
                 >
-                  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24">
                     <path
                       fill="#EA4335"
                       d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.3l3.7 2.9C6.5 7.4 9 5 12 5z"
@@ -594,9 +594,9 @@ export const Login: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleOAuthClick('GitHub')}
-                  className="py-2.5 px-3 rounded-xl bg-black/35 hover:bg-black/55 backdrop-blur-sm border border-[#594522]/50 hover:border-[#F5C542]/60 text-xs font-semibold text-[#F4E9CF] flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer"
+                  className="py-1.5 px-2.5 rounded-lg bg-black/35 hover:bg-black/55 backdrop-blur-sm border border-[#594522]/50 hover:border-[#F5C542]/60 text-[11px] font-semibold text-[#F4E9CF] flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
                 >
-                  <svg className="w-4 h-4 shrink-0 fill-current" viewBox="0 0 24 24">
+                  <svg className="w-3.5 h-3.5 shrink-0 fill-current" viewBox="0 0 24 24">
                     <path
                       fillRule="evenodd"
                       clipRule="evenodd"
@@ -608,8 +608,8 @@ export const Login: React.FC = () => {
               </div>
 
               {/* Card Footer */}
-              <div className="mt-6 pt-5 border-t border-[#594522]/40 text-center space-y-3">
-                <p className="text-xs text-[#C8BDA6]">
+              <div className="mt-2.5 pt-2 border-t border-[#594522]/40 text-center space-y-1">
+                <p className="text-[11px] text-[#C8BDA6]">
                   New to MSGI NEXUS?{' '}
                   <Link
                     to="/register"
@@ -619,7 +619,7 @@ export const Login: React.FC = () => {
                   </Link>
                 </p>
 
-                <div className="flex items-center justify-center gap-3 text-[10px] text-[#A69A7D]">
+                <div className="flex items-center justify-center gap-2.5 text-[9.5px] text-[#A69A7D]">
                   <button
                     type="button"
                     onClick={() => setLegalModalTab('terms')}

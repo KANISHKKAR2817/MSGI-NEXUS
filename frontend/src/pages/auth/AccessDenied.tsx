@@ -33,11 +33,11 @@ export const AccessDenied: React.FC = () => {
         {/* Header */}
         <div className="text-center space-y-2">
           <Link to="/" className="inline-flex items-center gap-2 mb-2">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 p-[1.5px] shadow-md shadow-amber-400/20">
-              <div className="w-full h-full bg-[#060B18] rounded-[10px] flex items-center justify-center">
-                <span className="font-display font-black text-lg text-amber-300">N</span>
-              </div>
-            </div>
+            <img
+              src="/images/nexus-logo.png"
+              alt="MSGI NEXUS"
+              className="h-9 w-auto object-contain drop-shadow-[0_2px_12px_rgba(245,197,66,0.35)] shrink-0 select-none"
+            />
             <span className="text-xl font-display font-bold text-white tracking-tight">
               MSGI <span className="gold-gradient-text">NEXUS</span>
             </span>
