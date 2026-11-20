@@ -197,7 +197,7 @@ export const Login: React.FC = () => {
             {/* Official MSEC Shield Crest */}
             <div className="p-1 rounded-lg bg-[#241c10]/60 border border-[#785e2f]/40 shrink-0">
               <img
-                src="/images/msec-crest.png"
+                src="/images/msec-crest.svg"
                 alt="Meenakshi Sundararajan Engineering College Crest"
                 className="w-8 h-8 sm:w-9 sm:h-9 object-contain drop-shadow"
               />
@@ -272,7 +272,7 @@ export const Login: React.FC = () => {
             <div className="space-y-1.5 sm:space-y-2">
               <div className="flex items-center gap-3">
                 <img
-                  src="/images/msec-crest.png"
+                  src="/images/msec-crest.svg"
                   alt="Meenakshi Sundararajan Engineering College Crest"
                   className="h-14 sm:h-16 w-auto object-contain drop-shadow-[0_4px_16px_rgba(245,197,66,0.4)] shrink-0 transition-transform duration-300 hover:scale-105 select-none rounded-xl bg-white/10 p-1 border border-[#F5C542]/30"
                 />
@@ -663,7 +663,7 @@ export const Login: React.FC = () => {
           <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#785e2f]/50 shrink-0">
             <div className="flex items-center gap-3">
               <img
-                src="/images/msec-crest.png"
+                src="/images/msec-crest.svg"
                 alt="Meenakshi Sundararajan Engineering College Crest"
                 className="h-10 w-auto object-contain drop-shadow rounded-lg bg-white/10 p-0.5"
               />
@@ -779,7 +779,7 @@ export const Login: React.FC = () => {
               <div className="flex items-start justify-between pb-4 border-b border-[#785e2f]/30">
                 <div className="flex items-center gap-3">
                   <img
-                    src="/images/msec-crest.png"
+                    src="/images/msec-crest.svg"
                     alt="MSEC Crest"
                     className="w-11 h-11 object-contain"
                   />
@@ -922,7 +922,7 @@ export const Login: React.FC = () => {
             <div className="flex items-center justify-between px-5 py-4 bg-[#241c10] border-b border-[#785e2f]/50">
               <div className="flex items-center gap-3">
                 <img
-                  src="/images/msec-crest.png"
+                  src="/images/msec-crest.svg"
                   alt="MSEC Crest"
                   className="w-7 h-7 object-contain"
                 />

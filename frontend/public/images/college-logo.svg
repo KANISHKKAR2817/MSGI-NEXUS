@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-labelledby="msecLogoTitle msecLogoDesc">
+  <title id="msecLogoTitle">Meenakshi Sundararajan Engineering College Crest</title>
+  <desc id="msecLogoDesc">Vector redesign of the MSEC heraldic crest featuring the beaded crimson-and-gold shield, three-arch bridge, central gear and turbine, electrical pylon, mechanical pulley, golden finial, and the motto Labor Omnia Vincit In Robus.</desc>
+
+  <defs>
+    <!-- Refined metallic gold and deep crimson gradients for dark-olive & gold headers -->
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE07D" />
+      <stop offset="50%" stop-color="#F5C542" />
+      <stop offset="100%" stop-color="#D49B27" />
+    </linearGradient>
+
+    <linearGradient id="crimsonGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#DC2636" />
+      <stop offset="100%" stop-color="#A61622" />
+    </linearGradient>
+
+    <linearGradient id="ribbonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#B11825" />
+      <stop offset="50%" stop-color="#D92332" />
+      <stop offset="100%" stop-color="#B11825" />
+    </linearGradient>
+
+    <linearGradient id="ivoryField" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF8" />
+      <stop offset="100%" stop-color="#F5EEDB" />
+    </linearGradient>
+
+    <filter id="crestShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3.2" flood-color="#000000" flood-opacity="0.45" />
+    </filter>
+
+    <!-- Inner shield clip path so all heraldic artwork stays cleanly inside the border -->
+    <clipPath id="shieldClip">
+      <path d="M 120 22 Q 150 33 179 24 C 190 38 193 55 191 79 C 187 130 161 164 120 188 C 79 164 53 130 49 79 C 47 55 50 38 61 24 Q 90 33 120 22 Z" />
+    </clipPath>
+
+    <!-- Curved baseline for the Latin motto inside the lower scroll -->
+    <path id="mottoCurve" d="M 46 213 Q 120 228 194 213" />
+  </defs>
+
+  <!-- Main Crest Group -->
+  <g filter="url(#crestShadow)">
+
+    <!-- =============================================================== -->
+    <!-- 1. HERALDIC SHIELD BASE & BEADED CRIMSON-GOLD BORDER            -->
+    <!-- =============================================================== -->
+    <!-- Outer subtle gold halo stroke for crisp contrast on dark olive backgrounds -->
+    <path
+      d="M 120 16 Q 152 28 182 18 C 194 34 198 52 196 78 C 192 132 164 168 120 194 C 76 168 48 132 44 78 C 42 52 46 34 58 18 Q 88 28 120 16 Z"
+      fill="url(#ivoryField)"
+      stroke="#F5C542"
+      stroke-width="13"
+      stroke-linejoin="round"
+      stroke-opacity="0.35"
+    />
+
+    <!-- Primary crimson shield border -->
+    <path
+      d="M 120 16 Q 152 28 182 18 C 194 34 198 52 196 78 C 192 132 164 168 120 194 C 76 168 48 132 44 78 C 42 52 46 34 58 18 Q 88 28 120 16 Z"
+      fill="url(#ivoryField)"
+      stroke="url(#crimsonGrad)"
+      stroke-width="11"
+      stroke-linejoin="round"
+    />
+
+    <!-- Signature golden-yellow oval bead chain around the shield perimeter -->
+    <path
+      d="M 120 16 Q 152 28 182 18 C 194 34 198 52 196 78 C 192 132 164 168 120 194 C 76 168 48 132 44 78 C 42 52 46 34 58 18 Q 88 28 120 16 Z"
+      fill="none"
+      stroke="url(#goldGrad)"
+      stroke-width="4.8"
+      stroke-linecap="round"
+      stroke-dasharray="4.5 9.5"
+    />
+
+    <!-- =============================================================== -->
+    <!-- 2. INTERNAL ENGINEERING EMBLEMS (CLIPPED TO SHIELD INTERIOR)    -->
+    <!-- =============================================================== -->
+    <g clip-path="url(#shieldClip)">
+      <!-- Diagonal division lines radiating from the central gear -->
+      <line x1="50" y1="47" x2="120" y2="101" stroke="#24317A" stroke-width="3.2" stroke-linecap="round" />
+      <line x1="190" y1="47" x2="120" y2="101" stroke="#24317A" stroke-width="3.2" stroke-linecap="round" />
+
+      <!-- TOP SECTION: Three-Arch Civil Engineering Truss Bridge -->
+      <g stroke="#24317A" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Bridge horizontal deck & lower girder -->
+        <line x1="63" y1="53" x2="177" y2="53" stroke-width="2.4" />
+        <line x1="67" y1="57" x2="173" y2="57" stroke-width="1.4" />
+        <!-- Three parabolic arches -->
+        <path d="M 65 53 Q 83 31 101 53" stroke-width="2.3" />
+        <path d="M 101 53 Q 120 30 139 53" stroke-width="2.3" />
+        <path d="M 139 53 Q 157 31 175 53" stroke-width="2.3" />
+        <!-- Inner secondary arch ribs -->
+        <path d="M 68 53 Q 83 36 98 53" stroke-width="1.2" />
+        <path d="M 104 53 Q 120 35 136 53" stroke-width="1.2" />
+        <path d="M 142 53 Q 157 36 172 53" stroke-width="1.2" />
+        <!-- Vertical truss suspenders -->
+        <line x1="74" y1="44" x2="74" y2="53" stroke-width="1.2" />
+        <line x1="83" y1="40" x2="83" y2="53" stroke-width="1.2" />
+        <line x1="92" y1="44" x2="92" y2="53" stroke-width="1.2" />
+        <line x1="111" y1="43" x2="111" y2="53" stroke-width="1.2" />
+        <line x1="120" y1="39" x2="120" y2="53" stroke-width="1.2" />
+        <line x1="129" y1="43" x2="129" y2="53" stroke-width="1.2" />
+        <line x1="148" y1="44" x2="148" y2="53" stroke-width="1.2" />
+        <line x1="157" y1="40" x2="157" y2="53" stroke-width="1.2" />
+        <line x1="166" y1="44" x2="166" y2="53" stroke-width="1.2" />
+      </g>
+
+      <!-- Crimson curved accents flanking the upper gear -->
+      <path d="M 83 68 Q 97 59 109 69" fill="none" stroke="#C81E2B" stroke-width="4.2" stroke-linecap="round" />
+      <path d="M 157 68 Q 143 59 131 69" fill="none" stroke="#C81E2B" stroke-width="4.2" stroke-linecap="round" />
+
+      <!-- BOTTOM-LEFT SECTION: Electrical Power Transmission Pylon -->
+      <g stroke="#24317A" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Overhead transmission wires -->
+        <line x1="48" y1="115" x2="89" y2="108" stroke-width="1.6" />
+        <line x1="48" y1="121" x2="88" y2="116" stroke-width="1.4" />
+        <line x1="48" y1="127" x2="87" y2="124" stroke-width="1.4" />
+        <!-- Tapered steel lattice legs -->
+        <path d="M 74 156 L 80 110 L 89 108 L 96 156" stroke-width="2.4" />
+        <!-- Horizontal tiers -->
+        <line x1="78" y1="123" x2="91" y2="123" stroke-width="1.7" />
+        <line x1="76" y1="136" x2="93" y2="136" stroke-width="1.7" />
+        <line x1="74" y1="149" x2="95" y2="149" stroke-width="1.7" />
+        <!-- Lattice X-bracing -->
+        <line x1="80" y1="111" x2="91" y2="123" stroke-width="1.3" />
+        <line x1="89" y1="110" x2="78" y2="123" stroke-width="1.3" />
+        <line x1="78" y1="123" x2="93" y2="136" stroke-width="1.3" />
+        <line x1="91" y1="123" x2="76" y2="136" stroke-width="1.3" />
+        <line x1="76" y1="136" x2="95" y2="149" stroke-width="1.3" />
+        <line x1="93" y1="136" x2="74" y2="149" stroke-width="1.3" />
+      </g>
+
+      <!-- BOTTOM-RIGHT SECTION: Mechanical Pulley & Industrial Structure -->
+      <g stroke="#C81E2B" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Base platform & frame -->
+        <line x1="134" y1="147" x2="181" y2="147" stroke-width="2.2" />
+        <path d="M 140 147 L 166 134 L 166 147" stroke-width="1.8" />
+        <!-- Angled crane/belt line -->
+        <line x1="145" y1="134" x2="184" y2="117" stroke-width="1.8" />
+        <!-- Spoked pulley wheel -->
+        <circle cx="151" cy="133" r="10" stroke-width="2" />
+        <line x1="151" y1="123" x2="151" y2="143" stroke-width="1.2" />
+        <line x1="141" y1="133" x2="161" y2="133" stroke-width="1.2" />
+        <line x1="144" y1="126" x2="158" y2="140" stroke-width="1.2" />
+        <line x1="158" y1="126" x2="144" y2="140" stroke-width="1.2" />
+      </g>
+
+      <!-- BOTTOM-CENTER: Vertical Golden Lamp / Plumb Finial -->
+      <g stroke="#24317A" stroke-width="2.2" stroke-linejoin="round">
+        <!-- Upper rounded cap -->
+        <path d="M 111 134 C 111 128 129 128 129 134 C 129 141 125 144 120 144 C 115 144 111 141 111 134 Z" fill="url(#goldGrad)" />
+        <!-- Middle collar -->
+        <rect x="113" y="145" width="14" height="6.5" rx="3" fill="url(#goldGrad)" />
+        <!-- Lower tapered finial -->
+        <path d="M 114 153 L 126 153 C 127 164 123 174 120 181 C 117 174 113 164 114 153 Z" fill="url(#goldGrad)" />
+      </g>
+
+      <!-- CENTERPIECE: Crimson Cogwheel, Navy Ring & 4-Blade Gold Turbine -->
+      <g transform="translate(120, 101)">
+        <!-- White halo cushion behind the gear -->
+        <circle cx="0" cy="0" r="27.5" fill="url(#ivoryField)" />
+        <!-- Outer navy blue enclosing ring -->
+        <circle cx="0" cy="0" r="26" fill="none" stroke="#24317A" stroke-width="3.2" />
+        <!-- Gear teeth ring (dashed thick stroke creates crisp mechanical teeth) -->
+        <circle cx="0" cy="0" r="21.5" fill="none" stroke="#C81E2B" stroke-width="5.6" stroke-dasharray="4.2 3.3" />
+        <!-- Solid crimson gear face -->
+        <circle cx="0" cy="0" r="19" fill="url(#crimsonGrad)" />
+        <!-- Four golden turbine blades -->
+        <path d="M 0 -15 A 14 14 0 0 1 7 -4 L 0 -4 Z" fill="url(#goldGrad)" />
+        <path d="M 15 0 A 14 14 0 0 1 4 7 L 4 0 Z" fill="url(#goldGrad)" />
+        <path d="M 0 15 A 14 14 0 0 1 -7 4 L 0 4 Z" fill="url(#goldGrad)" />
+        <path d="M -15 0 A 14 14 0 0 1 -4 -7 L -4 0 Z" fill="url(#goldGrad)" />
+        <!-- Central crimson hub -->
+        <circle cx="0" cy="0" r="4.8" fill="#B91825" stroke="#F5C542" stroke-width="0.9" />
+      </g>
+    </g>
+
+    <!-- =============================================================== -->
+    <!-- 3. LOWER HERALDIC SCROLL RIBBON & LATIN MOTTO                   -->
+    <!-- =============================================================== -->
+    <!-- Left & right ribbon tail shadows (folded behind the main banner) -->
+    <path d="M 48 197 L 60 202 L 54 216 L 43 212 Z" fill="#7D1019" />
+    <path d="M 192 197 L 180 202 L 186 216 L 197 212 Z" fill="#7D1019" />
+
+    <!-- Left forked ribbon tail -->
+    <path d="M 17 187 L 54 196 L 47 214 L 14 205 L 26 196 Z" fill="url(#crimsonGrad)" stroke="#F5C542" stroke-width="0.8" stroke-opacity="0.45" />
+    <!-- Right forked ribbon tail -->
+    <path d="M 223 187 L 186 196 L 193 214 L 226 205 L 214 196 Z" fill="url(#crimsonGrad)" stroke="#F5C542" stroke-width="0.8" stroke-opacity="0.45" />
+
+    <!-- Main curved motto banner -->
+    <path
+      d="M 47 197 Q 120 214 193 197 L 190 218 Q 120 234 50 218 Z"
+      fill="url(#ribbonGrad)"
+      stroke="#F5C542"
+      stroke-width="1"
+      stroke-opacity="0.55"
+      stroke-linejoin="round"
+    />
+
+    <!-- Crisp Latin motto curved along the scroll -->
+    <text
+      fill="#FFF8EB"
+      font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif"
+      font-size="8.4"
+      font-weight="700"
+      letter-spacing="0.45"
+    >
+      <textPath href="#mottoCurve" startOffset="50%" text-anchor="middle">
+        LABOR OMNIA VINCIT IN ROBUS
+      </textPath>
+    </text>
+  </g>
+</svg>

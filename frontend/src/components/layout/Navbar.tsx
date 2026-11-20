@@ -57,7 +57,7 @@ export const Navbar: React.FC = () => {
             {/* Golden MSEC Crest */}
             <div className="w-12 h-12 flex items-center justify-center shrink-0 drop-shadow-[0_0_12px_rgba(245,197,66,0.35)] rounded-xl overflow-hidden bg-white/10 p-0.5 border border-[#F5C542]/40">
               <img
-                src="/images/msec-crest.png"
+                src="/images/msec-crest.svg"
                 alt="Meenakshi Sundararajan Engineering College Crest"
                 className="w-full h-full object-contain"
               />
