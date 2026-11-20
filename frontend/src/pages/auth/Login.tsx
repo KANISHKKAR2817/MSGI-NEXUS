@@ -21,7 +21,9 @@ import {
   Award,
   Globe,
   GraduationCap,
-  BookOpen
+  BookOpen,
+  FileText,
+  Shield
 } from 'lucide-react';
 
 const ROLE_PRESETS = {
@@ -77,6 +79,7 @@ export const Login: React.FC = () => {
   const [isVideoPlaying, setIsVideoPlaying] = useState(true);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [isWebsiteModalOpen, setIsWebsiteModalOpen] = useState(false);
+  const [legalModalTab, setLegalModalTab] = useState<'terms' | 'privacy' | null>(null);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -92,6 +95,7 @@ export const Login: React.FC = () => {
       if (e.key === 'Escape') {
         setIsAboutOpen(false);
         setIsWebsiteModalOpen(false);
+        setLegalModalTab(null);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -610,11 +614,23 @@ export const Login: React.FC = () => {
                 </p>
 
                 <div className="flex items-center justify-center gap-3 text-[10px] text-[#A69A7D]">
-                  <a href="#" className="hover:text-[#F4E9CF] transition-colors">Terms of Service</a>
+                  <button
+                    type="button"
+                    onClick={() => setLegalModalTab('terms')}
+                    className="hover:text-[#F5C542] transition-colors cursor-pointer hover:underline"
+                  >
+                    Terms of Service
+                  </button>
                   <span>•</span>
-                  <a href="#" className="hover:text-[#F4E9CF] transition-colors">Privacy Policy</a>
+                  <button
+                    type="button"
+                    onClick={() => setLegalModalTab('privacy')}
+                    className="hover:text-[#F5C542] transition-colors cursor-pointer hover:underline"
+                  >
+                    Privacy Policy
+                  </button>
                   <span>•</span>
-                  <a href="#" className="hover:text-[#F4E9CF] transition-colors">Anna University Approved</a>
+                  <span className="text-[#A69A7D]">Anna University Approved</span>
                 </div>
               </div>
 
@@ -819,6 +835,193 @@ export const Login: React.FC = () => {
               </a>
             </div>
 
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================= */}
+      {/* 6. LEGAL MODAL (TERMS OF SERVICE & PRIVACY POLICY)        */}
+      {/* ========================================================= */}
+      {legalModalTab && (
+        <div className="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-3 sm:p-6">
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-black/85 backdrop-blur-md transition-opacity"
+            onClick={() => setLegalModalTab(null)}
+          />
+
+          {/* Modal Container */}
+          <div className="relative w-full max-w-3xl max-h-[88vh] bg-[#18140e] border border-[#785e2f] rounded-2xl shadow-2xl flex flex-col overflow-hidden z-10 text-[#F4E9CF]">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-5 py-4 bg-[#241c10] border-b border-[#785e2f]/50">
+              <div className="flex items-center gap-3">
+                <img
+                  src="/images/msec-crest.png"
+                  alt="MSEC Crest"
+                  className="w-7 h-7 object-contain"
+                />
+                <div>
+                  <h4 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] leading-tight">
+                    MSGI NEXUS Legal & Governance Portal
+                  </h4>
+                  <p className="text-[10px] text-[#A69A7D] font-mono">
+                    Meenakshi Sundararajan Engineering College (Autonomous)
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setLegalModalTab(null)}
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#F4E9CF] transition-all cursor-pointer"
+                title="Close Dialog"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Tab Navigation */}
+            <div className="flex items-center border-b border-[#785e2f]/40 bg-[#1f180e] px-5 pt-2 gap-4">
+              <button
+                type="button"
+                onClick={() => setLegalModalTab('terms')}
+                className={`pb-2.5 text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-1.5 border-b-2 transition-all cursor-pointer ${
+                  legalModalTab === 'terms'
+                    ? 'border-[#F5C542] text-[#F5C542]'
+                    : 'border-transparent text-[#A69A7D] hover:text-[#F4E9CF]'
+                }`}
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>Terms of Service</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setLegalModalTab('privacy')}
+                className={`pb-2.5 text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-1.5 border-b-2 transition-all cursor-pointer ${
+                  legalModalTab === 'privacy'
+                    ? 'border-[#F5C542] text-[#F5C542]'
+                    : 'border-transparent text-[#A69A7D] hover:text-[#F4E9CF]'
+                }`}
+              >
+                <Shield className="w-3.5 h-3.5" />
+                <span>Privacy Policy</span>
+              </button>
+            </div>
+
+            {/* Content Area */}
+            <div className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-6 text-xs sm:text-sm leading-relaxed text-[#C8BDA6]">
+              {legalModalTab === 'terms' ? (
+                <div className="space-y-5">
+                  <div className="p-3.5 rounded-xl bg-[#241c10] border border-[#785e2f]/30 space-y-1">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#F5C542] font-mono">
+                      Institutional Usage Terms • Effective Academic Year 2024-2026
+                    </div>
+                    <p className="text-xs text-[#F4E9CF]">
+                      These terms govern access to MSGI NEXUS, an institutional intelligence and alumni engagement platform managed by IIET Society for Meenakshi Sundararajan Engineering College.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h5 className="font-bold text-[#F4E9CF] text-sm">1. Authorized Access & Identity Verification</h5>
+                    <p>
+                      Access to MSGI NEXUS is restricted to verified students, enrolled scholars, bonafide alumni, faculty members, and authorized institutional partners of Meenakshi Sundararajan Engineering College (MSEC, TNEA Code 1309). Users agree to provide accurate institutional credentials and maintain the confidentiality of their authentication tokens.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h5 className="font-bold text-[#F4E9CF] text-sm">2. Academic Integrity & Professional Conduct</h5>
+                    <p>
+                      All interactions across the Relationship Graph, Global Connect, Mentorship Circles, and Discussion Communities must adhere to the MSEC Code of Conduct and Anna University Disciplinary Standards. Harassment, unauthorized commercial solicitation, impersonation, or academic dishonesty will result in immediate credential revocation.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h5 className="font-bold text-[#F4E9CF] text-sm">3. Intellectual Property & Research Collaboration</h5>
+                    <p>
+                      Research publications, patent disclosures, and student innovation artifacts submitted through the Innovation & Research Modules remain protected under institutional intellectual property guidelines. Authors retain attribution while granting MSEC non-exclusive academic review privileges.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h5 className="font-bold text-[#F4E9CF] text-sm">4. AI Career Twin & Recommendation Services</h5>
+                    <p>
+                      Career Twin readiness scores, skill gap analyses, and automated job matching are algorithmically generated guidance tools designed to empower students and alumni. Final hiring, interview, and admission decisions rest solely with the respective partner enterprises and institutions.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h5 className="font-bold text-[#F4E9CF] text-sm">5. Regulatory Compliance & Governance</h5>
+                    <p>
+                      MSGI NEXUS is operated in compliance with AICTE guidelines, Anna University autonomous institutional regulations, and applicable digital governance policies. MSEC reserves the right to audit access logs to safeguard institutional cyber security.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-5">
+                  <div className="p-3.5 rounded-xl bg-[#241c10] border border-[#785e2f]/30 space-y-1">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#F5C542] font-mono">
+                      Institutional Data Privacy Policy • Updated 2026
+                    </div>
+                    <p className="text-xs text-[#F4E9CF]">
+                      Meenakshi Sundararajan Engineering College is committed to safeguarding personal, academic, and professional telemetry for all community members.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h5 className="font-bold text-[#F4E9CF] text-sm">1. Information We Collect</h5>
+                    <ul className="list-disc list-inside space-y-1 pl-1">
+                      <li><strong className="text-[#F4E9CF]">Academic & Identity Records:</strong> Full name, institutional roll number, department, graduation year, and official MSEC email address.</li>
+                      <li><strong className="text-[#F4E9CF]">Professional & Career Telemetry:</strong> Resume data, employer, designation, LinkedIn references, verified alumni chapter status, and mentor preferences.</li>
+                      <li><strong className="text-[#F4E9CF]">System Usage:</strong> Session activity, RAG intelligence query history, and role-based access logs for security audits.</li>
+                    </ul>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h5 className="font-bold text-[#F4E9CF] text-sm">2. How Your Data Is Utilized</h5>
+                    <p>
+                      Your data is utilized exclusively for institutional connectivity, verified alumni networking, mentorship pairing, career opportunities via CareerBridge, and academic analytics. We strictly adhere to a <span className="text-[#F5C542] font-semibold">Zero-Commercial-Sale</span> policy: institutional data is never sold, leased, or monetized with third-party advertising brokers.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h5 className="font-bold text-[#F4E9CF] text-sm">3. Security & Cryptographic Protection</h5>
+                    <p>
+                      All network traffic is encrypted via 256-bit TLS protocols with JSON Web Token (JWT) role-based authorization. Database storage is protected by cryptographic hashing, automated backups, and strict firewall perimeters.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h5 className="font-bold text-[#F4E9CF] text-sm">4. Data Access, Correction & Deletion</h5>
+                    <p>
+                      Students, alumni, and faculty may review, amend, or request privacy masking of their profiles through their account preferences or by contacting the Institutional Data Protection Officer.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h5 className="font-bold text-[#F4E9CF] text-sm">5. Institutional Privacy Officer Contact</h5>
+                    <p>
+                      For privacy inquiries or compliance verification, contact: <br />
+                      <span className="font-mono text-[#F5C542]">dpo@msec.edu.in</span> • Office of the Registrar, Meenakshi Sundararajan Engineering College, 363, Arcot Road, Kodambakkam, Chennai - 600024.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Modal Footer */}
+            <div className="px-5 py-3.5 bg-[#241c10] border-t border-[#785e2f]/40 flex items-center justify-between">
+              <span className="text-[10px] text-[#A69A7D] font-mono">
+                Approved by Anna University & MSEC Governance Council
+              </span>
+              <button
+                type="button"
+                onClick={() => setLegalModalTab(null)}
+                className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#f7cb4d] via-[#F5C542] to-[#e5b834] text-[#141009] font-bold text-xs hover:brightness-110 transition-all cursor-pointer shadow-md"
+              >
+                Understood & Close
+              </button>
+            </div>
           </div>
         </div>
       )}
