@@ -54,18 +54,13 @@ export const Navbar: React.FC = () => {
 
           {/* MSEC Crest + Title */}
           <Link to="/dashboard" className="flex items-center gap-3.5 group">
-            {/* Golden MSEC Crest SVG */}
-            <div className="w-12 h-12 flex items-center justify-center shrink-0 drop-shadow-[0_0_12px_rgba(245,197,66,0.35)]">
-              <svg viewBox="0 0 100 100" className="w-full h-full text-[#F5C542]" fill="currentColor">
-                <path d="M50 5 L85 20 L85 55 C85 75 50 95 50 95 C50 95 15 75 15 55 L15 20 Z" fill="#2E2413" stroke="#F5C542" strokeWidth="2.5" />
-                <path d="M50 12 L78 24 L78 52 C78 68 50 84 50 84 C50 84 22 68 22 52 L22 24 Z" fill="none" stroke="#D9AA35" strokeWidth="1" opacity="0.6" />
-                {/* Torch / Lamp & Knowledge Emblem */}
-                <circle cx="50" cy="38" r="7" fill="#F5C542" />
-                <path d="M46 45 L54 45 L52 62 L48 62 Z" fill="#F5C542" />
-                <path d="M35 55 Q50 68 65 55" fill="none" stroke="#F5C542" strokeWidth="2" strokeLinecap="round" />
-                <path d="M30 48 Q50 64 70 48" fill="none" stroke="#D9AA35" strokeWidth="1.5" strokeLinecap="round" opacity="0.7" />
-                <path d="M43 70 L57 70" stroke="#F5C542" strokeWidth="2" strokeLinecap="round" />
-              </svg>
+            {/* Golden MSEC Crest */}
+            <div className="w-12 h-12 flex items-center justify-center shrink-0 drop-shadow-[0_0_12px_rgba(245,197,66,0.35)] rounded-xl overflow-hidden bg-white/10 p-0.5 border border-[#F5C542]/40">
+              <img
+                src="/images/msec-crest.png"
+                alt="Meenakshi Sundararajan Engineering College Crest"
+                className="w-full h-full object-contain"
+              />
             </div>
 
             <div className="leading-tight">

@@ -44,9 +44,9 @@ export const VerifyEmail: React.FC = () => {
         <div className="text-center space-y-2">
           <Link to="/" className="inline-flex items-center gap-2 mb-2">
             <img
-              src="/images/nexus-logo.png"
-              alt="MSGI NEXUS"
-              className="h-9 w-auto object-contain drop-shadow-[0_2px_12px_rgba(245,197,66,0.35)] shrink-0 select-none"
+              src="/images/msec-crest.png"
+              alt="Meenakshi Sundararajan Engineering College Crest"
+              className="h-10 w-auto object-contain drop-shadow-[0_2px_12px_rgba(245,197,66,0.35)] shrink-0 select-none rounded-lg bg-white/10 p-0.5"
             />
             <span className="text-xl font-display font-bold text-white tracking-tight">
               MSGI <span className="gold-gradient-text">NEXUS</span>

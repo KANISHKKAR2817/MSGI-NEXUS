@@ -272,9 +272,9 @@ export const Login: React.FC = () => {
             <div className="space-y-1.5 sm:space-y-2">
               <div className="flex items-center gap-3">
                 <img
-                  src="/images/nexus-logo.png"
-                  alt="MSGI NEXUS"
-                  className="h-11 sm:h-13 lg:h-15 w-auto object-contain drop-shadow-[0_4px_16px_rgba(245,197,66,0.4)] shrink-0 transition-transform duration-300 hover:scale-105 select-none"
+                  src="/images/msec-crest.png"
+                  alt="Meenakshi Sundararajan Engineering College Crest"
+                  className="h-14 sm:h-16 w-auto object-contain drop-shadow-[0_4px_16px_rgba(245,197,66,0.4)] shrink-0 transition-transform duration-300 hover:scale-105 select-none rounded-xl bg-white/10 p-1 border border-[#F5C542]/30"
                 />
                 <div>
                   <div className="text-xl sm:text-2xl lg:text-[26px] font-serif font-bold tracking-tight text-[#F4E9CF] flex items-center gap-2 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
@@ -663,9 +663,9 @@ export const Login: React.FC = () => {
           <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#785e2f]/50 shrink-0">
             <div className="flex items-center gap-3">
               <img
-                src="/images/nexus-logo.png"
-                alt="MSGI NEXUS"
-                className="h-10 w-auto object-contain drop-shadow"
+                src="/images/msec-crest.png"
+                alt="Meenakshi Sundararajan Engineering College Crest"
+                className="h-10 w-auto object-contain drop-shadow rounded-lg bg-white/10 p-0.5"
               />
               <div>
                 <div className="text-base sm:text-lg font-serif font-bold text-[#F4E9CF] flex items-center gap-2">

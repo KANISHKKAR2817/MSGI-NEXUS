@@ -50,9 +50,9 @@ export const OAuthCallback: React.FC = () => {
         <div className="text-center space-y-2">
           <Link to="/" className="inline-flex items-center gap-2 mb-2">
             <img
-              src="/images/nexus-logo.png"
+              src="/images/msec-crest.png"
               alt="MSGI NEXUS"
-              className="h-9 w-auto object-contain drop-shadow-[0_2px_12px_rgba(245,197,66,0.35)] shrink-0 select-none"
+              className="h-10 w-auto object-contain drop-shadow-[0_2px_12px_rgba(245,197,66,0.35)] shrink-0 select-none bg-white/10 p-0.5 rounded-lg border border-[#F5C542]/30"
             />
             <span className="text-xl font-display font-bold text-white tracking-tight">
               MSGI <span className="gold-gradient-text">NEXUS</span>
