@@ -9,11 +9,16 @@ import {
   LogOut,
   User,
   KeyRound,
-  CheckCircle2
+  CheckCircle2,
+  Menu
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
-export const Navbar: React.FC = () => {
+interface NavbarProps {
+  onToggleMobileMenu?: () => void;
+}
+
+export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
   const { user, quickSwitchRole, logout } = useAuth();
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
@@ -44,8 +49,21 @@ export const Navbar: React.FC = () => {
   return (
     <header className="shrink-0 sticky top-0 z-40 backdrop-blur-2xl bg-[#1C160E]/90 border-b border-[#F5C542]/20 text-[#F4E9CF] shadow-[0_4px_30px_rgba(0,0,0,0.6)]">
       <div className="w-full px-2.5 sm:px-3.5 lg:px-4 h-20 flex items-center justify-between gap-3 sm:gap-4">
-        {/* Left: TNEA Code Badge + Golden MSEC Crest + College Title */}
-        <div className="flex items-center gap-4">
+        {/* Left: Mobile Menu Toggle + TNEA Code Badge + Golden MSEC Crest + College Title */}
+        <div className="flex items-center gap-3 sm:gap-4">
+          {/* Mobile Sidebar Hamburger Toggle */}
+          {onToggleMobileMenu && (
+            <button
+              type="button"
+              onClick={onToggleMobileMenu}
+              className="lg:hidden p-2 rounded-xl bg-black/50 border border-[#F5C542]/30 text-[#F5C542] hover:bg-[#F5C542]/15 transition-colors cursor-pointer"
+              title="Toggle Navigation Menu"
+              aria-label="Toggle navigation menu"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+          )}
+
           {/* TNEA Badge */}
           <div className="border border-[#F5C542]/40 bg-[#16120B]/80 rounded-2xl px-3.5 py-1.5 text-center shadow-[0_0_12px_rgba(245,197,66,0.1)]">
             <div className="text-[9px] font-mono tracking-wider text-[#A69A7D] font-bold">TNEA CODE</div>

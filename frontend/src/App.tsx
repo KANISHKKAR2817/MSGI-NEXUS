@@ -43,8 +43,8 @@ import { InstitutionalManagement } from './pages/InstitutionalManagement';
 
 // Main Application Layout Container
 const AppLayout: React.FC = () => {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const videoRef = React.useRef<HTMLVideoElement | null>(null);
-
 
   return (
     <div className="h-screen w-screen bg-[#211C12] text-[#F4E9CF] flex flex-col overflow-hidden relative selection:bg-[#F5C542] selection:text-black">
@@ -65,11 +65,14 @@ const AppLayout: React.FC = () => {
       <div className="fixed inset-0 -z-10 ambient-overlay pointer-events-none" />
 
       {/* Institutional Glass Navbar */}
-      <Navbar />
+      <Navbar onToggleMobileMenu={() => setIsMobileMenuOpen(prev => !prev)} />
 
       {/* Main Content Area: Zero-Overscroll Fluid Viewport Layout */}
       <div className="flex-1 min-h-0 flex w-full relative z-10 px-2 sm:px-3 lg:px-3.5 pt-2 pb-2.5 gap-3.5 lg:gap-4 items-stretch overflow-hidden">
-        <Sidebar />
+        <Sidebar
+          isMobileOpen={isMobileMenuOpen}
+          onCloseMobile={() => setIsMobileMenuOpen(false)}
+        />
         <main className="flex-1 min-w-0 h-full overflow-y-auto pr-1 pb-6">
           <Outlet />
         </main>
@@ -121,9 +124,30 @@ export const App: React.FC = () => {
             <Route path="/communities" element={<Communities />} />
             <Route path="/social-impact" element={<SocialImpact />} />
             <Route path="/institution" element={<Institutional />} />
-            <Route path="/institution/department" element={<DepartmentAnalytics />} />
-            <Route path="/institution/management" element={<InstitutionalManagement />} />
-            <Route path="/contributions" element={<Contributions />} />
+            <Route
+              path="/institution/department"
+              element={
+                <ProtectedRoute allowedRoles={['faculty']}>
+                  <DepartmentAnalytics />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/institution/management"
+              element={
+                <ProtectedRoute allowedRoles={['faculty']}>
+                  <InstitutionalManagement />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/contributions"
+              element={
+                <ProtectedRoute allowedRoles={['alumni', 'faculty']}>
+                  <Contributions />
+                </ProtectedRoute>
+              }
+            />
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/career-twin" element={<CareerTwin />} />
