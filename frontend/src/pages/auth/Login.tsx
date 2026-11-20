@@ -272,9 +272,9 @@ export const Login: React.FC = () => {
             <div className="space-y-1.5 sm:space-y-2">
               <div className="flex items-center gap-3">
                 <img
-                  src="/images/msec-crest.svg"
-                  alt="Meenakshi Sundararajan Engineering College Crest"
-                  className="h-14 sm:h-16 w-auto object-contain drop-shadow-[0_4px_16px_rgba(245,197,66,0.4)] shrink-0 transition-transform duration-300 hover:scale-105 select-none rounded-xl bg-white/10 p-1 border border-[#F5C542]/30"
+                  src="/images/nexus-logo.png"
+                  alt="MSGI NEXUS Logo"
+                  className="h-14 sm:h-16 md:h-18 w-auto object-contain drop-shadow-[0_4px_20px_rgba(245,197,66,0.5)] shrink-0 transition-transform duration-300 hover:scale-105 select-none"
                 />
                 <div>
                   <div className="text-xl sm:text-2xl lg:text-[26px] font-serif font-bold tracking-tight text-[#F4E9CF] flex items-center gap-2 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">

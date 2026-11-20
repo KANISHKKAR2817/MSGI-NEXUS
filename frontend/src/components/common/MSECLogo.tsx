@@ -21,9 +21,9 @@ export const MSECLogo: React.FC<MSECLogoProps> = ({
   return (
     <div className={`flex items-center gap-3 select-none ${className}`}>
       <img
-        src="/images/msec-crest.svg"
-        alt="Meenakshi Sundararajan Engineering College Crest"
-        className={`${sizeClasses[size]} w-auto object-contain drop-shadow-[0_4px_16px_rgba(245,197,66,0.35)] transition-transform duration-300 hover:scale-105 rounded-xl bg-white/10 p-0.5 border border-[#F5C542]/30`}
+        src="/images/nexus-logo.png"
+        alt="MSGI NEXUS Logo"
+        className={`${sizeClasses[size]} w-auto object-contain drop-shadow-[0_4px_16px_rgba(245,197,66,0.4)] transition-transform duration-300 hover:scale-105`}
       />
       {showText && (
         <div>

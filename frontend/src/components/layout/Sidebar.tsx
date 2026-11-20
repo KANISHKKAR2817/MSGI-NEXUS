@@ -295,10 +295,12 @@ export const Sidebar: React.FC = () => {
           }`}
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            {/* Golden Squircle "N" Logo */}
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#D6AD55] to-[#8A6B29] text-[#211C12] flex items-center justify-center font-serif font-bold text-base shadow-md shrink-0 select-none">
-              N
-            </div>
+            {/* 3D Golden MSGI NEXUS Emblem */}
+            <img
+              src="/images/nexus-logo.png"
+              alt="MSGI NEXUS"
+              className="w-10 h-10 object-contain drop-shadow-[0_2px_12px_rgba(245,197,66,0.4)] shrink-0 select-none transition-transform duration-300 hover:scale-105"
+            />
 
             {!isCollapsed && (
               <div className="min-w-0">
