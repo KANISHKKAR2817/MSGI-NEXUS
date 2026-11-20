@@ -275,39 +275,41 @@ export const Login: React.FC = () => {
                 <img
                   src="/images/nexus-logo.png"
                   alt="MSGI NEXUS"
-                  className="h-10 sm:h-12 lg:h-14 w-auto object-contain drop-shadow-[0_4px_16px_rgba(245,197,66,0.35)] shrink-0 transition-transform duration-300 hover:scale-105 select-none"
+                  className="h-11 sm:h-13 lg:h-15 w-auto object-contain drop-shadow-[0_4px_16px_rgba(245,197,66,0.4)] shrink-0 transition-transform duration-300 hover:scale-105 select-none"
                 />
                 <div>
-                  <div className="text-lg sm:text-xl lg:text-2xl font-serif font-bold tracking-tight text-[#F4E9CF] flex items-center gap-2 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
+                  <div className="text-xl sm:text-2xl lg:text-[26px] font-serif font-bold tracking-tight text-[#F4E9CF] flex items-center gap-2 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
                     MSGI <span className="gold-gradient-text">NEXUS</span>
                   </div>
-                  <p className="text-[10px] font-bold tracking-widest text-[#D9AA35] uppercase font-mono mt-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
+                  <p className="text-xs font-bold tracking-widest text-[#D9AA35] uppercase font-mono mt-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
                     INTELLIGENT CONNECTIONS. LIMITLESS POSSIBILITIES.
                   </p>
                 </div>
               </div>
 
               {/* Headline */}
-              <div className="space-y-1">
-                <h2 className="text-xl sm:text-2xl lg:text-3xl xl:text-[34px] font-serif font-bold text-[#F4E9CF] tracking-tight leading-[1.15] drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+              <div className="space-y-1.5">
+                <h2 className="text-xl sm:text-2xl lg:text-3xl xl:text-[33px] font-serif font-bold text-[#F4E9CF] tracking-tight leading-[1.18] drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
                   Where Global Connections <br />
                   <span className="gold-gradient-text">Become Opportunities.</span>
                 </h2>
-                <p className="text-xs sm:text-[13px] text-[#F4E9CF]/85 max-w-xl leading-relaxed font-normal drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)] line-clamp-2">
+                <p className="text-xs sm:text-[13px] md:text-sm text-[#F4E9CF]/90 max-w-xl xl:max-w-2xl leading-relaxed font-normal drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
                   An intelligent institutional ecosystem connecting Meenakshi Sundararajan Engineering College students, accomplished alumni worldwide, faculty researchers, and leading industry partners across 32 countries.
                 </p>
               </div>
             </div>
 
             {/* Global Network Intelligence Map Panel */}
-            <div className="relative h-60 sm:h-64 lg:h-[280px] xl:h-[320px] 2xl:h-[350px] w-full bg-black/40 backdrop-blur-md rounded-2xl overflow-hidden border border-[#785e2f]/50 hover:border-[#F5C542]/40 shadow-2xl transition-colors duration-300">
+            <div className="relative h-72 sm:h-80 lg:h-[380px] xl:h-[420px] 2xl:h-[460px] w-full bg-black/40 backdrop-blur-md rounded-2xl overflow-hidden border border-[#785e2f]/50 hover:border-[#F5C542]/40 shadow-2xl transition-colors duration-300">
               <NetworkCanvas className="w-full h-full" palette="gold" />
-              <div className="absolute bottom-2.5 left-4 right-4 flex items-center justify-between text-[10px] text-[#C8BDA6] pointer-events-none">
-                <span className="flex items-center gap-1.5 text-[#F5C542] font-semibold drop-shadow-sm">
-                  <span className="w-2 h-2 rounded-full bg-[#F5C542] animate-pulse shadow-[0_0_8px_#F5C542]"></span>
+              <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs sm:text-[11.5px] text-[#C8BDA6] pointer-events-none">
+                <span className="flex items-center gap-2 text-[#F5C542] font-semibold drop-shadow-md">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#F5C542] animate-pulse shadow-[0_0_10px_#F5C542]"></span>
                   Global Network Epicenter: Chennai (MSEC) Active
                 </span>
-                <span className="font-mono text-[9px] text-[#A69A7D] hidden sm:inline">14,250+ Verified Nodes in 32 Countries</span>
+                <span className="font-mono text-[10.5px] text-[#F4E9CF] hidden sm:inline drop-shadow-md font-medium">
+                  14,250+ Verified Nodes in 32 Countries
+                </span>
               </div>
             </div>
 

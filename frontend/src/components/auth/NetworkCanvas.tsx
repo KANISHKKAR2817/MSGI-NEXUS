@@ -266,10 +266,10 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
           ctx.lineTo(poly[i][0] * width, poly[i][1] * height);
         }
         ctx.closePath();
-        ctx.fillStyle = 'rgba(245, 197, 66, 0.025)';
+        ctx.fillStyle = 'rgba(245, 197, 66, 0.055)';
         ctx.fill();
-        ctx.strokeStyle = 'rgba(245, 197, 66, 0.14)';
-        ctx.lineWidth = 0.85;
+        ctx.strokeStyle = 'rgba(245, 197, 66, 0.26)';
+        ctx.lineWidth = 1.25;
         ctx.stroke();
       }
       ctx.restore();
@@ -305,15 +305,15 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
 
         // Ambient twinkle
         const twinkle = Math.sin(time * 0.002 + i * 0.4);
-        const baseAlpha = 0.16 + twinkle * 0.07;
+        const baseAlpha = 0.24 + twinkle * 0.08;
         const totalAlpha = Math.min(1, baseAlpha + radarBoost + mouseBoost);
 
-        const dotRadius = radarBoost > 0.2 || mouseBoost > 0.2 ? 1.6 : 1.25;
+        const dotRadius = radarBoost > 0.2 || mouseBoost > 0.2 ? 2.2 : 1.5;
 
         ctx.beginPath();
         ctx.arc(dx, dy, dotRadius, 0, Math.PI * 2);
         if (radarBoost > 0.2 || mouseBoost > 0.2) {
-          ctx.fillStyle = `rgba(255, 235, 175, ${totalAlpha})`;
+          ctx.fillStyle = `rgba(255, 240, 195, ${totalAlpha})`;
         } else {
           ctx.fillStyle = `rgba(245, 197, 66, ${totalAlpha})`;
         }
@@ -381,18 +381,18 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
         );
         if (isHovered) {
           arcGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-          arcGrad.addColorStop(0.4, 'rgba(245, 197, 66, 0.9)');
+          arcGrad.addColorStop(0.4, 'rgba(245, 197, 66, 0.95)');
           arcGrad.addColorStop(1, 'rgba(255, 215, 80, 0.95)');
           ctx.strokeStyle = arcGrad;
-          ctx.lineWidth = 2.4;
+          ctx.lineWidth = 2.8;
           ctx.shadowColor = '#F5C542';
-          ctx.shadowBlur = 12;
+          ctx.shadowBlur = 14;
         } else {
-          arcGrad.addColorStop(0, 'rgba(245, 197, 66, 0.5)');
-          arcGrad.addColorStop(0.5, 'rgba(217, 170, 53, 0.24)');
-          arcGrad.addColorStop(1, 'rgba(245, 197, 66, 0.38)');
+          arcGrad.addColorStop(0, 'rgba(245, 197, 66, 0.65)');
+          arcGrad.addColorStop(0.5, 'rgba(217, 170, 53, 0.35)');
+          arcGrad.addColorStop(1, 'rgba(245, 197, 66, 0.5)');
           ctx.strokeStyle = arcGrad;
-          ctx.lineWidth = 1.15;
+          ctx.lineWidth = 1.45;
         }
         ctx.stroke();
         ctx.restore();
@@ -414,32 +414,32 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
           // Leading photon head
           ctx.save();
           ctx.beginPath();
-          ctx.arc(p1.px, p1.py, isHovered ? 3.6 : 2.5, 0, Math.PI * 2);
+          ctx.arc(p1.px, p1.py, isHovered ? 4.2 : 3.0, 0, Math.PI * 2);
           ctx.fillStyle = '#FFFFFF';
           ctx.shadowColor = '#F5C542';
-          ctx.shadowBlur = isHovered ? 14 : 9;
+          ctx.shadowBlur = isHovered ? 16 : 10;
           ctx.fill();
 
           // 3-step trailing comet tail
           const t2 = Math.max(0, t1 - 0.025);
           const p2 = getBezierPoint(t2, chennaiX, chennaiY, cx, cy, hubX, hubY);
           ctx.beginPath();
-          ctx.arc(p2.px, p2.py, 1.8, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(245, 197, 66, 0.75)';
+          ctx.arc(p2.px, p2.py, 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(245, 197, 66, 0.85)';
           ctx.fill();
 
           const t3 = Math.max(0, t1 - 0.05);
           const p3 = getBezierPoint(t3, chennaiX, chennaiY, cx, cy, hubX, hubY);
           ctx.beginPath();
-          ctx.arc(p3.px, p3.py, 1.3, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(217, 170, 53, 0.45)';
+          ctx.arc(p3.px, p3.py, 1.6, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(217, 170, 53, 0.55)';
           ctx.fill();
 
           const t4 = Math.max(0, t1 - 0.075);
           const p4 = getBezierPoint(t4, chennaiX, chennaiY, cx, cy, hubX, hubY);
           ctx.beginPath();
-          ctx.arc(p4.px, p4.py, 0.9, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(217, 170, 53, 0.2)';
+          ctx.arc(p4.px, p4.py, 1.1, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(217, 170, 53, 0.28)';
           ctx.fill();
           ctx.restore();
 
@@ -498,34 +498,36 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
 
         // Core dot
         ctx.beginPath();
-        ctx.arc(hubX, hubY, isHovered ? 4.5 : 3.2, 0, Math.PI * 2);
+        ctx.arc(hubX, hubY, isHovered ? 5.5 : 4.0, 0, Math.PI * 2);
         ctx.fillStyle = isHovered ? '#FFFFFF' : '#F5C542';
         ctx.shadowColor = '#F5C542';
-        ctx.shadowBlur = isHovered ? 14 : 7;
+        ctx.shadowBlur = isHovered ? 16 : 9;
         ctx.fill();
         ctx.restore();
 
-        // Node Label with translucent dark backdrop pill
+        // Node Label with high-contrast luxury dark backdrop pill
         ctx.save();
         const labelText = hub.city;
-        ctx.font = 'bold 9.5px "Inter", sans-serif';
+        ctx.font = 'bold 11px "Inter", sans-serif';
         const textMetrics = ctx.measureText(labelText);
         const textW = textMetrics.width;
 
-        const textX = hubX > width * 0.8 ? hubX - textW - 10 : hubX + 8;
-        const textY = hubY + 3.5;
+        const textX = hubX > width * 0.8 ? hubX - textW - 12 : hubX + 10;
+        const textY = hubY + 4;
 
-        // Background pill
-        ctx.fillStyle = 'rgba(20, 16, 10, 0.8)';
-        ctx.fillRect(textX - 3, textY - 9, textW + 6, 12);
+        // Background pill with crisp border
+        ctx.fillStyle = 'rgba(12, 10, 6, 0.92)';
+        ctx.beginPath();
+        ctx.roundRect(textX - 4, textY - 11, textW + 8, 15, 3);
+        ctx.fill();
         ctx.strokeStyle = isHovered
-          ? 'rgba(245, 197, 66, 0.65)'
-          : 'rgba(245, 197, 66, 0.22)';
-        ctx.lineWidth = 0.6;
-        ctx.strokeRect(textX - 3, textY - 9, textW + 6, 12);
+          ? 'rgba(245, 197, 66, 0.9)'
+          : 'rgba(245, 197, 66, 0.35)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
 
         // Text
-        ctx.fillStyle = isHovered ? '#F5C542' : '#F4E9CF';
+        ctx.fillStyle = isHovered ? '#F5C542' : '#FFFFFF';
         ctx.fillText(labelText, textX, textY);
         ctx.restore();
       }
@@ -619,33 +621,33 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
 
       // Chennai Epicenter Luxury Badge Pill
       const cLabel = 'CHENNAI (MSEC HQ)';
-      ctx.font = 'bold 10px "Inter", monospace';
+      ctx.font = 'bold 11px "JetBrains Mono", monospace';
       const cMetrics = ctx.measureText(cLabel);
-      const cPillW = cMetrics.width + 18;
-      const cPillH = 18;
+      const cPillW = cMetrics.width + 24;
+      const cPillH = 22;
       const cPillX = chennaiX - cPillW / 2;
-      const cPillY = chennaiY - 26;
+      const cPillY = chennaiY - 28;
 
-      ctx.fillStyle = 'rgba(26, 21, 13, 0.94)';
+      ctx.fillStyle = 'rgba(18, 14, 8, 0.96)';
       ctx.beginPath();
       ctx.roundRect(cPillX, cPillY, cPillW, cPillH, 8);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(245, 197, 66, 0.8)';
-      ctx.lineWidth = 1.1;
-      ctx.shadowColor = 'rgba(245, 197, 66, 0.3)';
-      ctx.shadowBlur = 8;
+      ctx.strokeStyle = 'rgba(245, 197, 66, 0.95)';
+      ctx.lineWidth = 1.3;
+      ctx.shadowColor = 'rgba(245, 197, 66, 0.4)';
+      ctx.shadowBlur = 10;
       ctx.stroke();
 
       // Golden diamond indicator
       ctx.shadowBlur = 0;
       ctx.fillStyle = '#F5C542';
       ctx.beginPath();
-      ctx.arc(cPillX + 8, cPillY + cPillH / 2, 2.5, 0, Math.PI * 2);
+      ctx.arc(cPillX + 10, cPillY + cPillH / 2, 3.2, 0, Math.PI * 2);
       ctx.fill();
 
       // Label text
-      ctx.fillStyle = '#F4E9CF';
-      ctx.fillText(cLabel, cPillX + 16, cPillY + 12.5);
+      ctx.fillStyle = '#F5C542';
+      ctx.fillText(cLabel, cPillX + 18, cPillY + 15);
       ctx.restore();
 
       // ========================================================
@@ -691,15 +693,16 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
       // ========================================================
       ctx.save();
       // Top-Left Coordinates Telemetry
-      ctx.font = '9px "JetBrains Mono", monospace';
-      ctx.fillStyle = 'rgba(200, 189, 166, 0.7)';
-      ctx.fillText('GLOBAL TOPOLOGY • EQUI-RECTANGULAR WGS84', 14, 18);
-      ctx.fillStyle = 'rgba(245, 197, 66, 0.85)';
+      ctx.font = '10.5px "JetBrains Mono", monospace';
+      ctx.fillStyle = 'rgba(244, 233, 207, 0.85)';
+      ctx.fillText('GLOBAL TOPOLOGY • EQUI-RECTANGULAR WGS84', 16, 22);
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#F5C542';
       const radarDeg = ((radarAngle * 180) / Math.PI).toFixed(0);
       ctx.fillText(
         `MSEC RADAR ${radarDeg}° • 13.0827° N, 80.2707° E`,
-        14,
-        30
+        16,
+        36
       );
 
       // Top-Right Live Equalizer Bars & Telemetry
@@ -707,22 +710,23 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
       const barW = 2.5;
       const barGap = 2;
       const totalEqualizerW = barsCount * (barW + barGap);
-      const eqStartX = width - 14 - totalEqualizerW;
-      const eqBaseY = 22;
+      const eqStartX = width - 16 - totalEqualizerW;
+      const eqBaseY = 26;
 
       for (let b = 0; b < barsCount; b++) {
         const barH =
           3 +
-          Math.abs(Math.sin(time * 0.005 + b * 0.7)) * 9 +
-          Math.sin(time * 0.002 + b) * 2;
+          Math.abs(Math.sin(time * 0.005 + b * 0.7)) * 10 +
+          Math.sin(time * 0.002 + b) * 2.5;
         ctx.fillStyle = '#F5C542';
         ctx.fillRect(eqStartX + b * (barW + barGap), eqBaseY - barH, barW, barH);
       }
 
       ctx.fillStyle = '#F5C542';
       ctx.textAlign = 'right';
+      ctx.font = '10.5px "JetBrains Mono", monospace';
       const flowRate = (1.4 + Math.sin(time * 0.003) * 0.25).toFixed(2);
-      ctx.fillText(`STREAM: ${flowRate} GB/S • 32 NATIONS`, eqStartX - 10, 18);
+      ctx.fillText(`STREAM: ${flowRate} GB/S • 32 NATIONS`, eqStartX - 10, 22);
       ctx.restore();
 
       // ========================================================
