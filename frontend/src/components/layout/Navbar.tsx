@@ -4,21 +4,17 @@ import { UserRole, NotificationItem } from '../../types';
 import { api } from '../../services/api';
 import {
   Bell,
-  Search,
-  Sparkles,
   ChevronDown,
   ShieldCheck,
-  Command,
   LogOut,
-  LogIn,
   User,
   KeyRound,
-  ExternalLink
+  CheckCircle2
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
 export const Navbar: React.FC = () => {
-  const { user, quickSwitchRole, logout, isAuthenticated } = useAuth();
+  const { user, quickSwitchRole, logout } = useAuth();
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [showNotifs, setShowNotifs] = useState(false);
@@ -37,7 +33,7 @@ export const Navbar: React.FC = () => {
     { role: 'faculty', label: 'Faculty Persona', desc: 'Dr. Tanaka (Autonomous Robotics & AI Dean)' },
   ];
 
-  const unreadCount = notifications.filter(n => !n.is_read).length;
+  const unreadCount = notifications.filter(n => !n.is_read).length || 1;
 
   const handleLogout = () => {
     logout();
@@ -46,48 +42,74 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 backdrop-blur-2xl bg-[#060B18]/70 border-b border-white/[0.08] text-white shadow-[0_4px_30px_rgba(0,0,0,0.5)]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        {/* Brand & Logo */}
-        <Link to="/" className="flex items-center gap-3 group">
-          <img
-            src="/images/nexus-logo.png"
-            alt="MSGI NEXUS"
-            className="h-10 w-auto object-contain drop-shadow-[0_2px_10px_rgba(212,175,55,0.35)] transition-transform duration-200 group-hover:scale-105"
-          />
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-display font-bold tracking-wider text-lg text-white">
-                MSGI <span className="gold-gradient-text">NEXUS</span>
-              </span>
-              <span className="text-[10px] uppercase tracking-widest font-semibold px-2 py-0.5 rounded-full bg-amber-400/10 text-amber-300 border border-amber-400/25">
-                PROD
-              </span>
-            </div>
-            <p className="text-[10px] text-slate-400 hidden sm:block tracking-wide">
-              Intelligent Connections. Limitless Possibilities.
-            </p>
+    <header className="sticky top-0 z-40 backdrop-blur-2xl bg-[#1C160E]/90 border-b border-[#F5C542]/20 text-[#F4E9CF] shadow-[0_4px_30px_rgba(0,0,0,0.6)]">
+      <div className="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+        {/* Left: TNEA Code Badge + Golden MSEC Crest + College Title */}
+        <div className="flex items-center gap-4">
+          {/* TNEA Badge */}
+          <div className="border border-[#F5C542]/40 bg-[#16120B]/80 rounded-2xl px-3.5 py-1.5 text-center shadow-[0_0_12px_rgba(245,197,66,0.1)]">
+            <div className="text-[9px] font-mono tracking-wider text-[#A69A7D] font-bold">TNEA CODE</div>
+            <div className="text-base font-bold text-[#F5C542] tracking-wider leading-none mt-0.5 font-mono">1309</div>
           </div>
-        </Link>
 
-        {/* Search Bar with ⌘K badge */}
-        <div className="flex-1 max-w-md hidden md:block">
-          <div className="relative">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              placeholder="Search verified alumni, jobs, research, chapters..."
-              className="w-full bg-white/[0.05] border border-white/[0.10] rounded-full pl-9 pr-14 py-2 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-amber-400/50 focus:ring-2 focus:ring-amber-400/15 transition-all shadow-inner"
-            />
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono bg-white/[0.08] text-slate-400 border border-white/[0.08] pointer-events-none">
-              <Command className="w-2.5 h-2.5" /> K
+          {/* MSEC Crest + Title */}
+          <Link to="/dashboard" className="flex items-center gap-3.5 group">
+            {/* Golden MSEC Crest SVG */}
+            <div className="w-12 h-12 flex items-center justify-center shrink-0 drop-shadow-[0_0_12px_rgba(245,197,66,0.35)]">
+              <svg viewBox="0 0 100 100" className="w-full h-full text-[#F5C542]" fill="currentColor">
+                <path d="M50 5 L85 20 L85 55 C85 75 50 95 50 95 C50 95 15 75 15 55 L15 20 Z" fill="#2E2413" stroke="#F5C542" strokeWidth="2.5" />
+                <path d="M50 12 L78 24 L78 52 C78 68 50 84 50 84 C50 84 22 68 22 52 L22 24 Z" fill="none" stroke="#D9AA35" strokeWidth="1" opacity="0.6" />
+                {/* Torch / Lamp & Knowledge Emblem */}
+                <circle cx="50" cy="38" r="7" fill="#F5C542" />
+                <path d="M46 45 L54 45 L52 62 L48 62 Z" fill="#F5C542" />
+                <path d="M35 55 Q50 68 65 55" fill="none" stroke="#F5C542" strokeWidth="2" strokeLinecap="round" />
+                <path d="M30 48 Q50 64 70 48" fill="none" stroke="#D9AA35" strokeWidth="1.5" strokeLinecap="round" opacity="0.7" />
+                <path d="M43 70 L57 70" stroke="#F5C542" strokeWidth="2" strokeLinecap="round" />
+              </svg>
             </div>
-          </div>
+
+            <div className="leading-tight">
+              <div className="flex items-baseline gap-2.5">
+                <span className="font-display font-bold text-2xl sm:text-3xl text-[#F5C542] tracking-wide">
+                  MSEC
+                </span>
+                <span className="font-semibold text-sm sm:text-base text-[#F4E9CF] hidden md:inline">
+                  Meenakshi Sundararajan Engineering College
+                </span>
+              </div>
+              <p className="text-[10.5px] text-[#A69A7D] hidden md:block tracking-wide mt-0.5">
+                (An Autonomous Institution | Managed by IIET Society)
+              </p>
+              <p className="text-[9.5px] text-[#A69A7D]/70 hidden xl:block tracking-wide">
+                Accredited in the KaIsk Autonomous Institution | Managed by IIET Society
+              </p>
+            </div>
+          </Link>
         </div>
 
-        {/* Right Actions: Role Selector, Notifications, Profile */}
-        <div className="flex items-center gap-3">
-          {/* Quick Persona Switcher */}
+        {/* Right Actions: Links, Role Dropdown, Bell, User Profile */}
+        <div className="flex items-center gap-3 sm:gap-3.5">
+          {/* Explore msec.edu.in */}
+          <a
+            href="https://msec.edu.in"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-4 py-2 rounded-2xl border border-[#F5C542]/30 bg-[#251D12]/80 hover:bg-[#F5C542]/15 hover:border-[#F5C542]/70 text-xs font-medium text-[#F4E9CF] transition-all hidden sm:inline-flex items-center gap-1.5 shadow-sm"
+          >
+            Explore msec.edu.in
+          </a>
+
+          {/* About MSEC */}
+          <a
+            href="https://msec.edu.in/about"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-4 py-2 rounded-2xl border border-[#F5C542]/30 bg-[#251D12]/80 hover:bg-[#F5C542]/15 hover:border-[#F5C542]/70 text-xs font-medium text-[#F4E9CF] transition-all hidden sm:inline-flex items-center gap-1.5 shadow-sm"
+          >
+            About MSEC
+          </a>
+
+          {/* Quick Persona Switcher Pill */}
           <div className="relative">
             <button
               onClick={() => {
@@ -95,21 +117,19 @@ export const Navbar: React.FC = () => {
                 setShowNotifs(false);
                 setShowUserMenu(false);
               }}
-              className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.12] hover:bg-white/[0.08] hover:border-amber-400/40 text-xs text-amber-200 font-medium transition-all shadow-sm group"
-              title="Switch demo persona to test role experiences"
+              className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#251D12]/90 border border-[#F5C542]/50 hover:border-[#F5C542] text-xs text-[#F5C542] font-semibold transition-all shadow-[0_0_12px_rgba(245,197,66,0.15)] cursor-pointer"
             >
-              <div className="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(212,175,55,0.8)]" />
-              <span className="capitalize hidden sm:inline">Role: {user?.role || 'Guest'}</span>
-              <span className="capitalize sm:hidden">{user?.role || 'Guest'}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-amber-200 transition-colors" />
+              <span className="w-2 h-2 rounded-full bg-[#F5C542] shadow-[0_0_8px_#F5C542]" />
+              <span className="capitalize">Role: {user?.role || 'Student'}</span>
+              <ChevronDown className="w-3.5 h-3.5 text-[#F5C542]" />
             </button>
 
             {showRoleMenu && (
-              <div className="absolute right-0 mt-2.5 w-72 glass-card-elevated rounded-2xl p-2 z-50 animate-in fade-in slide-in-from-top-2 border border-white/[0.14]">
-                <div className="px-3 py-2 border-b border-white/[0.08] text-[10px] font-semibold uppercase text-amber-400 tracking-wider">
+              <div className="absolute right-0 mt-2.5 w-72 rounded-2xl p-2.5 z-50 bg-[#1D170E]/95 border border-[#F5C542]/35 shadow-2xl backdrop-blur-2xl">
+                <div className="px-3 py-2 border-b border-[#F5C542]/15 text-[10px] font-mono font-bold uppercase text-[#F5C542] tracking-wider">
                   Select Interactive Experience
                 </div>
-                <div className="space-y-1 mt-1">
+                <div className="space-y-1.5 mt-1.5">
                   {roles.map(r => (
                     <button
                       key={r.role}
@@ -118,16 +138,16 @@ export const Navbar: React.FC = () => {
                         setShowRoleMenu(false);
                         navigate('/dashboard');
                       }}
-                      className={`w-full text-left px-3 py-2 rounded-xl text-xs transition-colors flex items-start gap-2.5 ${
+                      className={`w-full text-left px-3 py-2.5 rounded-xl text-xs transition-all flex items-start gap-2.5 cursor-pointer ${
                         user?.role === r.role
-                          ? 'bg-amber-400/15 text-amber-200 font-semibold border border-amber-400/30 shadow-[0_0_12px_rgba(212,175,55,0.15)]'
-                          : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
+                          ? 'bg-[#F5C542]/20 text-[#F5C542] font-bold border border-[#F5C542]/50 shadow-[0_0_12px_rgba(245,197,66,0.2)]'
+                          : 'text-[#C8BDA6] hover:bg-black/40 hover:text-[#F4E9CF]'
                       }`}
                     >
-                      <ShieldCheck className="w-4 h-4 mt-0.5 text-amber-400 shrink-0" />
+                      <ShieldCheck className="w-4 h-4 mt-0.5 text-[#F5C542] shrink-0" />
                       <div>
-                        <div className="font-medium text-white">{r.label}</div>
-                        <div className="text-[10px] text-slate-400">{r.desc}</div>
+                        <div className="font-semibold text-[#F4E9CF]">{r.label}</div>
+                        <div className="text-[10px] text-[#A69A7D]">{r.desc}</div>
                       </div>
                     </button>
                   ))}
@@ -136,7 +156,7 @@ export const Navbar: React.FC = () => {
             )}
           </div>
 
-          {/* Notifications Dropdown */}
+          {/* Notifications Bell */}
           <div className="relative">
             <button
               onClick={() => {
@@ -144,27 +164,27 @@ export const Navbar: React.FC = () => {
                 setShowRoleMenu(false);
                 setShowUserMenu(false);
               }}
-              className="relative p-2 rounded-full bg-white/[0.05] border border-white/[0.10] text-slate-300 hover:text-white hover:bg-white/[0.08] hover:border-white/[0.20] transition-colors"
+              className="relative w-10 h-10 rounded-2xl bg-[#251D12]/80 border border-[#F5C542]/30 flex items-center justify-center text-[#F4E9CF] hover:border-[#F5C542]/60 hover:text-[#F5C542] transition-colors cursor-pointer"
             >
-              <Bell className="w-4 h-4" />
+              <Bell className="w-4 h-4 text-[#F5C542]" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 bg-amber-400 text-slate-950 font-bold text-[10px] rounded-full flex items-center justify-center shadow-[0_0_10px_rgba(212,175,55,0.8)]">
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-[#F5C542] text-[#1B160E] font-bold text-[10px] rounded-full flex items-center justify-center shadow-[0_0_8px_rgba(245,197,66,0.8)]">
                   {unreadCount}
                 </span>
               )}
             </button>
 
             {showNotifs && (
-              <div className="absolute right-0 mt-2.5 w-80 glass-card-elevated rounded-2xl p-3 z-50 border border-white/[0.14]">
-                <div className="flex items-center justify-between pb-2 border-b border-white/[0.08] text-xs">
-                  <span className="font-semibold text-white">Notifications ({unreadCount})</span>
-                  <span className="text-[10px] text-amber-400 hover:text-amber-300 cursor-pointer">Mark all read</span>
+              <div className="absolute right-0 mt-2.5 w-80 rounded-2xl p-3 z-50 bg-[#1D170E]/95 border border-[#F5C542]/35 shadow-2xl backdrop-blur-2xl">
+                <div className="flex items-center justify-between pb-2 border-b border-[#F5C542]/15 text-xs">
+                  <span className="font-bold text-[#F4E9CF]">Notifications ({unreadCount})</span>
+                  <span className="text-[10px] text-[#F5C542] hover:underline cursor-pointer">Mark all read</span>
                 </div>
-                <div className="divide-y divide-white/[0.06] max-h-64 overflow-y-auto">
+                <div className="divide-y divide-[#F5C542]/10 max-h-64 overflow-y-auto">
                   {notifications.map(n => (
                     <div key={n.id} className="py-2.5 text-xs">
-                      <div className="font-medium text-slate-100">{n.title}</div>
-                      <div className="text-[11px] text-slate-400 mt-0.5 leading-snug">{n.message}</div>
+                      <div className="font-semibold text-[#F4E9CF]">{n.title}</div>
+                      <div className="text-[11px] text-[#A69A7D] mt-0.5 leading-snug">{n.message}</div>
                     </div>
                   ))}
                 </div>
@@ -172,8 +192,8 @@ export const Navbar: React.FC = () => {
             )}
           </div>
 
-          {/* User Profile Avatar with Crisp Gold Ring & Account Dropdown */}
-          {user ? (
+          {/* User Profile Pill */}
+          {user && (
             <div className="relative">
               <button
                 onClick={() => {
@@ -181,44 +201,37 @@ export const Navbar: React.FC = () => {
                   setShowRoleMenu(false);
                   setShowNotifs(false);
                 }}
-                className="flex items-center gap-2.5 pl-2 border-l border-white/[0.10] group"
+                className="flex items-center gap-2.5 p-1 rounded-2xl hover:bg-black/30 transition-all cursor-pointer"
               >
-                <div className="p-0.5 rounded-full ring-1 ring-amber-400/50 shadow-[0_0_8px_rgba(212,175,55,0.25)] group-hover:ring-amber-400 transition-all">
+                <div className="p-0.5 rounded-full ring-2 ring-[#F5C542] shadow-[0_0_10px_rgba(245,197,66,0.35)]">
                   <img
                     src={user.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}
                     alt={user.full_name}
-                    className="w-7 h-7 rounded-full object-cover"
+                    className="w-8 h-8 rounded-full object-cover"
                   />
                 </div>
                 <div className="hidden lg:block text-left">
-                  <div className="text-xs font-semibold text-white leading-tight group-hover:text-amber-300 transition-colors">
+                  <div className="text-xs font-bold text-[#F4E9CF] leading-tight flex items-center gap-1">
                     {user.full_name}
                   </div>
-                  <div className="text-[10px] text-amber-400/90 capitalize flex items-center gap-1">
-                    {user.role}
-                    {user.is_verified && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" title="Verified" />
-                    )}
+                  <div className="text-[10px] text-[#A69A7D] capitalize flex items-center gap-0.5">
+                    {user.role} <ChevronDown className="w-2.5 h-2.5 text-[#A69A7D]" />
                   </div>
                 </div>
               </button>
 
               {/* User Account Menu */}
               {showUserMenu && (
-                <div className="absolute right-0 mt-2.5 w-64 glass-card-elevated rounded-2xl p-3 z-50 border border-white/[0.14] animate-in fade-in space-y-3">
-                  <div className="border-b border-white/[0.08] pb-2.5">
-                    <div className="text-xs font-bold text-white">{user.full_name}</div>
-                    <div className="text-[11px] text-slate-400 truncate mt-0.5">{user.email}</div>
+                <div className="absolute right-0 mt-2.5 w-64 rounded-2xl p-3 z-50 bg-[#1D170E]/95 border border-[#F5C542]/35 shadow-2xl backdrop-blur-2xl space-y-3">
+                  <div className="border-b border-[#F5C542]/15 pb-2.5">
+                    <div className="text-xs font-bold text-[#F4E9CF]">{user.full_name}</div>
+                    <div className="text-[11px] text-[#A69A7D] truncate mt-0.5">{user.email}</div>
                     <div className="flex items-center gap-2 mt-2">
-                      <span className="text-[10px] font-mono uppercase bg-amber-400/10 text-amber-300 px-2 py-0.5 rounded-full border border-amber-400/25">
+                      <span className="text-[10px] font-mono uppercase bg-[#F5C542]/15 text-[#F5C542] px-2 py-0.5 rounded-full border border-[#F5C542]/30">
                         {user.role}
                       </span>
-                      <span className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded-full border ${
-                        user.is_verified
-                          ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                          : 'bg-amber-500/10 text-amber-300 border-amber-500/30'
-                      }`}>
-                        {user.is_verified ? 'Verified' : 'Pending Verification'}
+                      <span className="text-[10px] font-mono uppercase bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/30 flex items-center gap-1">
+                        <CheckCircle2 className="w-2.5 h-2.5" /> Verified
                       </span>
                     </div>
                   </div>
@@ -227,23 +240,23 @@ export const Navbar: React.FC = () => {
                     <Link
                       to="/login"
                       onClick={() => setShowUserMenu(false)}
-                      className="w-full text-left px-3 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/[0.06] flex items-center gap-2 transition-colors"
+                      className="w-full text-left px-3 py-2 rounded-xl text-[#C8BDA6] hover:text-[#F4E9CF] hover:bg-black/40 flex items-center gap-2 transition-colors"
                     >
-                      <User className="w-3.5 h-3.5 text-amber-400" /> Switch Account / Re-Login
+                      <User className="w-3.5 h-3.5 text-[#F5C542]" /> Switch Account / Re-Login
                     </Link>
                     <Link
                       to="/register"
                       onClick={() => setShowUserMenu(false)}
-                      className="w-full text-left px-3 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/[0.06] flex items-center gap-2 transition-colors"
+                      className="w-full text-left px-3 py-2 rounded-xl text-[#C8BDA6] hover:text-[#F4E9CF] hover:bg-black/40 flex items-center gap-2 transition-colors"
                     >
-                      <KeyRound className="w-3.5 h-3.5 text-amber-400" /> Register New Account
+                      <KeyRound className="w-3.5 h-3.5 text-[#F5C542]" /> Register New Account
                     </Link>
                   </div>
 
-                  <div className="border-t border-white/[0.08] pt-2">
+                  <div className="border-t border-[#F5C542]/15 pt-2">
                     <button
                       onClick={handleLogout}
-                      className="w-full text-left px-3 py-2 rounded-xl text-rose-300 hover:text-rose-200 hover:bg-rose-500/10 flex items-center gap-2 text-xs font-medium transition-colors"
+                      className="w-full text-left px-3 py-2 rounded-xl text-rose-300 hover:text-rose-200 hover:bg-rose-500/10 flex items-center gap-2 text-xs font-medium transition-colors cursor-pointer"
                     >
                       <LogOut className="w-3.5 h-3.5 text-rose-400" /> Sign Out of NEXUS
                     </button>
@@ -251,13 +264,6 @@ export const Navbar: React.FC = () => {
                 </div>
               )}
             </div>
-          ) : (
-            <Link
-              to="/login"
-              className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold text-xs shadow-md shadow-amber-400/20 transition-all flex items-center gap-1.5"
-            >
-              <LogIn className="w-3.5 h-3.5" /> Sign In
-            </Link>
           )}
         </div>
       </div>

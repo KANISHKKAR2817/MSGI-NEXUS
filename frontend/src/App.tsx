@@ -1,6 +1,6 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { Navbar } from './components/layout/Navbar';
 import { Sidebar } from './components/layout/Sidebar';
 import { FloatingAssistant } from './components/layout/FloatingAssistant';
@@ -44,27 +44,99 @@ import { InstitutionalManagement } from './pages/InstitutionalManagement';
 
 // Main Application Layout Container
 const AppLayout: React.FC = () => {
-  return (
-    <div className="min-h-screen bg-[#060B18] text-slate-100 flex flex-col relative overflow-x-hidden selection:bg-amber-400 selection:text-slate-950">
-      {/* Ambient Lighting Orbs (Non-interactive, fixed in background) */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        {/* Top-left: Deep Royal Indigo */}
-        <div className="absolute -top-32 -left-32 w-[550px] h-[550px] rounded-full bg-blue-600/[0.14] blur-[120px]" />
-        {/* Top-right: Warm Champagne Gold */}
-        <div className="absolute -top-20 -right-20 w-[500px] h-[500px] rounded-full bg-amber-400/[0.10] blur-[120px]" />
-        {/* Bottom-center: Muted Teal/Cyan */}
-        <div className="absolute -bottom-48 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full bg-teal-500/[0.08] blur-[140px]" />
-      </div>
+  const { user, quickSwitchRole } = useAuth();
+  const videoRef = React.useRef<HTMLVideoElement | null>(null);
+  const [isVideoPlaying, setIsVideoPlaying] = React.useState(true);
 
-      {/* Sticky Glass Navbar */}
+  const toggleVideo = () => {
+    if (!videoRef.current) return;
+    if (videoRef.current.paused) {
+      videoRef.current.play().catch(() => {});
+      setIsVideoPlaying(true);
+    } else {
+      videoRef.current.pause();
+      setIsVideoPlaying(false);
+    }
+  };
+
+  const evaluatorPersonas: { role: 'student' | 'alumni' | 'faculty'; label: string }[] = [
+    { role: 'student', label: 'Aryan Sen' },
+    { role: 'alumni', label: 'Priya Sharma' },
+    { role: 'faculty', label: 'Dr. Tanaka' },
+    { role: 'alumni', label: 'Naomi Sato' },
+    { role: 'faculty', label: 'Administrator' },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#211C12] text-[#F4E9CF] flex flex-col relative overflow-x-hidden selection:bg-[#F5C542] selection:text-black">
+      {/* Ambient Campus Background Video (Actual MSEC Aerial Walkthrough) */}
+      <div className="fixed inset-0 -z-20 overflow-hidden bg-[#211C12] pointer-events-none">
+        <video
+          ref={videoRef}
+          className="w-full h-full object-cover scale-105 opacity-60 sepia-[.18] brightness-90 contrast-105"
+          autoPlay
+          muted
+          loop
+          playsInline
+          poster="https://placehold.co/1920x1080/211C12/594522?text=MSEC+Campus+Walkthrough"
+        >
+          <source src="https://msec.edu.in/assets/videos/Walkthrough%20(1).mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div className="fixed inset-0 -z-10 ambient-overlay pointer-events-none" />
+
+      {/* Sticky Institutional Glass Navbar */}
       <Navbar />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex max-w-7xl w-full mx-auto relative z-10">
+      <div className="flex-1 flex max-w-[1520px] w-full mx-auto relative z-10 pb-16">
         <Sidebar />
-        <main className="flex-1 p-5 sm:p-8 overflow-y-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-7 overflow-y-auto">
           <Outlet />
         </main>
+      </div>
+
+      {/* Bottom Floating Bar: Instant Evaluator Access & Ambient Video Control */}
+      <div className="fixed bottom-3 left-4 right-4 z-40 max-w-[1480px] mx-auto pointer-events-none flex items-center justify-between gap-3">
+        {/* Left: Instant Evaluator Access Pills */}
+        <div className="pointer-events-auto p-1.5 rounded-2xl bg-[#1B160E]/90 border border-[#F5C542]/25 backdrop-blur-xl shadow-2xl flex items-center gap-2 text-xs">
+          <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-[#A69A7D] px-2 hidden sm:inline">
+            Instant Evaluator Access
+          </span>
+          <div className="flex items-center gap-1.5">
+            {evaluatorPersonas.map((p) => {
+              const isActive = user?.role === p.role;
+              return (
+                <button
+                  key={p.role}
+                  type="button"
+                  onClick={() => quickSwitchRole(p.role)}
+                  className={`px-3 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                    isActive
+                      ? 'bg-[#F5C542]/20 border border-[#F5C542] text-[#F5C542] shadow-[0_0_12px_rgba(245,197,66,0.25)]'
+                      : 'bg-black/40 hover:bg-black/60 text-[#C8BDA6] hover:text-[#F4E9CF] border border-[#F5C542]/15'
+                  }`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-[#F5C542] animate-pulse' : 'bg-[#A69A7D]'}`} />
+                  {p.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Right: Ambient Video Active Toggle Pill */}
+        <button
+          type="button"
+          onClick={toggleVideo}
+          className="pointer-events-auto px-3.5 py-2 rounded-2xl bg-[#1B160E]/90 border border-[#F5C542]/25 backdrop-blur-xl text-xs font-medium text-[#C8BDA6] hover:text-[#F4E9CF] hover:border-[#F5C542]/50 transition-all flex items-center gap-2 cursor-pointer shadow-2xl"
+        >
+          <span className={`w-2 h-2 rounded-full ${isVideoPlaying ? 'bg-[#F5C542] animate-pulse shadow-[0_0_8px_#F5C542]' : 'bg-[#A69A7D]'}`} />
+          <span className="hidden sm:inline">{isVideoPlaying ? 'Ambient Video Active' : 'Ambient Video Paused'}</span>
+          <span className={`w-8 h-4 rounded-full p-0.5 transition-colors ${isVideoPlaying ? 'bg-[#F5C542]' : 'bg-[#382D19]'} inline-flex items-center`}>
+            <span className={`w-3 h-3 rounded-full bg-[#1B160E] transition-transform ${isVideoPlaying ? 'translate-x-4' : 'translate-x-0'}`} />
+          </span>
+        </button>
       </div>
 
       {/* Floating Autonomous Multi-Agent Assistant */}
