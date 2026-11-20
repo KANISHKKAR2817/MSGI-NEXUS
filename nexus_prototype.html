@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MSGI NEXUS — Meenakshi Sundararajan Engineering College</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts: Inter + Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        /* =====================================================================
+         * MSGI NEXUS — CINEMATIC DARK GOLD DESIGN SYSTEM TOKENS
+         * ===================================================================== */
+        :root {
+            --bg-primary: #211C12;
+            --bg-secondary: #2B2418;
+            --bg-card: #382D19;
+            --bg-elevated: #44351F;
+            --accent-bronze: #594522;
+            --accent-gold: #F5C542;
+            --accent-gold-secondary: #D9AA35;
+            --text-ivory: #F4E9CF;
+            --text-secondary: #C8BDA6;
+            --text-muted: #A69A7D;
+            --border-gold: rgba(245, 197, 66, 0.18);
+            --border-gold-strong: rgba(245, 197, 66, 0.42);
+            --glow-gold: rgba(245, 197, 66, 0.24);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-ivory);
+            overflow-x: hidden;
+        }
+
+        .font-display {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        .ambient-overlay {
+            background:
+                radial-gradient(circle at 18% 22%, rgba(245, 197, 66, 0.09), transparent 46%),
+                radial-gradient(circle at 82% 76%, rgba(89, 69, 34, 0.25), transparent 52%),
+                linear-gradient(180deg, rgba(16, 13, 8, 0.88) 0%, rgba(33, 28, 18, 0.56) 42%, rgba(18, 15, 9, 0.90) 100%),
+                linear-gradient(90deg, rgba(20, 16, 10, 0.86) 0%, rgba(33, 28, 18, 0.46) 52%, rgba(18, 14, 8, 0.88) 100%);
+        }
+
+        .glass-header {
+            background: linear-gradient(180deg, rgba(33, 28, 18, 0.94) 0%, rgba(26, 22, 14, 0.90) 100%);
+            border-bottom: 1px solid var(--border-gold);
+            box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        .glass-panel {
+            background: linear-gradient(165deg, rgba(56, 45, 25, 0.80) 0%, rgba(33, 28, 18, 0.88) 100%);
+            border: 1px solid rgba(245, 197, 66, 0.24);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            box-shadow: 0 28px 56px -18px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(245, 197, 66, 0.14);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+        }
+
+        .glass-panel-dark {
+            background: rgba(33, 28, 18, 0.78);
+            border: 1px solid var(--border-gold);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: 0 20px 42px -16px rgba(0, 0, 0, 0.75);
+        }
+
+        .glass-input {
+            background: rgba(24, 20, 12, 0.85);
+            border: 1px solid rgba(245, 197, 66, 0.16);
+            color: var(--text-ivory);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+        }
+
+        .glass-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .glass-input:focus {
+            background: rgba(33, 28, 18, 0.94);
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.16);
+            outline: none;
+        }
+
+        .cta-gold {
+            background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-secondary) 100%);
+            color: #16120A;
+            box-shadow: 0 10px 26px -8px rgba(245, 197, 66, 0.35);
+            transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.25s ease;
+        }
+
+        .cta-gold:hover {
+            filter: brightness(1.06);
+            box-shadow: 0 14px 32px -6px rgba(245, 197, 66, 0.45);
+            transform: translateY(-1px);
+        }
+
+        .cta-gold:active {
+            transform: translateY(0) scale(0.99);
+        }
+
+        .oauth-btn {
+            background: rgba(33, 28, 18, 0.84);
+            border: 1px solid var(--border-gold);
+            color: var(--text-ivory);
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .oauth-btn:hover {
+            background: rgba(68, 53, 31, 0.78);
+            border-color: var(--border-gold-strong);
+            transform: translateY(-1px);
+        }
+
+        .portal-card {
+            background: rgba(43, 36, 24, 0.72);
+            border: 1px solid rgba(245, 197, 66, 0.16);
+            transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .portal-card:hover,
+        .portal-card.active {
+            background: rgba(68, 53, 31, 0.90);
+            border-color: var(--accent-gold);
+            box-shadow: 0 8px 20px -10px rgba(245, 197, 66, 0.35);
+            transform: translateY(-2px);
+        }
+
+        .nav-item {
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover {
+            background: rgba(68, 53, 31, 0.55);
+            color: var(--text-ivory);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(90deg, rgba(245, 197, 66, 0.18) 0%, rgba(68, 53, 31, 0.65) 100%);
+            border-color: rgba(245, 197, 66, 0.35);
+            color: var(--accent-gold);
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(245, 197, 66, 0.24); border-radius: 9999px; }
+
+        @keyframes fadeUpIn {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-enter { animation: fadeUpIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .delay-1 { animation-delay: 0.08s; }
+        .delay-2 { animation-delay: 0.16s; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#F5C542]/30 selection:text-[#F4E9CF]">
+
+    <!-- Ambient Campus Background Video (Actual MSEC Aerial Footage) -->
+    <div class="fixed inset-0 -z-20 overflow-hidden bg-[#211C12]">
+        <video
+            id="campus-video"
+            class="w-full h-full object-cover scale-105 opacity-80 sepia-[.18] brightness-90 contrast-105"
+            autoplay
+            muted
+            loop
+            playsinline
+            poster="https://placehold.co/1920x1080/211C12/594522?text=MSEC+Campus+Walkthrough"
+        >
+            <source src="https://msec.edu.in/assets/videos/Walkthrough%20(1).mp4" type="video/mp4">
+        </video>
+    </div>
+    <div class="fixed inset-0 -z-10 ambient-overlay pointer-events-none"></div>
+
+    <!-- Non-blocking Toast Notification -->
+    <div id="toast" class="fixed top-20 right-4 sm:right-6 z-50 transform translate-x-10 opacity-0 pointer-events-none transition-all duration-300 glass-panel-dark px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-medium text-[#F4E9CF]">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#F5C542]"></span>
+        <span id="toast-msg">Notification</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TOP INSTITUTIONAL BANNER: Meenakshi Sundararajan Engineering College  -->
+    <!-- ===================================================================== -->
+    <header class="w-full glass-header sticky top-0 z-30">
+        <div class="w-full px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
+            <!-- Left: TNEA Badge, Engraved Gold MSEC Crest & Institutional Details -->
+            <div class="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                <div class="shrink-0 px-2.5 py-1 rounded-xl bg-[#2B2418] border border-[#F5C542]/30 shadow-md text-center">
+                    <div class="text-[8.5px] font-bold tracking-widest uppercase text-[#A69A7D] leading-none">TNEA Code</div>
+                    <div class="font-mono text-xs sm:text-sm font-bold text-[#F5C542] leading-tight mt-0.5">1309</div>
+                </div>
+
+                <div class="shrink-0 w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#2B2418] border border-[#F5C542]/30 shadow-lg flex items-center justify-center p-1.5">
+                    <svg viewBox="0 0 64 64" class="w-full h-full" aria-label="MSEC Institutional Crest">
+                        <path d="M12 10 L32 6 L52 10 L50 34 C49 46 39 54 32 58 C25 54 15 46 14 34 Z" fill="#211C12" stroke="#F5C542" stroke-width="2.4"/>
+                        <path d="M16 13.5 L32 10 L48 13.5 L46.5 33 C45.5 42.5 37.5 49.5 32 53 C26.5 49.5 18.5 42.5 17.5 33 Z" fill="none" stroke="#D9AA35" stroke-width="1.2" stroke-dasharray="2.5 2"/>
+                        <path d="M20 20 Q32 14.5 44 20" fill="none" stroke="#C8BDA6" stroke-width="1.6"/>
+                        <circle cx="32" cy="31" r="7" fill="#594522" stroke="#F5C542" stroke-width="1.5"/>
+                        <circle cx="32" cy="31" r="3.4" fill="#F5C542"/>
+                        <rect x="30" y="40" width="4" height="8.5" rx="1" fill="#D9AA35"/>
+                        <path d="M11 52 Q32 58.5 53 52 L51 56.5 Q32 62 13 56.5 Z" fill="#594522" stroke="#F5C542" stroke-width="1"/>
+                    </svg>
+                </div>
+
+                <div class="min-w-0 text-left">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="font-display text-sm sm:text-base font-bold tracking-tight text-[#F4E9CF] truncate">
+                            Meenakshi Sundararajan Engineering College
+                        </h1>
+                        <span class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-semibold tracking-wider uppercase bg-[#44351F]/90 border border-[#F5C542]/25 text-[#F5C542]">
+                            Autonomous
+                        </span>
+                    </div>
+                    <p class="text-[10px] text-[#C8BDA6] truncate">
+                        (An Autonomous Institution) | Managed by IIET Society · Approved by AICTE · Affiliated to Anna University
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right: Context-Aware Header Actions (Login vs Authenticated Workspace) -->
+            <div id="header-login-actions" class="hidden md:flex items-center gap-2.5 shrink-0">
+                <a href="https://msec.edu.in/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-[#2B2418]/90 border border-[#F5C542]/22 text-[11px] font-medium text-[#F4E9CF] hover:border-[#F5C542]/50 hover:text-[#F5C542] transition-colors">
+                    Explore msec.edu.in
+                </a>
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#2B2418]/90 border border-[#F5C542]/20">
+                    <span class="w-2 h-2 rounded-full bg-[#F5C542] animate-pulse"></span>
+                    <span class="text-[11px] font-medium text-[#C8BDA6]">One Institution · Three Portals · Twelve Modules</span>
+                </div>
+            </div>
+
+            <!-- Authenticated Workspace Controls (Hidden on Login Screen) -->
+            <div id="header-workspace-actions" class="hidden items-center gap-2 sm:gap-3 shrink-0">
+                <!-- Multi-role account switcher badge -->
+                <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#2B2418] border border-[#F5C542]/25 text-[11px]">
+                    <span class="text-[#A69A7D]">Portal:</span>
+                    <select id="header-role-switcher" aria-label="Switch Authorised Portal Role" class="bg-transparent text-[#F5C542] font-semibold focus:outline-none cursor-pointer">
+                        <option value="student" class="bg-[#211C12] text-[#F4E9CF]">01 · Student Portal</option>
+                        <option value="alumni" class="bg-[#211C12] text-[#F4E9CF]">02 · Alumni Portal</option>
+                        <option value="faculty" class="bg-[#211C12] text-[#F4E9CF]">03 · Faculty Portal</option>
+                    </select>
+                </div>
+                <button type="button" id="mobile-menu-btn" class="lg:hidden px-2.5 py-1.5 rounded-xl bg-[#2B2418] border border-[#F5C542]/25 text-xs text-[#F4E9CF]">
+                    Menu
+                </button>
+                <button type="button" id="signout-btn" class="px-3 py-1.5 rounded-xl bg-[#382D19] border border-[#F5C542]/30 text-[11px] font-semibold text-[#F5C542] hover:bg-[#44351F] transition-colors cursor-pointer">
+                    Sign Out
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: UNIFIED THREE-PORTAL AUTHENTICATION SCREEN                    -->
+    <!-- ===================================================================== -->
+    <main id="login-view" class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10 flex items-center">
+        <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
+
+            <!-- LEFT COLUMN: MSGI NEXUS Identity & Relationship Intelligence Graph -->
+            <div class="lg:col-span-7 flex flex-col gap-5 animate-enter">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center font-display font-bold text-lg border border-[#F5C542]/45 bg-[#382D19]/85 text-[#F5C542] shadow-lg">
+                        N
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-sm sm:text-base font-bold tracking-wider text-[#F4E9CF]">MSGI <span class="text-[#F5C542]">NEXUS</span></span>
+                            <span class="px-2 py-0.5 text-[10px] font-semibold tracking-wider rounded-full bg-[#44351F]/80 border border-[#F5C542]/25 text-[#F5C542]">UNIFIED ECOSYSTEM</span>
+                        </div>
+                        <p class="text-[10px] tracking-[0.22em] uppercase text-[#A69A7D] font-medium mt-0.5">
+                            Intelligent Connections. Limitless Possibilities.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="animate-enter delay-1">
+                    <h2 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold leading-[1.12] tracking-tight text-[#F4E9CF]">
+                        Where Global Connections<br>
+                        <span class="text-[#F5C542]">Become Opportunities.</span>
+                    </h2>
+                    <p class="text-sm sm:text-[15px] text-[#C8BDA6] mt-3 max-w-xl leading-relaxed">
+                        One connected institutional ecosystem for Meenakshi Sundararajan Engineering College—uniting <strong class="text-[#F4E9CF]">Students</strong>, <strong class="text-[#F4E9CF]">Alumni</strong>, and <strong class="text-[#F4E9CF]">Faculty</strong> across twelve intelligent modules.
+                    </p>
+                </div>
+
+                <!-- Interactive Relationship Intelligence Graph -->
+                <div class="glass-panel-dark rounded-2xl overflow-hidden animate-enter delay-2">
+                    <div class="relative w-full h-[245px] sm:h-[275px] select-none" id="graph-container">
+                        <div class="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2 pointer-events-none">
+                            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#211C12]/80 border border-[#F5C542]/20 backdrop-blur-md text-[10px] sm:text-[11px] font-mono text-[#F4E9CF]">
+                                <span class="w-2 h-2 rounded-full bg-[#F5C542] animate-pulse"></span>
+                                CHENNAI (MSEC HQ) · 13.0587° N, 80.2337° E
+                            </div>
+                            <div class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#211C12]/80 border border-[#F5C542]/20 backdrop-blur-md text-[10px] font-mono text-[#C8BDA6]">
+                                3 PORTALS · 12 MODULES · 32 NATIONS
+                            </div>
+                        </div>
+
+                        <div id="graph-tooltip" class="absolute z-20 pointer-events-none opacity-0 transition-opacity duration-150 bg-[#211C12]/95 border border-[#F5C542]/30 backdrop-blur-md rounded-xl px-3 py-2 shadow-2xl min-w-[175px]">
+                            <div class="flex items-center justify-between gap-2">
+                                <span id="tooltip-name" class="text-[11px] font-semibold text-[#F4E9CF]"></span>
+                                <span id="tooltip-type" class="text-[9px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded bg-[#44351F] text-[#F5C542]"></span>
+                            </div>
+                            <div id="tooltip-meta" class="text-[10px] text-[#C8BDA6] mt-0.5"></div>
+                        </div>
+
+                        <canvas id="relationship-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+                    </div>
+                    <div class="px-4 py-2.5 border-t border-[#F5C542]/15 bg-[#211C12]/65 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <div class="flex items-center gap-2 font-medium text-[#C8BDA6]">
+                            <span class="w-2 h-2 rounded-full bg-[#F5C542] animate-pulse"></span>
+                            MSGI Intelligence Orchestration Engine Online
+                        </div>
+                        <div class="text-[#A69A7D] font-mono">
+                            14,250+ Verified Nodes · RBAC Enforced
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Unified 3-Portal Login Card (Student, Alumni, Faculty ONLY) -->
+            <div class="lg:col-span-5 w-full animate-enter delay-2">
+                <div class="glass-panel rounded-3xl p-6 sm:p-7 max-w-md mx-auto lg:ml-auto lg:mr-0">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span id="auth-portal-badge" class="px-2.5 py-0.5 rounded-md bg-[#44351F]/80 border border-[#F5C542]/25 text-[10px] font-bold tracking-wider uppercase text-[#F5C542]">
+                            PORTAL 01 · STUDENT AUTH
+                        </span>
+                        <span class="text-[11px] font-mono text-[#A69A7D]">256-bit SSL</span>
+                    </div>
+
+                    <div class="mb-4">
+                        <h3 id="auth-card-heading" class="font-display text-2xl sm:text-3xl font-bold text-[#F4E9CF] tracking-tight">Student Portal Login</h3>
+                        <p id="auth-card-subtitle" class="text-xs sm:text-sm text-[#C8BDA6] mt-1">
+                            Sign in with your MSEC student credentials to launch your Career Twin, Opportunity Radar &amp; Mentors.
+                        </p>
+                    </div>
+
+                    <!-- STRICTLY THREE PORTAL CHOICES: Student (Default), Alumni, Faculty -->
+                    <div class="mb-4 p-3 rounded-2xl bg-[#211C12]/70 border border-[#F5C542]/15">
+                        <div class="flex items-center justify-between text-[10px] font-bold tracking-wider uppercase text-[#A69A7D] mb-2">
+                            <span class="text-[#F5C542]">Institutional Portal</span>
+                            <span>Student · Alumni · Faculty</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2" id="portal-selector-grid">
+                            <!-- Rendered dynamically: Student, Alumni, Faculty -->
+                        </div>
+                        <div class="mt-2.5 pt-2 border-t border-[#F5C542]/10 flex items-center justify-between text-[11px] gap-2">
+                            <span class="text-[#C8BDA6] truncate" id="portal-purpose-text">Discover, Learn, Connect &amp; Grow</span>
+                            <button type="button" id="fill-verified-email-btn" class="text-[#F5C542] hover:text-[#D9AA35] font-semibold cursor-pointer shrink-0">
+                                Use Student ID
+                            </button>
+                        </div>
+                    </div>
+
+                    <form id="login-form" class="space-y-3.5">
+                        <div>
+                            <label for="email-input" id="email-label" class="block text-xs font-semibold text-[#F4E9CF] mb-1.5">
+                                Student Institutional Email or Register No.
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-3.5 flex items-center text-[#A69A7D] pointer-events-none">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                    </svg>
+                                </span>
+                                <input
+                                    id="email-input"
+                                    type="email"
+                                    required
+                                    placeholder="e.g. aryan.sen@msec.edu.in"
+                                    class="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm glass-input"
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="password-input" class="block text-xs font-semibold text-[#F4E9CF]">
+                                    Password
+                                </label>
+                                <button type="button" id="forgot-link" class="text-xs font-medium text-[#F5C542] hover:text-[#D9AA35] hover:underline cursor-pointer">
+                                    Forgot password?
+                                </button>
+                            </div>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-3.5 flex items-center text-[#A69A7D] pointer-events-none">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                                    </svg>
+                                </span>
+                                <input
+                                    id="password-input"
+                                    type="password"
+                                    required
+                                    placeholder="Enter your security password"
+                                    class="w-full pl-10 pr-11 py-2.5 rounded-xl text-sm glass-input"
+                                />
+                                <button type="button" id="toggle-password" aria-label="Toggle password visibility" class="absolute inset-y-0 right-3 flex items-center text-[#A69A7D] hover:text-[#F5C542] cursor-pointer p-1">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-0.5">
+                            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                <input type="checkbox" id="remember-check" checked class="w-4 h-4 rounded accent-[#F5C542] cursor-pointer">
+                                <span class="text-xs text-[#C8BDA6]">Remember me on this device</span>
+                            </label>
+                            <span class="px-2 py-0.5 rounded-md bg-[#2B2418]/90 border border-[#F5C542]/18 text-[10px] font-mono text-[#A69A7D]">
+                                Multi-Role SSO
+                            </span>
+                        </div>
+
+                        <button type="submit" id="submit-cta-btn" class="w-full py-3 px-5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 cta-gold cursor-pointer mt-1">
+                            <span id="submit-cta-label">Sign In to Student Workspace</span>
+                            <span aria-hidden="true" class="text-base leading-none">→</span>
+                        </button>
+                    </form>
+
+                    <!-- OAuth Buttons -->
+                    <div class="relative my-4">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-[#F5C542]/15"></div>
+                        </div>
+                        <div class="relative flex justify-center">
+                            <span class="px-3 text-[10px] font-semibold tracking-widest uppercase text-[#A69A7D] bg-[#312716] rounded-full">
+                                Or Authenticate With
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" id="google-sso" class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 oauth-btn cursor-pointer">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24">
+                                <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+                                <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+                                <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.8-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.1 0 10 0 12s.6 3.9 1.6 5.6l3.7-2.8z"/>
+                                <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5L1.6 16.1C3.5 19.9 7.4 23 12 23z"/>
+                            </svg>
+                            Google
+                        </button>
+                        <button type="button" id="microsoft-sso" class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 oauth-btn cursor-pointer">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24">
+                                <rect x="2" y="2" width="9" height="9" fill="#F25022"/>
+                                <rect x="13" y="2" width="9" height="9" fill="#7FBA00"/>
+                                <rect x="2" y="13" width="9" height="9" fill="#00A4EF"/>
+                                <rect x="13" y="13" width="9" height="9" fill="#FFB900"/>
+                            </svg>
+                            Microsoft
+                        </button>
+                    </div>
+
+                    <div class="mt-5 pt-3.5 border-t border-[#F5C542]/15 text-center space-y-1.5">
+                        <p class="text-xs text-[#C8BDA6]">
+                            First-time MSEC student?
+                            <button type="button" id="verify-account-btn" class="font-semibold text-[#F5C542] hover:text-[#D9AA35] hover:underline cursor-pointer">Activate Student ID</button>
+                        </p>
+                        <div class="flex items-center justify-center gap-2 text-[10.5px] text-[#A69A7D]">
+                            <span>Career Twin</span>
+                            <span>•</span>
+                            <span>12 Modules</span>
+                            <span>•</span>
+                            <span>Anna University Approved</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: UNIFIED 3-PORTAL, 12-MODULE AUTHENTICATED WORKSPACE           -->
+    <!-- ===================================================================== -->
+    <section id="workspace-view" class="hidden flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT SIDEBAR: Role-Specific Portal Navigation -->
+            <aside id="portal-sidebar" class="hidden lg:flex lg:col-span-3 flex-col glass-panel-dark rounded-2xl p-3.5 sticky top-20 max-h-[calc(100vh-6.5rem)] overflow-y-auto">
+                <!-- Active Portal Identity Badge -->
+                <div class="p-3 rounded-xl bg-[#2B2418] border border-[#F5C542]/25 mb-3">
+                    <div class="flex items-center justify-between">
+                        <span id="sidebar-portal-code" class="text-[9.5px] font-bold tracking-widest uppercase text-[#F5C542]">PORTAL 01 · STUDENT</span>
+                        <span id="sidebar-verified-badge" class="px-1.5 py-0.5 rounded bg-[#44351F] text-[9px] font-mono text-[#F4E9CF]">VERIFIED</span>
+                    </div>
+                    <div id="sidebar-user-name" class="text-sm font-bold text-[#F4E9CF] mt-1">Aryan Sen</div>
+                    <div id="sidebar-user-meta" class="text-[11px] text-[#A69A7D] mt-0.5">B.E. CSE · Final Year · MSEC</div>
+                </div>
+
+                <!-- Dynamic Navigation List (exact items per Portal 01, 02, 03) -->
+                <nav id="sidebar-nav-list" class="space-y-1 text-xs" aria-label="Portal Navigation">
+                    <!-- Populated dynamically per active portal -->
+                </nav>
+            </aside>
+
+            <!-- CENTER / MAIN MODULE VIEWPORT -->
+            <div class="lg:col-span-9 flex flex-col gap-5" id="workspace-main-content">
+                <!-- Dynamic module content rendered via renderWorkspaceView() -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Bottom-Right Ambient Video Control Pill -->
+    <button
+        type="button"
+        id="video-toggle-btn"
+        class="fixed bottom-4 right-4 z-30 glass-panel-dark px-3.5 py-2 rounded-full text-[11px] font-medium text-[#C8BDA6] flex items-center gap-2 hover:border-[#F5C542]/45 hover:text-[#F4E9CF] transition-colors cursor-pointer"
+    >
+        <span id="video-dot" class="w-2 h-2 rounded-full bg-[#F5C542]"></span>
+        <span id="video-label">Ambient Video Active</span>
+    </button>
+
+    <script>
+        /* =====================================================================
+         * 1. DESIGN SYSTEM PALETTE & SHARED INSTITUTIONAL STATE
+         * ===================================================================== */
+        const GOLD_THEME = {
+            accentSolid: '#F5C542',
+            accentSecondary: '#D9AA35',
+            ivory: '#F4E9CF',
+            lineColor: 'rgba(245, 197, 66, 0.36)',
+            nodeColors: ['#F5C542', '#D9AA35', '#E6B83A', '#C89B2B']
+        };
+
+        // Portal Definitions (Strictly 3 Portals: Student, Alumni, Faculty)
+        const PORTALS = {
+            student: {
+                id: 'student',
+                code: 'PORTAL 01 — STUDENT',
+                label: 'Student',
+                heading: 'Student Portal Login',
+                subtitle: 'Sign in with your MSEC student credentials to launch your Career Twin, Opportunity Radar & Mentors.',
+                purpose: 'Discover, Learn, Connect & Grow',
+                emailLabel: 'Student Institutional Email or Register No.',
+                placeholder: 'e.g. aryan.sen@msec.edu.in',
+                sampleUser: {
+                    name: 'Aryan Sen',
+                    institutionalId: '86d8340a',
+                    email: 'aryan.sen@msec.edu.in',
+                    department: 'Computer Science & Engineering',
+                    designation: 'Aryan Sen · Computer Science & Engineering',
+                    subRoles: ['student'],
+                    copilotName: 'Career & Learning Copilot'
+                },
+                nav: [
+                    { id: 'overview', label: 'Overview', num: '01' },
+                    { id: 'alumni-network', label: 'Alumni Network', num: '02' },
+                    { id: 'global-connect', label: 'Global Connect', num: '03' },
+                    { id: 'career-bridge', label: 'CareerBridge', num: '04' },
+                    { id: 'mentor-match', label: 'MentorMatch', num: '05' },
+                    { id: 'msgi-intelligence', label: 'MSGI Intelligence', num: '06' },
+                    { id: 'events-reunions', label: 'Events & Reunions', num: '07' },
+                    { id: 'innovation-hub', label: 'Innovation Hub', num: '08' },
+                    { id: 'startup-ecosystem', label: 'Startup Ecosystem', num: '09' },
+                    { id: 'learning-academy', label: 'Learning Academy', num: '10' },
+                    { id: 'communities', label: 'Communities', num: '11' },
+                    { id: 'social-impact', label: 'Social Impact', num: '12' },
+                    { id: 'career-twin', label: 'My Career Twin', num: '13' },
+                    { id: 'opportunity-radar', label: 'Opportunity Radar', num: '14' },
+                    { id: 'notifications', label: 'Notifications', num: '15' },
+                    { id: 'profile', label: 'My Profile', num: '16' }
+                ]
+            },
+            alumni: {
+                id: 'alumni',
+                code: 'PORTAL 02 — ALUMNI',
+                label: 'Alumni',
+                heading: 'Alumni Portal Login',
+                subtitle: 'Sign in to mentor MSEC students, share global referrals, and collaborate across 32 chapters.',
+                purpose: 'Network, Mentor, Collaborate & Contribute',
+                emailLabel: 'Verified Alumni Email',
+                placeholder: 'e.g. priya.sharma@alumni.msec.edu.in',
+                sampleUser: {
+                    name: 'Priya Sharma',
+                    institutionalId: 'AL-2019-ECE',
+                    email: 'priya.sharma@alumni.msec.edu.in',
+                    department: 'Electronics & Communication Engineering',
+                    designation: 'Batch of 2019 · Senior AI Engineer, Tokyo',
+                    subRoles: ['alumni', 'student'],
+                    copilotName: 'Alumni Relationship Copilot'
+                },
+                nav: [
+                    { id: 'overview', label: 'Overview', num: '01' },
+                    { id: 'alumni-network', label: 'Alumni Network', num: '02' },
+                    { id: 'global-connect', label: 'Global Connect', num: '03' },
+                    { id: 'career-bridge', label: 'CareerBridge', num: '04' },
+                    { id: 'mentor-match', label: 'MentorMatch', num: '05' },
+                    { id: 'msgi-intelligence', label: 'MSGI Intelligence', num: '06' },
+                    { id: 'events-reunions', label: 'Events & Reunions', num: '07' },
+                    { id: 'innovation-hub', label: 'Innovation Hub', num: '08' },
+                    { id: 'startup-ecosystem', label: 'Startup Ecosystem', num: '09' },
+                    { id: 'learning-academy', label: 'Learning Academy', num: '10' },
+                    { id: 'communities', label: 'Communities', num: '11' },
+                    { id: 'social-impact', label: 'Social Impact', num: '12' },
+                    { id: 'my-contributions', label: 'My Contributions', num: '13' },
+                    { id: 'notifications', label: 'Notifications', num: '14' },
+                    { id: 'profile', label: 'My Profile', num: '15' }
+                ]
+            },
+            faculty: {
+                id: 'faculty',
+                code: 'PORTAL 03 — FACULTY',
+                label: 'Faculty',
+                heading: 'Faculty Portal Login',
+                subtitle: 'Sign in to guide research, manage department analytics, and approve CareerBridge opportunities.',
+                purpose: 'Teach, Guide, Research & Collaborate',
+                emailLabel: 'Faculty Institutional Email',
+                placeholder: 'e.g. dr.lakshmi@msec.edu.in',
+                sampleUser: {
+                    name: 'Dr. K. Lakshmi',
+                    institutionalId: 'FAC-AIDS-01',
+                    email: 'dr.lakshmi@msec.edu.in',
+                    department: 'Artificial Intelligence & Data Science',
+                    designation: 'Professor & Dean (AI & DS) · Authorised Admin',
+                    subRoles: ['faculty', 'department_admin', 'institution_admin'],
+                    copilotName: 'Academic & Institutional Copilot'
+                },
+                nav: [
+                    { id: 'overview', label: 'Overview', num: '01' },
+                    { id: 'alumni-network', label: 'Alumni Network', num: '02' },
+                    { id: 'global-connect', label: 'Global Connect', num: '03' },
+                    { id: 'career-bridge', label: 'CareerBridge', num: '04' },
+                    { id: 'mentor-match', label: 'MentorMatch', num: '05' },
+                    { id: 'msgi-intelligence', label: 'MSGI Intelligence', num: '06' },
+                    { id: 'events-reunions', label: 'Events Management', num: '07' },
+                    { id: 'innovation-hub', label: 'Innovation Hub', num: '08' },
+                    { id: 'startup-ecosystem', label: 'Startup Ecosystem', num: '09' },
+                    { id: 'learning-academy', label: 'Learning Academy', num: '10' },
+                    { id: 'communities', label: 'Communities', num: '11' },
+                    { id: 'social-impact', label: 'Social Impact', num: '12' },
+                    { id: 'institutional-intelligence', label: 'Institutional Intelligence', num: '13' },
+                    { id: 'department-analytics', label: 'Department Analytics', num: '14' },
+                    { id: 'notifications', label: 'Notifications', num: '15' },
+                    { id: 'profile', label: 'My Profile', num: '16' }
+                ]
+            }
+        };
+
+        // Official Role-Based Access Matrix across all 12 Modules
+        const RBAC_MATRIX = [
+            { id: 'alumni-network', num: '01', name: 'Alumni Network', student: 'Full', alumni: 'Full', faculty: 'Full', desc: 'Verified directory of 14,250+ MSEC graduates with consent-gated contact & batch chapters.' },
+            { id: 'global-connect', num: '02', name: 'Global Connect', student: 'Full', alumni: 'Full', faculty: 'Full', desc: 'International chapter hubs across 32 nations for global research, exchange & relocation support.' },
+            { id: 'career-bridge', num: '03', name: 'CareerBridge', student: 'Full', alumni: 'Full', faculty: 'Limited', desc: 'Unified recruitment workflow: students apply, alumni post referrals, faculty approve department drives.' },
+            { id: 'mentor-match', num: '04', name: 'MentorMatch', student: 'Full', alumni: 'Full', faculty: 'Full', desc: 'AI-paired 1:1 mentorship matching students with alumni & faculty guides.' },
+            { id: 'msgi-intelligence', num: '05', name: 'MSGI Intelligence', student: 'Full', alumni: 'Full', faculty: 'Full', desc: 'Central Agentic AI orchestration engine powering role-specific Copilots.' },
+            { id: 'events-reunions', num: '06', name: 'Events & Reunions', student: 'Full', alumni: 'Full', faculty: 'Full', desc: 'Campus symposiums, global alumni reunions, workshops & department event administration.' },
+            { id: 'innovation-hub', num: '07', name: 'Innovation Hub', student: 'Full', alumni: 'Full', faculty: 'Full', desc: 'Cross-disciplinary R&D labs, patent filings, IEEE/ACM publications & faculty-led grants.' },
+            { id: 'startup-ecosystem', num: '08', name: 'Startup Ecosystem', student: 'Full', alumni: 'Full', faculty: 'Full', desc: 'MSEC Incubation cell connecting student founders with alumni angel mentors & seed grants.' },
+            { id: 'learning-academy', num: '09', name: 'Learning Academy', student: 'Full', alumni: 'Full', faculty: 'Full', desc: 'Industry-curated micro-credentials, alumni masterclasses & faculty-verified skill tracks.' },
+            { id: 'communities', num: '10', name: 'Communities', student: 'Full', alumni: 'Full', faculty: 'Full', desc: 'Interest guilds for AI, Robotics, Core Engineering, Higher Studies & Civil Services.' },
+            { id: 'social-impact', num: '11', name: 'Social Impact', student: 'Full', alumni: 'Full', faculty: 'Full', desc: 'NSS, rural STEM outreach, sustainability initiatives & scholarship endowment funds.' },
+            { id: 'institutional-intelligence', num: '12', name: 'Institutional Intelligence', student: 'Limited', alumni: 'Limited', faculty: 'Department-level', desc: 'Accreditation metrics, placement outcomes, department KPIs & authorised governance.' }
+        ];
+
+        // Shared Ecosystem Database (In-memory store shared across Student, Alumni & Faculty)
+        const SHARED_DB = {
+            opportunities: [
+                { id: 'OPP-101', title: 'AI Systems Engineering Intern', org: 'Sony AI Tokyo', postedBy: 'Priya Sharma (Alumni ’19)', dept: 'CSE / AI&DS', type: 'Alumni Referral', status: 'Approved' },
+                { id: 'OPP-102', title: 'Embedded Firmware & EV Control Graduate Role', org: 'Bosch Global Software', postedBy: 'Dr. K. Lakshmi (Faculty)', dept: 'ECE / EEE', type: 'Faculty Approved Drive', status: 'Approved' },
+                { id: 'OPP-103', title: 'Cloud Infrastructure & Site Reliability Fellow', org: 'Zoho Corporation, Chennai', postedBy: 'Karthik R. (Alumni ’20)', dept: 'All Departments', type: 'Alumni Referral', status: 'Pending Faculty Review' }
+            ],
+            mentors: [
+                { name: 'Kenji Sato', role: 'Senior AI Research Engineer · Tokyo, Japan', batch: 'AI Research Mentor', specialty: 'Embedded CUDA & TensorRT', slots: '2 Open Slots' },
+                { name: 'Dr. Maya Lin', role: 'Staff Research Scientist · London, UK', batch: 'Robotics & Perception', specialty: 'ROS2 Navigation & Sensor Pipelines', slots: '3 Open Slots' },
+                { name: 'Akira Tanaka', role: 'Founder & Chief Executive · San Francisco, US', batch: 'Global Tech Lead', specialty: 'Tokyo AI Engineering & JLPT N2', slots: '1 Open Slot' }
+            ],
+            verificationQueue: [
+                { id: 'VER-01', name: 'Ananya Krishnan', requestedPortal: 'Student', detail: 'B.E. AI & DS · Reg 311524243008', dept: 'Artificial Intelligence & Data Science', status: 'Pending' },
+                { id: 'VER-02', name: 'Siddharth Menon', requestedPortal: 'Alumni', detail: 'Batch of 2018 · Mechanical Eng.', dept: 'Mechanical Engineering', status: 'Pending' }
+            ],
+            auditLogs: [
+                { time: '19:42 IST', actor: 'Dr. K. Lakshmi (institution_admin)', action: 'Approved CareerBridge drive OPP-102 for ECE/EEE' },
+                { time: '18:15 IST', actor: 'Priya Sharma (Alumni)', action: 'Published verified referral OPP-101 (Sony AI Tokyo)' },
+                { time: '17:04 IST', actor: 'MSGI Intelligence Engine', action: 'Synchronized Career Twin skill vectors for 420 CSE students' }
+            ]
+        };
+
+        let activePortalKey = 'student';
+        let activeModuleId = 'overview';
+        let facultySubRole = 'institution_admin'; // supports: faculty | department_admin | institution_admin
+        let toastTimer = null;
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            if (!toast || !toastMsg) return;
+            toastMsg.textContent = message;
+            toast.classList.remove('translate-x-10', 'opacity-0');
+            toast.classList.add('translate-x-0', 'opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('translate-x-0', 'opacity-100');
+                toast.classList.add('translate-x-10', 'opacity-0');
+            }, 2800);
+        }
+
+        /* =====================================================================
+         * 2. LOGIN SCREEN: THREE-PORTAL SELECTOR & AUTHENTICATION HANDLER
+         * ===================================================================== */
+        const portalSelectorGrid = document.getElementById('portal-selector-grid');
+        const portalPurposeText = document.getElementById('portal-purpose-text');
+        const emailLabel = document.getElementById('email-label');
+        const emailInput = document.getElementById('email-input');
+        const passwordInput = document.getElementById('password-input');
+        const submitCtaLabel = document.getElementById('submit-cta-label');
+
+        function setLoginPortal(portalKey) {
+            activePortalKey = portalKey;
+            const portal = PORTALS[portalKey];
+            document.querySelectorAll('.portal-card').forEach((btn) => {
+                btn.classList.toggle('active', btn.dataset.portal === portalKey);
+            });
+            document.getElementById('auth-portal-badge').textContent = `${portal.code} AUTH`;
+            document.getElementById('auth-card-heading').textContent = portal.heading;
+            document.getElementById('auth-card-subtitle').textContent = portal.subtitle;
+            document.getElementById('fill-verified-email-btn').textContent = `Use ${portal.label} ID`;
+            portalPurposeText.textContent = portal.purpose;
+            emailLabel.textContent = portal.emailLabel;
+            emailInput.placeholder = portal.placeholder;
+            submitCtaLabel.textContent = `Sign In to ${portal.label} Workspace`;
+        }
+
+        Object.values(PORTALS).forEach((portal, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.portal = portal.id;
+            btn.className = `portal-card rounded-xl p-2.5 text-left cursor-pointer ${idx === 0 ? 'active' : ''}`;
+            btn.innerHTML = `
+                <div class="text-[9px] font-bold tracking-wider uppercase text-[#F5C542]">Portal 0${idx + 1}</div>
+                <div class="text-xs sm:text-sm font-bold text-[#F4E9CF] mt-0.5">${portal.label}</div>
+                <div class="text-[9.5px] text-[#A69A7D] truncate mt-0.5">${portal.sampleUser.name}</div>
+            `;
+            btn.addEventListener('click', () => {
+                setLoginPortal(portal.id);
+                showToast(`${portal.label} Portal selected (${portal.purpose})`);
+            });
+            portalSelectorGrid.appendChild(btn);
+        });
+
+        document.getElementById('fill-verified-email-btn').addEventListener('click', () => {
+            const portal = PORTALS[activePortalKey];
+            emailInput.value = portal.sampleUser.email;
+            passwordInput.focus();
+            showToast(`Filled verified ${portal.label} ID: ${portal.sampleUser.email}`);
+        });
+
+        document.getElementById('toggle-password').addEventListener('click', () => {
+            passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+        });
+
+        function enterAuthenticatedWorkspace(portalKey, customEmail) {
+            activePortalKey = portalKey;
+            activeModuleId = 'overview';
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('header-login-actions').classList.add('hidden');
+            document.getElementById('header-workspace-actions').classList.remove('hidden');
+            document.getElementById('header-workspace-actions').classList.add('flex');
+            document.getElementById('workspace-view').classList.remove('hidden');
+            document.getElementById('header-role-switcher').value = portalKey;
+
+            const user = PORTALS[portalKey].sampleUser;
+            showToast(`Authenticated as ${customEmail || user.email} · ${PORTALS[portalKey].label} Portal`);
+            renderWorkspace();
+        }
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            enterAuthenticatedWorkspace(activePortalKey, emailInput.value.trim());
+        });
+
+        document.getElementById('google-sso').addEventListener('click', () => {
+            enterAuthenticatedWorkspace(activePortalKey, PORTALS[activePortalKey].sampleUser.email);
+        });
+
+        document.getElementById('microsoft-sso').addEventListener('click', () => {
+            enterAuthenticatedWorkspace(activePortalKey, PORTALS[activePortalKey].sampleUser.email);
+        });
+
+        document.getElementById('forgot-link').addEventListener('click', () => {
+            showToast('Institutional password recovery link dispatched via MSEC Identity Gateway.');
+        });
+
+        document.getElementById('verify-account-btn').addEventListener('click', () => {
+            showToast(`Verification request queued for ${PORTALS[activePortalKey].label} Portal approval.`);
+        });
+
+        document.getElementById('signout-btn').addEventListener('click', () => {
+            document.getElementById('workspace-view').classList.add('hidden');
+            document.getElementById('header-workspace-actions').classList.add('hidden');
+            document.getElementById('header-workspace-actions').classList.remove('flex');
+            document.getElementById('header-login-actions').classList.remove('hidden');
+            document.getElementById('login-view').classList.remove('hidden');
+            passwordInput.value = '';
+            showToast('Signed out of MSGI NEXUS.');
+        });
+
+        document.getElementById('header-role-switcher').addEventListener('change', (e) => {
+            activePortalKey = e.target.value;
+            activeModuleId = 'overview';
+            renderWorkspace();
+            showToast(`Switched active role on unified account to ${PORTALS[activePortalKey].label} Portal`);
+        });
+
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            const sidebar = document.getElementById('portal-sidebar');
+            sidebar.classList.toggle('hidden');
+            sidebar.classList.toggle('flex');
+        });
+
+        // Ambient video play/pause control
+        const videoEl = document.getElementById('campus-video');
+        document.getElementById('video-toggle-btn').addEventListener('click', () => {
+            const dot = document.getElementById('video-dot');
+            const label = document.getElementById('video-label');
+            if (videoEl.paused) {
+                videoEl.play().catch(() => {});
+                dot.className = 'w-2 h-2 rounded-full bg-[#F5C542]';
+                label.textContent = 'Ambient Video Active';
+            } else {
+                videoEl.pause();
+                dot.className = 'w-2 h-2 rounded-full bg-[#A69A7D]';
+                label.textContent = 'Ambient Video Paused';
+            }
+        });
+
+        /* =====================================================================
+         * 3. WORKSPACE RENDERER (3 PORTALS + ALL 12 INTEGRATED MODULES)
+         * ===================================================================== */
+        function renderWorkspace() {
+            const portal = PORTALS[activePortalKey];
+            const user = portal.sampleUser;
+
+            // Update sidebar profile card
+            document.getElementById('sidebar-portal-code').textContent = portal.code;
+            document.getElementById('sidebar-user-name').textContent = user.name;
+            document.getElementById('sidebar-user-meta').textContent = user.designation;
+
+            // Render Portal Navigation (Numbered 01..16 matching Student Dashboard)
+            const navList = document.getElementById('sidebar-nav-list');
+            navList.innerHTML = '';
+
+            portal.nav.forEach((item) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-[#C8BDA6] cursor-pointer ${activeModuleId === item.id ? 'active font-semibold' : ''}`;
+                btn.innerHTML = `
+                    <span class="text-[10px] font-mono opacity-65 w-5 shrink-0">${item.num}</span>
+                    <span class="truncate">${item.label}</span>
+                `;
+                btn.addEventListener('click', () => {
+                    activeModuleId = item.id;
+                    renderWorkspace();
+                });
+                navList.appendChild(btn);
+            });
+
+            // Render Main Content Area
+            const container = document.getElementById('workspace-main-content');
+            container.innerHTML = buildModuleHTML(portal, activeModuleId);
+            attachWorkspaceHandlers(portal);
+        }
+
+        function getAccessLevelBadge(moduleId, portalKey) {
+            const entry = RBAC_MATRIX.find((m) => m.id === moduleId);
+            if (!entry) return 'Role Authorised';
+            const level = entry[portalKey];
+            return `${level} Access`;
+        }
+
+        function buildModuleHTML(portal, moduleId) {
+            const user = portal.sampleUser;
+            const accessBadge = getAccessLevelBadge(moduleId, portal.id);
+
+            // Top Portal Hero Header
+            const heroBanner = `
+                <div class="glass-panel rounded-2xl p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="px-2.5 py-0.5 rounded-md bg-[#44351F] border border-[#F5C542]/30 text-[10px] font-bold tracking-wider uppercase text-[#F5C542]">
+                                ${portal.label.toUpperCase()} WORKSPACE
+                            </span>
+                            <span class="text-[11px] font-mono text-[#A69A7D]">
+                                Institutional ID: <strong class="text-[#C8BDA6]">${user.institutionalId}</strong>
+                            </span>
+                        </div>
+                        <span class="text-[11px] font-mono text-[#A69A7D]">${accessBadge}</span>
+                    </div>
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="font-display text-2xl sm:text-3xl font-bold text-[#F4E9CF]">
+                                Welcome back, <span class="text-[#F5C542]">${user.name}</span>
+                            </h2>
+                            <p class="text-xs sm:text-sm text-[#C8BDA6] mt-1">
+                                ${portal.id === 'student'
+                                    ? 'Your Career Twin is synchronized for your goal of becoming an AI Research Engineer in Tokyo. 3 verified alumni mentors are currently active.'
+                                    : `${portal.purpose} — Active Copilot: <strong class="text-[#F4E9CF]">${user.copilotName}</strong>`}
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" data-nav="msgi-intelligence" class="cta-gold px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer">
+                                Launch Agentic AI Command Centre
+                            </button>
+                            <button type="button" data-nav="${portal.id === 'student' ? 'opportunity-radar' : 'career-bridge'}" class="oauth-btn px-4 py-2.5 rounded-xl text-xs font-medium cursor-pointer">
+                                ${portal.id === 'student' ? 'View Opportunity Radar' : 'Open CareerBridge'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // 1. OVERVIEW DASHBOARD (Personalised per Portal)
+            if (moduleId === 'overview') {
+                const kpis = portal.id === 'student'
+                    ? [
+                        { label: 'Verified Alumni', val: '14,250', sub: 'Across 32 countries' },
+                        { label: 'Career Placement', val: '94.6%', sub: 'Verified institutional cohort' },
+                        { label: 'Career Twin Readiness', val: '82%', sub: 'Target: AI Engineer (Tokyo)' },
+                        { label: 'AI Orchestrator', val: '12 Agents Active', sub: 'Stateful & Gated' }
+                    ]
+                    : portal.id === 'alumni'
+                    ? [
+                        { label: 'Students Mentored', val: '14', sub: '4 Final-Year Capstone Mentees' },
+                        { label: 'Referrals Shared', val: `${SHARED_DB.opportunities.filter(o => o.type === 'Alumni Referral').length}`, sub: 'CareerBridge Active Pipeline' },
+                        { label: 'Global Chapter Network', val: '32 Nations', sub: 'Tokyo & Bay Area Hubs' },
+                        { label: 'Institutional Impact Score', val: '960 pts', sub: 'Gold Alumni Fellow' }
+                    ]
+                    : [
+                        { label: 'Department Cohort', val: '420', sub: `${user.department}` },
+                        { label: 'Pending Verifications', val: `${SHARED_DB.verificationQueue.filter(v => v.status === 'Pending').length}`, sub: 'Student & Alumni Queue' },
+                        { label: 'CareerBridge Approvals', val: `${SHARED_DB.opportunities.length}`, sub: 'Placement & Referral Drives' },
+                        { label: 'Research & Patents', val: '28', sub: 'Innovation Hub Active' }
+                    ];
+
+                const studentPathwayHTML = portal.id === 'student' ? `
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <div class="lg:col-span-7 glass-panel-dark rounded-2xl p-5 flex flex-col justify-between">
+                            <div class="flex items-center justify-between gap-2 mb-4">
+                                <div>
+                                    <h3 class="text-sm sm:text-base font-bold text-[#F4E9CF]">Career Twin: Tokyo AI Engineering Pathway</h3>
+                                    <p class="text-[11px] text-[#A69A7D]">Autonomous Roadmap &amp; Skill Gap Progress</p>
+                                </div>
+                                <button type="button" data-nav="career-twin" class="text-xs font-semibold text-[#F5C542] hover:underline cursor-pointer">Open Twin Studio →</button>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="p-3.5 rounded-xl bg-[#2B2418]/80 border border-[#F5C542]/15">
+                                    <div class="flex justify-between text-xs font-medium text-[#F4E9CF] mb-1.5">
+                                        <span>Embedded CUDA &amp; TensorRT Model Acceleration</span>
+                                        <span class="text-[#F5C542] font-mono">60%</span>
+                                    </div>
+                                    <div class="w-full h-1.5 rounded-full bg-[#211C12] overflow-hidden">
+                                        <div class="h-full bg-[#F5C542] rounded-full" style="width: 60%"></div>
+                                    </div>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-[#2B2418]/80 border border-[#F5C542]/15">
+                                    <div class="flex justify-between text-xs font-medium text-[#F4E9CF] mb-1.5">
+                                        <span>ROS2 Navigation &amp; Physical Sensor Pipeline</span>
+                                        <span class="text-[#F5C542] font-mono">20%</span>
+                                    </div>
+                                    <div class="w-full h-1.5 rounded-full bg-[#211C12] overflow-hidden">
+                                        <div class="h-full bg-[#D9AA35] rounded-full" style="width: 20%"></div>
+                                    </div>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-[#2B2418]/80 border border-[#F5C542]/15">
+                                    <div class="flex justify-between text-xs font-medium text-[#F4E9CF] mb-1.5">
+                                        <span>Business Japanese JLPT N2 Technical Vocabulary</span>
+                                        <span class="text-[#F5C542] font-mono">75%</span>
+                                    </div>
+                                    <div class="w-full h-1.5 rounded-full bg-[#211C12] overflow-hidden">
+                                        <div class="h-full bg-[#F5C542] rounded-full" style="width: 75%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5 glass-panel-dark rounded-2xl p-5 flex flex-col justify-between">
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <h3 class="text-sm sm:text-base font-bold text-[#F4E9CF]">Recommended Mentors</h3>
+                                <button type="button" data-nav="mentor-match" class="text-xs font-semibold text-[#F5C542] hover:underline cursor-pointer">Explore All</button>
+                            </div>
+                            <div class="space-y-2.5">
+                                ${SHARED_DB.mentors.map(m => `
+                                    <div class="p-3 rounded-xl bg-[#2B2418]/85 border border-[#F5C542]/15 flex items-center justify-between gap-2.5">
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-bold text-[#F4E9CF] truncate">${m.name}</div>
+                                            <div class="text-[10.5px] text-[#C8BDA6] truncate">${m.role}</div>
+                                        </div>
+                                        <button type="button" data-connect="${m.name}" class="px-2.5 py-1 rounded-lg bg-[#382D19] border border-[#F5C542]/25 text-[10.5px] font-semibold text-[#F5C542] hover:bg-[#44351F] cursor-pointer shrink-0">
+                                            Connect
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                ` : '';
+
+                const moduleCardsHTML = RBAC_MATRIX.map((mod) => {
+                    const perm = mod[portal.id];
+                    return `
+                        <button type="button" data-nav="${mod.id}" class="glass-panel-dark rounded-2xl p-4 text-left hover:border-[#F5C542]/45 transition-all cursor-pointer flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <span class="text-[10px] font-mono text-[#F5C542]">MODULE ${mod.num}</span>
+                                    <span class="px-2 py-0.5 rounded text-[9.5px] font-semibold bg-[#382D19] border border-[#F5C542]/20 text-[#C8BDA6]">${perm}</span>
+                                </div>
+                                <h4 class="text-sm font-bold text-[#F4E9CF]">${mod.name}</h4>
+                                <p class="text-[11px] text-[#A69A7D] mt-1 leading-relaxed">${mod.desc}</p>
+                            </div>
+                            <div class="mt-3 pt-2 border-t border-[#F5C542]/10 text-[11px] font-semibold text-[#F5C542] flex items-center justify-between">
+                                <span>Launch Module</span>
+                                <span>→</span>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    ${heroBanner}
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                        ${kpis.map(k => `
+                            <div class="glass-panel-dark rounded-2xl p-4">
+                                <div class="text-[11px] text-[#A69A7D]">${k.label}</div>
+                                <div class="font-display text-2xl font-bold text-[#F5C542] mt-1">${k.val}</div>
+                                <div class="text-[10.5px] text-[#C8BDA6] mt-1">${k.sub}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    ${studentPathwayHTML}
+
+                    <div class="glass-panel-dark rounded-2xl p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="font-display text-lg font-bold text-[#F4E9CF]">All Twelve Integrated Modules</h3>
+                                <p class="text-xs text-[#A69A7D]">Role-based access permissions enforced automatically for ${portal.label} Portal.</p>
+                            </div>
+                            <span class="text-[11px] font-mono text-[#F5C542]">Shared Institutional Database</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
+                            ${moduleCardsHTML}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 2. MODULE 03: CAREERBRIDGE (Integrated Recruitment — No Separate Recruiter Portal)
+            if (moduleId === 'career-bridge') {
+                return `
+                    ${heroBanner}
+                    <div class="glass-panel-dark rounded-2xl p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-display text-xl font-bold text-[#F4E9CF]">Module 03 · CareerBridge (Integrated Recruitment)</h3>
+                                <p class="text-xs text-[#C8BDA6] mt-0.5">
+                                    Students discover roles · Alumni share referrals · Authorised Faculty approve &amp; publish institutional drives.
+                                </p>
+                            </div>
+                            ${(portal.id === 'alumni' || portal.id === 'faculty') ? `
+                                <button type="button" id="add-opportunity-btn" class="cta-gold px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer">
+                                    + ${portal.id === 'alumni' ? 'Share Alumni Referral' : 'Publish Approved Drive'}
+                                </button>
+                            ` : ''}
+                        </div>
+
+                        <div class="space-y-3">
+                            ${SHARED_DB.opportunities.map((opp) => `
+                                <div class="p-4 rounded-xl bg-[#2B2418]/85 border border-[#F5C542]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div>
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="text-sm font-bold text-[#F4E9CF]">${opp.title}</span>
+                                            <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#44351F] text-[#F5C542]">${opp.type}</span>
+                                            <span class="px-2 py-0.5 rounded text-[10px] font-mono ${opp.status === 'Approved' ? 'bg-[#382D19] text-[#F5C542]' : 'bg-[#211C12] text-[#A69A7D]'}">${opp.status}</span>
+                                        </div>
+                                        <div class="text-xs text-[#C8BDA6] mt-1">${opp.org} · Eligible: ${opp.dept} · Posted by ${opp.postedBy}</div>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        ${portal.id === 'student' && opp.status === 'Approved' ? `
+                                            <button type="button" data-apply="${opp.id}" class="cta-gold px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer">Apply via Career Twin</button>
+                                        ` : ''}
+                                        ${portal.id === 'faculty' && opp.status !== 'Approved' ? `
+                                            <button type="button" data-approve-opp="${opp.id}" class="cta-gold px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer">Approve &amp; Publish</button>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 3. MODULE 05: CENTRAL MSGI INTELLIGENCE (One Engine, 3 Role-Personalised Copilots)
+            if (moduleId === 'msgi-intelligence') {
+                const samplePrompt = portal.id === 'student'
+                    ? 'Recommend alumni mentors and internships aligned with my CSE AI Career Twin.'
+                    : portal.id === 'alumni'
+                    ? 'Find final-year MSEC students seeking mentorship in Edge AI and Tokyo tech roles.'
+                    : 'Summarize AI & DS department placement readiness and pending CareerBridge approvals.';
+
+                return `
+                    ${heroBanner}
+                    <div class="glass-panel-dark rounded-2xl p-5 space-y-4">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <div>
+                                <h3 class="font-display text-xl font-bold text-[#F4E9CF]">Module 05 · Central MSGI Intelligence Engine</h3>
+                                <p class="text-xs text-[#C8BDA6]">Active Persona Agent: <strong class="text-[#F5C542]">${user.copilotName}</strong> (RBAC-Scoped Tool Access)</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-[#382D19] border border-[#F5C542]/25 text-[10px] font-mono text-[#F5C542]">Stateful &amp; Gated Orchestration</span>
+                        </div>
+
+                        <div id="copilot-output" class="p-4 rounded-xl bg-[#211C12]/90 border border-[#F5C542]/20 text-xs sm:text-sm text-[#F4E9CF] leading-relaxed">
+                            <div class="text-[10px] font-mono uppercase tracking-wider text-[#F5C542] mb-1">${user.copilotName} · Ready</div>
+                            Ask a question below to orchestrate across Alumni Network, CareerBridge, MentorMatch, and Institutional Analytics within your ${portal.label} permissions.
+                        </div>
+
+                        <form id="copilot-form" class="flex flex-col sm:flex-row gap-2.5">
+                            <input id="copilot-input" type="text" value="${samplePrompt}" class="flex-1 px-4 py-2.5 rounded-xl text-xs sm:text-sm glass-input" />
+                            <button type="submit" class="cta-gold px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer shrink-0">Run Copilot →</button>
+                        </form>
+                    </div>
+                `;
+            }
+
+            // 4. MODULE 12 & FACULTY GOVERNANCE (Institutional Intelligence + Authorised Faculty Admin)
+            if (moduleId === 'institutional-intelligence' || moduleId === 'department-analytics') {
+                if (portal.id !== 'faculty') {
+                    return `
+                        ${heroBanner}
+                        <div class="glass-panel-dark rounded-2xl p-5 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-display text-xl font-bold text-[#F4E9CF]">Module 12 · Institutional Intelligence (Public Summary View)</h3>
+                                <span class="px-2.5 py-0.5 rounded bg-[#382D19] text-[10px] font-mono text-[#F5C542]">Limited Role Access</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-[#C8BDA6]">
+                                As a <strong class="text-[#F4E9CF]">${portal.label}</strong> user, you can view institutional accreditation highlights and global network benchmarks. Department-level records, audit logs, and administrative controls are restricted to authorised Faculty governance.
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                                <div class="p-4 rounded-xl bg-[#2B2418] border border-[#F5C542]/20"><div class="text-xs text-[#A69A7D]">Placement Rate</div><div class="font-display text-2xl font-bold text-[#F5C542] mt-1">94.6%</div></div>
+                                <div class="p-4 rounded-xl bg-[#2B2418] border border-[#F5C542]/20"><div class="text-xs text-[#A69A7D]">Verified Alumni</div><div class="font-display text-2xl font-bold text-[#F5C542] mt-1">14,250+</div></div>
+                                <div class="p-4 rounded-xl bg-[#2B2418] border border-[#F5C542]/20"><div class="text-xs text-[#A69A7D]">Global Chapters</div><div class="font-display text-2xl font-bold text-[#F5C542] mt-1">32 Nations</div></div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Faculty Portal: Secure Institutional & Department Governance (No Separate Admin Login Portal)
+                return `
+                    ${heroBanner}
+                    <div class="glass-panel-dark rounded-2xl p-5 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-display text-xl font-bold text-[#F4E9CF]">Authorised Faculty Governance &amp; Institutional Intelligence</h3>
+                                <p class="text-xs text-[#C8BDA6]">Scoped backend permissions: <code class="text-[#F5C542]">faculty</code>, <code class="text-[#F5C542]">department_admin</code>, and <code class="text-[#F5C542]">institution_admin</code>.</p>
+                            </div>
+                            <select id="faculty-perm-select" class="px-3 py-1.5 rounded-xl bg-[#2B2418] border border-[#F5C542]/30 text-xs text-[#F5C542] font-semibold">
+                                <option value="institution_admin" ${facultySubRole === 'institution_admin' ? 'selected' : ''}>Role: institution_admin (Full Governance)</option>
+                                <option value="department_admin" ${facultySubRole === 'department_admin' ? 'selected' : ''}>Role: department_admin (AI &amp; DS Dept Only)</option>
+                                <option value="faculty" ${facultySubRole === 'faculty' ? 'selected' : ''}>Role: faculty (Standard Teaching/Research)</option>
+                            </select>
+                        </div>
+
+                        ${facultySubRole === 'faculty' ? `
+                            <div class="p-4 rounded-xl bg-[#2B2418] border border-[#F5C542]/20 text-xs text-[#C8BDA6]">
+                                Standard <strong class="text-[#F4E9CF]">faculty</strong> permission active: You can view your assigned courses, research lab metrics, and approve student mentorship requests. Switch to <code>department_admin</code> or <code>institution_admin</code> above to test administrative verification and audit controls.
+                            </div>
+                        ` : `
+                            <!-- User & Alumni Verification Queue -->
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-[#F5C542] mb-2.5">Institutional User &amp; Alumni Verification Queue</h4>
+                                <div class="space-y-2.5">
+                                    ${SHARED_DB.verificationQueue.map((item) => `
+                                        <div class="p-3.5 rounded-xl bg-[#2B2418]/90 border border-[#F5C542]/20 flex flex-wrap items-center justify-between gap-3">
+                                            <div>
+                                                <div class="text-xs sm:text-sm font-bold text-[#F4E9CF]">${item.name} <span class="text-[#F5C542]">(${item.requestedPortal})</span></div>
+                                                <div class="text-[11px] text-[#A69A7D]">${item.detail} · ${item.dept}</div>
+                                            </div>
+                                            ${item.status === 'Pending' ? `
+                                                <button type="button" data-verify-id="${item.id}" class="cta-gold px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Verify Identity</button>
+                                            ` : `
+                                                <span class="px-2.5 py-1 rounded-lg bg-[#382D19] text-[11px] font-semibold text-[#F5C542]">Verified</span>
+                                            `}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <!-- Governance Audit Logs -->
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-[#F5C542] mb-2">Security &amp; Governance Audit Logs</h4>
+                                <div class="space-y-1.5 text-xs">
+                                    ${SHARED_DB.auditLogs.map(log => `
+                                        <div class="p-2.5 rounded-lg bg-[#211C12]/80 border border-[#F5C542]/12 flex flex-wrap items-center justify-between gap-2">
+                                            <span class="text-[#F4E9CF]">${log.action}</span>
+                                            <span class="font-mono text-[10.5px] text-[#A69A7D]">${log.actor} · ${log.time}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `}
+                    </div>
+                `;
+            }
+
+            // 5. ALL OTHER MODULES & PORTAL-SPECIFIC TOOLS (Career Twin, Opportunity Radar, My Contributions, MentorMatch, etc.)
+            const activeNavObj = portal.nav.find((n) => n.id === moduleId) || { label: 'Module View' };
+            const moduleMeta = RBAC_MATRIX.find((m) => m.id === moduleId);
+
+            return `
+                ${heroBanner}
+                <div class="glass-panel-dark rounded-2xl p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-[#F4E9CF]">${activeNavObj.label}</h3>
+                            <p class="text-xs text-[#C8BDA6] mt-0.5">${moduleMeta ? moduleMeta.desc : `Personalised ${portal.label} workspace experience inside MSGI NEXUS.`}</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-[#382D19] border border-[#F5C542]/25 text-[10.5px] font-mono text-[#F5C542]">
+                            ${accessBadge}
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                        ${SHARED_DB.mentors.map(m => `
+                            <div class="p-4 rounded-xl bg-[#2B2418]/85 border border-[#F5C542]/20 flex flex-col justify-between">
+                                <div>
+                                    <div class="text-[10px] font-mono text-[#F5C542]">${m.batch}</div>
+                                    <div class="text-sm font-bold text-[#F4E9CF] mt-0.5">${m.name}</div>
+                                    <div class="text-xs text-[#C8BDA6] mt-0.5">${m.role}</div>
+                                    <div class="text-[11px] text-[#A69A7D] mt-2">Focus: ${m.specialty}</div>
+                                </div>
+                                <button type="button" data-connect="${m.name}" class="mt-3 w-full py-2 rounded-lg oauth-btn text-xs font-semibold text-[#F5C542] cursor-pointer">
+                                    Connect (${m.slots})
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function attachWorkspaceHandlers(portal) {
+            document.querySelectorAll('[data-nav]').forEach((el) => {
+                el.addEventListener('click', () => {
+                    activeModuleId = el.dataset.nav;
+                    renderWorkspace();
+                });
+            });
+
+            document.querySelectorAll('[data-apply]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    showToast(`Application submitted for ${btn.dataset.apply} using your Career Twin profile.`);
+                });
+            });
+
+            document.querySelectorAll('[data-approve-opp]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const opp = SHARED_DB.opportunities.find((o) => o.id === btn.dataset.approveOpp);
+                    if (opp) {
+                        opp.status = 'Approved';
+                        SHARED_DB.auditLogs.unshift({
+                            time: 'Just now',
+                            actor: `${portal.sampleUser.name} (${facultySubRole})`,
+                            action: `Approved CareerBridge listing ${opp.id} (${opp.title})`
+                        });
+                        showToast(`Approved and published ${opp.title} to Student CareerBridge.`);
+                        renderWorkspace();
+                    }
+                });
+            });
+
+            const addOppBtn = document.getElementById('add-opportunity-btn');
+            if (addOppBtn) {
+                addOppBtn.addEventListener('click', () => {
+                    const isFaculty = portal.id === 'faculty';
+                    const newId = `OPP-10${SHARED_DB.opportunities.length + 1}`;
+                    SHARED_DB.opportunities.unshift({
+                        id: newId,
+                        title: isFaculty ? 'Campus Core R&D Fellowship' : 'Alumni Software & AI Systems Referral',
+                        org: isFaculty ? 'MSEC Innovation Centre' : 'Global Alumni Partner Network',
+                        postedBy: `${portal.sampleUser.name} (${portal.label})`,
+                        dept: portal.sampleUser.department,
+                        type: isFaculty ? 'Faculty Approved Drive' : 'Alumni Referral',
+                        status: isFaculty ? 'Approved' : 'Pending Faculty Review'
+                    });
+                    showToast(isFaculty ? 'Published approved placement drive.' : 'Referral submitted for Faculty review.');
+                    renderWorkspace();
+                });
+            }
+
+            const copilotForm = document.getElementById('copilot-form');
+            if (copilotForm) {
+                copilotForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const q = document.getElementById('copilot-input').value.trim();
+                    const out = document.getElementById('copilot-output');
+                    out.innerHTML = `
+                        <div class="text-[10px] font-mono uppercase tracking-wider text-[#F5C542] mb-1">${portal.sampleUser.copilotName} · Synthesized Response</div>
+                        <p>Query: <em>"${q}"</em></p>
+                        <p class="mt-2 text-[#C8BDA6]">• Matched <strong class="text-[#F4E9CF]">3 verified MSEC alumni mentors</strong> and <strong class="text-[#F4E9CF]">${SHARED_DB.opportunities.filter(o => o.status === 'Approved').length} active CareerBridge opportunities</strong> scoped strictly to your <strong class="text-[#F5C542]">${portal.label}</strong> permissions.</p>
+                    `;
+                });
+            }
+
+            const permSelect = document.getElementById('faculty-perm-select');
+            if (permSelect) {
+                permSelect.addEventListener('change', (e) => {
+                    facultySubRole = e.target.value;
+                    renderWorkspace();
+                    showToast(`Switched Faculty governance scope to ${facultySubRole}`);
+                });
+            }
+
+            document.querySelectorAll('[data-verify-id]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const item = SHARED_DB.verificationQueue.find((v) => v.id === btn.dataset.verifyId);
+                    if (item) {
+                        item.status = 'Verified';
+                        SHARED_DB.auditLogs.unshift({
+                            time: 'Just now',
+                            actor: `${portal.sampleUser.name} (${facultySubRole})`,
+                            action: `Verified ${item.requestedPortal} account for ${item.name}`
+                        });
+                        showToast(`Verified ${item.name} (${item.requestedPortal}).`);
+                        renderWorkspace();
+                    }
+                });
+            });
+
+            document.querySelectorAll('[data-connect]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    showToast(`Consent-gated connection request sent to ${btn.dataset.connect}.`);
+                });
+            });
+        }
+
+        /* =====================================================================
+         * 4. AUTONOMOUS RELATIONSHIP GRAPH CANVAS (CINEMATIC GOLD EDITION)
+         * ===================================================================== */
+        const canvas = document.getElementById('relationship-canvas');
+        const ctx = canvas.getContext('2d');
+        const graphContainer = document.getElementById('graph-container');
+        const graphTooltip = document.getElementById('graph-tooltip');
+        const tooltipName = document.getElementById('tooltip-name');
+        const tooltipType = document.getElementById('tooltip-type');
+        const tooltipMeta = document.getElementById('tooltip-meta');
+
+        const GRAPH_NODES = [
+            { label: 'Seattle', x: 0.14, y: 0.30, hub: false, type: 'Partner', meta: 'Cloud & AI Talent Hub · US West', colorIdx: 2 },
+            { label: 'San Francisco', x: 0.16, y: 0.44, hub: true, type: 'Hub', meta: 'Silicon Valley Alumni Chapter · 2,410', colorIdx: 0 },
+            { label: 'Toronto', x: 0.27, y: 0.31, hub: false, type: 'Alumni', meta: 'North America Research Network', colorIdx: 1 },
+            { label: 'New York', x: 0.29, y: 0.38, hub: false, type: 'Partner', meta: 'Finance & Enterprise Hiring Hub', colorIdx: 3 },
+            { label: 'London', x: 0.46, y: 0.26, hub: true, type: 'Hub', meta: 'UK & Europe Chapter · 1,840 Alumni', colorIdx: 0 },
+            { label: 'Munich', x: 0.52, y: 0.32, hub: false, type: 'Partner', meta: 'European Mobility & Robotics Hub', colorIdx: 2 },
+            { label: 'Dubai', x: 0.61, y: 0.48, hub: false, type: 'Hub', meta: 'MENA Industry & Innovation Link', colorIdx: 1 },
+            { label: 'CHENNAI (MSEC HQ)', x: 0.71, y: 0.56, hub: true, type: 'HQ', meta: 'Meenakshi Sundararajan Eng. College', colorIdx: 0 },
+            { label: 'Tokyo', x: 0.88, y: 0.38, hub: true, type: 'Hub', meta: 'APAC AI & Robotics Chapter · 1,120', colorIdx: 0 },
+            { label: 'Singapore', x: 0.82, y: 0.67, hub: false, type: 'Hub', meta: 'ASEAN DeepTech & Venture Hub', colorIdx: 2 },
+            { label: 'Sydney', x: 0.89, y: 0.81, hub: false, type: 'Alumni', meta: 'Oceania Alumni & Research Chapter', colorIdx: 3 }
+        ];
+
+        const GRAPH_EDGES = [
+            [7, 0], [7, 1], [7, 2], [7, 3], [7, 4],
+            [7, 5], [7, 6], [7, 8], [7, 9], [7, 10],
+            [0, 1], [2, 3], [4, 5], [8, 9]
+        ];
+
+        let phase = 0;
+        let mousePos = { x: -999, y: -999 };
+        let activeNodeIdx = -1;
+
+        function resizeGraphCanvas() {
+            if (!graphContainer) return;
+            const rect = graphContainer.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function setPointerFromClient(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            mousePos.x = clientX - rect.left;
+            mousePos.y = clientY - rect.top;
+        }
+
+        canvas.addEventListener('mousemove', (e) => setPointerFromClient(e.clientX, e.clientY));
+        canvas.addEventListener('mouseleave', () => {
+            mousePos.x = -999;
+            mousePos.y = -999;
+            activeNodeIdx = -1;
+            graphTooltip.style.opacity = '0';
+        });
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches[0]) setPointerFromClient(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+
+        function getCurveControlPoint(a, b, curveOffset) {
+            const mx = (a.px + b.px) / 2;
+            const my = (a.py + b.py) / 2;
+            const dx = b.px - a.px;
+            const dy = b.py - a.py;
+            return { cx: mx - dy * curveOffset, cy: my + dx * curveOffset };
+        }
+
+        function getQuadraticPoint(a, ctrl, b, t) {
+            const inv = 1 - t;
+            return {
+                x: inv * inv * a.px + 2 * inv * t * ctrl.cx + t * t * b.px,
+                y: inv * inv * a.py + 2 * inv * t * ctrl.cy + t * t * b.py
+            };
+        }
+
+        function drawTopologyBackdrop(w, h) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(217, 170, 53, 0.085)';
+            const continents = [
+                [0.08, 0.20, 0.24, 0.28],
+                [0.23, 0.52, 0.12, 0.34],
+                [0.44, 0.18, 0.16, 0.22],
+                [0.45, 0.42, 0.16, 0.34],
+                [0.60, 0.20, 0.28, 0.38],
+                [0.78, 0.66, 0.13, 0.18]
+            ];
+            continents.forEach(([rx, ry, rw, rh]) => {
+                ctx.beginPath();
+                ctx.roundRect(rx * w, ry * h, rw * w, rh * h, 10);
+                ctx.fill();
+            });
+
+            const spacing = 22;
+            ctx.fillStyle = 'rgba(245, 197, 66, 0.075)';
+            for (let gx = spacing; gx < w; gx += spacing) {
+                for (let gy = spacing; gy < h; gy += spacing) {
+                    ctx.beginPath();
+                    ctx.arc(gx, gy, 0.85, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            ctx.restore();
+        }
+
+        function drawLabelPill(text, x, y, isHub, isHighlighted, alignRight) {
+            ctx.font = `${isHub || isHighlighted ? '600 10.5px' : '500 9.5px'} Inter, sans-serif`;
+            const metrics = ctx.measureText(text);
+            const padX = isHub ? 7 : 5;
+            const boxW = metrics.width + padX * 2;
+            const boxH = isHub ? 18 : 16;
+            const bx = alignRight ? x - boxW : x;
+            const by = y - boxH / 2;
+
+            if (isHub || isHighlighted) {
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 6);
+                ctx.fillStyle = isHighlighted ? 'rgba(33, 28, 18, 0.94)' : 'rgba(33, 28, 18, 0.80)';
+                ctx.fill();
+                ctx.strokeStyle = isHighlighted ? GOLD_THEME.accentSolid : 'rgba(245, 197, 66, 0.24)';
+                ctx.lineWidth = isHighlighted ? 1 : 0.75;
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = isHighlighted ? GOLD_THEME.ivory : (isHub ? GOLD_THEME.ivory : 'rgba(244, 233, 207, 0.82)');
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, bx + padX, y + 0.5);
+        }
+
+        function renderGraph() {
+            const w = graphContainer.clientWidth;
+            const h = graphContainer.clientHeight;
+            if (w > 0 && h > 0) {
+                const theme = GOLD_THEME;
+                ctx.clearRect(0, 0, w, h);
+                drawTopologyBackdrop(w, h);
+
+                const pts = GRAPH_NODES.map((n, idx) => ({
+                    ...n,
+                    px: n.x * w + Math.sin(phase * 0.75 + idx * 1.1) * 1.8,
+                    py: n.y * h + Math.cos(phase * 0.65 + idx * 0.9) * 1.8
+                }));
+
+                const hq = pts[7];
+                [36, 72, 114].forEach((r, idx) => {
+                    ctx.beginPath();
+                    ctx.arc(hq.px, hq.py, r + Math.sin(phase + idx) * 2, 0, Math.PI * 2);
+                    ctx.strokeStyle = theme.lineColor;
+                    ctx.globalAlpha = 0.26 - idx * 0.06;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                });
+                ctx.globalAlpha = 1;
+
+                let hoveredIdx = -1;
+                let bestDist = 26;
+                pts.forEach((p, idx) => {
+                    const d = Math.hypot(mousePos.x - p.px, mousePos.y - p.py);
+                    if (d < bestDist) {
+                        bestDist = d;
+                        hoveredIdx = idx;
+                    }
+                });
+                activeNodeIdx = hoveredIdx;
+
+                const neighborSet = new Set();
+                if (activeNodeIdx !== -1) {
+                    neighborSet.add(activeNodeIdx);
+                    GRAPH_EDGES.forEach(([i, j]) => {
+                        if (i === activeNodeIdx) neighborSet.add(j);
+                        if (j === activeNodeIdx) neighborSet.add(i);
+                    });
+                }
+
+                GRAPH_EDGES.forEach(([i, j], idx) => {
+                    const a = pts[i];
+                    const b = pts[j];
+                    const isConnected = activeNodeIdx !== -1 && (i === activeNodeIdx || j === activeNodeIdx);
+                    const curveDir = idx % 2 === 0 ? 0.14 : -0.14;
+                    const ctrl = getCurveControlPoint(a, b, curveDir);
+
+                    ctx.beginPath();
+                    ctx.moveTo(a.px, a.py);
+                    ctx.quadraticCurveTo(ctrl.cx, ctrl.cy, b.px, b.py);
+                    ctx.strokeStyle = isConnected ? theme.accentSolid : theme.lineColor;
+                    ctx.globalAlpha = activeNodeIdx === -1 ? 0.72 : (isConnected ? 0.96 : 0.16);
+                    ctx.lineWidth = isConnected ? 1.8 : 1.05;
+                    ctx.stroke();
+
+                    const t = (phase * 0.32 + idx * 0.19) % 1;
+                    const packet = getQuadraticPoint(a, ctrl, b, t);
+                    ctx.beginPath();
+                    ctx.arc(packet.x, packet.y, isConnected ? 2.4 : 1.7, 0, Math.PI * 2);
+                    ctx.fillStyle = isConnected ? GOLD_THEME.ivory : theme.accentSolid;
+                    ctx.globalAlpha = activeNodeIdx === -1 ? 0.85 : (isConnected ? 1 : 0.18);
+                    ctx.fill();
+                });
+                ctx.globalAlpha = 1;
+
+                pts.forEach((node, idx) => {
+                    const isHovered = idx === activeNodeIdx;
+                    const isNeighbor = neighborSet.has(idx);
+                    const dimmed = activeNodeIdx !== -1 && !isNeighbor;
+                    const color = theme.nodeColors[node.colorIdx % theme.nodeColors.length];
+                    const baseR = node.hub ? 5.2 : 3.4;
+                    const pulse = Math.sin(phase * 2.4 + idx) * 2.6;
+
+                    ctx.beginPath();
+                    ctx.arc(node.px, node.py, Math.max(4, baseR + (node.hub ? 7.5 : 4.5) + pulse + (isHovered ? 4 : 0)), 0, Math.PI * 2);
+                    ctx.fillStyle = color;
+                    ctx.globalAlpha = dimmed ? 0.06 : (isHovered ? 0.40 : 0.22);
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(node.px, node.py, baseR + (isHovered ? 1.5 : 0), 0, Math.PI * 2);
+                    ctx.fillStyle = color;
+                    ctx.globalAlpha = dimmed ? 0.35 : 1;
+                    ctx.fill();
+
+                    if (node.hub || isHovered) {
+                        ctx.beginPath();
+                        ctx.arc(node.px, node.py, 2, 0, Math.PI * 2);
+                        ctx.fillStyle = GOLD_THEME.ivory;
+                        ctx.fill();
+                    }
+
+                    if (w >= 460 || node.hub || isHovered || isNeighbor) {
+                        const alignRight = node.x > 0.78;
+                        const offsetX = alignRight ? -11 : 11;
+                        drawLabelPill(node.label, node.px + offsetX, node.py, node.hub, isHovered, alignRight);
+                    }
+                });
+
+                ctx.globalAlpha = 1;
+
+                if (activeNodeIdx !== -1) {
+                    const active = pts[activeNodeIdx];
+                    tooltipName.textContent = active.label;
+                    tooltipType.textContent = active.type;
+                    tooltipType.style.color = theme.accentSolid;
+                    tooltipMeta.textContent = active.meta;
+
+                    const tipW = graphTooltip.offsetWidth || 175;
+                    const tipH = graphTooltip.offsetHeight || 52;
+                    let tx = active.px + 14;
+                    let ty = active.py - tipH - 10;
+                    if (tx + tipW > w - 10) tx = active.px - tipW - 14;
+                    if (tx < 10) tx = 10;
+                    if (ty < 42) ty = active.py + 14;
+
+                    graphTooltip.style.left = `${tx}px`;
+                    graphTooltip.style.top = `${ty}px`;
+                    graphTooltip.style.opacity = '1';
+                } else {
+                    graphTooltip.style.opacity = '0';
+                }
+            }
+
+            phase += 0.015;
+            requestAnimationFrame(renderGraph);
+        }
+
+        window.addEventListener('resize', resizeGraphCanvas);
+        window.onload = function () {
+            resizeGraphCanvas();
+            renderGraph();
+        };
+    </script>
+</body>
+</html>
