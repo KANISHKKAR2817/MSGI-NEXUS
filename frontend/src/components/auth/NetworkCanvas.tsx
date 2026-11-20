@@ -11,7 +11,15 @@ interface Node {
   pulse: number;
 }
 
-export const NetworkCanvas: React.FC<{ className?: string }> = ({ className = '' }) => {
+interface NetworkCanvasProps {
+  className?: string;
+  palette?: 'default' | 'msec';
+}
+
+export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
+  className = '',
+  palette = 'msec',
+}) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -32,25 +40,44 @@ export const NetworkCanvas: React.FC<{ className?: string }> = ({ className = ''
     window.addEventListener('resize', handleResize);
 
     // Initial institutional nodes
-    const nodeConfigs: { type: Node['type']; label: string }[] = [
-      { type: 'student', label: 'Aryan (Tokyo Aspirant)' },
-      { type: 'alumni', label: 'Priya (Sony AI Tokyo)' },
-      { type: 'mentor', label: 'Dr. Tanaka (Robotics Lab)' },
-      { type: 'institution', label: 'MSGI Global HQ' },
-      { type: 'alumni', label: 'Rahul (Rakuten)' },
-      { type: 'student', label: 'Sara (CSE Batch 2026)' },
-      { type: 'institution', label: 'Tokyo Chapter Hub' },
-      { type: 'alumni', label: 'Kenji (SoftBank)' },
-      { type: 'mentor', label: 'Prof. Sharma (AI Dean)' },
-      { type: 'student', label: 'Ananya (Robotics Lead)' },
-      { type: 'institution', label: 'San Francisco Chapter' },
-      { type: 'alumni', label: 'Marcus (DeepMind)' },
-      { type: 'mentor', label: 'Elena (Venture Partner)' },
-      { type: 'student', label: 'David (Exchange Scholar)' },
-      { type: 'institution', label: 'London Chapter Hub' },
-    ];
+    const nodeConfigs: { type: Node['type']; label: string }[] =
+      palette === 'msec'
+        ? [
+            { type: 'institution', label: 'MSEC Chennai Main Campus' },
+            { type: 'alumni', label: 'Priya S. (Sony AI Tokyo)' },
+            { type: 'mentor', label: 'Dr. K. Balaji (MSEC Robotics)' },
+            { type: 'institution', label: 'MSEC Placement Cell' },
+            { type: 'student', label: 'Aryan Sen (CSE Batch 2026)' },
+            { type: 'alumni', label: 'Karthik R. (Google Cloud)' },
+            { type: 'institution', label: 'Anna Univ Research Lab' },
+            { type: 'alumni', label: 'Aravind (Amazon Robotics)' },
+            { type: 'mentor', label: 'Prof. Lakshmi (Dean AI & DS)' },
+            { type: 'student', label: 'Deepa V. (MSEC AI Club Lead)' },
+            { type: 'institution', label: 'MSEC Tokyo Alumni Hub' },
+            { type: 'alumni', label: 'Vignesh M. (Microsoft Bay Area)' },
+            { type: 'mentor', label: 'Dr. Ramesh (EDC Director)' },
+            { type: 'student', label: 'Surya K. (Hardware Hackathon)' },
+            { type: 'institution', label: 'MSEC Global Incubation Centre' },
+          ]
+        : [
+            { type: 'student', label: 'Aryan (Tokyo Aspirant)' },
+            { type: 'alumni', label: 'Priya (Sony AI Tokyo)' },
+            { type: 'mentor', label: 'Dr. Tanaka (Robotics Lab)' },
+            { type: 'institution', label: 'MSGI Global HQ' },
+            { type: 'alumni', label: 'Rahul (Rakuten)' },
+            { type: 'student', label: 'Sara (CSE Batch 2026)' },
+            { type: 'institution', label: 'Tokyo Chapter Hub' },
+            { type: 'alumni', label: 'Kenji (SoftBank)' },
+            { type: 'mentor', label: 'Prof. Sharma (AI Dean)' },
+            { type: 'student', label: 'Ananya (Robotics Lead)' },
+            { type: 'institution', label: 'San Francisco Chapter' },
+            { type: 'alumni', label: 'Marcus (DeepMind)' },
+            { type: 'mentor', label: 'Elena (Venture Partner)' },
+            { type: 'student', label: 'David (Exchange Scholar)' },
+            { type: 'institution', label: 'London Chapter Hub' },
+          ];
 
-    const nodes: Node[] = nodeConfigs.map((cfg, i) => ({
+    const nodes: Node[] = nodeConfigs.map((cfg) => ({
       x: Math.random() * (width - 80) + 40,
       y: Math.random() * (height - 80) + 40,
       vx: (Math.random() - 0.5) * 0.45,
@@ -62,15 +89,27 @@ export const NetworkCanvas: React.FC<{ className?: string }> = ({ className = ''
     }));
 
     const getNodeColor = (type: Node['type'], alpha = 1) => {
+      if (palette === 'msec') {
+        switch (type) {
+          case 'institution':
+            return `rgba(229, 37, 42, ${alpha})`; // MSEC Institutional Red #E5252A
+          case 'alumni':
+            return `rgba(56, 189, 248, ${alpha})`; // Sky blue
+          case 'mentor':
+            return `rgba(255, 255, 255, ${alpha})`; // Pure white
+          case 'student':
+            return `rgba(147, 197, 253, ${alpha})`; // Soft blue
+        }
+      }
       switch (type) {
         case 'student':
-          return `rgba(56, 189, 248, ${alpha})`; // Ice blue
+          return `rgba(56, 189, 248, ${alpha})`;
         case 'alumni':
-          return `rgba(212, 175, 55, ${alpha})`; // Champagne Gold
+          return `rgba(212, 175, 55, ${alpha})`;
         case 'mentor':
-          return `rgba(52, 211, 153, ${alpha})`; // Emerald
+          return `rgba(52, 211, 153, ${alpha})`;
         case 'institution':
-          return `rgba(245, 158, 11, ${alpha})`; // Amber
+          return `rgba(245, 158, 11, ${alpha})`;
       }
     };
 
@@ -84,7 +123,7 @@ export const NetworkCanvas: React.FC<{ className?: string }> = ({ className = ''
     const render = () => {
       ctx.clearRect(0, 0, width, height);
 
-      // Draw subtle connective network lines
+      // Draw connective network lines
       for (let i = 0; i < nodes.length; i++) {
         for (let j = i + 1; j < nodes.length; j++) {
           const dx = nodes[i].x - nodes[j].x;
@@ -97,7 +136,10 @@ export const NetworkCanvas: React.FC<{ className?: string }> = ({ className = ''
             ctx.beginPath();
             ctx.moveTo(nodes[i].x, nodes[i].y);
             ctx.lineTo(nodes[j].x, nodes[j].y);
-            ctx.strokeStyle = `rgba(212, 175, 55, ${alpha})`;
+            ctx.strokeStyle =
+              palette === 'msec'
+                ? `rgba(255, 255, 255, ${alpha * 0.3})`
+                : `rgba(212, 175, 55, ${alpha})`;
             ctx.lineWidth = 1;
             ctx.stroke();
 
@@ -109,7 +151,10 @@ export const NetworkCanvas: React.FC<{ className?: string }> = ({ className = ''
 
             ctx.beginPath();
             ctx.arc(px, py, 1.5, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(245, 208, 100, ${alpha * 1.5})`;
+            ctx.fillStyle =
+              palette === 'msec'
+                ? `rgba(229, 37, 42, ${alpha * 1.5})`
+                : `rgba(245, 208, 100, ${alpha * 1.5})`;
             ctx.fill();
           }
         }
@@ -164,7 +209,7 @@ export const NetworkCanvas: React.FC<{ className?: string }> = ({ className = ''
       canvas.removeEventListener('mousemove', handleMouseMove);
       cancelAnimationFrame(animationFrameId);
     };
-  }, []);
+  }, [palette]);
 
   return <canvas ref={canvasRef} className={`w-full h-full block ${className}`} />;
 };
