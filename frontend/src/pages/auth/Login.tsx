@@ -83,9 +83,9 @@ export const Login: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen text-[#F4E9CF] flex flex-col justify-center relative overflow-x-hidden bg-[#211C12]">
+    <div className="min-h-screen text-[#F4E9CF] flex flex-col justify-center relative overflow-x-hidden bg-black">
       {/* ========================================================= */}
-      {/* 2. CINEMATIC DARK OLIVE BACKGROUND VIDEO BACKDROP         */}
+      {/* 2. HIGH-VISIBILITY CINEMATIC BACKGROUND VIDEO BACKDROP    */}
       {/* ========================================================= */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
         <video
@@ -95,19 +95,20 @@ export const Login: React.FC = () => {
           muted
           playsInline
           className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
-            isVideoPlaying ? 'opacity-85' : 'opacity-0'
+            isVideoPlaying ? 'opacity-95' : 'opacity-0'
           }`}
         >
           <source src="/videos/login-bg.mp4" type="video/mp4" />
         </video>
 
-        {/* Cinematic dark overlay with warm-brown & dark-olive colour grading */}
-        <div className="absolute inset-0 bg-[#211C12]/80 backdrop-blur-[0.5px]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#211C12] via-[#2B2418]/65 to-[#211C12]/85" />
+        {/* Lightweight transparent tint ensuring the video remains crystal clear */}
+        <div className="absolute inset-0 bg-black/30 backdrop-blur-[0.5px]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/40" />
+        <div className="absolute inset-0 bg-[#211C12]/20" />
         
-        {/* Subtle Ambient Light Orbs for depth */}
-        <div className="absolute -top-32 -left-32 w-[550px] h-[550px] rounded-full bg-[#594522]/20 blur-[140px]" />
-        <div className="absolute -bottom-24 -right-24 w-[500px] h-[500px] rounded-full bg-[#F5C542]/10 blur-[150px]" />
+        {/* Subtle Ambient Light Orbs for cinematic depth */}
+        <div className="absolute -top-32 -left-32 w-[550px] h-[550px] rounded-full bg-[#594522]/25 blur-[140px]" />
+        <div className="absolute -bottom-24 -right-24 w-[500px] h-[500px] rounded-full bg-[#F5C542]/15 blur-[150px]" />
       </div>
 
       {/* Main Content Container */}
@@ -115,7 +116,7 @@ export const Login: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center min-h-[calc(100vh-6rem)]">
 
           {/* ========================================================= */}
-          {/* 3. LEFT BRANDING SECTION — CINEMATIC LUXURY IDENTITY      */}
+          {/* 3. LEFT BRANDING SECTION — TRANSPARENT LUXURY GLASS       */}
           {/* ========================================================= */}
           <div className="lg:col-span-7 flex flex-col justify-between space-y-7 pr-0 lg:pr-6">
             
@@ -123,18 +124,18 @@ export const Login: React.FC = () => {
             <div className="space-y-4">
               <div className="flex items-center gap-3.5">
                 <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#F5C542] via-[#F5D061] to-[#D9AA35] p-[1.5px] shadow-xl shadow-black/60">
-                  <div className="w-full h-full bg-[#211C12] rounded-[14px] flex items-center justify-center">
+                  <div className="w-full h-full bg-[#211C12]/90 backdrop-blur-md rounded-[14px] flex items-center justify-center">
                     <span className="font-display font-black text-xl text-[#F5C542]">N</span>
                   </div>
                 </div>
                 <div>
-                  <div className="text-xl sm:text-2xl font-display font-extrabold tracking-tight text-[#F4E9CF] flex items-center gap-2">
+                  <div className="text-xl sm:text-2xl font-display font-extrabold tracking-tight text-[#F4E9CF] flex items-center gap-2 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
                     MSGI <span className="gold-gradient-text">NEXUS</span>
-                    <span className="text-[10px] font-mono uppercase bg-[#382D19] text-[#F5C542] px-2 py-0.5 rounded-full border border-[rgba(245,197,66,0.3)]">
+                    <span className="text-[10px] font-mono uppercase bg-black/50 text-[#F5C542] px-2 py-0.5 rounded-full border border-[rgba(245,197,66,0.35)] backdrop-blur-md">
                       v1.0
                     </span>
                   </div>
-                  <p className="text-[11px] font-bold tracking-widest text-[#F5C542] uppercase font-mono mt-0.5">
+                  <p className="text-[11px] font-bold tracking-widest text-[#F5C542] uppercase font-mono mt-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
                     Intelligent Connections. Limitless Possibilities.
                   </p>
                 </div>
@@ -142,36 +143,36 @@ export const Login: React.FC = () => {
 
               {/* Headline with Elegant Serif Typography */}
               <div className="space-y-3 pt-2">
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-[#F4E9CF] tracking-tight leading-[1.18] drop-shadow-md">
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-[#F4E9CF] tracking-tight leading-[1.18] drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
                   Where Global Connections <br />
                   <span className="gold-gradient-text">Become Opportunities.</span>
                 </h1>
-                <p className="text-sm sm:text-base text-[#C8BDA6] max-w-xl leading-relaxed font-normal">
+                <p className="text-sm sm:text-base text-[#F4E9CF]/90 max-w-xl leading-relaxed font-normal drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
                   The institutional intelligence ecosystem uniting students, verified global alumni, faculty researchers, and corporate hiring partners across 32 nations.
                 </p>
               </div>
             </div>
 
-            {/* Relationship Intelligence Graph */}
-            <div className="relative h-60 sm:h-64 w-full bg-[#2B2418]/65 backdrop-blur-xl rounded-2xl overflow-hidden border border-[rgba(245,197,66,0.18)] shadow-2xl">
+            {/* Transparent Relationship Intelligence Graph */}
+            <div className="relative h-60 sm:h-64 w-full bg-black/40 backdrop-blur-xl rounded-2xl overflow-hidden border border-[rgba(245,197,66,0.22)] shadow-2xl">
               <NetworkCanvas className="w-full h-full" palette="gold" />
               <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-[11px] text-[#C8BDA6] pointer-events-none">
-                <span className="flex items-center gap-1.5 text-[#F5C542] font-semibold">
+                <span className="flex items-center gap-1.5 text-[#F5C542] font-semibold drop-shadow-sm">
                   <span className="w-2 h-2 rounded-full bg-[#F5C542] animate-pulse"></span>
                   Autonomous Relationship Graph Online
                 </span>
-                <span className="font-mono text-[10px] text-[#A69A7D]">14,250+ Verified Institutional Nodes</span>
+                <span className="font-mono text-[10px] text-[#C8BDA6]">14,250+ Verified Institutional Nodes</span>
               </div>
             </div>
 
-            {/* 5. Instant Evaluator Access Role Cards */}
-            <div className="bg-[#2B2418]/70 backdrop-blur-xl rounded-2xl p-4 sm:p-5 border border-[rgba(245,197,66,0.18)] shadow-2xl space-y-3">
+            {/* Instant Evaluator Access Role Cards - Ultra-Transparent Glass */}
+            <div className="bg-black/45 backdrop-blur-xl rounded-2xl p-4 sm:p-5 border border-[rgba(245,197,66,0.2)] shadow-2xl space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] uppercase font-bold tracking-wider text-[#F5C542] flex items-center gap-1.5">
+                <span className="text-[11px] uppercase font-bold tracking-wider text-[#F5C542] flex items-center gap-1.5 drop-shadow-sm">
                   <Sparkles className="w-3.5 h-3.5 text-[#F5C542]" />
                   Instant Evaluator Access (1-Click Persona Login)
                 </span>
-                <span className="text-[10px] text-[#A69A7D] font-mono">PW: Password123!</span>
+                <span className="text-[10px] text-[#C8BDA6] font-mono">PW: Password123!</span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 {[
@@ -185,7 +186,7 @@ export const Login: React.FC = () => {
                     key={demo.role}
                     type="button"
                     onClick={() => handleDemoQuickLogin(demo.role as any)}
-                    className="p-2.5 rounded-xl bg-[#382D19]/65 hover:bg-[#44351F]/90 border border-[rgba(245,197,66,0.18)] hover:border-[#F5C542]/60 text-left transition-all duration-200 group cursor-pointer"
+                    className="p-2.5 rounded-xl bg-white/[0.07] hover:bg-[#F5C542]/20 border border-[rgba(245,197,66,0.18)] hover:border-[#F5C542]/60 text-left transition-all duration-200 group cursor-pointer backdrop-blur-sm"
                   >
                     <div className="text-[11px] font-bold text-[#F4E9CF] group-hover:text-[#F5C542] truncate transition-colors">
                       {demo.name}
@@ -199,13 +200,13 @@ export const Login: React.FC = () => {
           </div>
 
           {/* ========================================================= */}
-          {/* 4. RIGHT LOGIN CARD — SOPHISTICATED FLOATING CARD         */}
+          {/* 4. RIGHT LOGIN CARD — ULTRA-TRANSPARENT LUXURY GLASS CARD */}
           {/* ========================================================= */}
           <div className="lg:col-span-5 w-full">
-            <div className="bg-[#382D19]/80 backdrop-blur-2xl rounded-3xl p-6 sm:p-8 border border-[rgba(245,197,66,0.22)] shadow-[0_20px_60px_rgba(18,14,8,0.7)] relative specular-highlight">
+            <div className="bg-black/45 backdrop-blur-2xl rounded-3xl p-6 sm:p-8 border border-[rgba(245,197,66,0.25)] shadow-[0_20px_60px_rgba(0,0,0,0.75)] relative specular-highlight">
               
               <div className="space-y-1.5 mb-6">
-                <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#F4E9CF] tracking-tight">
+                <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#F4E9CF] tracking-tight drop-shadow-sm">
                   Welcome Back
                 </h2>
                 <p className="text-xs sm:text-sm text-[#C8BDA6]">
@@ -215,7 +216,7 @@ export const Login: React.FC = () => {
 
               {/* Error Alert */}
               {errorMsg && (
-                <div className="mb-5 p-3.5 rounded-xl bg-red-950/40 border border-red-500/40 text-red-200 text-xs flex items-start gap-2.5">
+                <div className="mb-5 p-3.5 rounded-xl bg-red-950/50 backdrop-blur-md border border-red-500/40 text-red-200 text-xs flex items-start gap-2.5">
                   <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
                   <span className="font-medium leading-relaxed">{errorMsg}</span>
                 </div>
@@ -223,7 +224,7 @@ export const Login: React.FC = () => {
 
               {/* OAuth Notice */}
               {oauthNotice && (
-                <div className="mb-5 p-3.5 rounded-xl bg-[#44351F]/80 border border-[rgba(245,197,66,0.3)] text-[#F4E9CF] text-xs flex items-start gap-2.5">
+                <div className="mb-5 p-3.5 rounded-xl bg-[#44351F]/70 backdrop-blur-md border border-[rgba(245,197,66,0.35)] text-[#F4E9CF] text-xs flex items-start gap-2.5">
                   <AlertCircle className="w-4 h-4 text-[#F5C542] shrink-0 mt-0.5" />
                   <span className="leading-relaxed">{oauthNotice}</span>
                 </div>
@@ -233,11 +234,11 @@ export const Login: React.FC = () => {
               <form onSubmit={handleSubmit} className="space-y-4">
                 {/* Email Address */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#F4E9CF] block" htmlFor="email-input">
+                  <label className="text-xs font-semibold text-[#F4E9CF] block drop-shadow-sm" htmlFor="email-input">
                     Institutional Email Address
                   </label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A69A7D]" />
+                    <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#C8BDA6]" />
                     <input
                       id="email-input"
                       type="email"
@@ -245,7 +246,7 @@ export const Login: React.FC = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="e.g. aryan.sen@msgi.nexus"
-                      className="w-full bg-[#2B2418]/80 border border-[rgba(245,197,66,0.2)] rounded-xl pl-10 pr-4 py-3 text-xs sm:text-sm text-[#F4E9CF] placeholder-[#A69A7D] focus:outline-none focus:border-[#F5C542] focus:ring-2 focus:ring-[#F5C542]/20 focus:bg-[#382D19] transition-all shadow-inner"
+                      className="w-full bg-black/40 backdrop-blur-md border border-[rgba(245,197,66,0.22)] rounded-xl pl-10 pr-4 py-3 text-xs sm:text-sm text-[#F4E9CF] placeholder-[#A69A7D] focus:outline-none focus:border-[#F5C542] focus:ring-2 focus:ring-[#F5C542]/25 focus:bg-black/60 transition-all shadow-inner"
                     />
                   </div>
                 </div>
@@ -253,18 +254,18 @@ export const Login: React.FC = () => {
                 {/* Password Field */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-semibold text-[#F4E9CF]" htmlFor="password-input">
+                    <label className="text-xs font-semibold text-[#F4E9CF] drop-shadow-sm" htmlFor="password-input">
                       Password
                     </label>
                     <Link
                       to="/forgot-password"
-                      className="text-xs text-[#F5C542] hover:text-[#F5D061] transition-colors font-medium"
+                      className="text-xs text-[#F5C542] hover:text-[#F5D061] transition-colors font-medium drop-shadow-sm"
                     >
                       Forgot password?
                     </Link>
                   </div>
                   <div className="relative">
-                    <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A69A7D]" />
+                    <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#C8BDA6]" />
                     <input
                       id="password-input"
                       type={showPassword ? 'text' : 'password'}
@@ -272,13 +273,13 @@ export const Login: React.FC = () => {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Enter your security password"
-                      className="w-full bg-[#2B2418]/80 border border-[rgba(245,197,66,0.2)] rounded-xl pl-10 pr-10 py-3 text-xs sm:text-sm text-[#F4E9CF] placeholder-[#A69A7D] focus:outline-none focus:border-[#F5C542] focus:ring-2 focus:ring-[#F5C542]/20 focus:bg-[#382D19] transition-all shadow-inner"
+                      className="w-full bg-black/40 backdrop-blur-md border border-[rgba(245,197,66,0.22)] rounded-xl pl-10 pr-10 py-3 text-xs sm:text-sm text-[#F4E9CF] placeholder-[#A69A7D] focus:outline-none focus:border-[#F5C542] focus:ring-2 focus:ring-[#F5C542]/25 focus:bg-black/60 transition-all shadow-inner"
                     />
                     <button
                       type="button"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#A69A7D] hover:text-[#F4E9CF] transition-colors cursor-pointer"
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#C8BDA6] hover:text-[#F4E9CF] transition-colors cursor-pointer"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -287,16 +288,16 @@ export const Login: React.FC = () => {
 
                 {/* Remember Me */}
                 <div className="flex items-center justify-between pt-1">
-                  <label className="flex items-center gap-2 cursor-pointer text-xs text-[#C8BDA6] select-none font-medium">
+                  <label className="flex items-center gap-2 cursor-pointer text-xs text-[#F4E9CF]/90 select-none font-medium">
                     <input
                       type="checkbox"
                       checked={rememberMe}
                       onChange={(e) => setRememberMe(e.target.checked)}
-                      className="rounded bg-[#2B2418] border-[rgba(245,197,66,0.3)] text-[#F5C542] focus:ring-[#F5C542]/30 w-3.5 h-3.5 cursor-pointer accent-[#F5C542]"
+                      className="rounded bg-black/40 border-[rgba(245,197,66,0.3)] text-[#F5C542] focus:ring-[#F5C542]/30 w-3.5 h-3.5 cursor-pointer accent-[#F5C542]"
                     />
                     <span>Remember me on this device</span>
                   </label>
-                  <span className="text-[10px] font-mono text-[#A69A7D] bg-[#2B2418]/80 px-2 py-0.5 rounded border border-[rgba(245,197,66,0.15)] flex items-center gap-1">
+                  <span className="text-[10px] font-mono text-[#C8BDA6] bg-black/40 px-2 py-0.5 rounded border border-[rgba(245,197,66,0.18)] flex items-center gap-1 backdrop-blur-sm">
                     <ShieldCheck className="w-3 h-3 text-[#F5C542]" />
                     256-bit TLS
                   </span>
@@ -306,7 +307,7 @@ export const Login: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#F5D061] to-[#D9AA35] hover:brightness-105 active:scale-[0.99] text-[#141009] font-bold text-xs sm:text-sm tracking-wide shadow-lg shadow-[#F5C542]/30 hover:shadow-[0_0_25px_rgba(245,197,66,0.45)] transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2 cursor-pointer"
+                  className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#F5D061] to-[#D9AA35] hover:brightness-110 active:scale-[0.99] text-[#141009] font-bold text-xs sm:text-sm tracking-wide shadow-lg shadow-[#F5C542]/30 hover:shadow-[0_0_25px_rgba(245,197,66,0.5)] transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2 cursor-pointer"
                 >
                   {isLoading ? (
                     <div className="w-4 h-4 border-2 border-[#141009] border-t-transparent rounded-full animate-spin" />
@@ -321,10 +322,10 @@ export const Login: React.FC = () => {
               {/* Divider */}
               <div className="relative my-5">
                 <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-[rgba(245,197,66,0.15)]" />
+                  <div className="w-full border-t border-[rgba(245,197,66,0.18)]" />
                 </div>
-                <div className="relative flex justify-center text-[10px] uppercase font-bold text-[#A69A7D] tracking-wider">
-                  <span className="bg-[#382D19] px-3 py-0.5 rounded-full border border-[rgba(245,197,66,0.15)]">
+                <div className="relative flex justify-center text-[10px] uppercase font-bold text-[#C8BDA6] tracking-wider">
+                  <span className="bg-black/60 px-3 py-0.5 rounded-full border border-[rgba(245,197,66,0.18)] backdrop-blur-md">
                     or authenticate with
                   </span>
                 </div>
@@ -335,7 +336,7 @@ export const Login: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleOAuthClick('Google Workspace')}
-                  className="py-2.5 px-3 rounded-xl bg-[#2B2418]/70 hover:bg-[#44351F] border border-[rgba(245,197,66,0.18)] hover:border-[rgba(245,197,66,0.35)] text-xs font-semibold text-[#F4E9CF] flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer"
+                  className="py-2.5 px-3 rounded-xl bg-black/35 backdrop-blur-md hover:bg-black/55 border border-[rgba(245,197,66,0.2)] hover:border-[rgba(245,197,66,0.4)] text-xs font-semibold text-[#F4E9CF] flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer"
                 >
                   <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                     <path
@@ -361,7 +362,7 @@ export const Login: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleOAuthClick('Microsoft 365')}
-                  className="py-2.5 px-3 rounded-xl bg-[#2B2418]/70 hover:bg-[#44351F] border border-[rgba(245,197,66,0.18)] hover:border-[rgba(245,197,66,0.35)] text-xs font-semibold text-[#F4E9CF] flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer"
+                  className="py-2.5 px-3 rounded-xl bg-black/35 backdrop-blur-md hover:bg-black/55 border border-[rgba(245,197,66,0.2)] hover:border-[rgba(245,197,66,0.4)] text-xs font-semibold text-[#F4E9CF] flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer"
                 >
                   <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                     <rect fill="#F25022" x="1" y="1" width="10" height="10" />
@@ -374,7 +375,7 @@ export const Login: React.FC = () => {
               </div>
 
               {/* Card Footer */}
-              <div className="mt-6 pt-5 border-t border-[rgba(245,197,66,0.15)] text-center space-y-3">
+              <div className="mt-6 pt-5 border-t border-[rgba(245,197,66,0.18)] text-center space-y-3">
                 <p className="text-xs text-[#C8BDA6]">
                   New to MSGI NEXUS?{' '}
                   <Link
@@ -415,7 +416,7 @@ export const Login: React.FC = () => {
               }
             }
           }}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#382D19]/80 hover:bg-[#44351F] border border-[rgba(245,197,66,0.25)] text-[10px] text-[#C8BDA6] hover:text-[#F4E9CF] transition-all shadow-xl backdrop-blur-xl group cursor-pointer"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/60 hover:bg-black/80 border border-[rgba(245,197,66,0.3)] text-[10px] text-[#C8BDA6] hover:text-[#F4E9CF] transition-all shadow-xl backdrop-blur-xl group cursor-pointer"
           title={isVideoPlaying ? "Pause ambient background video" : "Play ambient background video"}
         >
           {isVideoPlaying ? (
