@@ -28,6 +28,13 @@
             --border-gold: rgba(245, 197, 66, 0.18);
             --border-gold-strong: rgba(245, 197, 66, 0.42);
             --glow-gold: rgba(245, 197, 66, 0.24);
+            /* Student Sidebar Design Tokens (RESUMEIQ-Inspired Dark Olive & Gold) */
+            --sidebar-surface: #292316;
+            --sidebar-gold: #D6AD55;
+            --sidebar-champagne: #E8D6A8;
+            --sidebar-text: #F4EBD8;
+            --sidebar-muted: #A99D83;
+            --sidebar-border: rgba(214, 173, 85, 0.15);
         }
 
         body {
@@ -150,6 +157,121 @@
             background: linear-gradient(90deg, rgba(245, 197, 66, 0.18) 0%, rgba(68, 53, 31, 0.65) 100%);
             border-color: rgba(245, 197, 66, 0.35);
             color: var(--accent-gold);
+            box-shadow: inset 2px 0 0 var(--accent-gold);
+        }
+
+        /* =====================================================================
+         * PREMIUM STUDENT PORTAL SIDEBAR (EXPANDED / COLLAPSED / DRAWER)
+         * ===================================================================== */
+        .student-sidebar {
+            background: linear-gradient(180deg, rgba(41, 35, 22, 0.96) 0%, rgba(33, 28, 18, 0.97) 100%);
+            border: 1px solid var(--sidebar-border);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 24px 48px -18px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(232, 214, 168, 0.08);
+            width: 276px;
+            transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .student-sidebar.is-collapsed {
+            width: 78px;
+        }
+
+        .student-nav-item {
+            position: relative;
+            color: var(--sidebar-muted);
+            border: 1px solid transparent;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
+        }
+
+        .student-nav-item:hover {
+            background: rgba(214, 173, 85, 0.09);
+            color: var(--sidebar-text);
+            transform: translateX(2px);
+        }
+
+        .student-sidebar.is-collapsed .student-nav-item:hover {
+            transform: none;
+        }
+
+        .student-nav-item.active {
+            background: linear-gradient(90deg, rgba(214, 173, 85, 0.18) 0%, rgba(214, 173, 85, 0.06) 100%);
+            border-color: rgba(214, 173, 85, 0.28);
+            color: var(--sidebar-champagne);
+            box-shadow: inset 3px 0 0 var(--sidebar-gold);
+        }
+
+        .student-nav-item.active svg {
+            color: var(--sidebar-gold);
+        }
+
+        .sidebar-tooltip {
+            position: absolute;
+            left: calc(100% + 12px);
+            top: 50%;
+            transform: translateY(-50%) translateX(-4px);
+            background: #211C12;
+            color: var(--sidebar-text);
+            border: 1px solid rgba(214, 173, 85, 0.32);
+            box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.8);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 60;
+            transition: opacity 0.16s ease, transform 0.16s ease;
+        }
+
+        .student-sidebar.is-collapsed .student-nav-item:hover .sidebar-tooltip,
+        .student-sidebar.is-collapsed .student-nav-item:focus-visible .sidebar-tooltip {
+            opacity: 1;
+            transform: translateY(-50%) translateX(0);
+        }
+
+        .student-nav-group-body {
+            overflow: hidden;
+            transition: max-height 0.25s ease, opacity 0.22s ease;
+        }
+
+        .student-nav-group-body.is-closed {
+            max-height: 0 !important;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .profile-dropdown-menu {
+            background: #211C12;
+            border: 1px solid rgba(214, 173, 85, 0.26);
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.85);
+            transform-origin: bottom center;
+            transition: opacity 0.18s ease, transform 0.18s ease;
+        }
+
+        .kpi-card {
+            background: linear-gradient(155deg, rgba(43, 36, 24, 0.86) 0%, rgba(28, 23, 14, 0.90) 100%);
+            border: 1px solid rgba(245, 197, 66, 0.16);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(245, 197, 66, 0.38);
+            box-shadow: 0 16px 34px -14px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(245, 197, 66, 0.12);
+        }
+
+        .module-tile {
+            background: linear-gradient(160deg, rgba(43, 36, 24, 0.78) 0%, rgba(26, 21, 13, 0.88) 100%);
+            border: 1px solid rgba(245, 197, 66, 0.15);
+            transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+        }
+
+        .module-tile:hover {
+            transform: translateY(-2px);
+            border-color: rgba(245, 197, 66, 0.42);
+            background: linear-gradient(160deg, rgba(68, 53, 31, 0.86) 0%, rgba(33, 28, 18, 0.94) 100%);
         }
 
         /* Custom subtle scrollbar */
@@ -243,15 +365,34 @@
 
             <!-- Authenticated Workspace Controls (Hidden on Login Screen) -->
             <div id="header-workspace-actions" class="hidden items-center gap-2 sm:gap-3 shrink-0">
+                <!-- Global Command Search Bar -->
+                <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#211C12]/90 border border-[#F5C542]/20 focus-within:border-[#F5C542]/55 w-64 transition-colors">
+                    <svg class="w-3.5 h-3.5 text-[#A69A7D] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input id="workspace-global-search" type="text" placeholder="Jump to module, mentor, drive..." class="bg-transparent text-[11.5px] text-[#F4E9CF] placeholder-[#A69A7D] focus:outline-none w-full" />
+                    <kbd class="px-1.5 py-0.5 text-[9.5px] font-mono rounded bg-[#2B2418] border border-[#F5C542]/20 text-[#A69A7D]">⌘K</kbd>
+                </div>
+
                 <!-- Multi-role account switcher badge -->
-                <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#2B2418] border border-[#F5C542]/25 text-[11px]">
-                    <span class="text-[#A69A7D]">Portal:</span>
+                <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#2B2418] border border-[#F5C542]/25 text-[11px]">
+                    <span class="w-2 h-2 rounded-full bg-[#F5C542]"></span>
+                    <span class="text-[#A69A7D]">Role:</span>
                     <select id="header-role-switcher" aria-label="Switch Authorised Portal Role" class="bg-transparent text-[#F5C542] font-semibold focus:outline-none cursor-pointer">
-                        <option value="student" class="bg-[#211C12] text-[#F4E9CF]">01 · Student Portal</option>
-                        <option value="alumni" class="bg-[#211C12] text-[#F4E9CF]">02 · Alumni Portal</option>
-                        <option value="faculty" class="bg-[#211C12] text-[#F4E9CF]">03 · Faculty Portal</option>
+                        <option value="student" class="bg-[#211C12] text-[#F4E9CF]">Student</option>
+                        <option value="alumni" class="bg-[#211C12] text-[#F4E9CF]">Alumni</option>
+                        <option value="faculty" class="bg-[#211C12] text-[#F4E9CF]">Faculty</option>
                     </select>
                 </div>
+
+                <!-- Notification Bell Button -->
+                <button type="button" id="header-notif-btn" aria-label="Notifications" class="relative p-2 rounded-xl bg-[#2B2418] border border-[#F5C542]/22 text-[#C8BDA6] hover:text-[#F5C542] hover:border-[#F5C542]/45 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                    </svg>
+                    <span id="header-notif-badge" class="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full bg-[#F5C542] text-[#16120A] text-[9px] font-bold">3</span>
+                </button>
+
                 <button type="button" id="mobile-menu-btn" class="lg:hidden px-2.5 py-1.5 rounded-xl bg-[#2B2418] border border-[#F5C542]/25 text-xs text-[#F4E9CF]">
                     Menu
                 </button>
@@ -486,32 +627,35 @@
     <!-- ===================================================================== -->
     <!-- VIEW 2: UNIFIED 3-PORTAL, 12-MODULE AUTHENTICATED WORKSPACE           -->
     <!-- ===================================================================== -->
-    <section id="workspace-view" class="hidden flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <section id="workspace-view" class="hidden flex-1 w-full max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <!-- Mobile Slide-Over Drawer Backdrop -->
+        <div id="mobile-drawer-backdrop" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden"></div>
 
-            <!-- LEFT SIDEBAR: Role-Specific Portal Navigation -->
-            <aside id="portal-sidebar" class="hidden lg:flex lg:col-span-3 flex-col glass-panel-dark rounded-2xl p-3.5 sticky top-20 max-h-[calc(100vh-6.5rem)] overflow-y-auto">
-                <!-- Active Portal Identity Badge -->
-                <div class="p-3 rounded-xl bg-[#2B2418] border border-[#F5C542]/25 mb-3">
-                    <div class="flex items-center justify-between">
-                        <span id="sidebar-portal-code" class="text-[9.5px] font-bold tracking-widest uppercase text-[#F5C542]">PORTAL 01 · STUDENT</span>
-                        <span id="sidebar-verified-badge" class="px-1.5 py-0.5 rounded bg-[#44351F] text-[9px] font-mono text-[#F4E9CF]">VERIFIED</span>
-                    </div>
-                    <div id="sidebar-user-name" class="text-sm font-bold text-[#F4E9CF] mt-1">Aryan Sen</div>
-                    <div id="sidebar-user-meta" class="text-[11px] text-[#A69A7D] mt-0.5">B.E. CSE · Final Year · MSEC</div>
-                </div>
+        <div class="flex flex-col lg:flex-row items-start gap-6">
 
-                <!-- Dynamic Navigation List (exact items per Portal 01, 02, 03) -->
-                <nav id="sidebar-nav-list" class="space-y-1 text-xs" aria-label="Portal Navigation">
-                    <!-- Populated dynamically per active portal -->
-                </nav>
+            <!-- LEFT SIDEBAR: Role-Specific Portal Navigation (Collapsible Student Sidebar + Alumni/Faculty Sidebar) -->
+            <aside id="portal-sidebar" class="hidden lg:flex flex-col shrink-0 student-sidebar rounded-2xl lg:sticky lg:top-20 max-h-[calc(100vh-6rem)] z-50 lg:z-20">
+                <!-- Populated dynamically per active portal -->
             </aside>
 
             <!-- CENTER / MAIN MODULE VIEWPORT -->
-            <div class="lg:col-span-9 flex flex-col gap-5" id="workspace-main-content">
-                <!-- Dynamic module content rendered via renderWorkspaceView() -->
+            <div class="flex-1 min-w-0 w-full flex flex-col gap-5" id="workspace-main-content">
+                <!-- Dynamic module content rendered via renderWorkspace() -->
             </div>
         </div>
+
+        <!-- Floating NEXUS AI Autonomous Copilot Trigger (Workspace Only) -->
+        <button
+            type="button"
+            id="floating-ai-trigger"
+            class="fixed bottom-4 left-4 sm:left-6 z-30 glass-panel-dark px-3.5 py-2 rounded-full border border-[#F5C542]/35 flex items-center gap-2.5 shadow-2xl hover:border-[#F5C542] transition-all cursor-pointer group"
+        >
+            <span class="w-6 h-6 rounded-full bg-[#F5C542] text-[#16120A] flex items-center justify-center text-xs font-bold shadow">✦</span>
+            <div class="text-left leading-tight">
+                <div class="text-[10px] font-bold tracking-wider uppercase text-[#F5C542]">NEXUS AI</div>
+                <div class="text-[10.5px] text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors">Autonomous Copilot</div>
+            </div>
+        </button>
     </section>
 
     <!-- Bottom-Right Ambient Video Control Pill -->
@@ -571,8 +715,10 @@
                     { id: 'social-impact', label: 'Social Impact', num: '12' },
                     { id: 'career-twin', label: 'My Career Twin', num: '13' },
                     { id: 'opportunity-radar', label: 'Opportunity Radar', num: '14' },
-                    { id: 'notifications', label: 'Notifications', num: '15' },
-                    { id: 'profile', label: 'My Profile', num: '16' }
+                    { id: 'my-applications', label: 'My Applications', num: '15' },
+                    { id: 'my-mentorships', label: 'My Mentorships', num: '16' },
+                    { id: 'saved-opportunities', label: 'Saved Opportunities', num: '17' },
+                    { id: 'notifications', label: 'Notifications', num: '18' }
                 ]
             },
             alumni: {
@@ -686,26 +832,193 @@
                 { time: '19:42 IST', actor: 'Dr. K. Lakshmi (institution_admin)', action: 'Approved CareerBridge drive OPP-102 for ECE/EEE' },
                 { time: '18:15 IST', actor: 'Priya Sharma (Alumni)', action: 'Published verified referral OPP-101 (Sony AI Tokyo)' },
                 { time: '17:04 IST', actor: 'MSGI Intelligence Engine', action: 'Synchronized Career Twin skill vectors for 420 CSE students' }
-            ]
+            ],
+            notifications: [
+                { id: 'NOTIF-1', title: 'Career Twin Match: Sony AI Tokyo', detail: 'Your Embedded CUDA milestone unlocked a 96% match for AI Systems Engineering Intern.', time: '12m ago', read: false, route: 'career-bridge' },
+                { id: 'NOTIF-2', title: 'MentorMatch Slot Confirmed', detail: 'Kenji Sato (Tokyo, Japan) approved your 1:1 TensorRT portfolio review session.', time: '1h ago', read: false, route: 'my-mentorships' },
+                { id: 'NOTIF-3', title: 'MSEC Innovation Hub Call', detail: 'Seed grant submissions for AI & Robotics prototypes close this Friday at 6:00 PM IST.', time: '3h ago', read: false, route: 'innovation-hub' },
+                { id: 'NOTIF-4', title: 'Learning Academy Certificate', detail: 'Completed Business Japanese JLPT N2 Technical Vocabulary Module 3.', time: 'Yesterday', read: true, route: 'learning-academy' }
+            ],
+            applications: [
+                { id: 'APP-201', oppId: 'OPP-101', title: 'AI Systems Engineering Intern', org: 'Sony AI Tokyo', stage: 'Technical Interview', match: '96%', updated: 'Today · 14:20 IST' },
+                { id: 'APP-202', oppId: 'OPP-102', title: 'Embedded Firmware & EV Control Graduate Role', org: 'Bosch Global Software', stage: 'Career Twin Verified', match: '89%', updated: '2 days ago' }
+            ],
+            mentorships: [
+                { id: 'MEN-01', mentor: 'Kenji Sato', org: 'Sony AI · Tokyo, Japan', focus: 'Embedded CUDA & TensorRT Optimization', nextSession: 'Tue, 24 Nov · 18:30 IST', status: 'Active' },
+                { id: 'MEN-02', mentor: 'Dr. Maya Lin', org: 'Research Lab · London, UK', focus: 'ROS2 Sensor Fusion Architecture', nextSession: 'Fri, 27 Nov · 16:00 IST', status: 'Active' }
+            ],
+            savedOpportunityIds: ['OPP-101', 'OPP-103']
         };
+
+        // Crisp Lucide Icon SVG Paths for Student Portal Sidebar
+        const LUCIDE_ICONS = {
+            'layout-dashboard': '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+            'cpu': '<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/>',
+            'radar': '<path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M12 18h.01"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/>',
+            'users': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+            'globe': '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+            'briefcase': '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
+            'user-check': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/>',
+            'sparkles': '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
+            'calendar': '<path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+            'lightbulb': '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/>',
+            'rocket': '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>',
+            'message-square': '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+            'heart': '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+            'graduation-cap': '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+            'file-check': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/>',
+            'handshake': '<path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/>',
+            'bookmark': '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
+            'bell': '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+            'settings': '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+            'help-circle': '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+            'log-out': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+            'panel-left-close': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/>',
+            'panel-left-open': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/>',
+            'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+            'chevrons-up-down': '<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>'
+        };
+
+        function lucideIcon(name, cls = 'w-4 h-4') {
+            return `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE_ICONS[name] || ''}</svg>`;
+        }
+
+        // Exact Student Portal Sidebar Hierarchy (18 Routes across 6 Clean Groups)
+        const STUDENT_NAV_GROUPS = [
+            {
+                id: 'workspace',
+                title: 'WORKSPACE',
+                items: [
+                    { id: 'overview', label: 'Overview', route: '#/student/overview', icon: 'layout-dashboard' },
+                    { id: 'career-twin', label: 'My Career Twin', route: '#/student/career-twin', icon: 'cpu' },
+                    { id: 'opportunity-radar', label: 'Opportunity Radar', route: '#/student/opportunity-radar', icon: 'radar' }
+                ]
+            },
+            {
+                id: 'discover',
+                title: 'DISCOVER',
+                items: [
+                    { id: 'alumni-network', label: 'Alumni Network', route: '#/student/alumni-network', icon: 'users' },
+                    { id: 'global-connect', label: 'Global Connect', route: '#/student/global-connect', icon: 'globe' },
+                    { id: 'career-bridge', label: 'CareerBridge', route: '#/student/career-bridge', icon: 'briefcase' },
+                    { id: 'mentor-match', label: 'MentorMatch', route: '#/student/mentor-match', icon: 'user-check' }
+                ]
+            },
+            {
+                id: 'intelligence',
+                title: 'INTELLIGENCE',
+                items: [
+                    { id: 'msgi-intelligence', label: 'MSGI Intelligence', route: '#/student/msgi-intelligence', icon: 'sparkles', pill: 'AI' }
+                ]
+            },
+            {
+                id: 'engage',
+                title: 'ENGAGE',
+                items: [
+                    { id: 'events-reunions', label: 'Events & Reunions', route: '#/student/events-reunions', icon: 'calendar' },
+                    { id: 'innovation-hub', label: 'Innovation Hub', route: '#/student/innovation-hub', icon: 'lightbulb' },
+                    { id: 'startup-ecosystem', label: 'Startup Ecosystem', route: '#/student/startup-ecosystem', icon: 'rocket' },
+                    { id: 'communities', label: 'Communities', route: '#/student/communities', icon: 'message-square' },
+                    { id: 'social-impact', label: 'Social Impact', route: '#/student/social-impact', icon: 'heart' }
+                ]
+            },
+            {
+                id: 'learning',
+                title: 'LEARNING',
+                items: [
+                    { id: 'learning-academy', label: 'Learning Academy', route: '#/student/learning-academy', icon: 'graduation-cap' }
+                ]
+            },
+            {
+                id: 'personal',
+                title: 'PERSONAL',
+                items: [
+                    { id: 'my-applications', label: 'My Applications', route: '#/student/my-applications', icon: 'file-check', badgeKey: 'applications' },
+                    { id: 'my-mentorships', label: 'My Mentorships', route: '#/student/my-mentorships', icon: 'handshake', badgeKey: 'mentorships' },
+                    { id: 'saved-opportunities', label: 'Saved Opportunities', route: '#/student/saved-opportunities', icon: 'bookmark', badgeKey: 'saved' },
+                    { id: 'notifications', label: 'Notifications', route: '#/student/notifications', icon: 'bell', badgeKey: 'unreadNotifications' }
+                ]
+            }
+        ];
 
         let activePortalKey = 'student';
         let activeModuleId = 'overview';
         let facultySubRole = 'institution_admin'; // supports: faculty | department_admin | institution_admin
+        let isSidebarCollapsed = false;
+        let isMobileDrawerOpen = false;
+        let isProfileDropdownOpen = false;
+        const collapsedGroups = new Set();
         let toastTimer = null;
 
         function showToast(message) {
             const toast = document.getElementById('toast');
             const toastMsg = document.getElementById('toast-msg');
             if (!toast || !toastMsg) return;
+
             toastMsg.textContent = message;
             toast.classList.remove('translate-x-10', 'opacity-0');
             toast.classList.add('translate-x-0', 'opacity-100');
+
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => {
                 toast.classList.remove('translate-x-0', 'opacity-100');
                 toast.classList.add('translate-x-10', 'opacity-0');
             }, 2800);
+        }
+
+        function getLiveBadgeCount(key) {
+            if (key === 'unreadNotifications') return SHARED_DB.notifications.filter(n => !n.read).length;
+            if (key === 'applications') return SHARED_DB.applications.length;
+            if (key === 'mentorships') return SHARED_DB.mentorships.length;
+            if (key === 'saved') return SHARED_DB.savedOpportunityIds.length;
+            return 0;
+        }
+
+        function syncHeaderNotificationBadge() {
+            const unread = getLiveBadgeCount('unreadNotifications');
+            const badge = document.getElementById('header-notif-badge');
+            if (!badge) return;
+            if (unread > 0) {
+                badge.textContent = unread;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function navigateToModule(moduleId) {
+            activeModuleId = moduleId;
+            isProfileDropdownOpen = false;
+            closeMobileDrawer();
+            try {
+                window.history.replaceState(null, '', `#/${activePortalKey}/${moduleId}`);
+            } catch (_) { /* ignore sandboxed history restrictions */ }
+            renderWorkspace();
+        }
+
+        function openMobileDrawer() {
+            isMobileDrawerOpen = true;
+            const sidebar = document.getElementById('portal-sidebar');
+            const backdrop = document.getElementById('mobile-drawer-backdrop');
+            if (sidebar) {
+                sidebar.classList.remove('hidden');
+                sidebar.classList.add('flex', 'fixed', 'inset-y-3', 'left-3', 'max-h-[calc(100vh-1.5rem)]');
+            }
+            if (backdrop) backdrop.classList.remove('hidden');
+        }
+
+        function closeMobileDrawer() {
+            isMobileDrawerOpen = false;
+            const sidebar = document.getElementById('portal-sidebar');
+            const backdrop = document.getElementById('mobile-drawer-backdrop');
+            if (sidebar) {
+                sidebar.classList.remove('fixed', 'inset-y-3', 'left-3', 'max-h-[calc(100vh-1.5rem)]');
+                if (window.innerWidth < 1024) {
+                    sidebar.classList.add('hidden');
+                    sidebar.classList.remove('flex');
+                }
+            }
+            if (backdrop) backdrop.classList.add('hidden');
         }
 
         /* =====================================================================
@@ -816,10 +1129,52 @@
         });
 
         document.getElementById('mobile-menu-btn').addEventListener('click', () => {
-            const sidebar = document.getElementById('portal-sidebar');
-            sidebar.classList.toggle('hidden');
-            sidebar.classList.toggle('flex');
+            if (isMobileDrawerOpen) closeMobileDrawer();
+            else openMobileDrawer();
         });
+
+        document.getElementById('mobile-drawer-backdrop').addEventListener('click', closeMobileDrawer);
+
+        document.getElementById('header-notif-btn').addEventListener('click', () => {
+            navigateToModule('notifications');
+        });
+
+        document.getElementById('floating-ai-trigger').addEventListener('click', () => {
+            navigateToModule('msgi-intelligence');
+            showToast(`Launched ${PORTALS[activePortalKey].sampleUser.copilotName}`);
+        });
+
+        // Global Command Search (⌘K / Ctrl+K + live module jump)
+        const globalSearchInput = document.getElementById('workspace-global-search');
+        document.addEventListener('keydown', (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+                if (!document.getElementById('workspace-view').classList.contains('hidden') && globalSearchInput) {
+                    e.preventDefault();
+                    globalSearchInput.focus();
+                }
+            }
+        });
+
+        if (globalSearchInput) {
+            globalSearchInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    const q = globalSearchInput.value.trim().toLowerCase();
+                    if (!q) return;
+                    const portal = PORTALS[activePortalKey];
+                    const match = portal.nav.find((n) => n.label.toLowerCase().includes(q));
+                    if (match) {
+                        activeModuleId = match.id;
+                        renderWorkspace();
+                        showToast(`Jumped to ${match.num} · ${match.label}`);
+                        globalSearchInput.value = '';
+                    } else {
+                        activeModuleId = 'msgi-intelligence';
+                        renderWorkspace();
+                        showToast(`Searching ecosystem via Copilot for "${globalSearchInput.value}"`);
+                    }
+                }
+            });
+        }
 
         // Ambient video play/pause control
         const videoEl = document.getElementById('campus-video');
@@ -840,33 +1195,246 @@
         /* =====================================================================
          * 3. WORKSPACE RENDERER (3 PORTALS + ALL 12 INTEGRATED MODULES)
          * ===================================================================== */
-        function renderWorkspace() {
-            const portal = PORTALS[activePortalKey];
+        function renderStudentSidebar(sidebar, portal) {
             const user = portal.sampleUser;
+            const initials = user.name.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
+            const collapsed = isSidebarCollapsed && !isMobileDrawerOpen;
 
-            // Update sidebar profile card
-            document.getElementById('sidebar-portal-code').textContent = portal.code;
-            document.getElementById('sidebar-user-name').textContent = user.name;
-            document.getElementById('sidebar-user-meta').textContent = user.designation;
+            sidebar.classList.toggle('is-collapsed', collapsed);
+            sidebar.innerHTML = `
+                <!-- TOP BRANDING: MSGI NEXUS + MSEC + Student Portal Indicator + Collapse Toggle -->
+                <div class="p-3.5 border-b border-[rgba(214,173,85,0.15)] flex items-center ${collapsed ? 'justify-center flex-col gap-2.5' : 'justify-between gap-2'}">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#D6AD55] to-[#8A6B29] text-[#211C12] flex items-center justify-center font-display font-bold text-base shadow-md shrink-0">
+                            N
+                        </div>
+                        ${collapsed ? '' : `
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs font-bold tracking-wider text-[#F4EBD8] truncate">MSGI <span class="text-[#D6AD55]">NEXUS</span></span>
+                                </div>
+                                <div class="text-[9.5px] text-[#A99D83] truncate" title="Meenakshi Sundararajan Engineering College">Meenakshi Sundararajan Eng. College</div>
+                                <div class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.2 rounded-full bg-[#211C12] border border-[rgba(214,173,85,0.22)] text-[9px] font-semibold text-[#E8D6A8]">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[#D6AD55]"></span>
+                                    Student Portal
+                                </div>
+                            </div>
+                        `}
+                    </div>
+                    <button
+                        type="button"
+                        id="student-sidebar-collapse-btn"
+                        title="${collapsed ? 'Expand sidebar' : 'Collapse sidebar'}"
+                        aria-label="${collapsed ? 'Expand sidebar' : 'Collapse sidebar'}"
+                        class="hidden lg:flex items-center justify-center w-7 h-7 rounded-lg text-[#A99D83] hover:text-[#E8D6A8] hover:bg-[rgba(214,173,85,0.12)] transition-colors cursor-pointer shrink-0"
+                    >
+                        ${lucideIcon(collapsed ? 'panel-left-open' : 'panel-left-close', 'w-4 h-4')}
+                    </button>
+                    <button
+                        type="button"
+                        id="student-drawer-close-btn"
+                        aria-label="Close navigation menu"
+                        class="lg:hidden flex items-center justify-center w-7 h-7 rounded-lg text-[#A99D83] hover:text-[#F4EBD8] bg-[#211C12] border border-[rgba(214,173,85,0.2)] cursor-pointer shrink-0"
+                    >
+                        ✕
+                    </button>
+                </div>
 
-            // Render Portal Navigation (Numbered 01..16 matching Student Dashboard)
-            const navList = document.getElementById('sidebar-nav-list');
-            navList.innerHTML = '';
+                <!-- MAIN NAVIGATION GROUPS -->
+                <nav class="flex-1 overflow-y-auto px-2.5 py-3 space-y-3" aria-label="Student Portal Navigation">
+                    ${STUDENT_NAV_GROUPS.map((group) => {
+                        const isClosed = !collapsed && collapsedGroups.has(group.id);
+                        return `
+                            <div class="space-y-0.5">
+                                ${collapsed ? `
+                                    <div class="mx-auto my-2 w-6 border-t border-[rgba(214,173,85,0.14)]"></div>
+                                ` : `
+                                    <button
+                                        type="button"
+                                        data-group-toggle="${group.id}"
+                                        class="w-full px-2.5 py-1 flex items-center justify-between text-[10px] font-semibold tracking-[0.14em] uppercase text-[#A99D83] hover:text-[#E8D6A8] transition-colors cursor-pointer"
+                                    >
+                                        <span>${group.title}</span>
+                                        <span class="transition-transform duration-200 ${isClosed ? '-rotate-90' : ''}">
+                                            ${lucideIcon('chevron-down', 'w-3 h-3')}
+                                        </span>
+                                    </button>
+                                `}
+                                <div class="student-nav-group-body space-y-0.5 ${isClosed ? 'is-closed' : ''}" style="max-height: 420px;">
+                                    ${group.items.map((item) => {
+                                        const isActive = activeModuleId === item.id;
+                                        const count = item.badgeKey ? getLiveBadgeCount(item.badgeKey) : 0;
+                                        const badgeHTML = item.pill
+                                            ? `<span class="px-1.5 py-0.2 rounded bg-[#211C12] border border-[rgba(214,173,85,0.28)] text-[9px] font-mono text-[#D6AD55]">${item.pill}</span>`
+                                            : (count > 0
+                                                ? `<span class="px-1.5 py-0.2 rounded-full ${item.badgeKey === 'unreadNotifications' ? 'bg-[#D6AD55] text-[#211C12] font-bold' : 'bg-[#211C12] border border-[rgba(214,173,85,0.25)] text-[#E8D6A8]'} text-[9.5px] font-mono">${count}</span>`
+                                                : '');
+                                        return `
+                                            <a
+                                                href="${item.route}"
+                                                data-student-nav="${item.id}"
+                                                aria-current="${isActive ? 'page' : 'false'}"
+                                                class="student-nav-item flex items-center ${collapsed ? 'justify-center px-2 py-2.5' : 'justify-between px-2.5 py-2'} rounded-xl text-[12.5px] ${isActive ? 'active font-semibold' : 'font-medium'}"
+                                            >
+                                                <span class="flex items-center gap-2.5 min-w-0">
+                                                    <span class="relative flex items-center justify-center">
+                                                        ${lucideIcon(item.icon, 'w-4 h-4')}
+                                                        ${collapsed && item.badgeKey === 'unreadNotifications' && count > 0 ? `<span class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-[#D6AD55]"></span>` : ''}
+                                                    </span>
+                                                    ${collapsed ? '' : `<span class="truncate">${item.label}</span>`}
+                                                </span>
+                                                ${collapsed ? '' : badgeHTML}
+                                                <span class="sidebar-tooltip">${item.label}${count > 0 ? ` (${count})` : ''}</span>
+                                            </a>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </nav>
 
+                <!-- BOTTOM SECTION: Student Profile Avatar, Name & Dept + Profile Dropdown (Account Settings, Help & Support, Logout) -->
+                <div class="relative p-2.5 border-t border-[rgba(214,173,85,0.15)]">
+                    ${isProfileDropdownOpen ? `
+                        <div id="student-profile-dropdown" class="profile-dropdown-menu absolute bottom-[calc(100%+8px)] ${collapsed ? 'left-2 w-56' : 'left-2.5 right-2.5'} rounded-xl p-1.5 z-50 space-y-0.5 text-xs">
+                            <div class="px-2.5 py-2 border-b border-[rgba(214,173,85,0.14)] mb-1">
+                                <div class="font-semibold text-[#F4EBD8] truncate">${user.name}</div>
+                                <div class="text-[10.5px] text-[#A99D83] truncate">${user.email}</div>
+                            </div>
+                            <button type="button" data-profile-action="account-settings" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[#E8D6A8] hover:bg-[rgba(214,173,85,0.12)] transition-colors cursor-pointer text-left">
+                                ${lucideIcon('settings', 'w-3.5 h-3.5 text-[#D6AD55]')}
+                                <span>Account Settings</span>
+                            </button>
+                            <button type="button" data-profile-action="help-support" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[#E8D6A8] hover:bg-[rgba(214,173,85,0.12)] transition-colors cursor-pointer text-left">
+                                ${lucideIcon('help-circle', 'w-3.5 h-3.5 text-[#D6AD55]')}
+                                <span>Help &amp; Support</span>
+                            </button>
+                            <div class="my-1 border-t border-[rgba(214,173,85,0.12)]"></div>
+                            <button type="button" data-profile-action="logout" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[#F4EBD8] hover:bg-red-500/15 hover:text-red-200 transition-colors cursor-pointer text-left">
+                                ${lucideIcon('log-out', 'w-3.5 h-3.5 text-[#D6AD55]')}
+                                <span>Logout</span>
+                            </button>
+                        </div>
+                    ` : ''}
+
+                    <button
+                        type="button"
+                        id="student-profile-trigger"
+                        aria-expanded="${isProfileDropdownOpen ? 'true' : 'false'}"
+                        class="w-full flex items-center ${collapsed ? 'justify-center p-1.5' : 'justify-between p-2'} rounded-xl bg-[#211C12]/75 border border-[rgba(214,173,85,0.16)] hover:border-[rgba(214,173,85,0.38)] transition-colors cursor-pointer"
+                    >
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#3D331E] to-[#211C12] border border-[#D6AD55]/50 flex items-center justify-center font-display font-bold text-xs text-[#E8D6A8] shrink-0">
+                                ${initials}
+                            </div>
+                            ${collapsed ? '' : `
+                                <div class="text-left min-w-0">
+                                    <div class="text-xs font-semibold text-[#F4EBD8] truncate">${user.name}</div>
+                                    <div class="text-[10px] text-[#A99D83] truncate">${user.department}</div>
+                                </div>
+                            `}
+                        </div>
+                        ${collapsed ? '' : lucideIcon('chevrons-up-down', 'w-3.5 h-3.5 text-[#A99D83]')}
+                    </button>
+                </div>
+            `;
+
+            // Attach Student Sidebar interactions
+            const collapseBtn = document.getElementById('student-sidebar-collapse-btn');
+            if (collapseBtn) {
+                collapseBtn.addEventListener('click', () => {
+                    isSidebarCollapsed = !isSidebarCollapsed;
+                    isProfileDropdownOpen = false;
+                    renderStudentSidebar(sidebar, portal);
+                });
+            }
+
+            const drawerCloseBtn = document.getElementById('student-drawer-close-btn');
+            if (drawerCloseBtn) {
+                drawerCloseBtn.addEventListener('click', closeMobileDrawer);
+            }
+
+            sidebar.querySelectorAll('[data-group-toggle]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const gid = btn.dataset.groupToggle;
+                    if (collapsedGroups.has(gid)) collapsedGroups.delete(gid);
+                    else collapsedGroups.add(gid);
+                    renderStudentSidebar(sidebar, portal);
+                });
+            });
+
+            sidebar.querySelectorAll('[data-student-nav]').forEach((link) => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    navigateToModule(link.dataset.studentNav);
+                });
+            });
+
+            const profileTrigger = document.getElementById('student-profile-trigger');
+            if (profileTrigger) {
+                profileTrigger.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    isProfileDropdownOpen = !isProfileDropdownOpen;
+                    renderStudentSidebar(sidebar, portal);
+                });
+            }
+
+            sidebar.querySelectorAll('[data-profile-action]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const action = btn.dataset.profileAction;
+                    isProfileDropdownOpen = false;
+                    if (action === 'logout') {
+                        closeMobileDrawer();
+                        document.getElementById('signout-btn').click();
+                    } else {
+                        navigateToModule(action);
+                    }
+                });
+            });
+        }
+
+        function renderStandardPortalSidebar(sidebar, portal) {
+            const user = portal.sampleUser;
+            const initials = user.name.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
+            sidebar.classList.remove('is-collapsed');
+            sidebar.innerHTML = `
+                <div class="p-3.5 border-b border-[rgba(214,173,85,0.15)]">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[9.5px] font-bold tracking-widest uppercase text-[#F5C542]">${portal.code}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-[#44351F] border border-[#F5C542]/25 text-[9px] font-mono text-[#F4E9CF]">VERIFIED</span>
+                    </div>
+                    <div class="flex items-center gap-2.5 mt-2">
+                        <div class="w-9 h-9 rounded-xl bg-[#44351F] border border-[#F5C542]/40 flex items-center justify-center font-display font-bold text-sm text-[#F5C542] shrink-0">${initials}</div>
+                        <div class="min-w-0">
+                            <div class="text-sm font-bold text-[#F4E9CF] truncate">${user.name}</div>
+                            <div class="text-[10.5px] text-[#C8BDA6] truncate">${user.department}</div>
+                        </div>
+                    </div>
+                </div>
+                <nav class="flex-1 overflow-y-auto p-3 space-y-0.5 text-xs" id="standard-nav-list"></nav>
+            `;
+            const navList = sidebar.querySelector('#standard-nav-list');
             portal.nav.forEach((item) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = `nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-[#C8BDA6] cursor-pointer ${activeModuleId === item.id ? 'active font-semibold' : ''}`;
-                btn.innerHTML = `
-                    <span class="text-[10px] font-mono opacity-65 w-5 shrink-0">${item.num}</span>
-                    <span class="truncate">${item.label}</span>
-                `;
-                btn.addEventListener('click', () => {
-                    activeModuleId = item.id;
-                    renderWorkspace();
-                });
+                btn.className = `nav-item w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-[#C8BDA6] cursor-pointer ${activeModuleId === item.id ? 'active font-semibold' : ''}`;
+                btn.innerHTML = `<span class="flex items-center gap-2.5 min-w-0"><span class="text-[10px] font-mono opacity-65 w-5 shrink-0">${item.num}</span><span class="truncate">${item.label}</span></span>`;
+                btn.addEventListener('click', () => navigateToModule(item.id));
                 navList.appendChild(btn);
             });
+        }
+
+        function renderWorkspace() {
+            const portal = PORTALS[activePortalKey];
+            const sidebar = document.getElementById('portal-sidebar');
+            syncHeaderNotificationBadge();
+
+            if (activePortalKey === 'student') {
+                renderStudentSidebar(sidebar, portal);
+            } else {
+                renderStandardPortalSidebar(sidebar, portal);
+            }
 
             // Render Main Content Area
             const container = document.getElementById('workspace-main-content');
@@ -926,83 +1494,107 @@
             if (moduleId === 'overview') {
                 const kpis = portal.id === 'student'
                     ? [
-                        { label: 'Verified Alumni', val: '14,250', sub: 'Across 32 countries' },
-                        { label: 'Career Placement', val: '94.6%', sub: 'Verified institutional cohort' },
-                        { label: 'Career Twin Readiness', val: '82%', sub: 'Target: AI Engineer (Tokyo)' },
-                        { label: 'AI Orchestrator', val: '12 Agents Active', sub: 'Stateful & Gated' }
+                        { label: 'Verified Alumni', val: '14,250', delta: '+4.2%', sub: 'Across 32 countries', bar: 88 },
+                        { label: 'Career Placement', val: '94.6%', delta: '+1.8%', sub: 'Verified institutional cohort', bar: 95 },
+                        { label: 'Career Twin Readiness', val: '82%', delta: '+6.0%', sub: 'Target: AI Engineer (Tokyo)', bar: 82 },
+                        { label: 'AI Orchestrator', val: '12 Agents', delta: 'LIVE', sub: 'Stateful & Gated', bar: 100 }
                     ]
                     : portal.id === 'alumni'
                     ? [
-                        { label: 'Students Mentored', val: '14', sub: '4 Final-Year Capstone Mentees' },
-                        { label: 'Referrals Shared', val: `${SHARED_DB.opportunities.filter(o => o.type === 'Alumni Referral').length}`, sub: 'CareerBridge Active Pipeline' },
-                        { label: 'Global Chapter Network', val: '32 Nations', sub: 'Tokyo & Bay Area Hubs' },
-                        { label: 'Institutional Impact Score', val: '960 pts', sub: 'Gold Alumni Fellow' }
+                        { label: 'Students Mentored', val: '14', delta: '+3', sub: '4 Final-Year Capstone Mentees', bar: 85 },
+                        { label: 'Referrals Shared', val: `${SHARED_DB.opportunities.filter(o => o.type === 'Alumni Referral').length}`, delta: 'ACTIVE', sub: 'CareerBridge Active Pipeline', bar: 78 },
+                        { label: 'Global Chapter Network', val: '32 Nations', delta: 'GLOBAL', sub: 'Tokyo & Bay Area Hubs', bar: 92 },
+                        { label: 'Institutional Impact', val: '960 pts', delta: 'TOP 5%', sub: 'Gold Alumni Fellow', bar: 96 }
                     ]
                     : [
-                        { label: 'Department Cohort', val: '420', sub: `${user.department}` },
-                        { label: 'Pending Verifications', val: `${SHARED_DB.verificationQueue.filter(v => v.status === 'Pending').length}`, sub: 'Student & Alumni Queue' },
-                        { label: 'CareerBridge Approvals', val: `${SHARED_DB.opportunities.length}`, sub: 'Placement & Referral Drives' },
-                        { label: 'Research & Patents', val: '28', sub: 'Innovation Hub Active' }
+                        { label: 'Department Cohort', val: '420', delta: 'AY 26-27', sub: `${user.department}`, bar: 90 },
+                        { label: 'Pending Verifications', val: `${SHARED_DB.verificationQueue.filter(v => v.status === 'Pending').length}`, delta: 'QUEUE', sub: 'Student & Alumni Queue', bar: 65 },
+                        { label: 'CareerBridge Drives', val: `${SHARED_DB.opportunities.length}`, delta: 'VERIFIED', sub: 'Placement & Referral Drives', bar: 84 },
+                        { label: 'Research & Patents', val: '28', delta: '+5', sub: 'Innovation Hub Active', bar: 88 }
                     ];
 
                 const studentPathwayHTML = portal.id === 'student' ? `
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <!-- Career Twin Interactive Milestone Tracker -->
                         <div class="lg:col-span-7 glass-panel-dark rounded-2xl p-5 flex flex-col justify-between">
                             <div class="flex items-center justify-between gap-2 mb-4">
                                 <div>
-                                    <h3 class="text-sm sm:text-base font-bold text-[#F4E9CF]">Career Twin: Tokyo AI Engineering Pathway</h3>
-                                    <p class="text-[11px] text-[#A69A7D]">Autonomous Roadmap &amp; Skill Gap Progress</p>
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-[#F5C542]"></span>
+                                        <h3 class="text-sm sm:text-base font-bold text-[#F4E9CF]">Career Twin: Tokyo AI Engineering Pathway</h3>
+                                    </div>
+                                    <p class="text-[11px] text-[#A69A7D] mt-0.5">Autonomous Roadmap &amp; Skill Gap Progress · Click milestone to log progress</p>
                                 </div>
-                                <button type="button" data-nav="career-twin" class="text-xs font-semibold text-[#F5C542] hover:underline cursor-pointer">Open Twin Studio →</button>
+                                <button type="button" data-nav="career-twin" class="text-xs font-semibold text-[#F5C542] hover:underline cursor-pointer shrink-0">Open Twin Studio →</button>
                             </div>
                             <div class="space-y-3">
-                                <div class="p-3.5 rounded-xl bg-[#2B2418]/80 border border-[#F5C542]/15">
-                                    <div class="flex justify-between text-xs font-medium text-[#F4E9CF] mb-1.5">
+                                <div data-milestone="cuda" class="p-3.5 rounded-xl bg-[#2B2418]/80 border border-[#F5C542]/18 hover:border-[#F5C542]/45 transition-colors cursor-pointer">
+                                    <div class="flex justify-between items-center text-xs font-medium text-[#F4E9CF] mb-1.5">
                                         <span>Embedded CUDA &amp; TensorRT Model Acceleration</span>
-                                        <span class="text-[#F5C542] font-mono">60%</span>
+                                        <span class="px-2 py-0.5 rounded bg-[#382D19] text-[#F5C542] font-mono text-[10.5px]">60%</span>
                                     </div>
                                     <div class="w-full h-1.5 rounded-full bg-[#211C12] overflow-hidden">
-                                        <div class="h-full bg-[#F5C542] rounded-full" style="width: 60%"></div>
+                                        <div class="h-full bg-gradient-to-r from-[#D9AA35] to-[#F5C542] rounded-full" style="width: 60%"></div>
                                     </div>
                                 </div>
-                                <div class="p-3.5 rounded-xl bg-[#2B2418]/80 border border-[#F5C542]/15">
-                                    <div class="flex justify-between text-xs font-medium text-[#F4E9CF] mb-1.5">
+                                <div data-milestone="ros2" class="p-3.5 rounded-xl bg-[#2B2418]/80 border border-[#F5C542]/18 hover:border-[#F5C542]/45 transition-colors cursor-pointer">
+                                    <div class="flex justify-between items-center text-xs font-medium text-[#F4E9CF] mb-1.5">
                                         <span>ROS2 Navigation &amp; Physical Sensor Pipeline</span>
-                                        <span class="text-[#F5C542] font-mono">20%</span>
+                                        <span class="px-2 py-0.5 rounded bg-[#382D19] text-[#F5C542] font-mono text-[10.5px]">20%</span>
                                     </div>
                                     <div class="w-full h-1.5 rounded-full bg-[#211C12] overflow-hidden">
-                                        <div class="h-full bg-[#D9AA35] rounded-full" style="width: 20%"></div>
+                                        <div class="h-full bg-gradient-to-r from-[#D9AA35] to-[#F5C542] rounded-full" style="width: 20%"></div>
                                     </div>
                                 </div>
-                                <div class="p-3.5 rounded-xl bg-[#2B2418]/80 border border-[#F5C542]/15">
-                                    <div class="flex justify-between text-xs font-medium text-[#F4E9CF] mb-1.5">
+                                <div data-milestone="jlpt" class="p-3.5 rounded-xl bg-[#2B2418]/80 border border-[#F5C542]/18 hover:border-[#F5C542]/45 transition-colors cursor-pointer">
+                                    <div class="flex justify-between items-center text-xs font-medium text-[#F4E9CF] mb-1.5">
                                         <span>Business Japanese JLPT N2 Technical Vocabulary</span>
-                                        <span class="text-[#F5C542] font-mono">75%</span>
+                                        <span class="px-2 py-0.5 rounded bg-[#382D19] text-[#F5C542] font-mono text-[10.5px]">75%</span>
                                     </div>
                                     <div class="w-full h-1.5 rounded-full bg-[#211C12] overflow-hidden">
-                                        <div class="h-full bg-[#F5C542] rounded-full" style="width: 75%"></div>
+                                        <div class="h-full bg-gradient-to-r from-[#D9AA35] to-[#F5C542] rounded-full" style="width: 75%"></div>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="lg:col-span-5 glass-panel-dark rounded-2xl p-5 flex flex-col justify-between">
-                            <div class="flex items-center justify-between gap-2 mb-3">
-                                <h3 class="text-sm sm:text-base font-bold text-[#F4E9CF]">Recommended Mentors</h3>
-                                <button type="button" data-nav="mentor-match" class="text-xs font-semibold text-[#F5C542] hover:underline cursor-pointer">Explore All</button>
+                        <!-- Recommended Mentors + Live Opportunity Radar Preview -->
+                        <div class="lg:col-span-5 glass-panel-dark rounded-2xl p-5 flex flex-col justify-between gap-4">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-3">
+                                    <h3 class="text-sm sm:text-base font-bold text-[#F4E9CF]">Recommended Mentors</h3>
+                                    <button type="button" data-nav="mentor-match" class="text-xs font-semibold text-[#F5C542] hover:underline cursor-pointer">Explore All</button>
+                                </div>
+                                <div class="space-y-2.5">
+                                    ${SHARED_DB.mentors.map(m => {
+                                        const mInit = m.name.split(' ').map(s => s[0]).join('').slice(0, 2);
+                                        return `
+                                            <div class="p-3 rounded-xl bg-[#2B2418]/85 border border-[#F5C542]/16 hover:border-[#F5C542]/40 transition-colors flex items-center justify-between gap-2.5">
+                                                <div class="flex items-center gap-2.5 min-w-0">
+                                                    <div class="w-8 h-8 rounded-full bg-[#382D19] border border-[#F5C542]/35 flex items-center justify-center text-[11px] font-bold text-[#F5C542] shrink-0">${mInit}</div>
+                                                    <div class="min-w-0">
+                                                        <div class="text-xs font-bold text-[#F4E9CF] truncate">${m.name}</div>
+                                                        <div class="text-[10.5px] text-[#C8BDA6] truncate">${m.role}</div>
+                                                    </div>
+                                                </div>
+                                                <button type="button" data-connect="${m.name}" class="px-2.5 py-1 rounded-lg bg-[#382D19] border border-[#F5C542]/25 text-[10.5px] font-semibold text-[#F5C542] hover:bg-[#44351F] cursor-pointer shrink-0">
+                                                    Connect
+                                                </button>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
                             </div>
-                            <div class="space-y-2.5">
-                                ${SHARED_DB.mentors.map(m => `
-                                    <div class="p-3 rounded-xl bg-[#2B2418]/85 border border-[#F5C542]/15 flex items-center justify-between gap-2.5">
-                                        <div class="min-w-0">
-                                            <div class="text-xs font-bold text-[#F4E9CF] truncate">${m.name}</div>
-                                            <div class="text-[10.5px] text-[#C8BDA6] truncate">${m.role}</div>
-                                        </div>
-                                        <button type="button" data-connect="${m.name}" class="px-2.5 py-1 rounded-lg bg-[#382D19] border border-[#F5C542]/25 text-[10.5px] font-semibold text-[#F5C542] hover:bg-[#44351F] cursor-pointer shrink-0">
-                                            Connect
-                                        </button>
-                                    </div>
-                                `).join('')}
+
+                            <!-- Live Opportunity Radar Strip -->
+                            <div class="p-3 rounded-xl bg-[#211C12]/85 border border-[#F5C542]/20 flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="text-[9.5px] font-bold uppercase tracking-wider text-[#F5C542]">Opportunity Radar · 96% Match</div>
+                                    <div class="text-xs font-semibold text-[#F4E9CF] truncate mt-0.5">Sony AI Tokyo · AI Systems Intern</div>
+                                </div>
+                                <button type="button" data-nav="career-bridge" class="px-2.5 py-1.5 rounded-lg cta-gold text-[10.5px] font-bold shrink-0 cursor-pointer">
+                                    Review
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -1011,18 +1603,18 @@
                 const moduleCardsHTML = RBAC_MATRIX.map((mod) => {
                     const perm = mod[portal.id];
                     return `
-                        <button type="button" data-nav="${mod.id}" class="glass-panel-dark rounded-2xl p-4 text-left hover:border-[#F5C542]/45 transition-all cursor-pointer flex flex-col justify-between">
+                        <button type="button" data-nav="${mod.id}" class="module-tile rounded-2xl p-4 text-left cursor-pointer flex flex-col justify-between group">
                             <div>
-                                <div class="flex items-center justify-between gap-2 mb-1.5">
-                                    <span class="text-[10px] font-mono text-[#F5C542]">MODULE ${mod.num}</span>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="px-2 py-0.5 rounded bg-[#211C12] border border-[#F5C542]/20 text-[10px] font-mono text-[#F5C542]">MOD ${mod.num}</span>
                                     <span class="px-2 py-0.5 rounded text-[9.5px] font-semibold bg-[#382D19] border border-[#F5C542]/20 text-[#C8BDA6]">${perm}</span>
                                 </div>
-                                <h4 class="text-sm font-bold text-[#F4E9CF]">${mod.name}</h4>
+                                <h4 class="text-sm font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors">${mod.name}</h4>
                                 <p class="text-[11px] text-[#A69A7D] mt-1 leading-relaxed">${mod.desc}</p>
                             </div>
                             <div class="mt-3 pt-2 border-t border-[#F5C542]/10 text-[11px] font-semibold text-[#F5C542] flex items-center justify-between">
                                 <span>Launch Module</span>
-                                <span>→</span>
+                                <span class="transform group-hover:translate-x-1 transition-transform">→</span>
                             </div>
                         </button>
                     `;
@@ -1032,10 +1624,18 @@
                     ${heroBanner}
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
                         ${kpis.map(k => `
-                            <div class="glass-panel-dark rounded-2xl p-4">
-                                <div class="text-[11px] text-[#A69A7D]">${k.label}</div>
-                                <div class="font-display text-2xl font-bold text-[#F5C542] mt-1">${k.val}</div>
-                                <div class="text-[10.5px] text-[#C8BDA6] mt-1">${k.sub}</div>
+                            <div class="kpi-card rounded-2xl p-4 flex flex-col justify-between">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-medium text-[#A69A7D]">${k.label}</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-[#382D19] border border-[#F5C542]/20 text-[9.5px] font-mono text-[#F5C542]">${k.delta}</span>
+                                </div>
+                                <div class="font-display text-2xl sm:text-[26px] font-bold text-[#F4E9CF] mt-1.5">${k.val}</div>
+                                <div class="mt-2.5">
+                                    <div class="text-[10.5px] text-[#C8BDA6] mb-1.5">${k.sub}</div>
+                                    <div class="w-full h-1 rounded-full bg-[#211C12] overflow-hidden">
+                                        <div class="h-full bg-gradient-to-r from-[#D9AA35] to-[#F5C542] rounded-full" style="width: ${k.bar}%"></div>
+                                    </div>
+                                </div>
                             </div>
                         `).join('')}
                     </div>
@@ -1048,7 +1648,7 @@
                                 <h3 class="font-display text-lg font-bold text-[#F4E9CF]">All Twelve Integrated Modules</h3>
                                 <p class="text-xs text-[#A69A7D]">Role-based access permissions enforced automatically for ${portal.label} Portal.</p>
                             </div>
-                            <span class="text-[11px] font-mono text-[#F5C542]">Shared Institutional Database</span>
+                            <span class="px-2.5 py-1 rounded-full bg-[#2B2418] border border-[#F5C542]/20 text-[10.5px] font-mono text-[#F5C542]">Shared Institutional Database</span>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
                             ${moduleCardsHTML}
@@ -1089,6 +1689,7 @@
                                     </div>
                                     <div class="flex items-center gap-2 shrink-0">
                                         ${portal.id === 'student' && opp.status === 'Approved' ? `
+                                            <button type="button" data-save-opp="${opp.id}" class="oauth-btn px-3 py-2 rounded-xl text-xs font-medium cursor-pointer">${SHARED_DB.savedOpportunityIds.includes(opp.id) ? 'Saved' : 'Save'}</button>
                                             <button type="button" data-apply="${opp.id}" class="cta-gold px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer">Apply via Career Twin</button>
                                         ` : ''}
                                         ${portal.id === 'faculty' && opp.status !== 'Approved' ? `
@@ -1214,7 +1815,152 @@
                 `;
             }
 
-            // 5. ALL OTHER MODULES & PORTAL-SPECIFIC TOOLS (Career Twin, Opportunity Radar, My Contributions, MentorMatch, etc.)
+            // 5. STUDENT PERSONAL & UTILITY ROUTES (My Applications, My Mentorships, Saved Opportunities, Notifications, Account Settings, Help & Support)
+            if (moduleId === 'my-applications') {
+                return `
+                    ${heroBanner}
+                    <div class="glass-panel-dark rounded-2xl p-5 space-y-4">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <div>
+                                <h3 class="font-display text-xl font-bold text-[#F4EBD8]">My Applications</h3>
+                                <p class="text-xs text-[#A99D83]">Track your active CareerBridge internship and placement submissions.</p>
+                            </div>
+                            <button type="button" data-nav="career-bridge" class="cta-gold px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer">Browse CareerBridge →</button>
+                        </div>
+                        <div class="space-y-3">
+                            ${SHARED_DB.applications.map((app) => `
+                                <div class="p-4 rounded-xl bg-[#292316] border border-[rgba(214,173,85,0.18)] flex flex-wrap items-center justify-between gap-3">
+                                    <div>
+                                        <div class="text-sm font-bold text-[#F4EBD8]">${app.title}</div>
+                                        <div class="text-xs text-[#A99D83] mt-0.5">${app.org} · Updated ${app.updated}</div>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2.5 py-1 rounded-lg bg-[#211C12] border border-[rgba(214,173,85,0.24)] text-[11px] font-mono text-[#D6AD55]">${app.match} Match</span>
+                                        <span class="px-2.5 py-1 rounded-lg bg-[#382D19] text-[11px] font-semibold text-[#E8D6A8]">${app.stage}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (moduleId === 'my-mentorships') {
+                return `
+                    ${heroBanner}
+                    <div class="glass-panel-dark rounded-2xl p-5 space-y-4">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <div>
+                                <h3 class="font-display text-xl font-bold text-[#F4EBD8]">My Mentorships</h3>
+                                <p class="text-xs text-[#A99D83]">Active 1:1 alumni and faculty mentoring engagements.</p>
+                            </div>
+                            <button type="button" data-nav="mentor-match" class="oauth-btn px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">Find More Mentors</button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                            ${SHARED_DB.mentorships.map((m) => `
+                                <div class="p-4 rounded-xl bg-[#292316] border border-[rgba(214,173,85,0.18)] space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm font-bold text-[#F4EBD8]">${m.mentor}</span>
+                                        <span class="px-2 py-0.5 rounded-full bg-[#211C12] border border-[rgba(214,173,85,0.28)] text-[10px] font-semibold text-[#D6AD55]">${m.status}</span>
+                                    </div>
+                                    <div class="text-xs text-[#E8D6A8]">${m.org}</div>
+                                    <div class="text-xs text-[#A99D83]">Focus: ${m.focus}</div>
+                                    <div class="pt-2 border-t border-[rgba(214,173,85,0.12)] text-[11px] font-mono text-[#D6AD55]">Next Session: ${m.nextSession}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (moduleId === 'saved-opportunities') {
+                const savedList = SHARED_DB.opportunities.filter(o => SHARED_DB.savedOpportunityIds.includes(o.id));
+                return `
+                    ${heroBanner}
+                    <div class="glass-panel-dark rounded-2xl p-5 space-y-4">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <div>
+                                <h3 class="font-display text-xl font-bold text-[#F4EBD8]">Saved Opportunities</h3>
+                                <p class="text-xs text-[#A99D83]">Bookmarked CareerBridge drives and alumni referrals (${savedList.length} saved).</p>
+                            </div>
+                            <button type="button" data-nav="career-bridge" class="oauth-btn px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer">Explore CareerBridge</button>
+                        </div>
+                        ${savedList.length === 0 ? `
+                            <div class="p-6 rounded-xl bg-[#292316] border border-[rgba(214,173,85,0.15)] text-center text-xs text-[#A99D83]">
+                                No saved opportunities yet. Bookmark listings inside CareerBridge to track them here.
+                            </div>
+                        ` : `
+                            <div class="space-y-3">
+                                ${savedList.map((opp) => `
+                                    <div class="p-4 rounded-xl bg-[#292316] border border-[rgba(214,173,85,0.18)] flex flex-wrap items-center justify-between gap-3">
+                                        <div>
+                                            <div class="text-sm font-bold text-[#F4EBD8]">${opp.title}</div>
+                                            <div class="text-xs text-[#A99D83] mt-0.5">${opp.org} · ${opp.dept} · ${opp.type}</div>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <button type="button" data-save-opp="${opp.id}" class="oauth-btn px-3 py-1.5 rounded-lg text-xs cursor-pointer">Remove</button>
+                                            <button type="button" data-apply="${opp.id}" class="cta-gold px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Apply Now</button>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `}
+                    </div>
+                `;
+            }
+
+            if (moduleId === 'notifications') {
+                const unreadCount = getLiveBadgeCount('unreadNotifications');
+                return `
+                    ${heroBanner}
+                    <div class="glass-panel-dark rounded-2xl p-5 space-y-4">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <div>
+                                <h3 class="font-display text-xl font-bold text-[#F4EBD8]">Notifications</h3>
+                                <p class="text-xs text-[#A99D83]">${unreadCount} unread institutional alert${unreadCount === 1 ? '' : 's'} across your Student Portal.</p>
+                            </div>
+                            ${unreadCount > 0 ? `<button type="button" id="mark-all-read-btn" class="oauth-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-[#D6AD55] cursor-pointer">Mark All as Read</button>` : ''}
+                        </div>
+                        <div class="space-y-2.5">
+                            ${SHARED_DB.notifications.map((n) => `
+                                <div class="p-4 rounded-xl ${n.read ? 'bg-[#211C12]/65 border-[rgba(214,173,85,0.1)]' : 'bg-[#292316] border-[rgba(214,173,85,0.28)]'} border flex flex-wrap items-center justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-2">
+                                            ${n.read ? '' : '<span class="w-2 h-2 rounded-full bg-[#D6AD55] shrink-0"></span>'}
+                                            <span class="text-sm font-semibold text-[#F4EBD8]">${n.title}</span>
+                                        </div>
+                                        <p class="text-xs text-[#A99D83] mt-1">${n.detail}</p>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <span class="text-[10.5px] font-mono text-[#A99D83]">${n.time}</span>
+                                        <button type="button" data-open-notif="${n.id}" class="oauth-btn px-3 py-1.5 rounded-lg text-xs text-[#E8D6A8] cursor-pointer">Open →</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (moduleId === 'account-settings' || moduleId === 'help-support') {
+                const isSettings = moduleId === 'account-settings';
+                return `
+                    ${heroBanner}
+                    <div class="glass-panel-dark rounded-2xl p-6 space-y-3">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h3 class="font-display text-xl font-bold text-[#F4EBD8]">${isSettings ? 'Account Settings' : 'Help & Support'}</h3>
+                            <span class="px-2.5 py-1 rounded-lg bg-[#292316] border border-[rgba(214,173,85,0.25)] text-[10.5px] font-mono text-[#D6AD55]">Implementation Placeholder</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-[#A99D83] leading-relaxed">
+                            ${isSettings
+                                ? 'Student profile preferences, multi-factor security settings, and notification consent controls will connect directly to the MSEC Identity backend API here.'
+                                : 'MSEC Student Portal documentation, technical support desk ticketing, and onboarding guides will be mounted in this dedicated Help & Support route.'}
+                        </p>
+                    </div>
+                `;
+            }
+
+            // 6. ALL OTHER MODULES (Alumni Network, Global Connect, MentorMatch, Events, Innovation Hub, Startup Ecosystem, Learning Academy, Communities, Social Impact, Career Twin, Opportunity Radar)
             const activeNavObj = portal.nav.find((n) => n.id === moduleId) || { label: 'Module View' };
             const moduleMeta = RBAC_MATRIX.find((m) => m.id === moduleId);
 
@@ -1253,29 +1999,59 @@
         function attachWorkspaceHandlers(portal) {
             document.querySelectorAll('[data-nav]').forEach((el) => {
                 el.addEventListener('click', () => {
-                    activeModuleId = el.dataset.nav;
-                    renderWorkspace();
+                    navigateToModule(el.dataset.nav);
                 });
             });
 
             document.querySelectorAll('[data-apply]').forEach((btn) => {
                 btn.addEventListener('click', () => {
+                    const opp = SHARED_DB.opportunities.find((o) => o.id === btn.dataset.apply);
+                    if (opp && !SHARED_DB.applications.some((a) => a.oppId === opp.id)) {
+                        SHARED_DB.applications.unshift({
+                            id: `APP-20${SHARED_DB.applications.length + 1}`,
+                            oppId: opp.id,
+                            title: opp.title,
+                            org: opp.org,
+                            stage: 'Submitted via Career Twin',
+                            match: '93%',
+                            updated: 'Just now'
+                        });
+                    }
                     showToast(`Application submitted for ${btn.dataset.apply} using your Career Twin profile.`);
+                    renderWorkspace();
                 });
             });
 
-            document.querySelectorAll('[data-approve-opp]').forEach((btn) => {
+            document.querySelectorAll('[data-save-opp]').forEach((btn) => {
                 btn.addEventListener('click', () => {
-                    const opp = SHARED_DB.opportunities.find((o) => o.id === btn.dataset.approveOpp);
-                    if (opp) {
-                        opp.status = 'Approved';
-                        SHARED_DB.auditLogs.unshift({
-                            time: 'Just now',
-                            actor: `${portal.sampleUser.name} (${facultySubRole})`,
-                            action: `Approved CareerBridge listing ${opp.id} (${opp.title})`
-                        });
-                        showToast(`Approved and published ${opp.title} to Student CareerBridge.`);
-                        renderWorkspace();
+                    const id = btn.dataset.saveOpp;
+                    const idx = SHARED_DB.savedOpportunityIds.indexOf(id);
+                    if (idx === -1) {
+                        SHARED_DB.savedOpportunityIds.push(id);
+                        showToast('Saved opportunity to Saved Opportunities.');
+                    } else {
+                        SHARED_DB.savedOpportunityIds.splice(idx, 1);
+                        showToast('Removed from Saved Opportunities.');
+                    }
+                    renderWorkspace();
+                });
+            });
+
+            const markAllReadBtn = document.getElementById('mark-all-read-btn');
+            if (markAllReadBtn) {
+                markAllReadBtn.addEventListener('click', () => {
+                    SHARED_DB.notifications.forEach((n) => { n.read = true; });
+                    showToast('All notifications marked as read.');
+                    renderWorkspace();
+                });
+            }
+
+            document.querySelectorAll('[data-open-notif]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const notif = SHARED_DB.notifications.find((n) => n.id === btn.dataset.openNotif);
+                    if (notif) {
+                        notif.read = true;
+                        navigateToModule(notif.route);
                     }
                 });
             });
@@ -1341,6 +2117,12 @@
             document.querySelectorAll('[data-connect]').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     showToast(`Consent-gated connection request sent to ${btn.dataset.connect}.`);
+                });
+            });
+
+            document.querySelectorAll('[data-milestone]').forEach((card) => {
+                card.addEventListener('click', () => {
+                    showToast('Career Twin milestone synced with MSGI Intelligence Engine.');
                 });
             });
         }
