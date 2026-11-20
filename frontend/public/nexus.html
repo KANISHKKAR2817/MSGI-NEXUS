@@ -714,13 +714,6 @@
         </div>
     </section>
 
-    <!-- Bottom-Right Ambient Video Control Pill -->
-    <button type="button" id="video-toggle-btn"
-        class="fixed bottom-4 right-4 z-30 glass-panel-dark px-3.5 py-2 rounded-full text-[11px] font-medium text-[#C8BDA6] flex items-center gap-2 hover:border-[#F5C542]/45 hover:text-[#F4E9CF] transition-colors cursor-pointer">
-        <span id="video-dot" class="w-2 h-2 rounded-full bg-[#F5C542]"></span>
-        <span id="video-label">Ambient Video Active</span>
-    </button>
-
     <script>
         /* =====================================================================
          * 1. DESIGN SYSTEM PALETTE & SHARED INSTITUTIONAL STATE
@@ -1241,19 +1234,22 @@
 
         // Ambient video play/pause control
         const videoEl = document.getElementById('campus-video');
-        document.getElementById('video-toggle-btn').addEventListener('click', () => {
-            const dot = document.getElementById('video-dot');
-            const label = document.getElementById('video-label');
-            if (videoEl.paused) {
-                videoEl.play().catch(() => { });
-                dot.className = 'w-2 h-2 rounded-full bg-[#F5C542]';
-                label.textContent = 'Ambient Video Active';
-            } else {
-                videoEl.pause();
-                dot.className = 'w-2 h-2 rounded-full bg-[#A69A7D]';
-                label.textContent = 'Ambient Video Paused';
-            }
-        });
+        const videoToggleBtn = document.getElementById('video-toggle-btn');
+        if (videoToggleBtn && videoEl) {
+            videoToggleBtn.addEventListener('click', () => {
+                const dot = document.getElementById('video-dot');
+                const label = document.getElementById('video-label');
+                if (videoEl.paused) {
+                    videoEl.play().catch(() => { });
+                    if (dot) dot.className = 'w-2 h-2 rounded-full bg-[#F5C542]';
+                    if (label) label.textContent = 'Ambient Video Active';
+                } else {
+                    videoEl.pause();
+                    if (dot) dot.className = 'w-2 h-2 rounded-full bg-[#A69A7D]';
+                    if (label) label.textContent = 'Ambient Video Paused';
+                }
+            });
+        }
 
         /* =====================================================================
          * 3. WORKSPACE RENDERER (3 PORTALS + ALL 12 INTEGRATED MODULES)

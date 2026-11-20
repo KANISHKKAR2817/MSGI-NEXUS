@@ -43,20 +43,7 @@ import { InstitutionalManagement } from './pages/InstitutionalManagement';
 
 // Main Application Layout Container
 const AppLayout: React.FC = () => {
-  const { user, quickSwitchRole } = useAuth();
   const videoRef = React.useRef<HTMLVideoElement | null>(null);
-  const [isVideoPlaying, setIsVideoPlaying] = React.useState(true);
-
-  const toggleVideo = () => {
-    if (!videoRef.current) return;
-    if (videoRef.current.paused) {
-      videoRef.current.play().catch(() => {});
-      setIsVideoPlaying(true);
-    } else {
-      videoRef.current.pause();
-      setIsVideoPlaying(false);
-    }
-  };
 
 
   return (
@@ -81,26 +68,11 @@ const AppLayout: React.FC = () => {
       <Navbar />
 
       {/* Main Content Area: Fluid Full-Width Edge-to-Edge Layout */}
-      <div className="flex-1 flex w-full relative z-10 pb-20 px-2 sm:px-3 lg:px-3.5 pt-2.5 gap-3.5 lg:gap-4 items-start">
+      <div className="flex-1 flex w-full relative z-10 pb-8 px-2 sm:px-3 lg:px-3.5 pt-2.5 gap-3.5 lg:gap-4 items-start">
         <Sidebar />
         <main className="flex-1 min-w-0 overflow-y-auto">
           <Outlet />
         </main>
-      </div>
-
-      {/* Bottom Right: Ambient Video Active Toggle Pill */}
-      <div className="fixed bottom-3 right-3 sm:right-4 z-40 pointer-events-none">
-        <button
-          type="button"
-          onClick={toggleVideo}
-          className="pointer-events-auto px-3.5 py-2 rounded-2xl bg-[#1B160E]/90 border border-[#F5C542]/25 backdrop-blur-xl text-xs font-medium text-[#C8BDA6] hover:text-[#F4E9CF] hover:border-[#F5C542]/50 transition-all flex items-center gap-2 cursor-pointer shadow-2xl"
-        >
-          <span className={`w-2 h-2 rounded-full ${isVideoPlaying ? 'bg-[#F5C542] animate-pulse shadow-[0_0_8px_#F5C542]' : 'bg-[#A69A7D]'}`} />
-          <span className="hidden sm:inline">{isVideoPlaying ? 'Ambient Video Active' : 'Ambient Video Paused'}</span>
-          <span className={`w-8 h-4 rounded-full p-0.5 transition-colors ${isVideoPlaying ? 'bg-[#F5C542]' : 'bg-[#382D19]'} inline-flex items-center`}>
-            <span className={`w-3 h-3 rounded-full bg-[#1B160E] transition-transform ${isVideoPlaying ? 'translate-x-4' : 'translate-x-0'}`} />
-          </span>
-        </button>
       </div>
     </div>
   );
