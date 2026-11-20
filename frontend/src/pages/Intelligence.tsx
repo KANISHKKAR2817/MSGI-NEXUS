@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { AgentWorkflowState } from '../types';
 import {
   Cpu,
@@ -12,19 +13,88 @@ import {
   Terminal,
   Activity,
   Layers,
-  ArrowRight
+  ArrowRight,
+  GraduationCap,
+  Globe,
+  BookOpen
 } from 'lucide-react';
 
+const COPILOT_MODES = {
+  student: {
+    role: 'student',
+    title: 'Student: Career & Learning Copilot',
+    personaName: 'Aryan Sen',
+    subtitle: 'Specialized in Tokyo AI career roadmaps, skill gap diagnostics, and adaptive learning paths.',
+    defaultGoal: 'I am an IT student. I want to become an AI engineer in Japan. Help me prepare.',
+    badge: 'STUDENT COPILOT',
+    icon: GraduationCap,
+    accent: 'border-amber-400/40 text-amber-300 bg-amber-400/10',
+    suggestions: [
+      'I am an IT student. I want to become an AI engineer in Japan. Help me prepare.',
+      'Analyze my skill gaps against Tokyo senior AI engineer job specs and create a study plan.',
+      'Find me verified alumni mentors in Sony AI Tokyo willing to refer.'
+    ]
+  },
+  alumni: {
+    role: 'alumni',
+    title: 'Alumni: Alumni Relationship Copilot',
+    personaName: 'Priya Sharma',
+    subtitle: 'Specialized in global chapter syndication, mentee identification, and institutional legacy contributions.',
+    defaultGoal: 'Recommend high-potential student researchers in Autonomous Systems for my team at Sony AI.',
+    badge: 'ALUMNI COPILOT',
+    icon: Globe,
+    accent: 'border-sky-400/40 text-sky-300 bg-sky-400/10',
+    suggestions: [
+      'Recommend high-potential student researchers in Autonomous Systems for my team at Sony AI.',
+      'Find upcoming MSEC hackathons and innovation projects where I can serve as an industry judge.',
+      'Draft a Tokyo alumni chapter meetup announcement and coordinate with institutional leadership.'
+    ]
+  },
+  faculty: {
+    role: 'faculty',
+    title: 'Faculty: Academic & Institutional Copilot',
+    personaName: 'Dr. Tanaka',
+    subtitle: 'Specialized in curriculum-industry alignment, NBA/NAAC accreditation metrics, and department research tracking.',
+    defaultGoal: 'Evaluate CSE department curriculum against current AI industry demands and suggest syllabus updates.',
+    badge: 'FACULTY COPILOT',
+    icon: BookOpen,
+    accent: 'border-emerald-400/40 text-emerald-300 bg-emerald-400/10',
+    suggestions: [
+      'Evaluate CSE department curriculum against current AI industry demands and suggest syllabus updates.',
+      'Synthesize institutional research output and generate an NBA/NAAC accreditation readiness summary.',
+      'Match student final year capstone projects with active alumni industry mentors in robotics.'
+    ]
+  }
+} as const;
+
+type CopilotRoleKey = keyof typeof COPILOT_MODES;
+
 export const Intelligence: React.FC = () => {
-  const [goal, setGoal] = useState('I am an IT student. I want to become an AI engineer in Japan. Help me prepare.');
+  const { user } = useAuth();
+  const initialRole: CopilotRoleKey = (user?.role === 'alumni' || user?.role === 'faculty') ? user.role : 'student';
+  const [selectedCopilot, setSelectedCopilot] = useState<CopilotRoleKey>(initialRole);
+  const [goal, setGoal] = useState<string>(COPILOT_MODES[initialRole].defaultGoal);
   const [isLoading, setIsLoading] = useState(false);
   const [workflow, setWorkflow] = useState<AgentWorkflowState | null>(null);
   const [roster, setRoster] = useState<any[]>([]);
   const [activeStepTab, setActiveStepTab] = useState<number>(0);
 
+  // Sync copilot when user role changes
+  useEffect(() => {
+    if (user?.role && (user.role === 'student' || user.role === 'alumni' || user.role === 'faculty')) {
+      setSelectedCopilot(user.role);
+      setGoal(COPILOT_MODES[user.role].defaultGoal);
+    }
+  }, [user?.role]);
+
   useEffect(() => {
     api.getAgentRoster().then(setRoster).catch(() => {});
   }, []);
+
+  const handleSelectCopilot = (mode: CopilotRoleKey) => {
+    setSelectedCopilot(mode);
+    setGoal(COPILOT_MODES[mode].defaultGoal);
+  };
 
   const handleRunWorkflow = async () => {
     if (!goal.trim()) return;
@@ -53,21 +123,52 @@ export const Intelligence: React.FC = () => {
     }
   };
 
+  const activeCopilotConfig = COPILOT_MODES[selectedCopilot];
+
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="border-b border-white/[0.08] pb-5">
         <div className="flex items-center gap-2">
           <span className="text-[10px] uppercase font-bold tracking-widest text-amber-300 bg-amber-400/10 px-2.5 py-0.5 rounded-full border border-amber-400/20">
-            Module 05 & Innovation A
+            Module 05 • Central MSGI Intelligence
           </span>
           <h1 className="text-xl sm:text-2xl font-display font-bold text-white tracking-tight">
-            MSGI Intelligence: Autonomous Multi-Agent Command Centre
+            MSGI Intelligence: Personalized Institutional Copilots
           </h1>
         </div>
         <p className="text-xs text-slate-400 mt-1">
-          Stateful LangGraph-style Master Orchestrator coordinating 12 specialized agents with verifiable tool results.
+          One central Agentic AI orchestration engine powering three tailored copilots with 12 specialized autonomous agents.
         </p>
+      </div>
+
+      {/* Three Personalised Copilot Switcher Tabs (Section 7) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        {(Object.keys(COPILOT_MODES) as CopilotRoleKey[]).map((key) => {
+          const cfg = COPILOT_MODES[key];
+          const Icon = cfg.icon;
+          const isSelected = selectedCopilot === key;
+          return (
+            <button
+              key={key}
+              onClick={() => handleSelectCopilot(key)}
+              className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                isSelected
+                  ? 'bg-amber-400/10 border-amber-400/50 shadow-lg shadow-amber-400/10 ring-1 ring-amber-400/30'
+                  : 'glass-panel border-white/[0.08] hover:border-white/[0.18]'
+              }`}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <span className={`text-[9.5px] uppercase font-mono font-bold px-2 py-0.5 rounded-full border ${cfg.accent}`}>
+                  {cfg.badge}
+                </span>
+                <Icon className={`w-4 h-4 ${isSelected ? 'text-amber-400' : 'text-slate-400'}`} />
+              </div>
+              <h3 className="text-xs font-bold text-white">{cfg.title}</h3>
+              <p className="text-[11px] text-slate-400 mt-1 leading-snug">{cfg.subtitle}</p>
+            </button>
+          );
+        })}
       </div>
 
       {/* Goal Formulation Console */}
@@ -75,28 +176,48 @@ export const Intelligence: React.FC = () => {
         <div className="flex items-center justify-between border-b border-white/[0.08] pb-3.5">
           <div className="flex items-center gap-2.5">
             <Cpu className="w-5 h-5 text-amber-400" />
-            <h3 className="text-sm font-bold text-white">Autonomous Mission Prompt</h3>
+            <div>
+              <h3 className="text-sm font-bold text-white">{activeCopilotConfig.title}</h3>
+              <p className="text-[10px] text-slate-400">Persona Context: {activeCopilotConfig.personaName} • Least-Privilege Execution</p>
+            </div>
           </div>
           <span className="text-[10px] uppercase font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            Orchestrator Online
+            Central Engine Online
           </span>
         </div>
 
-        <div className="space-y-2.5">
+        {/* Suggested Prompts */}
+        <div className="space-y-1.5">
+          <span className="text-[10.5px] font-semibold text-amber-300 uppercase tracking-wider">Suggested Copilot Missions:</span>
+          <div className="flex flex-wrap gap-2">
+            {activeCopilotConfig.suggestions.map((sug, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setGoal(sug)}
+                className="text-[11px] text-left px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] hover:border-amber-400/40 text-slate-300 hover:text-white transition-all cursor-pointer"
+              >
+                💡 {sug}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-2.5 pt-1">
           <label className="text-xs font-semibold text-amber-300">Natural-Language Mission Description</label>
           <div className="flex flex-col sm:flex-row gap-3">
             <input
               type="text"
               value={goal}
               onChange={(e) => setGoal(e.target.value)}
-              placeholder="e.g. I am an IT student. I want to become an AI engineer in Japan. Help me prepare."
+              placeholder={`e.g. ${activeCopilotConfig.defaultGoal}`}
               className="flex-1 bg-white/[0.04] border border-white/[0.08] rounded-xl px-4 py-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400/50 focus:ring-1 focus:ring-amber-400/20"
             />
             <button
               onClick={handleRunWorkflow}
               disabled={isLoading || !goal.trim()}
-              className="px-6 py-3 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold rounded-xl text-xs disabled:opacity-50 transition-all flex items-center justify-center gap-2 shrink-0 shadow-lg shadow-amber-400/20"
+              className="px-6 py-3 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold rounded-xl text-xs disabled:opacity-50 transition-all flex items-center justify-center gap-2 shrink-0 shadow-lg shadow-amber-400/20 cursor-pointer"
             >
               {isLoading ? <Clock className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
               Dispatch Multi-Agent Swarm

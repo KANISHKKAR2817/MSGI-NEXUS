@@ -32,11 +32,9 @@ export const Navbar: React.FC = () => {
   }, [user]);
 
   const roles: { role: UserRole; label: string; desc: string }[] = [
-    { role: 'student', label: 'Student Persona', desc: 'Aryan Sen (Final Year CSE, Tokyo Aspirant)' },
-    { role: 'alumni', label: 'Alumni Persona', desc: 'Kenji Sato (Senior AI Engineer @ Sony AI)' },
-    { role: 'faculty', label: 'Faculty Persona', desc: 'Prof. Elena Vance (AI Lab Director)' },
-    { role: 'recruiter', label: 'Recruiter Persona', desc: 'Hiroshi Takahashi (VP Talent @ Rakuten)' },
-    { role: 'admin', label: 'Administrator Persona', desc: 'Dr. Arthur Sterling (Institutional Dean)' },
+    { role: 'student', label: 'Student Persona', desc: 'Aryan Sen (Final Year CSE • Tokyo Aspirant)' },
+    { role: 'alumni', label: 'Alumni Persona', desc: 'Priya Sharma (Senior AI Engineer @ Sony AI Tokyo)' },
+    { role: 'faculty', label: 'Faculty Persona', desc: 'Dr. Tanaka (Autonomous Robotics & AI Dean)' },
   ];
 
   const unreadCount = notifications.filter(n => !n.is_read).length;
@@ -118,6 +116,7 @@ export const Navbar: React.FC = () => {
                       onClick={() => {
                         quickSwitchRole(r.role);
                         setShowRoleMenu(false);
+                        navigate('/dashboard');
                       }}
                       className={`w-full text-left px-3 py-2 rounded-xl text-xs transition-colors flex items-start gap-2.5 ${
                         user?.role === r.role

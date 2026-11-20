@@ -36,6 +36,11 @@ import { CareerTwin } from './pages/CareerTwin';
 import { OpportunityRadar } from './pages/OpportunityRadar';
 import { RelationshipGraph } from './pages/RelationshipGraph';
 import { InstitutionalMemory } from './pages/InstitutionalMemory';
+import { Notifications } from './pages/Notifications';
+import { Profile } from './pages/Profile';
+import { Contributions } from './pages/Contributions';
+import { DepartmentAnalytics } from './pages/DepartmentAnalytics';
+import { InstitutionalManagement } from './pages/InstitutionalManagement';
 
 // Main Application Layout Container
 const AppLayout: React.FC = () => {
@@ -110,14 +115,12 @@ export const App: React.FC = () => {
             <Route path="/learning" element={<Learning />} />
             <Route path="/communities" element={<Communities />} />
             <Route path="/social-impact" element={<SocialImpact />} />
-            <Route
-              path="/institution"
-              element={
-                <ProtectedRoute allowedRoles={['admin', 'faculty']}>
-                  <Institutional />
-                </ProtectedRoute>
-              }
-            />
+            <Route path="/institution" element={<Institutional />} />
+            <Route path="/institution/department" element={<DepartmentAnalytics />} />
+            <Route path="/institution/management" element={<InstitutionalManagement />} />
+            <Route path="/contributions" element={<Contributions />} />
+            <Route path="/notifications" element={<Notifications />} />
+            <Route path="/profile" element={<Profile />} />
             <Route path="/career-twin" element={<CareerTwin />} />
             <Route path="/radar" element={<OpportunityRadar />} />
             <Route path="/relationship-graph" element={<RelationshipGraph />} />

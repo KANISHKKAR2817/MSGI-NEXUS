@@ -384,4 +384,32 @@ export const api = {
     });
     return res.json();
   },
+
+  // Faculty & Institutional Management
+  async getDepartmentAnalytics(department?: string): Promise<any> {
+    const url = department
+      ? `${API_BASE}/institution/department?department=${encodeURIComponent(department)}`
+      : `${API_BASE}/institution/department`;
+    const res = await fetch(url, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async getInstitutionalManagement(): Promise<any> {
+    const res = await fetch(`${API_BASE}/institution/management`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async verifyUserManagement(verifyId: string): Promise<any> {
+    const res = await fetch(`${API_BASE}/institution/management/verify/${verifyId}`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+    });
+    return res.json();
+  },
+
+  // Alumni Portal: My Contributions
+  async getAlumniContributions(): Promise<any> {
+    const res = await fetch(`${API_BASE}/institution/contributions`, { headers: getAuthHeaders() });
+    return res.json();
+  },
 };

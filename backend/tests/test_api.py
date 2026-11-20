@@ -187,3 +187,39 @@ def test_password_reset_flow():
         "new_password": "Password123!"
     })
 
+def test_department_analytics():
+    res = client.get("/api/v1/institution/department")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["department"] == "Computer Science & Engineering"
+    assert "Dr. K. Tanaka" in data["head_of_department"]
+    assert "metrics" in data
+    assert data["metrics"]["placement_rate_percent"] == 96.4
+    assert len(data["active_student_research_projects"]) > 0
+
+def test_institutional_management_and_verification():
+    res = client.get("/api/v1/institution/management")
+    assert res.status_code == 200
+    data = res.json()
+    assert "verification_queue" in data
+    assert len(data["verification_queue"]) > 0
+    assert "module_governance" in data
+    assert len(data["module_governance"]) == 12  # All 12 integrated modules
+    assert "ai_agent_fleet_status" in data
+    assert len(data["ai_agent_fleet_status"]) >= 4
+
+    # Test approving a verification request
+    verify_id = data["verification_queue"][0]["id"]
+    post_res = client.post(f"/api/v1/institution/management/verify/{verify_id}")
+    assert post_res.status_code == 200
+    assert post_res.json()["status"] == "success"
+
+def test_alumni_contributions():
+    res = client.get("/api/v1/institution/contributions")
+    assert res.status_code == 200
+    data = res.json()
+    assert "mentor_hours_contributed" in data
+    assert data["mentor_hours_contributed"] == 36
+    assert len(data["recent_activities"]) > 0
+
+
