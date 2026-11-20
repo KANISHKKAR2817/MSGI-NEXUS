@@ -52,13 +52,11 @@ export const Navbar: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Brand & Logo */}
         <Link to="/" className="flex items-center gap-3 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-white/[0.08] to-white/[0.02] border border-amber-400/40 flex items-center justify-center shadow-[0_0_15px_rgba(212,175,55,0.2)] group-hover:border-amber-400 group-hover:shadow-[0_0_20px_rgba(212,175,55,0.35)] transition-all">
-            <svg className="w-6 h-6 text-amber-400" viewBox="0 0 100 100" fill="none">
-              <circle cx="50" cy="50" r="44" stroke="currentColor" strokeWidth="4" />
-              <path d="M30 70 L50 30 L70 70 M38 55 L62 55" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-              <circle cx="50" cy="48" r="4" fill="#FFFFFF" />
-            </svg>
-          </div>
+          <img
+            src="/images/nexus-logo.png"
+            alt="MSGI NEXUS"
+            className="h-10 w-auto object-contain drop-shadow-[0_2px_10px_rgba(212,175,55,0.35)] transition-transform duration-200 group-hover:scale-105"
+          />
           <div>
             <div className="flex items-center gap-2">
               <span className="font-display font-bold tracking-wider text-lg text-white">

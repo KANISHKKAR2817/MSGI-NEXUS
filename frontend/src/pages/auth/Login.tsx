@@ -222,13 +222,13 @@ export const Login: React.FC = () => {
             {/* Logo, Title & Tagline */}
             <div className="space-y-3.5">
               <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#F5C542] via-[#F5D061] to-[#D9AA35] p-[1.5px] shadow-xl shadow-black/80 shrink-0">
-                  <div className="w-full h-full bg-[#18140e] rounded-[14px] flex items-center justify-center">
-                    <span className="font-serif font-black text-xl text-[#F5C542]">N</span>
-                  </div>
-                </div>
+                <img
+                  src="/images/nexus-logo.png"
+                  alt="MSGI NEXUS"
+                  className="h-14 sm:h-16 lg:h-18 w-auto object-contain drop-shadow-[0_4px_20px_rgba(245,197,66,0.4)] shrink-0 transition-transform duration-300 hover:scale-105 select-none"
+                />
                 <div>
-                  <div className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-[#F4E9CF] flex items-center gap-2.5 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
+                  <div className="text-xl sm:text-2xl lg:text-3xl font-serif font-bold tracking-tight text-[#F4E9CF] flex items-center gap-2.5 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
                     MSGI <span className="gold-gradient-text">NEXUS</span>
                   </div>
                   <p className="text-[11px] font-bold tracking-widest text-[#D9AA35] uppercase font-mono mt-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
