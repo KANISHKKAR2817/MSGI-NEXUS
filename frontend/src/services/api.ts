@@ -352,7 +352,30 @@ export const api = {
     return res.json();
   },
 
-  // Agentic AI Command Centre & Orchestrator
+  // Agentic AI Command Centre & Conversational Intelligence (Gemini, Claude, ChatGPT)
+  async chatWithIntelligence(payload: {
+    message: string;
+    model?: string;
+    copilot_role?: string;
+    history?: Array<{ role: string; content: string }>;
+  }): Promise<{
+    status: string;
+    model_used: string;
+    model_badge: string;
+    latency_ms: number;
+    thinking_process: string[];
+    response: string;
+    citations: Array<{ title: string; ref: string }>;
+    suggested_followups: string[];
+  }> {
+    const res = await fetch(`${API_BASE}/agents/chat`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
+    return res.json();
+  },
+
   async createWorkflow(goal: string): Promise<AgentWorkflowState> {
     const res = await fetch(`${API_BASE}/agents/workflows`, {
       method: 'POST',

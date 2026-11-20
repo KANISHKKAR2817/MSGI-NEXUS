@@ -1092,40 +1092,6 @@ export const Login: React.FC = () => {
         </div>
       )}
 
-      {/* Floating Video Background Play/Pause Controller */}
-      <div className="fixed bottom-4 right-4 z-20 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            if (videoRef.current) {
-              if (isVideoPlaying) {
-                videoRef.current.pause();
-                setIsVideoPlaying(false);
-              } else {
-                videoRef.current.play();
-                setIsVideoPlaying(true);
-              }
-            }
-          }}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/60 hover:bg-black/80 border border-[#785e2f]/50 text-[10px] text-[#C8BDA6] hover:text-[#F4E9CF] transition-all shadow-xl backdrop-blur-xl group cursor-pointer"
-          title={isVideoPlaying ? "Pause ambient background video" : "Play ambient background video"}
-        >
-          {isVideoPlaying ? (
-            <>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#F5C542] animate-pulse" />
-              <Pause className="w-3 h-3 text-[#F5C542]" />
-              <span className="hidden sm:inline font-medium">Ambient Video Active</span>
-            </>
-          ) : (
-            <>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#A69A7D]" />
-              <Play className="w-3 h-3 text-[#A69A7D] group-hover:text-[#F5C542]" />
-              <span className="hidden sm:inline font-medium">Ambient Video Paused</span>
-            </>
-          )}
-        </button>
-      </div>
-
     </div>
   );
 };
