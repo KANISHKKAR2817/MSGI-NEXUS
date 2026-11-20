@@ -16,7 +16,6 @@ import {
   ExternalLink,
   Info,
   X,
-  Building,
   Compass,
   Calendar,
   Award,
@@ -103,9 +102,9 @@ export const Login: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen text-[#F4E9CF] flex flex-col justify-between relative overflow-x-hidden bg-black">
+    <div className="min-h-screen text-[#F4E9CF] flex flex-col justify-between relative overflow-x-hidden bg-black font-sans selection:bg-[#F5C542] selection:text-black">
       {/* ========================================================= */}
-      {/* 1. HIGH-VISIBILITY FULL-SCREEN CAMPUS VIDEO BACKDROP      */}
+      {/* 1. HIGH-VISIBILITY CAMPUS VIDEO BACKGROUND                */}
       {/* ========================================================= */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
         <video
@@ -115,102 +114,93 @@ export const Login: React.FC = () => {
           muted
           playsInline
           className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
-            isVideoPlaying ? 'opacity-95' : 'opacity-0'
+            isVideoPlaying ? 'opacity-90' : 'opacity-0'
           }`}
         >
           <source src="/videos/login-bg.mp4" type="video/mp4" />
         </video>
 
-        {/* Lightweight transparent tint ensuring the video remains crystal clear */}
-        <div className="absolute inset-0 bg-black/30 backdrop-blur-[0.5px]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/45" />
-        <div className="absolute inset-0 bg-[#0c2442]/20" />
-        
-        {/* Subtle Ambient Light Orbs for depth */}
-        <div className="absolute -top-32 -left-32 w-[550px] h-[550px] rounded-full bg-[#594522]/20 blur-[140px]" />
-        <div className="absolute -bottom-24 -right-24 w-[500px] h-[500px] rounded-full bg-[#F5C542]/10 blur-[150px]" />
+        {/* Lightweight translucent dark grading matching reference image */}
+        <div className="absolute inset-0 bg-black/40 backdrop-blur-[0.3px]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/55" />
+        <div className="absolute inset-0 bg-[#211C12]/20" />
       </div>
 
       {/* ========================================================= */}
-      {/* 2. TOP BANNER: EXACT IMAGE & MSEC.EDU.IN WEBSITE CONTROLS */}
+      {/* 2. TOP HEADER BAR — EXACT REPLICA OF REFERENCE SCREENSHOT */}
       {/* ========================================================= */}
-      <header className="w-full bg-[#0c2442]/95 border-b-2 border-[#df1529] shadow-2xl sticky top-0 z-40 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-2.5 flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4">
+      <header className="w-full bg-[#18140e]/75 border-b border-[#785e2f]/40 shadow-2xl sticky top-0 z-40 backdrop-blur-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4">
           
-          {/* Left/Center: TNEA Code Badge + Exact Uploaded MSEC Banner Image */}
-          <div className="flex items-center gap-3 sm:gap-4 w-full md:w-auto justify-between md:justify-start">
+          {/* Left: TNEA CODE Badge + MSEC Crest + College Name & Subtitles */}
+          <div className="flex items-center gap-3.5 sm:gap-4 w-full md:w-auto justify-between md:justify-start">
             
-            {/* TNEA Code 1309 Button (from msec.edu.in) */}
-            <div className="hidden lg:flex flex-col items-center justify-center bg-white rounded-xl px-3.5 py-1.5 shadow-md border border-slate-200 shrink-0 select-none">
-              <span className="text-[10px] font-bold text-[#172B45] leading-tight uppercase tracking-wider">
-                TNEA code
+            {/* TNEA CODE 1309 Dark Gold Badge (Exact from reference) */}
+            <div className="flex flex-col items-center justify-center bg-[#292113]/90 rounded-xl px-3.5 py-1.5 border border-[#785e2f]/70 shadow-md shrink-0 select-none">
+              <span className="text-[9px] font-bold text-[#c8a860] leading-tight uppercase tracking-widest font-mono">
+                TNEA CODE
               </span>
-              <span className="text-xl sm:text-2xl font-black text-[#df1529] font-mono leading-none mt-0.5">
+              <span className="text-xl sm:text-2xl font-black text-[#F5C542] font-mono leading-none mt-0.5">
                 1309
               </span>
             </div>
 
-            {/* THE EXACT USER-UPLOADED MSEC BANNER IMAGE */}
-            <a
-              href="https://msec.edu.in/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block transition-transform hover:scale-[1.01] active:scale-[0.99]"
-              title="Meenakshi Sundararajan Engineering College (An Autonomous Institution)"
-            >
+            {/* Official MSEC Shield Crest */}
+            <div className="p-1 rounded-lg bg-[#241c10]/60 border border-[#785e2f]/40 shrink-0">
               <img
-                src="/images/msec-banner.png"
-                alt="Meenakshi Sundararajan Engineering College (An Autonomous Institution) | Managed by IIET Society"
-                className="h-12 sm:h-14 md:h-16 lg:h-18 w-auto object-contain drop-shadow-md rounded-md"
+                src="/images/msec-crest.png"
+                alt="Meenakshi Sundararajan Engineering College Crest"
+                className="w-10 h-10 sm:w-11 sm:h-11 object-contain drop-shadow"
               />
-            </a>
+            </div>
+
+            {/* College Title & Institutional Details */}
+            <div className="flex flex-col">
+              <h1 className="text-sm sm:text-base md:text-lg font-serif font-bold text-[#F4E9CF] tracking-tight leading-snug">
+                Meenakshi Sundararajan Engineering College
+              </h1>
+              <p className="text-[10px] sm:text-[11px] text-[#C8BDA6] leading-tight mt-0.5">
+                (An Autonomous Institution | Managed by IIET Society)
+              </p>
+              <p className="text-[9px] sm:text-[10px] text-[#A69A7D] leading-tight mt-0.5 hidden sm:block">
+                Approved by AICTE, New Delhi | Affiliated to Anna University, Chennai • A Recognized Research Center
+              </p>
+            </div>
 
           </div>
 
-          {/* Right: Admissions 2026 Badge, Explore Website & About MSEC */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0 self-end md:self-center">
+          {/* Right: "Explore msec.edu.in", "About MSEC", External Link */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 self-end md:self-center">
             
-            {/* Admissions 2026 Button (from msec.edu.in) */}
-            <div className="hidden sm:flex flex-col items-center justify-center bg-white rounded-xl px-3.5 py-1.5 shadow-md border border-slate-200 select-none">
-              <span className="text-[10px] font-bold text-[#172B45] leading-tight uppercase tracking-wider">
-                Admissions
-              </span>
-              <span className="text-xl sm:text-2xl font-black text-[#df1529] font-mono leading-none mt-0.5">
-                2026
-              </span>
-            </div>
-
-            {/* Open Embedded MSEC Website Preview Modal */}
+            {/* "Explore msec.edu.in" Gold Pill Button */}
             <button
               type="button"
               onClick={() => setIsWebsiteModalOpen(true)}
-              className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs border border-white/25 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
-              title="Browse official college website inside portal"
+              className="px-3.5 py-1.5 sm:py-2 rounded-xl bg-[#292113]/80 hover:bg-[#3d301b] text-[#F4E9CF] font-semibold text-xs border border-[#785e2f]/70 transition-all flex items-center gap-2 cursor-pointer shadow-sm active:scale-95"
             >
               <Globe className="w-3.5 h-3.5 text-[#F5C542]" />
-              <span className="hidden sm:inline">Explore</span>
-              <span>msec.edu.in</span>
+              <span>Explore msec.edu.in</span>
             </button>
 
-            {/* About MSEC Drawer Button */}
+            {/* "About MSEC" Gold Pill Button */}
             <button
               type="button"
               onClick={() => setIsAboutOpen(true)}
-              className="px-3.5 py-2 rounded-xl bg-[#df1529] hover:bg-[#b31222] text-white font-bold text-xs shadow-md shadow-[#df1529]/30 transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 border border-white/20"
+              className="px-3.5 py-1.5 sm:py-2 rounded-xl bg-[#292113]/80 hover:bg-[#3d301b] text-[#F4E9CF] font-semibold text-xs border border-[#785e2f]/70 transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-sm"
             >
-              <Info className="w-3.5 h-3.5" />
+              <Info className="w-3.5 h-3.5 text-[#F5C542]" />
               <span>About MSEC</span>
             </button>
 
-            {/* Direct External Link to msec.edu.in */}
+            {/* Direct Browser Link Button */}
             <a
               href="https://msec.edu.in/"
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all border border-white/15"
-              title="Open msec.edu.in in new tab"
+              className="p-1.5 sm:p-2 rounded-xl bg-[#292113]/80 hover:bg-[#3d301b] text-[#F4E9CF] border border-[#785e2f]/70 transition-all cursor-pointer"
+              title="Open msec.edu.in in browser"
             >
-              <ExternalLink className="w-4 h-4" />
+              <ExternalLink className="w-3.5 h-3.5 text-[#C8BDA6]" />
             </a>
 
           </div>
@@ -219,69 +209,69 @@ export const Login: React.FC = () => {
       </header>
 
       {/* ========================================================= */}
-      {/* 3. MAIN CONTENT: DUAL COLUMN TRANSPARENT EXPERIENCE       */}
+      {/* 3. MAIN WORKSPACE: DUAL-COLUMN CINEMATIC LUXURY LAYOUT     */}
       {/* ========================================================= */}
       <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 relative z-10 flex-1 flex flex-col justify-center">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
 
           {/* ========================================================= */}
-          {/* LEFT BRANDING SECTION — TRANSPARENT LUXURY GLASS          */}
+          {/* LEFT SECTION — BRANDING & RELATIONSHIP GRAPH              */}
           {/* ========================================================= */}
-          <div className="lg:col-span-7 flex flex-col justify-between space-y-7 pr-0 lg:pr-6">
+          <div className="lg:col-span-7 flex flex-col space-y-6">
             
-            {/* Brand Logo & Headline */}
+            {/* Logo, Title & Tagline */}
             <div className="space-y-4">
               <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#F5C542] via-[#F5D061] to-[#D9AA35] p-[1.5px] shadow-xl shadow-black/60">
-                  <div className="w-full h-full bg-[#211C12]/90 backdrop-blur-md rounded-[14px] flex items-center justify-center">
-                    <span className="font-display font-black text-xl text-[#F5C542]">N</span>
+                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#F5C542] via-[#F5D061] to-[#D9AA35] p-[1.5px] shadow-xl shadow-black/80 shrink-0">
+                  <div className="w-full h-full bg-[#18140e] rounded-[14px] flex items-center justify-center">
+                    <span className="font-serif font-black text-xl text-[#F5C542]">N</span>
                   </div>
                 </div>
                 <div>
-                  <div className="text-xl sm:text-2xl font-display font-extrabold tracking-tight text-[#F4E9CF] flex items-center gap-2 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
+                  <div className="text-xl sm:text-2xl font-serif font-bold tracking-tight text-[#F4E9CF] flex items-center gap-2.5 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
                     MSGI <span className="gold-gradient-text">NEXUS</span>
-                    <span className="text-[10px] font-mono uppercase bg-black/50 text-[#F5C542] px-2 py-0.5 rounded-full border border-[rgba(245,197,66,0.35)] backdrop-blur-md">
-                      MSEC Official Portal
+                    <span className="text-[10px] font-mono uppercase bg-[#382D19]/90 text-[#F5C542] px-2.5 py-0.5 rounded-full border border-[#F5C542]/30 backdrop-blur-md">
+                      MSEC SPECIAL PORTAL
                     </span>
                   </div>
-                  <p className="text-[11px] font-bold tracking-widest text-[#F5C542] uppercase font-mono mt-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
-                    Intelligent Connections. Limitless Possibilities.
+                  <p className="text-[11px] font-bold tracking-widest text-[#D9AA35] uppercase font-mono mt-0.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
+                    INTELLIGENT CONNECTIONS. LIMITLESS POSSIBILITIES.
                   </p>
                 </div>
               </div>
 
-              {/* Headline with Elegant Serif Typography */}
-              <div className="space-y-3 pt-2">
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-[#F4E9CF] tracking-tight leading-[1.18] drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+              {/* Headline */}
+              <div className="space-y-2.5 pt-1">
+                <h2 className="text-3xl sm:text-4xl lg:text-[46px] font-serif font-bold text-[#F4E9CF] tracking-tight leading-[1.16] drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
                   Where Global Connections <br />
                   <span className="gold-gradient-text">Become Opportunities.</span>
-                </h1>
+                </h2>
                 <p className="text-sm sm:text-base text-[#F4E9CF]/90 max-w-xl leading-relaxed font-normal drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
                   The institutional intelligence ecosystem uniting Meenakshi Sundararajan Engineering College students, verified global alumni, faculty researchers, and corporate hiring partners across 32 nations.
                 </p>
               </div>
             </div>
 
-            {/* Transparent Relationship Intelligence Graph */}
-            <div className="relative h-60 sm:h-64 w-full bg-black/40 backdrop-blur-xl rounded-2xl overflow-hidden border border-[rgba(245,197,66,0.22)] shadow-2xl">
+            {/* Relationship Intelligence Graph Panel */}
+            <div className="relative h-60 sm:h-64 w-full bg-black/60 backdrop-blur-xl rounded-2xl overflow-hidden border border-[#785e2f]/40 shadow-2xl">
               <NetworkCanvas className="w-full h-full" palette="gold" />
               <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-[11px] text-[#C8BDA6] pointer-events-none">
                 <span className="flex items-center gap-1.5 text-[#F5C542] font-semibold drop-shadow-sm">
                   <span className="w-2 h-2 rounded-full bg-[#F5C542] animate-pulse"></span>
                   Autonomous Relationship Graph Online
                 </span>
-                <span className="font-mono text-[10px] text-[#C8BDA6]">14,250+ Verified Institutional Nodes</span>
+                <span className="font-mono text-[10px] text-[#A69A7D]">14,250+ Verified Institutional Nodes</span>
               </div>
             </div>
 
             {/* Instant Evaluator Access Role Cards */}
-            <div className="bg-black/45 backdrop-blur-xl rounded-2xl p-4 sm:p-5 border border-[rgba(245,197,66,0.2)] shadow-2xl space-y-3">
+            <div className="bg-black/60 backdrop-blur-xl rounded-2xl p-4 sm:p-5 border border-[#785e2f]/40 shadow-2xl space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] uppercase font-bold tracking-wider text-[#F5C542] flex items-center gap-1.5 drop-shadow-sm">
+                <span className="text-[11px] uppercase font-bold tracking-wider text-[#F5C542] flex items-center gap-1.5 drop-shadow-sm font-mono">
                   <Sparkles className="w-3.5 h-3.5 text-[#F5C542]" />
-                  Instant Evaluator Access (1-Click Persona Login)
+                  INSTANT EVALUATOR ACCESS (1-CLICK PERSONA LOGIN)
                 </span>
-                <span className="text-[10px] text-[#C8BDA6] font-mono">PW: Password123!</span>
+                <span className="text-[10px] text-[#A69A7D] font-mono">PW: Password123!</span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 {[
@@ -295,7 +285,7 @@ export const Login: React.FC = () => {
                     key={demo.role}
                     type="button"
                     onClick={() => handleDemoQuickLogin(demo.role as any)}
-                    className="p-2.5 rounded-xl bg-white/[0.07] hover:bg-[#F5C542]/20 border border-[rgba(245,197,66,0.18)] hover:border-[#F5C542]/60 text-left transition-all duration-200 group cursor-pointer backdrop-blur-sm"
+                    className="p-2.5 rounded-xl bg-[#241d13]/70 hover:bg-[#382d19]/90 border border-[#594522]/50 hover:border-[#F5C542]/70 text-left transition-all duration-200 group cursor-pointer backdrop-blur-sm"
                   >
                     <div className="text-[11px] font-bold text-[#F4E9CF] group-hover:text-[#F5C542] truncate transition-colors">
                       {demo.name}
@@ -309,24 +299,27 @@ export const Login: React.FC = () => {
           </div>
 
           {/* ========================================================= */}
-          {/* RIGHT LOGIN CARD — ULTRA-TRANSPARENT LUXURY GLASS CARD    */}
+          {/* RIGHT LOGIN CARD — EXACT LUXURY FLOATING CARD             */}
           {/* ========================================================= */}
           <div className="lg:col-span-5 w-full">
-            <div className="bg-black/45 backdrop-blur-2xl rounded-3xl p-6 sm:p-8 border border-[rgba(245,197,66,0.25)] shadow-[0_20px_60px_rgba(0,0,0,0.75)] relative specular-highlight">
+            <div className="bg-[#18140e]/80 backdrop-blur-2xl rounded-3xl p-6 sm:p-8 border border-[#785e2f]/40 shadow-[0_20px_60px_rgba(0,0,0,0.85)] relative specular-highlight">
               
-              <div className="space-y-1.5 mb-6">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] uppercase font-bold tracking-wider text-[#F5C542] bg-[#F5C542]/10 border border-[#F5C542]/30 px-2.5 py-0.5 rounded-full">
-                    MSEC Authentication
-                  </span>
-                  <span className="text-[10px] font-mono text-[#C8BDA6] flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#F5C542]" />
-                    256-Bit SSL
-                  </span>
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#F4E9CF] tracking-tight drop-shadow-sm pt-1">
+              {/* Badge & SSL Indicator */}
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-[10px] uppercase font-bold tracking-widest text-[#F5C542] bg-[#382D19]/80 border border-[#785e2f] px-2.5 py-0.5 rounded-full font-mono">
+                  MSEC AUTHENTICATION
+                </span>
+                <span className="text-[11px] font-mono text-[#A69A7D] flex items-center gap-1">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#F5C542]" />
+                  256-bit SSL
+                </span>
+              </div>
+
+              {/* Title & Subtitle */}
+              <div className="space-y-1 mb-6">
+                <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#F4E9CF] tracking-tight drop-shadow-sm">
                   Welcome Back
-                </h2>
+                </h3>
                 <p className="text-xs sm:text-sm text-[#C8BDA6]">
                   Sign in to continue your journey with MSGI NEXUS.
                 </p>
@@ -334,7 +327,7 @@ export const Login: React.FC = () => {
 
               {/* Error Alert */}
               {errorMsg && (
-                <div className="mb-5 p-3.5 rounded-xl bg-red-950/50 backdrop-blur-md border border-red-500/40 text-red-200 text-xs flex items-start gap-2.5">
+                <div className="mb-5 p-3.5 rounded-xl bg-red-950/60 backdrop-blur-md border border-red-500/40 text-red-200 text-xs flex items-start gap-2.5">
                   <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
                   <span className="font-medium leading-relaxed">{errorMsg}</span>
                 </div>
@@ -342,7 +335,7 @@ export const Login: React.FC = () => {
 
               {/* OAuth Notice */}
               {oauthNotice && (
-                <div className="mb-5 p-3.5 rounded-xl bg-[#44351F]/70 backdrop-blur-md border border-[rgba(245,197,66,0.35)] text-[#F4E9CF] text-xs flex items-start gap-2.5">
+                <div className="mb-5 p-3.5 rounded-xl bg-[#292113]/90 backdrop-blur-md border border-[#F5C542]/30 text-[#F4E9CF] text-xs flex items-start gap-2.5">
                   <AlertCircle className="w-4 h-4 text-[#F5C542] shrink-0 mt-0.5" />
                   <span className="leading-relaxed">{oauthNotice}</span>
                 </div>
@@ -356,7 +349,7 @@ export const Login: React.FC = () => {
                     Institutional Email Address
                   </label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#C8BDA6]" />
+                    <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A69A7D]" />
                     <input
                       id="email-input"
                       type="email"
@@ -364,7 +357,7 @@ export const Login: React.FC = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="e.g. aryan.sen@msec.edu.in"
-                      className="w-full bg-black/40 backdrop-blur-md border border-[rgba(245,197,66,0.22)] rounded-xl pl-10 pr-4 py-3 text-xs sm:text-sm text-[#F4E9CF] placeholder-[#A69A7D] focus:outline-none focus:border-[#F5C542] focus:ring-2 focus:ring-[#F5C542]/25 focus:bg-black/60 transition-all shadow-inner"
+                      className="w-full bg-black/60 backdrop-blur-md border border-[#594522]/60 rounded-xl pl-10 pr-4 py-3 text-xs sm:text-sm text-[#F4E9CF] placeholder-[#786c52] focus:outline-none focus:border-[#F5C542] focus:ring-1 focus:ring-[#F5C542]/30 transition-all shadow-inner"
                     />
                   </div>
                 </div>
@@ -377,13 +370,13 @@ export const Login: React.FC = () => {
                     </label>
                     <Link
                       to="/forgot-password"
-                      className="text-xs text-[#F5C542] hover:text-[#F5D061] transition-colors font-medium drop-shadow-sm"
+                      className="text-xs text-[#F5C542] hover:text-[#f3db98] transition-colors font-medium drop-shadow-sm"
                     >
                       Forgot password?
                     </Link>
                   </div>
                   <div className="relative">
-                    <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#C8BDA6]" />
+                    <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A69A7D]" />
                     <input
                       id="password-input"
                       type={showPassword ? 'text' : 'password'}
@@ -391,13 +384,13 @@ export const Login: React.FC = () => {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Enter your security password"
-                      className="w-full bg-black/40 backdrop-blur-md border border-[rgba(245,197,66,0.22)] rounded-xl pl-10 pr-10 py-3 text-xs sm:text-sm text-[#F4E9CF] placeholder-[#A69A7D] focus:outline-none focus:border-[#F5C542] focus:ring-2 focus:ring-[#F5C542]/25 focus:bg-black/60 transition-all shadow-inner"
+                      className="w-full bg-black/60 backdrop-blur-md border border-[#594522]/60 rounded-xl pl-10 pr-10 py-3 text-xs sm:text-sm text-[#F4E9CF] placeholder-[#786c52] focus:outline-none focus:border-[#F5C542] focus:ring-1 focus:ring-[#F5C542]/30 transition-all shadow-inner"
                     />
                     <button
                       type="button"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#C8BDA6] hover:text-[#F4E9CF] transition-colors cursor-pointer"
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#A69A7D] hover:text-[#F4E9CF] transition-colors cursor-pointer"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -406,32 +399,32 @@ export const Login: React.FC = () => {
 
                 {/* Remember Me */}
                 <div className="flex items-center justify-between pt-1">
-                  <label className="flex items-center gap-2 cursor-pointer text-xs text-[#F4E9CF]/90 select-none font-medium">
+                  <label className="flex items-center gap-2 cursor-pointer text-xs text-[#C8BDA6] select-none font-medium">
                     <input
                       type="checkbox"
                       checked={rememberMe}
                       onChange={(e) => setRememberMe(e.target.checked)}
-                      className="rounded bg-black/40 border-[rgba(245,197,66,0.3)] text-[#F5C542] focus:ring-[#F5C542]/30 w-3.5 h-3.5 cursor-pointer accent-[#F5C542]"
+                      className="rounded bg-black/50 border-[#594522] text-[#F5C542] focus:ring-[#F5C542]/30 w-3.5 h-3.5 cursor-pointer accent-[#F5C542]"
                     />
                     <span>Remember me on this device</span>
                   </label>
-                  <span className="text-[10px] font-mono text-[#C8BDA6] bg-black/40 px-2 py-0.5 rounded border border-[rgba(245,197,66,0.18)] flex items-center gap-1 backdrop-blur-sm">
+                  <span className="text-[10px] font-mono text-[#A69A7D] bg-black/50 px-2 py-0.5 rounded border border-[#594522]/40 flex items-center gap-1 backdrop-blur-sm">
                     <ShieldCheck className="w-3 h-3 text-[#F5C542]" />
                     256-bit TLS
                   </span>
                 </div>
 
-                {/* Primary Button: Sign In to NEXUS → */}
+                {/* Primary CTA — Bright Gold "Sign in to NEXUS →" Button */}
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#F5D061] to-[#D9AA35] hover:brightness-110 active:scale-[0.99] text-[#141009] font-bold text-xs sm:text-sm tracking-wide shadow-lg shadow-[#F5C542]/30 hover:shadow-[0_0_25px_rgba(245,197,66,0.5)] transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2 cursor-pointer"
+                  className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#f7cb4d] via-[#F5C542] to-[#e5b834] hover:brightness-110 active:scale-[0.99] text-[#141009] font-bold text-xs sm:text-sm tracking-wide shadow-lg shadow-[#F5C542]/30 hover:shadow-[0_0_25px_rgba(245,197,66,0.5)] transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2 cursor-pointer"
                 >
                   {isLoading ? (
                     <div className="w-4 h-4 border-2 border-[#141009] border-t-transparent rounded-full animate-spin" />
                   ) : (
                     <>
-                      Sign In to NEXUS <ArrowRight className="w-4 h-4" />
+                      Sign in to NEXUS <ArrowRight className="w-4 h-4" />
                     </>
                   )}
                 </button>
@@ -440,11 +433,11 @@ export const Login: React.FC = () => {
               {/* Divider */}
               <div className="relative my-5">
                 <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-[rgba(245,197,66,0.18)]" />
+                  <div className="w-full border-t border-[#594522]/40" />
                 </div>
-                <div className="relative flex justify-center text-[10px] uppercase font-bold text-[#C8BDA6] tracking-wider">
-                  <span className="bg-black/60 px-3 py-0.5 rounded-full border border-[rgba(245,197,66,0.18)] backdrop-blur-md">
-                    or authenticate with
+                <div className="relative flex justify-center text-[10px] uppercase font-bold text-[#A69A7D] tracking-wider">
+                  <span className="bg-[#18140e] px-3 py-0.5 rounded-full border border-[#594522]/40">
+                    OR AUTHENTICATE WITH
                   </span>
                 </div>
               </div>
@@ -454,7 +447,7 @@ export const Login: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleOAuthClick('Google Workspace')}
-                  className="py-2.5 px-3 rounded-xl bg-black/35 backdrop-blur-md hover:bg-black/55 border border-[rgba(245,197,66,0.2)] hover:border-[rgba(245,197,66,0.4)] text-xs font-semibold text-[#F4E9CF] flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer"
+                  className="py-2.5 px-3 rounded-xl bg-black/50 hover:bg-[#2b2214] border border-[#594522]/60 hover:border-[#785e2f] text-xs font-semibold text-[#F4E9CF] flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer"
                 >
                   <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                     <path
@@ -480,7 +473,7 @@ export const Login: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleOAuthClick('Microsoft 365')}
-                  className="py-2.5 px-3 rounded-xl bg-black/35 backdrop-blur-md hover:bg-black/55 border border-[rgba(245,197,66,0.2)] hover:border-[rgba(245,197,66,0.4)] text-xs font-semibold text-[#F4E9CF] flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer"
+                  className="py-2.5 px-3 rounded-xl bg-black/50 hover:bg-[#2b2214] border border-[#594522]/60 hover:border-[#785e2f] text-xs font-semibold text-[#F4E9CF] flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer"
                 >
                   <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                     <rect fill="#F25022" x="1" y="1" width="10" height="10" />
@@ -493,12 +486,12 @@ export const Login: React.FC = () => {
               </div>
 
               {/* Card Footer */}
-              <div className="mt-6 pt-5 border-t border-[rgba(245,197,66,0.18)] text-center space-y-3">
+              <div className="mt-6 pt-5 border-t border-[#594522]/40 text-center space-y-3">
                 <p className="text-xs text-[#C8BDA6]">
                   New to MSGI NEXUS?{' '}
                   <Link
                     to="/register"
-                    className="font-bold text-[#F5C542] hover:text-[#F5D061] transition-colors underline"
+                    className="font-bold text-[#F5C542] hover:underline transition-colors"
                   >
                     Create an account
                   </Link>
@@ -526,25 +519,25 @@ export const Login: React.FC = () => {
         <div className="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-2 sm:p-6">
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-black/80 backdrop-blur-md transition-opacity"
+            className="fixed inset-0 bg-black/85 backdrop-blur-md transition-opacity"
             onClick={() => setIsWebsiteModalOpen(false)}
           />
 
           {/* Modal Container */}
-          <div className="relative w-full max-w-6xl h-[90vh] bg-[#0c2442] border border-[#F5C542]/30 rounded-2xl shadow-2xl flex flex-col overflow-hidden z-10">
+          <div className="relative w-full max-w-6xl h-[90vh] bg-[#18140e] border border-[#785e2f] rounded-2xl shadow-2xl flex flex-col overflow-hidden z-10">
             {/* Modal Bar */}
-            <div className="flex items-center justify-between px-4 py-3 bg-[#013483] border-b border-white/20 text-white">
+            <div className="flex items-center justify-between px-4 py-3 bg-[#241c10] border-b border-[#785e2f]/50 text-white">
               <div className="flex items-center gap-3">
                 <Globe className="w-5 h-5 text-[#F5C542]" />
-                <span className="font-bold text-sm">Meenakshi Sundararajan Engineering College — Official Portal</span>
-                <span className="text-xs font-mono text-slate-300 hidden sm:inline">(https://msec.edu.in)</span>
+                <span className="font-bold text-sm text-[#F4E9CF]">Meenakshi Sundararajan Engineering College — Official Portal</span>
+                <span className="text-xs font-mono text-[#A69A7D] hidden sm:inline">(https://msec.edu.in)</span>
               </div>
               <div className="flex items-center gap-2">
                 <a
                   href="https://msec.edu.in/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5 transition-all"
+                  className="px-3 py-1 rounded-lg bg-[#382d19] hover:bg-[#44351f] text-xs font-semibold text-[#F4E9CF] border border-[#785e2f]/40 flex items-center gap-1.5 transition-all"
                 >
                   <span>Open in Browser</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -552,7 +545,7 @@ export const Login: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsWebsiteModalOpen(false)}
-                  className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition-all cursor-pointer"
+                  className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#F4E9CF] transition-all cursor-pointer"
                   title="Close Website Preview"
                 >
                   <X className="w-5 h-5" />
@@ -574,34 +567,45 @@ export const Login: React.FC = () => {
       )}
 
       {/* ========================================================= */}
-      {/* 5. "ABOUT MSEC" SLIDE-OVER DRAWER (FROM MSEC.EDU.IN)     */}
+      {/* 5. "ABOUT MSEC" SLIDE-OVER DRAWER                         */}
       {/* ========================================================= */}
       {isAboutOpen && (
         <div className="fixed inset-0 z-50 overflow-hidden flex justify-end">
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
             onClick={() => setIsAboutOpen(false)}
           />
 
           {/* Slide-over Content Drawer */}
-          <div className="relative w-full max-w-2xl bg-[#0c2442] border-l border-white/20 text-white shadow-2xl h-full overflow-y-auto p-6 sm:p-8 z-10 flex flex-col justify-between">
+          <div className="relative w-full max-w-2xl bg-[#18140e] border-l border-[#785e2f]/50 text-[#F4E9CF] shadow-2xl h-full overflow-y-auto p-6 sm:p-8 z-10 flex flex-col justify-between">
             
             <div className="space-y-6">
-              {/* Drawer Header with Banner */}
-              <div className="flex items-start justify-between pb-4 border-b border-white/15">
+              {/* Drawer Header */}
+              <div className="flex items-start justify-between pb-4 border-b border-[#785e2f]/30">
                 <div className="flex items-center gap-3">
                   <img
-                    src="/images/msec-banner.png"
-                    alt="MSEC Banner"
-                    className="h-12 w-auto object-contain"
+                    src="/images/msec-crest.png"
+                    alt="MSEC Crest"
+                    className="w-11 h-11 object-contain"
                   />
+                  <div>
+                    <h4 className="text-base sm:text-lg font-serif font-bold text-[#F4E9CF] leading-tight">
+                      Meenakshi Sundararajan Engineering College
+                    </h4>
+                    <p className="text-xs text-[#F5C542] font-semibold mt-0.5">
+                      (An Autonomous Institution | Managed by IIET Society)
+                    </p>
+                    <p className="text-[11px] text-[#A69A7D] font-mono">
+                      TNEA Counselling Code: 1309 • Estd. 2001
+                    </p>
+                  </div>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setIsAboutOpen(false)}
-                  className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white transition-all cursor-pointer"
+                  className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#F4E9CF] transition-all cursor-pointer"
                   title="Close About Drawer"
                 >
                   <X className="w-5 h-5" />
@@ -609,54 +613,54 @@ export const Login: React.FC = () => {
               </div>
 
               {/* Tagline & Legacy Hero */}
-              <div className="bg-[#013483] rounded-xl p-4 sm:p-5 border border-white/15 space-y-2">
+              <div className="bg-[#241c10] rounded-xl p-4 sm:p-5 border border-[#785e2f]/40 space-y-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider bg-[#df1529] text-white px-2 py-0.5 rounded">
+                  <span className="text-[10px] font-bold uppercase tracking-wider bg-[#F5C542] text-[#141009] px-2 py-0.5 rounded font-mono">
                     Our Legacy
                   </span>
-                  <span className="text-xs font-semibold text-slate-300">
+                  <span className="text-xs font-semibold text-[#C8BDA6]">
                     Educating Minds, Inspiring Hearts
                   </span>
                 </div>
-                <h4 className="text-base sm:text-lg font-bold text-white leading-snug">
+                <h5 className="text-base sm:text-lg font-serif font-bold text-[#F4E9CF] leading-snug">
                   75 Years of Educational Legacy. <br />
                   25 Years of Engineering Excellence.
-                </h4>
-                <p className="text-xs text-slate-200 leading-relaxed">
+                </h5>
+                <p className="text-xs text-[#C8BDA6] leading-relaxed">
                   A legacy that shaped generations. An ecosystem designed for the future. Set across 15 acres in the heart of the city (363, Arcot Road, Kodambakkam, Chennai), MSEC brings learning, innovation and opportunity together.
                 </p>
               </div>
 
-              {/* Vision & Mission from msec.edu.in */}
+              {/* Vision & Mission */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 rounded-xl bg-[#013483]/60 border border-white/15 space-y-1.5">
+                <div className="p-4 rounded-xl bg-[#241c10]/70 border border-[#785e2f]/30 space-y-1.5">
                   <div className="flex items-center gap-1.5 text-[#F5C542] text-xs font-bold uppercase tracking-wider">
                     <Compass className="w-3.5 h-3.5" />
                     <span>Our Vision</span>
                   </div>
-                  <p className="text-[11px] text-slate-200 leading-relaxed">
+                  <p className="text-[11px] text-[#C8BDA6] leading-relaxed">
                     To impart state-of-the-art technical education, including sterling values and shining character, producing engineers who contribute to nation building thereby achieving sustained development of society.
                   </p>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#013483]/60 border border-white/15 space-y-1.5">
+                <div className="p-4 rounded-xl bg-[#241c10]/70 border border-[#785e2f]/30 space-y-1.5">
                   <div className="flex items-center gap-1.5 text-[#F5C542] text-xs font-bold uppercase tracking-wider">
                     <Award className="w-3.5 h-3.5" />
                     <span>Our Mission</span>
                   </div>
-                  <p className="text-[11px] text-slate-200 leading-relaxed">
+                  <p className="text-[11px] text-[#C8BDA6] leading-relaxed">
                     MSEC constantly strives to be a Centre of Excellence with the singular aim of producing students of outstanding academic excellence and sterling character to benefit society, our nation, and the world.
                   </p>
                 </div>
               </div>
 
-              {/* Official Milestones from msec.edu.in/about.html */}
+              {/* Milestones */}
               <div className="space-y-2.5">
-                <h5 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                <h5 className="text-xs font-bold uppercase tracking-wider text-[#A69A7D] flex items-center gap-1.5 font-mono">
                   <Calendar className="w-3.5 h-3.5 text-[#F5C542]" />
                   <span>Key Milestones (2001 - 2024)</span>
                 </h5>
-                <div className="space-y-2 text-xs text-slate-200 bg-[#013483]/40 p-4 rounded-xl border border-white/15">
+                <div className="space-y-2 text-xs text-[#C8BDA6] bg-[#241c10]/50 p-4 rounded-xl border border-[#785e2f]/30">
                   <div className="flex items-start gap-2.5">
                     <span className="font-mono font-bold text-[#F5C542] shrink-0">2001:</span>
                     <span>Established with CSE, ECE, and IT departments under the IIET Society.</span>
@@ -691,12 +695,12 @@ export const Login: React.FC = () => {
             </div>
 
             {/* Drawer Footer Actions */}
-            <div className="pt-6 mt-6 border-t border-white/15 flex items-center justify-between gap-3">
+            <div className="pt-6 mt-6 border-t border-[#785e2f]/30 flex items-center justify-between gap-3">
               <a
                 href="https://msec.edu.in/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-2.5 rounded-xl bg-[#df1529] hover:bg-[#b31222] text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md"
+                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#f7cb4d] via-[#F5C542] to-[#e5b834] text-[#141009] font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md"
               >
                 <span>Visit Official Website (msec.edu.in)</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -707,7 +711,7 @@ export const Login: React.FC = () => {
         </div>
       )}
 
-      {/* Video Background Play/Pause Controller */}
+      {/* Floating Video Background Play/Pause Controller */}
       <div className="fixed bottom-4 right-4 z-20 flex items-center gap-2">
         <button
           type="button"
@@ -722,7 +726,7 @@ export const Login: React.FC = () => {
               }
             }
           }}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/60 hover:bg-black/80 border border-[rgba(245,197,66,0.3)] text-[10px] text-[#C8BDA6] hover:text-[#F4E9CF] transition-all shadow-xl backdrop-blur-xl group cursor-pointer"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/60 hover:bg-black/80 border border-[#785e2f]/50 text-[10px] text-[#C8BDA6] hover:text-[#F4E9CF] transition-all shadow-xl backdrop-blur-xl group cursor-pointer"
           title={isVideoPlaying ? "Pause ambient background video" : "Play ambient background video"}
         >
           {isVideoPlaying ? (
