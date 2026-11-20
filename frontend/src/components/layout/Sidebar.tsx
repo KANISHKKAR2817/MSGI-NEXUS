@@ -26,6 +26,7 @@ import {
   Settings,
   HelpCircle,
   LogOut,
+  User,
   LucideIcon
 } from 'lucide-react';
 
@@ -65,20 +66,18 @@ export const Sidebar: React.FC = () => {
     });
   };
 
-  // 1. Student Portal Navigation Groups
+  // 1. Student Portal Navigation Groups (12 Core Modules)
   const studentGroups: NavGroup[] = [
     {
       id: 'workspace',
       title: 'WORKSPACE',
       items: [
         { id: 'overview', name: 'Overview', path: '/dashboard', icon: LayoutDashboard },
-        { id: 'career-twin', name: 'My Career Twin', path: '/career-twin', icon: Cpu },
-        { id: 'opportunity-radar', name: 'Opportunity Radar', path: '/radar', icon: Radar },
       ],
     },
     {
       id: 'discover',
-      title: 'DISCOVER',
+      title: 'DISCOVER & CAREER',
       items: [
         { id: 'alumni-network', name: 'Alumni Network', path: '/network', icon: Users },
         { id: 'global-connect', name: 'Global Connect', path: '/global-connect', icon: Globe },
@@ -91,30 +90,23 @@ export const Sidebar: React.FC = () => {
       title: 'INTELLIGENCE',
       items: [
         { id: 'msgi-intelligence', name: 'MSGI Intelligence', path: '/intelligence', icon: Sparkles, pill: 'AI' },
-        { id: 'institution', name: 'Institutional Intelligence', path: '/institution', icon: Building2 },
       ],
     },
     {
       id: 'engage',
-      title: 'ENGAGE',
+      title: 'ENGAGE & LEARN',
       items: [
         { id: 'events-reunions', name: 'Events & Reunions', path: '/events', icon: Calendar },
         { id: 'innovation-hub', name: 'Innovation Hub', path: '/collaboration', icon: Lightbulb },
         { id: 'startup-ecosystem', name: 'Startup Ecosystem', path: '/startups', icon: Rocket },
+        { id: 'learning-academy', name: 'Learning Academy', path: '/learning', icon: GraduationCap },
         { id: 'communities', name: 'Communities', path: '/communities', icon: MessageSquare },
         { id: 'social-impact', name: 'Social Impact', path: '/social-impact', icon: Heart },
       ],
     },
-    {
-      id: 'learning',
-      title: 'LEARNING',
-      items: [
-        { id: 'learning-academy', name: 'Learning Academy', path: '/learning', icon: GraduationCap },
-      ],
-    },
   ];
 
-  // 2. Alumni Portal Navigation Groups
+  // 2. Alumni Portal Navigation Groups (12 Core Modules)
   const alumniGroups: NavGroup[] = [
     {
       id: 'workspace',
@@ -125,7 +117,7 @@ export const Sidebar: React.FC = () => {
     },
     {
       id: 'discover',
-      title: 'DISCOVER',
+      title: 'NETWORK & CAREER',
       items: [
         { id: 'alumni-network', name: 'Alumni Network', path: '/network', icon: Users },
         { id: 'global-connect', name: 'Global Connect', path: '/global-connect', icon: Globe },
@@ -138,49 +130,35 @@ export const Sidebar: React.FC = () => {
       title: 'INTELLIGENCE',
       items: [
         { id: 'msgi-intelligence', name: 'MSGI Intelligence', path: '/intelligence', icon: Sparkles, pill: 'AI' },
-        { id: 'institution', name: 'Institutional Intelligence', path: '/institution', icon: Building2 },
       ],
     },
     {
       id: 'engage',
-      title: 'ENGAGE',
+      title: 'ENGAGE & CONTRIBUTE',
       items: [
         { id: 'events-reunions', name: 'Events & Reunions', path: '/events', icon: Calendar },
         { id: 'innovation-hub', name: 'Innovation Hub', path: '/collaboration', icon: Lightbulb },
         { id: 'startup-ecosystem', name: 'Startup Ecosystem', path: '/startups', icon: Rocket },
+        { id: 'learning-academy', name: 'Learning Academy', path: '/learning', icon: GraduationCap },
         { id: 'communities', name: 'Communities', path: '/communities', icon: MessageSquare },
         { id: 'social-impact', name: 'Social Impact', path: '/social-impact', icon: Heart },
       ],
     },
-    {
-      id: 'learning',
-      title: 'LEARNING',
-      items: [
-        { id: 'learning-academy', name: 'Learning Academy', path: '/learning', icon: GraduationCap },
-      ],
-    },
-    {
-      id: 'contributions',
-      title: 'CONTRIBUTIONS',
-      items: [
-        { id: 'my-contributions', name: 'My Contributions', path: '/contributions', icon: Award, badge: 8 },
-        { id: 'notifications', name: 'Notifications', path: '/notifications', icon: Bell, badge: 3, badgeHighlight: true },
-      ],
-    },
   ];
 
-  // 3. Faculty Portal Navigation Groups
+  // 3. Faculty Portal Navigation Groups (12 Core Modules + Department Management + Institutional Intelligence)
   const facultyGroups: NavGroup[] = [
     {
       id: 'workspace',
-      title: 'WORKSPACE',
+      title: 'WORKSPACE & GOVERNANCE',
       items: [
         { id: 'overview', name: 'Overview', path: '/dashboard', icon: LayoutDashboard },
+        { id: 'department-management', name: 'Department Management', path: '/institution/department', icon: BarChart3, pill: 'DEPT' },
       ],
     },
     {
       id: 'academic',
-      title: 'ACADEMIC & RESEARCH',
+      title: 'ACADEMIC & CAREER',
       items: [
         { id: 'alumni-network', name: 'Alumni Network', path: '/network', icon: Users },
         { id: 'global-connect', name: 'Global Connect', path: '/global-connect', icon: Globe },
@@ -190,37 +168,22 @@ export const Sidebar: React.FC = () => {
     },
     {
       id: 'intelligence',
-      title: 'INTELLIGENCE',
+      title: 'INTELLIGENCE & AUDIT',
       items: [
         { id: 'msgi-intelligence', name: 'MSGI Intelligence', path: '/intelligence', icon: Sparkles, pill: 'AI' },
-        { id: 'institution', name: 'Institutional Intelligence', path: '/institution', icon: Building2 },
-        { id: 'department', name: 'Department Analytics', path: '/institution/department', icon: BarChart3 },
+        { id: 'institutional-intelligence', name: 'Institutional Intelligence', path: '/institution', icon: Building2, pill: 'EXEC' },
       ],
     },
     {
       id: 'engage',
-      title: 'ENGAGE',
+      title: 'EVENTS & INNOVATION',
       items: [
         { id: 'events-management', name: 'Events Management', path: '/events', icon: Calendar },
         { id: 'innovation-hub', name: 'Innovation Hub', path: '/collaboration', icon: Lightbulb },
         { id: 'startup-ecosystem', name: 'Startup Ecosystem', path: '/startups', icon: Rocket },
+        { id: 'learning-academy', name: 'Learning Academy', path: '/learning', icon: GraduationCap },
         { id: 'communities', name: 'Communities', path: '/communities', icon: MessageSquare },
         { id: 'social-impact', name: 'Social Impact', path: '/social-impact', icon: Heart },
-      ],
-    },
-    {
-      id: 'learning',
-      title: 'LEARNING',
-      items: [
-        { id: 'learning-academy', name: 'Learning Academy', path: '/learning', icon: GraduationCap },
-      ],
-    },
-    {
-      id: 'administration',
-      title: 'ADMINISTRATION',
-      items: [
-        { id: 'console', name: 'Institutional Console', path: '/institution/management', icon: ShieldAlert, pill: 'ADMIN' },
-        { id: 'notifications', name: 'Notifications', path: '/notifications', icon: Bell, badge: 3, badgeHighlight: true },
       ],
     },
   ];
@@ -387,8 +350,19 @@ export const Sidebar: React.FC = () => {
                 }}
                 className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[#E8D6A8] hover:bg-[#D6AD55]/15 transition-colors cursor-pointer text-left"
               >
+                <User className="w-3.5 h-3.5 text-[#D6AD55]" />
+                <span>My Profile</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsProfileOpen(false);
+                  navigate('/profile');
+                }}
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[#E8D6A8] hover:bg-[#D6AD55]/15 transition-colors cursor-pointer text-left"
+              >
                 <Settings className="w-3.5 h-3.5 text-[#D6AD55]" />
-                <span>Account Settings</span>
+                <span>Settings</span>
               </button>
               <button
                 type="button"

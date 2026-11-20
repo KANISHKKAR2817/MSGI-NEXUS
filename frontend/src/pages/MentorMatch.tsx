@@ -73,6 +73,44 @@ export const MentorMatch: React.FC = () => {
         </p>
       </div>
 
+      {/* Role-Specific Purpose Banner */}
+      <div className={`p-4 rounded-2xl border text-xs leading-relaxed flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
+        user?.role === 'faculty'
+          ? 'bg-[#F5C542]/10 border-[#F5C542]/30 text-[#F4E9CF]'
+          : user?.role === 'alumni'
+            ? 'bg-emerald-500/10 border-emerald-500/30 text-[#F4E9CF]'
+            : 'bg-sky-500/10 border-sky-500/30 text-[#F4E9CF]'
+      }`}>
+        <div className="flex items-center gap-2.5">
+          <UserCheck className={`w-4 h-4 shrink-0 ${
+            user?.role === 'faculty' ? 'text-[#F5C542]' : user?.role === 'alumni' ? 'text-emerald-400' : 'text-sky-400'
+          }`} />
+          <span>
+            {user?.role === 'faculty' ? (
+              <>
+                <strong className="text-[#F5C542]">Faculty Mentorship Coordination:</strong> Overseeing 480 active mentor-mentee engagements across all engineering departments. Tracking cross-chapter pairings and session completion rates.
+              </>
+            ) : user?.role === 'alumni' ? (
+              <>
+                <strong className="text-emerald-400">Alumni Mentor Station:</strong> Become a mentor, guide final-year MSEC students on technical architecture & global mobility, and review incoming mentee session requests.
+              </>
+            ) : (
+              <>
+                <strong className="text-sky-400">Student Mentorship Hub:</strong> Connect with verified MSEC alumni at Sony AI, Google, and Amazon. Request technical mock interviews and personalized career guidance.
+              </>
+            )}
+          </span>
+        </div>
+        {user?.role === 'alumni' && (
+          <button
+            onClick={() => alert('Mentorship availability updated. You have 2 open session slots for final-year students.')}
+            className="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold shrink-0 hover:bg-emerald-500/30 transition-all cursor-pointer"
+          >
+            Manage Slots
+          </button>
+        )}
+      </div>
+
       {/* Active Mentorship Sessions */}
       {myMentorships.length > 0 && (
         <div className="glass-panel rounded-2xl p-6 space-y-4">

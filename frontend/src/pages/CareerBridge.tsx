@@ -99,9 +99,47 @@ export const CareerBridge: React.FC = () => {
         {['alumni', 'faculty'].includes(user?.role || '') && (
           <button
             onClick={() => setShowCreateJob(true)}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3D578] text-[#060B18] font-bold text-xs hover:brightness-110 transition-all flex items-center gap-2 self-start sm:self-auto shadow-sm"
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3D578] text-[#060B18] font-bold text-xs hover:brightness-110 transition-all flex items-center gap-2 self-start sm:self-auto shadow-sm cursor-pointer"
           >
-            <Plus className="w-4 h-4" /> Publish Requisition
+            <Plus className="w-4 h-4" /> {user?.role === 'alumni' ? 'Share Referral Requisition' : 'Publish Placement Drive'}
+          </button>
+        )}
+      </div>
+
+      {/* Role-Specific Purpose Banner */}
+      <div className={`p-4 rounded-2xl border text-xs leading-relaxed flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
+        user?.role === 'faculty'
+          ? 'bg-[#F5C542]/10 border-[#F5C542]/30 text-[#F4E9CF]'
+          : user?.role === 'alumni'
+            ? 'bg-emerald-500/10 border-emerald-500/30 text-[#F4E9CF]'
+            : 'bg-sky-500/10 border-sky-500/30 text-[#F4E9CF]'
+      }`}>
+        <div className="flex items-center gap-2.5">
+          <Briefcase className={`w-4 h-4 shrink-0 ${
+            user?.role === 'faculty' ? 'text-[#F5C542]' : user?.role === 'alumni' ? 'text-emerald-400' : 'text-sky-400'
+          }`} />
+          <span>
+            {user?.role === 'faculty' ? (
+              <>
+                <strong className="text-[#F5C542]">Faculty Placement Monitoring:</strong> Tracking placement activities across 5 departments. Current verified placement rate: <span className="font-mono font-bold text-emerald-400">96.4%</span> (Highest: ¥24.0M at Sony AI Tokyo).
+              </>
+            ) : user?.role === 'alumni' ? (
+              <>
+                <strong className="text-emerald-400">Alumni Referral Desk:</strong> Post open roles and internal employee referral vouchers from your company to fast-track MSEC students directly to technical interviews.
+              </>
+            ) : (
+              <>
+                <strong className="text-sky-400">Student Opportunity Search:</strong> Explore vetted corporate opportunities, apply with 1-click verified credentials, and request direct employee referrals from alumni mentors.
+              </>
+            )}
+          </span>
+        </div>
+        {user?.role === 'alumni' && (
+          <button
+            onClick={() => setShowCreateJob(true)}
+            className="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold shrink-0 hover:bg-emerald-500/30 transition-all cursor-pointer"
+          >
+            Post Referral
           </button>
         )}
       </div>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { EventItem } from '../types';
 import {
   Calendar,
@@ -8,10 +9,12 @@ import {
   Video,
   CheckCircle2,
   QrCode,
-  Sparkles
+  Sparkles,
+  Plus
 } from 'lucide-react';
 
 export const Events: React.FC = () => {
+  const { user } = useAuth();
   const [events, setEvents] = useState<EventItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [regSuccess, setRegSuccess] = useState<any | null>(null);
@@ -47,12 +50,56 @@ export const Events: React.FC = () => {
             Module 06
           </span>
           <h1 className="text-xl sm:text-2xl font-display font-bold text-white tracking-tight">
-            Events, Reunions & Global Technical Summits
+            {user?.role === 'faculty' ? 'Events Management: Institutional Symposia & Conferences' : 'Events, Reunions & Global Technical Summits'}
           </h1>
         </div>
         <p className="text-xs text-slate-400 mt-1">
-          Marquee annual summits, department seminars, chapter mixers, and milestone batch reunions.
+          {user?.role === 'faculty'
+            ? 'Manage institutional symposiums, accredited seminars, and track participant verification rosters.'
+            : 'Marquee annual summits, department seminars, chapter mixers, and milestone batch reunions.'}
         </p>
+      </div>
+
+      {/* Role-Specific Purpose Banner */}
+      <div className={`p-4 rounded-2xl border text-xs leading-relaxed flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
+        user?.role === 'faculty'
+          ? 'bg-[#F5C542]/10 border-[#F5C542]/30 text-[#F4E9CF]'
+          : user?.role === 'alumni'
+            ? 'bg-emerald-500/10 border-emerald-500/30 text-[#F4E9CF]'
+            : 'bg-sky-500/10 border-sky-500/30 text-[#F4E9CF]'
+      }`}>
+        <div className="flex items-center gap-2.5">
+          <Calendar className={`w-4 h-4 shrink-0 ${
+            user?.role === 'faculty' ? 'text-[#F5C542]' : user?.role === 'alumni' ? 'text-emerald-400' : 'text-sky-400'
+          }`} />
+          <span>
+            {user?.role === 'faculty' ? (
+              <>
+                <strong className="text-[#F5C542]">Faculty Events Governance:</strong> Schedule accredited technical symposiums, approve industry workshops, and export participant attendance logs for NBA/NAAC criteria.
+              </>
+            ) : user?.role === 'alumni' ? (
+              <>
+                <strong className="text-emerald-400">Alumni Reunions Desk:</strong> Host regional alumni chapter gatherings, batch milestone reunions (Tokyo, San Francisco, London, Chennai), and coordinate industry AMA panels.
+              </>
+            ) : (
+              <>
+                <strong className="text-sky-400">Student Event Pass:</strong> Register for upcoming technical hackathons, guest lectures, and global alumni networking summits with 1-click digital pass issuance.
+              </>
+            )}
+          </span>
+        </div>
+        {user?.role !== 'student' && (
+          <button
+            onClick={() => alert(user?.role === 'faculty' ? 'Opening Institutional Event Scheduler.' : 'Opening Alumni Chapter Reunion Organizer.')}
+            className={`px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 transition-all cursor-pointer ${
+              user?.role === 'faculty'
+                ? 'bg-[#F5C542]/20 text-[#F5C542] border border-[#F5C542]/40 hover:bg-[#F5C542]/30'
+                : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30'
+            }`}
+          >
+            {user?.role === 'faculty' ? 'Manage Events' : 'Organise Reunion'}
+          </button>
+        )}
       </div>
 
       {/* Registration Success Banner */}

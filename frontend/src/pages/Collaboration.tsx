@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { ProjectItem } from '../types';
 import {
   Lightbulb,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 
 export const Collaboration: React.FC = () => {
+  const { user } = useAuth();
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [joinMsg, setJoinMsg] = useState<string | null>(null);
@@ -54,6 +56,48 @@ export const Collaboration: React.FC = () => {
         <p className="text-xs text-slate-400 mt-1">
           Interdisciplinary faculty-student labs, cross-batch open source initiatives, and venture prototyping.
         </p>
+      </div>
+
+      {/* Role-Specific Purpose Banner */}
+      <div className={`p-4 rounded-2xl border text-xs leading-relaxed flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
+        user?.role === 'faculty'
+          ? 'bg-[#F5C542]/10 border-[#F5C542]/30 text-[#F4E9CF]'
+          : user?.role === 'alumni'
+            ? 'bg-emerald-500/10 border-emerald-500/30 text-[#F4E9CF]'
+            : 'bg-sky-500/10 border-sky-500/30 text-[#F4E9CF]'
+      }`}>
+        <div className="flex items-center gap-2.5">
+          <Lightbulb className={`w-4 h-4 shrink-0 ${
+            user?.role === 'faculty' ? 'text-[#F5C542]' : user?.role === 'alumni' ? 'text-emerald-400' : 'text-sky-400'
+          }`} />
+          <span>
+            {user?.role === 'faculty' ? (
+              <>
+                <strong className="text-[#F5C542]">Faculty Project Review Board:</strong> Review and endorse student research proposals, assign departmental academic guides, and track IEEE/Scopus publication pipelines.
+              </>
+            ) : user?.role === 'alumni' ? (
+              <>
+                <strong className="text-emerald-400">Alumni Innovation Advisory:</strong> Review student capstone projects, provide technical mentorship, and sponsor student innovation research funds.
+              </>
+            ) : (
+              <>
+                <strong className="text-sky-400">Student Innovation Track:</strong> Submit novel project proposals, pitch for seed grants from the IIET Incubation Center, and collaborate with peers across departments.
+              </>
+            )}
+          </span>
+        </div>
+        <button
+          onClick={() => alert(user?.role === 'faculty' ? 'Opening Faculty Capstone Review Queue.' : user?.role === 'alumni' ? 'Opening Alumni Project Sponsorship Desk.' : 'Opening Capstone Project Submission Form.')}
+          className={`px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 transition-all cursor-pointer ${
+            user?.role === 'faculty'
+              ? 'bg-[#F5C542]/20 text-[#F5C542] border border-[#F5C542]/40 hover:bg-[#F5C542]/30'
+              : user?.role === 'alumni'
+                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30'
+                : 'bg-sky-500/20 text-sky-300 border border-sky-500/40 hover:bg-sky-500/30'
+          }`}
+        >
+          {user?.role === 'faculty' ? 'Review Projects' : user?.role === 'alumni' ? 'Sponsor Project' : 'Submit Project'}
+        </button>
       </div>
 
       {joinMsg && (
