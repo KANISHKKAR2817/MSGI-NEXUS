@@ -43,7 +43,7 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 backdrop-blur-2xl bg-[#1C160E]/90 border-b border-[#F5C542]/20 text-[#F4E9CF] shadow-[0_4px_30px_rgba(0,0,0,0.6)]">
-      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 h-20 flex items-center justify-between gap-4">
+      <div className="w-full px-2.5 sm:px-3.5 lg:px-4 h-20 flex items-center justify-between gap-3 sm:gap-4">
         {/* Left: TNEA Code Badge + Golden MSEC Crest + College Title */}
         <div className="flex items-center gap-4">
           {/* TNEA Badge */}
