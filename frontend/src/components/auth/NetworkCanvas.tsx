@@ -3,6 +3,8 @@ import {
   CHENNAI_EPICENTER,
   GLOBAL_HUBS,
   GlobalHub,
+  INTER_HUB_LINKS,
+  InterHubLink,
   WORLD_CONTINENT_POLYGONS,
   WORLD_LAND_DOTS,
 } from './worldMapData';
@@ -10,6 +12,12 @@ import {
 export interface NetworkCanvasProps {
   className?: string;
   palette?: 'default' | 'msec' | 'gold';
+}
+
+interface ClickRipple {
+  x: number;
+  y: number;
+  startTime: number;
 }
 
 export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
@@ -45,17 +53,17 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
     handleResize();
     window.addEventListener('resize', handleResize);
 
-    // Mouse tracking for interactive inspection
+    // Mouse tracking
     let mouseX = -1000;
     let mouseY = -1000;
     let hoveredHub: GlobalHub | null = null;
+    const clickRipples: ClickRipple[] = [];
 
     const handleMouseMove = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
       mouseX = e.clientX - rect.left;
       mouseY = e.clientY - rect.top;
 
-      // Hit testing against Chennai and global hubs
       const allPoints: GlobalHub[] = [CHENNAI_EPICENTER, ...GLOBAL_HUBS];
       let found: GlobalHub | null = null;
 
@@ -63,7 +71,7 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
         const hx = hub.nx * width;
         const hy = hub.ny * height;
         const dist = Math.hypot(mouseX - hx, mouseY - hy);
-        if (dist < 18) {
+        if (dist < 22) {
           found = hub;
           break;
         }
@@ -82,10 +90,24 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
       canvas.style.cursor = 'default';
     };
 
+    const handleClick = (e: MouseEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = e.clientX - rect.left;
+      const cy = e.clientY - rect.top;
+      clickRipples.push({ x: cx, y: cy, startTime: performance.now() });
+      if (clickRipples.length > 5) clickRipples.shift();
+    };
+
     canvas.addEventListener('mousemove', handleMouseMove);
     canvas.addEventListener('mouseleave', handleMouseLeave);
+    canvas.addEventListener('click', handleClick);
 
-    // Bezier control point calculator for great-circle flight arcs
+    // Hub map dictionary for quick lookup of secondary links
+    const hubMap = new Map<string, GlobalHub>();
+    hubMap.set(CHENNAI_EPICENTER.id, CHENNAI_EPICENTER);
+    GLOBAL_HUBS.forEach((h) => hubMap.set(h.id, h));
+
+    // Bezier control point calculator for flight arcs
     const getArcControlPoint = (
       x0: number,
       y0: number,
@@ -95,14 +117,10 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
       const mx = (x0 + x1) / 2;
       const my = (y0 + y1) / 2;
       const dist = Math.hypot(x1 - x0, y1 - y0);
-
-      // Arc curvature: curve upwards towards northern pole
-      // If target is in the southern hemisphere (Sydney), arc outward
       const isSouthern = y1 > height * 0.65;
-      const curveHeight = Math.min(85, Math.max(30, dist * 0.22));
-
+      const curveHeight = Math.min(85, Math.max(32, dist * 0.24));
       const cx = mx;
-      const cy = isSouthern ? my - curveHeight * 0.6 : my - curveHeight;
+      const cy = isSouthern ? my - curveHeight * 0.5 : my - curveHeight;
       return { cx, cy };
     };
 
@@ -142,28 +160,28 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
       ctx.lineWidth = 1;
       ctx.setLineDash([3, 5]);
 
-      // Equator (lat 0 -> ny ≈ 0.5769)
+      // Equator (lat 0)
       const eqY = ((75 - 0) / 130) * height;
       ctx.beginPath();
       ctx.moveTo(0, eqY);
       ctx.lineTo(width, eqY);
       ctx.stroke();
 
-      // Tropic of Cancer (lat 23.5 -> ny ≈ 0.3962)
+      // Tropic of Cancer (lat 23.5)
       const cancerY = ((75 - 23.5) / 130) * height;
       ctx.beginPath();
       ctx.moveTo(0, cancerY);
       ctx.lineTo(width, cancerY);
       ctx.stroke();
 
-      // Tropic of Capricorn (lat -23.5 -> ny ≈ 0.7577)
+      // Tropic of Capricorn (lat -23.5)
       const capricornY = ((75 - -23.5) / 130) * height;
       ctx.beginPath();
       ctx.moveTo(0, capricornY);
       ctx.lineTo(width, capricornY);
       ctx.stroke();
 
-      // Prime Meridian (lon 0 -> nx = 0.5)
+      // Prime Meridian
       ctx.beginPath();
       ctx.moveTo(width * 0.5, 0);
       ctx.lineTo(width * 0.5, height);
@@ -179,7 +197,65 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
       ctx.restore();
 
       // ========================================================
-      // 2. CONTINENT LANDMASS POLYLINES (Cartographic Outlines)
+      // 2. 360° ROTATING RADAR SWEEP BEAM (Centered at Chennai)
+      // ========================================================
+      const radarAngle = (time * 0.0009) % (Math.PI * 2);
+      const sweepRadius = Math.max(width, height) * 0.95;
+
+      ctx.save();
+      // Draw radar sweep fan (35 degrees trailing fade)
+      const sweepSpan = 0.55; // in radians
+      const sweepGradient = ctx.createRadialGradient(
+        chennaiX,
+        chennaiY,
+        0,
+        chennaiX,
+        chennaiY,
+        sweepRadius
+      );
+      sweepGradient.addColorStop(0, 'rgba(245, 197, 66, 0.22)');
+      sweepGradient.addColorStop(0.5, 'rgba(217, 170, 53, 0.08)');
+      sweepGradient.addColorStop(1, 'rgba(245, 197, 66, 0)');
+
+      ctx.beginPath();
+      ctx.moveTo(chennaiX, chennaiY);
+      ctx.arc(
+        chennaiX,
+        chennaiY,
+        sweepRadius,
+        radarAngle - sweepSpan,
+        radarAngle,
+        false
+      );
+      ctx.closePath();
+      ctx.fillStyle = sweepGradient;
+      ctx.fill();
+
+      // Leading sharp laser sweep line
+      const beamX = chennaiX + Math.cos(radarAngle) * sweepRadius;
+      const beamY = chennaiY + Math.sin(radarAngle) * sweepRadius;
+      const beamGrad = ctx.createLinearGradient(
+        chennaiX,
+        chennaiY,
+        beamX,
+        beamY
+      );
+      beamGrad.addColorStop(0, 'rgba(255, 255, 255, 0.8)');
+      beamGrad.addColorStop(0.3, 'rgba(245, 197, 66, 0.6)');
+      beamGrad.addColorStop(1, 'rgba(245, 197, 66, 0)');
+
+      ctx.beginPath();
+      ctx.moveTo(chennaiX, chennaiY);
+      ctx.lineTo(beamX, beamY);
+      ctx.strokeStyle = beamGrad;
+      ctx.lineWidth = 1.3;
+      ctx.shadowColor = '#F5C542';
+      ctx.shadowBlur = 8;
+      ctx.stroke();
+      ctx.restore();
+
+      // ========================================================
+      // 3. CONTINENT LANDMASS POLYLINES (Cartographic Outlines)
       // ========================================================
       ctx.save();
       for (const poly of WORLD_CONTINENT_POLYGONS) {
@@ -199,7 +275,7 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
       ctx.restore();
 
       // ========================================================
-      // 3. CONTINENT LAND DOT MATRIX (Digital Network Topography)
+      // 4. CONTINENT LAND DOT MATRIX WITH RADAR WAVE ILLUMINATION
       // ========================================================
       ctx.save();
       for (let i = 0; i < WORLD_LAND_DOTS.length; i++) {
@@ -207,19 +283,81 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
         const dx = nx * width;
         const dy = ny * height;
 
-        // Subtle ambient gold twinkle
-        const twinkle = Math.sin(time * 0.0018 + i * 0.5);
-        const dotAlpha = 0.18 + twinkle * 0.08;
+        // Angle from Chennai to this dot
+        const angleToDot = Math.atan2(dy - chennaiY, dx - chennaiX);
+        const normAngleToDot = (angleToDot + Math.PI * 2) % (Math.PI * 2);
+
+        // Angular distance behind the radar sweep
+        const angleDiff = (radarAngle - normAngleToDot + Math.PI * 2) % (Math.PI * 2);
+
+        // Radar illumination boost
+        let radarBoost = 0;
+        if (angleDiff < sweepSpan) {
+          radarBoost = (1 - angleDiff / sweepSpan) * 0.45;
+        }
+
+        // Distance from mouse cursor (magnetic aura glow)
+        const mouseDist = Math.hypot(mouseX - dx, mouseY - dy);
+        let mouseBoost = 0;
+        if (mouseDist < 80) {
+          mouseBoost = (1 - mouseDist / 80) * 0.5;
+        }
+
+        // Ambient twinkle
+        const twinkle = Math.sin(time * 0.002 + i * 0.4);
+        const baseAlpha = 0.16 + twinkle * 0.07;
+        const totalAlpha = Math.min(1, baseAlpha + radarBoost + mouseBoost);
+
+        const dotRadius = radarBoost > 0.2 || mouseBoost > 0.2 ? 1.6 : 1.25;
 
         ctx.beginPath();
-        ctx.arc(dx, dy, 1.25, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(245, 197, 66, ${dotAlpha})`;
+        ctx.arc(dx, dy, dotRadius, 0, Math.PI * 2);
+        if (radarBoost > 0.2 || mouseBoost > 0.2) {
+          ctx.fillStyle = `rgba(255, 235, 175, ${totalAlpha})`;
+        } else {
+          ctx.fillStyle = `rgba(245, 197, 66, ${totalAlpha})`;
+        }
         ctx.fill();
       }
       ctx.restore();
 
       // ========================================================
-      // 4. GREAT-CIRCLE FLIGHT / NETWORK ARCS FROM CHENNAI
+      // 5. SECONDARY INTER-HUB MESH CONNECTIONS
+      // ========================================================
+      ctx.save();
+      ctx.setLineDash([2, 4]);
+      for (const link of INTER_HUB_LINKS) {
+        const fromHub = hubMap.get(link.fromId);
+        const toHub = hubMap.get(link.toId);
+        if (!fromHub || !toHub) continue;
+
+        const x0 = fromHub.nx * width;
+        const y0 = fromHub.ny * height;
+        const x1 = toHub.nx * width;
+        const y1 = toHub.ny * height;
+
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.strokeStyle = 'rgba(217, 170, 53, 0.14)';
+        ctx.lineWidth = 0.85;
+        ctx.stroke();
+
+        // Secondary streaming micro-packet
+        const secCycle = 3000 / link.speed;
+        const secT = (time % secCycle) / secCycle;
+        const secPx = x0 + (x1 - x0) * secT;
+        const secPy = y0 + (y1 - y0) * secT;
+
+        ctx.beginPath();
+        ctx.arc(secPx, secPy, 1.2, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(245, 197, 66, 0.55)';
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // ========================================================
+      // 6. GREAT-CIRCLE FLIGHT ARCS FROM CHENNAI & PHOTON STREAMS
       // ========================================================
       for (const hub of GLOBAL_HUBS) {
         const hubX = hub.nx * width;
@@ -242,101 +380,147 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
           hubY
         );
         if (isHovered) {
-          arcGrad.addColorStop(0, 'rgba(245, 197, 66, 0.95)');
-          arcGrad.addColorStop(0.5, 'rgba(217, 170, 53, 0.85)');
-          arcGrad.addColorStop(1, 'rgba(245, 197, 66, 0.9)');
+          arcGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+          arcGrad.addColorStop(0.4, 'rgba(245, 197, 66, 0.9)');
+          arcGrad.addColorStop(1, 'rgba(255, 215, 80, 0.95)');
           ctx.strokeStyle = arcGrad;
-          ctx.lineWidth = 2.2;
+          ctx.lineWidth = 2.4;
           ctx.shadowColor = '#F5C542';
-          ctx.shadowBlur = 10;
+          ctx.shadowBlur = 12;
         } else {
-          arcGrad.addColorStop(0, 'rgba(245, 197, 66, 0.45)');
-          arcGrad.addColorStop(0.5, 'rgba(217, 170, 53, 0.22)');
-          arcGrad.addColorStop(1, 'rgba(245, 197, 66, 0.35)');
+          arcGrad.addColorStop(0, 'rgba(245, 197, 66, 0.5)');
+          arcGrad.addColorStop(0.5, 'rgba(217, 170, 53, 0.24)');
+          arcGrad.addColorStop(1, 'rgba(245, 197, 66, 0.38)');
           ctx.strokeStyle = arcGrad;
-          ctx.lineWidth = 1.1;
+          ctx.lineWidth = 1.15;
         }
         ctx.stroke();
         ctx.restore();
 
         // ------------------------------------------------------
-        // ANIMATED GLOWING DATA PACKET (Traveling Photon Pulses)
+        // MULTI-PACKET PHOTON STREAMS (3 Staggered Traveling Pulses)
         // ------------------------------------------------------
-        // Compute current packet progress t in [0, 1] radiating outwards from Chennai
         const cycleDuration = 3200 / hub.speed;
-        const t1 = ((time + hub.offset * cycleDuration) % cycleDuration) / cycleDuration;
-        const p1 = getBezierPoint(t1, chennaiX, chennaiY, cx, cy, hubX, hubY);
+        const packetOffsets = [0, 0.35, 0.7]; // 3 pulses per arc!
 
-        // Leading photon head
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(p1.px, p1.py, isHovered ? 3.5 : 2.4, 0, Math.PI * 2);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.shadowColor = '#F5C542';
-        ctx.shadowBlur = isHovered ? 14 : 9;
-        ctx.fill();
+        for (let pIdx = 0; pIdx < packetOffsets.length; pIdx++) {
+          const pOffset = packetOffsets[pIdx];
+          const t1 =
+            ((time + (hub.offset + pOffset) * cycleDuration) % cycleDuration) /
+            cycleDuration;
 
-        // Trailing comet particles
-        const t2 = Math.max(0, t1 - 0.025);
-        const p2 = getBezierPoint(t2, chennaiX, chennaiY, cx, cy, hubX, hubY);
-        ctx.beginPath();
-        ctx.arc(p2.px, p2.py, 1.8, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(245, 197, 66, 0.7)';
-        ctx.fill();
+          const p1 = getBezierPoint(t1, chennaiX, chennaiY, cx, cy, hubX, hubY);
 
-        const t3 = Math.max(0, t1 - 0.05);
-        const p3 = getBezierPoint(t3, chennaiX, chennaiY, cx, cy, hubX, hubY);
-        ctx.beginPath();
-        ctx.arc(p3.py ? p3.px : 0, p3.py, 1.2, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(217, 170, 53, 0.4)';
-        ctx.fill();
-        ctx.restore();
+          // Leading photon head
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(p1.px, p1.py, isHovered ? 3.6 : 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.shadowColor = '#F5C542';
+          ctx.shadowBlur = isHovered ? 14 : 9;
+          ctx.fill();
+
+          // 3-step trailing comet tail
+          const t2 = Math.max(0, t1 - 0.025);
+          const p2 = getBezierPoint(t2, chennaiX, chennaiY, cx, cy, hubX, hubY);
+          ctx.beginPath();
+          ctx.arc(p2.px, p2.py, 1.8, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(245, 197, 66, 0.75)';
+          ctx.fill();
+
+          const t3 = Math.max(0, t1 - 0.05);
+          const p3 = getBezierPoint(t3, chennaiX, chennaiY, cx, cy, hubX, hubY);
+          ctx.beginPath();
+          ctx.arc(p3.px, p3.py, 1.3, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(217, 170, 53, 0.45)';
+          ctx.fill();
+
+          const t4 = Math.max(0, t1 - 0.075);
+          const p4 = getBezierPoint(t4, chennaiX, chennaiY, cx, cy, hubX, hubY);
+          ctx.beginPath();
+          ctx.arc(p4.px, p4.py, 0.9, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(217, 170, 53, 0.2)';
+          ctx.fill();
+          ctx.restore();
+
+          // Arrival impact ripple at destination hub
+          if (t1 > 0.92) {
+            const impactProgress = (t1 - 0.92) / 0.08;
+            const impactRadius = 3 + impactProgress * 14;
+            const impactAlpha = (1 - impactProgress) * 0.75;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(hubX, hubY, impactRadius, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(245, 197, 66, ${impactAlpha})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
       }
 
       // ========================================================
-      // 5. DESTINATION NODES & TYPOGRAPHY
+      // 7. DESTINATION NODES & TYPOGRAPHY
       // ========================================================
       for (const hub of GLOBAL_HUBS) {
         const hubX = hub.nx * width;
         const hubY = hub.ny * height;
         const isHovered = hoveredHub?.id === hub.id;
 
-        // Subtle pulsing halo
-        const pulse = Math.sin(time * 0.003 + hub.offset * 10);
-        const outerR = isHovered ? 8 : 4.5 + pulse * 1.5;
+        // Multi-tier breathing halo
+        const pulse = Math.sin(time * 0.0035 + hub.offset * 10);
+        const outerR = isHovered ? 9 : 4.5 + pulse * 1.8;
 
         ctx.save();
         ctx.beginPath();
         ctx.arc(hubX, hubY, outerR, 0, Math.PI * 2);
         ctx.fillStyle = isHovered
-          ? 'rgba(245, 197, 66, 0.35)'
-          : 'rgba(245, 197, 66, 0.16)';
+          ? 'rgba(245, 197, 66, 0.4)'
+          : 'rgba(245, 197, 66, 0.18)';
         ctx.fill();
+
+        // Technical target crosshair ticks for hovered hub
+        if (isHovered) {
+          ctx.strokeStyle = 'rgba(245, 197, 66, 0.85)';
+          ctx.lineWidth = 1;
+          const crossDist = 12;
+          ctx.beginPath();
+          ctx.moveTo(hubX - crossDist, hubY);
+          ctx.lineTo(hubX - 6, hubY);
+          ctx.moveTo(hubX + 6, hubY);
+          ctx.lineTo(hubX + crossDist, hubY);
+          ctx.moveTo(hubX, hubY - crossDist);
+          ctx.lineTo(hubX, hubY - 6);
+          ctx.moveTo(hubX, hubY + 6);
+          ctx.lineTo(hubX, hubY + crossDist);
+          ctx.stroke();
+        }
 
         // Core dot
         ctx.beginPath();
-        ctx.arc(hubX, hubY, isHovered ? 4.2 : 3, 0, Math.PI * 2);
+        ctx.arc(hubX, hubY, isHovered ? 4.5 : 3.2, 0, Math.PI * 2);
         ctx.fillStyle = isHovered ? '#FFFFFF' : '#F5C542';
         ctx.shadowColor = '#F5C542';
-        ctx.shadowBlur = isHovered ? 12 : 6;
+        ctx.shadowBlur = isHovered ? 14 : 7;
         ctx.fill();
         ctx.restore();
 
-        // Node Label with translucent dark backdrop pill for high readability
+        // Node Label with translucent dark backdrop pill
         ctx.save();
         const labelText = hub.city;
         ctx.font = 'bold 9.5px "Inter", sans-serif';
         const textMetrics = ctx.measureText(labelText);
         const textW = textMetrics.width;
 
-        // Position text intelligently based on map placement
         const textX = hubX > width * 0.8 ? hubX - textW - 10 : hubX + 8;
         const textY = hubY + 3.5;
 
-        // Micro background pill
-        ctx.fillStyle = 'rgba(20, 16, 10, 0.78)';
+        // Background pill
+        ctx.fillStyle = 'rgba(20, 16, 10, 0.8)';
         ctx.fillRect(textX - 3, textY - 9, textW + 6, 12);
-        ctx.strokeStyle = 'rgba(245, 197, 66, 0.22)';
+        ctx.strokeStyle = isHovered
+          ? 'rgba(245, 197, 66, 0.65)'
+          : 'rgba(245, 197, 66, 0.22)';
         ctx.lineWidth = 0.6;
         ctx.strokeRect(textX - 3, textY - 9, textW + 6, 12);
 
@@ -347,73 +531,113 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
       }
 
       // ========================================================
-      // 6. CHENNAI EPICENTER (MSEC Global Core Radar & Beacon)
+      // 8. CHENNAI EPICENTER: SONAR SHOCKWAVES & TACTICAL COMPASS
       // ========================================================
       ctx.save();
-      // 3 Expanding Sonar Waves
-      for (let w = 0; w < 3; w++) {
-        const waveProgress = ((time * 0.00085 + w * 0.33) % 1);
-        const waveRadius = 4 + waveProgress * 32;
-        const waveAlpha = Math.max(0, 1 - waveProgress) * 0.7;
+      // 4 Concentric Sonar Expanding Waves
+      for (let w = 0; w < 4; w++) {
+        const waveProgress = (time * 0.00075 + w * 0.25) % 1;
+        const waveRadius = 5 + waveProgress * 38;
+        const waveAlpha = Math.max(0, 1 - waveProgress) * 0.8;
 
         ctx.beginPath();
         ctx.arc(chennaiX, chennaiY, waveRadius, 0, Math.PI * 2);
         ctx.strokeStyle = `rgba(245, 197, 66, ${waveAlpha})`;
-        ctx.lineWidth = 1.25;
+        ctx.lineWidth = w % 2 === 0 ? 1.5 : 1;
+        if (w % 2 === 1) ctx.setLineDash([2, 4]);
         ctx.stroke();
+        ctx.setLineDash([]);
       }
 
-      // Large ambient radial bloom
+      // Rotating Tactical Reticle Ring (Clockwise)
+      const rotAngle = time * 0.0009;
+      const compassRadius = 15;
+      ctx.strokeStyle = 'rgba(245, 197, 66, 0.65)';
+      ctx.lineWidth = 1;
+
+      // Two rotating arc brackets
+      ctx.beginPath();
+      ctx.arc(
+        chennaiX,
+        chennaiY,
+        compassRadius,
+        rotAngle,
+        rotAngle + 1.2
+      );
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(
+        chennaiX,
+        chennaiY,
+        compassRadius,
+        rotAngle + Math.PI,
+        rotAngle + Math.PI + 1.2
+      );
+      ctx.stroke();
+
+      // Cardinal Target Crosshair lines
+      ctx.strokeStyle = 'rgba(245, 197, 66, 0.5)';
+      const crossSize = 22;
+      ctx.beginPath();
+      ctx.moveTo(chennaiX - crossSize, chennaiY);
+      ctx.lineTo(chennaiX - 8, chennaiY);
+      ctx.moveTo(chennaiX + 8, chennaiY);
+      ctx.lineTo(chennaiX + crossSize, chennaiY);
+      ctx.moveTo(chennaiX, chennaiY - crossSize);
+      ctx.lineTo(chennaiX, chennaiY - 8);
+      ctx.moveTo(chennaiX, chennaiY + 8);
+      ctx.lineTo(chennaiX, chennaiY + crossSize);
+      ctx.stroke();
+
+      // Core radial glow
       const epicGlow = ctx.createRadialGradient(
         chennaiX,
         chennaiY,
         0,
         chennaiX,
         chennaiY,
-        18
+        22
       );
-      epicGlow.addColorStop(0, 'rgba(245, 197, 66, 0.65)');
-      epicGlow.addColorStop(0.5, 'rgba(217, 170, 53, 0.25)');
+      epicGlow.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+      epicGlow.addColorStop(0.25, 'rgba(245, 197, 66, 0.7)');
+      epicGlow.addColorStop(0.65, 'rgba(217, 170, 53, 0.25)');
       epicGlow.addColorStop(1, 'rgba(245, 197, 66, 0)');
+
       ctx.beginPath();
-      ctx.arc(chennaiX, chennaiY, 18, 0, Math.PI * 2);
+      ctx.arc(chennaiX, chennaiY, 22, 0, Math.PI * 2);
       ctx.fillStyle = epicGlow;
       ctx.fill();
 
-      // Solid central beacon
+      // Central glowing beacon
       ctx.beginPath();
-      ctx.arc(chennaiX, chennaiY, 5, 0, Math.PI * 2);
+      ctx.arc(chennaiX, chennaiY, 5.5, 0, Math.PI * 2);
       ctx.fillStyle = '#FFFFFF';
       ctx.shadowColor = '#F5C542';
-      ctx.shadowBlur = 14;
+      ctx.shadowBlur = 18;
       ctx.fill();
-
-      // Outer ring for beacon
-      ctx.beginPath();
-      ctx.arc(chennaiX, chennaiY, 7.5, 0, Math.PI * 2);
-      ctx.strokeStyle = '#F5C542';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
 
       // Chennai Epicenter Luxury Badge Pill
       const cLabel = 'CHENNAI (MSEC HQ)';
       ctx.font = 'bold 10px "Inter", monospace';
       const cMetrics = ctx.measureText(cLabel);
-      const cPillW = cMetrics.width + 16;
-      const cPillH = 17;
+      const cPillW = cMetrics.width + 18;
+      const cPillH = 18;
       const cPillX = chennaiX - cPillW / 2;
-      const cPillY = chennaiY - 24;
+      const cPillY = chennaiY - 26;
 
-      // Dark golden rounded pill
-      ctx.fillStyle = 'rgba(26, 21, 13, 0.92)';
+      ctx.fillStyle = 'rgba(26, 21, 13, 0.94)';
       ctx.beginPath();
       ctx.roundRect(cPillX, cPillY, cPillW, cPillH, 8);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(245, 197, 66, 0.7)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(245, 197, 66, 0.8)';
+      ctx.lineWidth = 1.1;
+      ctx.shadowColor = 'rgba(245, 197, 66, 0.3)';
+      ctx.shadowBlur = 8;
       ctx.stroke();
 
       // Golden diamond indicator
+      ctx.shadowBlur = 0;
       ctx.fillStyle = '#F5C542';
       ctx.beginPath();
       ctx.arc(cPillX + 8, cPillY + cPillH / 2, 2.5, 0, Math.PI * 2);
@@ -421,29 +645,88 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
 
       // Label text
       ctx.fillStyle = '#F4E9CF';
-      ctx.fillText(cLabel, cPillX + 15, cPillY + 12);
+      ctx.fillText(cLabel, cPillX + 16, cPillY + 12.5);
       ctx.restore();
 
       // ========================================================
-      // 7. CORNER TELEMETRY HUD OVERLAYS
+      // 9. CLICK RIPPLES (User Interaction Effects)
+      // ========================================================
+      if (clickRipples.length > 0) {
+        ctx.save();
+        for (let i = clickRipples.length - 1; i >= 0; i--) {
+          const rip = clickRipples[i];
+          const ripAge = time - rip.startTime;
+          if (ripAge > 1200) {
+            clickRipples.splice(i, 1);
+            continue;
+          }
+          const ripProgress = ripAge / 1200;
+          const ripRadius = ripProgress * 65;
+          const ripAlpha = (1 - ripProgress) * 0.8;
+
+          ctx.beginPath();
+          ctx.arc(rip.x, rip.y, ripRadius, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(245, 197, 66, ${ripAlpha})`;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // ========================================================
+      // 10. HOLOGRAPHIC CRT HORIZONTAL SCANLINE EFFECT
+      // ========================================================
+      ctx.save();
+      const scanY = (time * 0.05) % height;
+      const scanGrad = ctx.createLinearGradient(0, scanY - 8, 0, scanY + 8);
+      scanGrad.addColorStop(0, 'rgba(245, 197, 66, 0)');
+      scanGrad.addColorStop(0.5, 'rgba(245, 197, 66, 0.06)');
+      scanGrad.addColorStop(1, 'rgba(245, 197, 66, 0)');
+      ctx.fillStyle = scanGrad;
+      ctx.fillRect(0, scanY - 8, width, 16);
+      ctx.restore();
+
+      // ========================================================
+      // 11. TOP TELEMETRY HUD & ANIMATED FREQUENCY VISUALIZER
       // ========================================================
       ctx.save();
       // Top-Left Coordinates Telemetry
       ctx.font = '9px "JetBrains Mono", monospace';
-      ctx.fillStyle = 'rgba(200, 189, 166, 0.65)';
+      ctx.fillStyle = 'rgba(200, 189, 166, 0.7)';
       ctx.fillText('GLOBAL TOPOLOGY • EQUI-RECTANGULAR WGS84', 14, 18);
-      ctx.fillStyle = 'rgba(245, 197, 66, 0.75)';
-      ctx.fillText('MSEC HUB LAT 13.0827° N • LON 80.2707° E', 14, 30);
+      ctx.fillStyle = 'rgba(245, 197, 66, 0.85)';
+      const radarDeg = ((radarAngle * 180) / Math.PI).toFixed(0);
+      ctx.fillText(
+        `MSEC RADAR ${radarDeg}° • 13.0827° N, 80.2707° E`,
+        14,
+        30
+      );
 
-      // Top-Right Live Status
-      const rightText = 'LIVE ALUMNI TELEMETRY: 32 NATIONS';
-      const rMetrics = ctx.measureText(rightText);
+      // Top-Right Live Equalizer Bars & Telemetry
+      const barsCount = 10;
+      const barW = 2.5;
+      const barGap = 2;
+      const totalEqualizerW = barsCount * (barW + barGap);
+      const eqStartX = width - 14 - totalEqualizerW;
+      const eqBaseY = 22;
+
+      for (let b = 0; b < barsCount; b++) {
+        const barH =
+          3 +
+          Math.abs(Math.sin(time * 0.005 + b * 0.7)) * 9 +
+          Math.sin(time * 0.002 + b) * 2;
+        ctx.fillStyle = '#F5C542';
+        ctx.fillRect(eqStartX + b * (barW + barGap), eqBaseY - barH, barW, barH);
+      }
+
       ctx.fillStyle = '#F5C542';
-      ctx.fillText(rightText, width - rMetrics.width - 14, 18);
+      ctx.textAlign = 'right';
+      const flowRate = (1.4 + Math.sin(time * 0.003) * 0.25).toFixed(2);
+      ctx.fillText(`STREAM: ${flowRate} GB/S • 32 NATIONS`, eqStartX - 10, 18);
       ctx.restore();
 
       // ========================================================
-      // 8. INTERACTIVE HUD TOOLTIP ON HOVER
+      // 12. INTERACTIVE HUD TOOLTIP ON HOVER
       // ========================================================
       if (hoveredHub) {
         ctx.save();
@@ -451,31 +734,28 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
         const hx = hoveredHub.nx * width;
         const hy = hoveredHub.ny * height;
 
-        // Card dimensions
-        const cardW = 210;
-        const cardH = 90;
-        let cardX = hx + 14;
+        const cardW = 220;
+        const cardH = 94;
+        let cardX = hx + 16;
         let cardY = hy - cardH / 2;
 
-        // Boundary adjustments
-        if (cardX + cardW > width - 10) cardX = hx - cardW - 14;
+        if (cardX + cardW > width - 10) cardX = hx - cardW - 16;
         if (cardY < 10) cardY = 10;
         if (cardY + cardH > height - 10) cardY = height - cardH - 10;
 
         // Translucent dark olive-gold backdrop
-        ctx.fillStyle = 'rgba(24, 19, 11, 0.95)';
+        ctx.fillStyle = 'rgba(22, 17, 10, 0.95)';
         ctx.beginPath();
         ctx.roundRect(cardX, cardY, cardW, cardH, 10);
         ctx.fill();
 
-        // Golden glowing border
-        ctx.strokeStyle = 'rgba(245, 197, 66, 0.75)';
-        ctx.lineWidth = 1.2;
-        ctx.shadowColor = 'rgba(245, 197, 66, 0.35)';
-        ctx.shadowBlur = 12;
+        // Glowing border
+        ctx.strokeStyle = 'rgba(245, 197, 66, 0.85)';
+        ctx.lineWidth = 1.3;
+        ctx.shadowColor = 'rgba(245, 197, 66, 0.45)';
+        ctx.shadowBlur = 14;
         ctx.stroke();
 
-        // Card Header
         ctx.shadowBlur = 0;
         ctx.font = 'bold 11px "Inter", sans-serif';
         ctx.fillStyle = '#F4E9CF';
@@ -485,36 +765,37 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
           cardY + 18
         );
 
-        // Status pill
+        // Blinking Online indicator
+        const blinkAlpha = 0.6 + Math.sin(time * 0.008) * 0.4;
         ctx.font = 'bold 8.5px "JetBrains Mono", monospace';
-        ctx.fillStyle = '#F5C542';
+        ctx.fillStyle = `rgba(245, 197, 66, ${blinkAlpha})`;
         ctx.fillText('ONLINE ●', cardX + cardW - 55, cardY + 18);
 
         // Divider
-        ctx.strokeStyle = 'rgba(245, 197, 66, 0.2)';
+        ctx.strokeStyle = 'rgba(245, 197, 66, 0.25)';
         ctx.lineWidth = 0.8;
         ctx.beginPath();
-        ctx.moveTo(cardX + 10, cardY + 25);
-        ctx.lineTo(cardX + cardW - 10, cardY + 25);
+        ctx.moveTo(cardX + 10, cardY + 26);
+        ctx.lineTo(cardX + cardW - 10, cardY + 26);
         ctx.stroke();
 
-        // Detail Line 1: Chapter Lead / Sublabel
+        // Detail Line 1
         ctx.font = '10px "Inter", sans-serif';
         ctx.fillStyle = '#D9AA35';
-        ctx.fillText(hoveredHub.chapterLead, cardX + 12, cardY + 41);
+        ctx.fillText(hoveredHub.chapterLead, cardX + 12, cardY + 42);
 
-        // Detail Line 2: Institution / Network
+        // Detail Line 2
         ctx.font = '9.5px "Inter", sans-serif';
         ctx.fillStyle = '#C8BDA6';
-        ctx.fillText(hoveredHub.institution, cardX + 12, cardY + 56);
+        ctx.fillText(hoveredHub.institution, cardX + 12, cardY + 58);
 
-        // Detail Line 3: Latency & Verified Nodes
+        // Detail Line 3
         ctx.font = '9px "JetBrains Mono", monospace';
-        ctx.fillStyle = 'rgba(244, 233, 207, 0.8)';
+        ctx.fillStyle = 'rgba(244, 233, 207, 0.85)';
         ctx.fillText(
           `⚡ ${hoveredHub.latency}  |  👥 ${hoveredHub.alumniCount}`,
           cardX + 12,
-          cardY + 75
+          cardY + 77
         );
         ctx.restore();
       }
@@ -528,6 +809,7 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
       window.removeEventListener('resize', handleResize);
       canvas.removeEventListener('mousemove', handleMouseMove);
       canvas.removeEventListener('mouseleave', handleMouseLeave);
+      canvas.removeEventListener('click', handleClick);
       cancelAnimationFrame(animationFrameId);
     };
   }, [palette]);
