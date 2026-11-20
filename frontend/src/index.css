@@ -37,6 +37,21 @@
   ::-webkit-scrollbar-thumb:hover {
     background: rgba(212, 175, 55, 0.35);
   }
+
+  /* Custom golden sidebar scrollbar */
+  .sidebar-scrollbar::-webkit-scrollbar {
+    width: 5px;
+  }
+  .sidebar-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .sidebar-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(214, 173, 85, 0.45);
+    border-radius: 9999px;
+  }
+  .sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(245, 197, 66, 0.85);
+  }
 }
 
 /* Glassmorphism Tier 1: Primary Panels (Sidebar, Topbar, Main Cards) */

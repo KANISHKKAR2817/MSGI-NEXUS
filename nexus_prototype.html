@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,7 +10,9 @@
     <!-- Fonts: Inter + Playfair Display -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+        rel="stylesheet">
     <style>
         /* =====================================================================
          * MSGI NEXUS — CINEMATIC DARK GOLD DESIGN SYSTEM TOKENS
@@ -275,40 +278,61 @@
         }
 
         /* Custom subtle scrollbar */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(245, 197, 66, 0.24); border-radius: 9999px; }
-
-        @keyframes fadeUpIn {
-            from { opacity: 0; transform: translateY(14px); }
-            to { opacity: 1; transform: translateY(0); }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
         }
 
-        .animate-enter { animation: fadeUpIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
-        .delay-1 { animation-delay: 0.08s; }
-        .delay-2 { animation-delay: 0.16s; }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(245, 197, 66, 0.24);
+            border-radius: 9999px;
+        }
+
+        @keyframes fadeUpIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-enter {
+            animation: fadeUpIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .delay-1 {
+            animation-delay: 0.08s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.16s;
+        }
     </style>
 </head>
+
 <body class="min-h-screen flex flex-col antialiased selection:bg-[#F5C542]/30 selection:text-[#F4E9CF]">
 
     <!-- Ambient Campus Background Video (Actual MSEC Aerial Footage) -->
     <div class="fixed inset-0 -z-20 overflow-hidden bg-[#211C12]">
-        <video
-            id="campus-video"
-            class="w-full h-full object-cover scale-105 opacity-80 sepia-[.18] brightness-90 contrast-105"
-            autoplay
-            muted
-            loop
-            playsinline
-            poster="https://placehold.co/1920x1080/211C12/594522?text=MSEC+Campus+Walkthrough"
-        >
+        <video id="campus-video"
+            class="w-full h-full object-cover scale-105 opacity-80 sepia-[.18] brightness-90 contrast-105" autoplay
+            muted loop playsinline poster="https://placehold.co/1920x1080/211C12/594522?text=MSEC+Campus+Walkthrough">
             <source src="https://msec.edu.in/assets/videos/Walkthrough%20(1).mp4" type="video/mp4">
         </video>
     </div>
     <div class="fixed inset-0 -z-10 ambient-overlay pointer-events-none"></div>
 
     <!-- Non-blocking Toast Notification -->
-    <div id="toast" class="fixed top-20 right-4 sm:right-6 z-50 transform translate-x-10 opacity-0 pointer-events-none transition-all duration-300 glass-panel-dark px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-medium text-[#F4E9CF]">
+    <div id="toast"
+        class="fixed top-20 right-4 sm:right-6 z-50 transform translate-x-10 opacity-0 pointer-events-none transition-all duration-300 glass-panel-dark px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-medium text-[#F4E9CF]">
         <span class="w-2.5 h-2.5 rounded-full bg-[#F5C542]"></span>
         <span id="toast-msg">Notification</span>
     </div>
@@ -320,8 +344,10 @@
         <div class="w-full px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
             <!-- Left: TNEA Badge, Engraved Gold MSEC Crest & Institutional Details -->
             <div class="flex items-center gap-3 sm:gap-3.5 min-w-0">
-                <div class="shrink-0 px-2.5 py-1 rounded-xl bg-[#2B2418] border border-[#F5C542]/30 shadow-md text-center">
-                    <div class="text-[8.5px] font-bold tracking-widest uppercase text-[#A69A7D] leading-none">TNEA Code</div>
+                <div
+                    class="shrink-0 px-2.5 py-1 rounded-xl bg-[#2B2418] border border-[#F5C542]/30 shadow-md text-center">
+                    <div class="text-[8.5px] font-bold tracking-widest uppercase text-[#A69A7D] leading-none">TNEA Code
+                    </div>
                     <div class="font-mono text-xs sm:text-sm font-bold text-[#F5C542] leading-tight mt-0.5">1309</div>
                 </div>
 
@@ -334,43 +360,55 @@
                         <h1 class="font-display text-sm sm:text-base font-bold tracking-tight text-[#F4E9CF] truncate">
                             Meenakshi Sundararajan Engineering College
                         </h1>
-                        <span class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-semibold tracking-wider uppercase bg-[#44351F]/90 border border-[#F5C542]/25 text-[#F5C542]">
+                        <span
+                            class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-semibold tracking-wider uppercase bg-[#44351F]/90 border border-[#F5C542]/25 text-[#F5C542]">
                             Autonomous
                         </span>
                     </div>
                     <p class="text-[10px] text-[#C8BDA6] truncate">
-                        (An Autonomous Institution) | Managed by IIET Society · Approved by AICTE · Affiliated to Anna University
+                        (An Autonomous Institution) | Managed by IIET Society · Approved by AICTE · Affiliated to Anna
+                        University
                     </p>
                 </div>
             </div>
 
             <!-- Right: Context-Aware Header Actions (Login vs Authenticated Workspace) -->
             <div id="header-login-actions" class="hidden md:flex items-center gap-2.5 shrink-0">
-                <a href="https://msec.edu.in/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-[#2B2418]/90 border border-[#F5C542]/22 text-[11px] font-medium text-[#F4E9CF] hover:border-[#F5C542]/50 hover:text-[#F5C542] transition-colors">
+                <a href="https://msec.edu.in/" target="_blank" rel="noopener noreferrer"
+                    class="px-3 py-1.5 rounded-xl bg-[#2B2418]/90 border border-[#F5C542]/22 text-[11px] font-medium text-[#F4E9CF] hover:border-[#F5C542]/50 hover:text-[#F5C542] transition-colors">
                     Explore msec.edu.in
                 </a>
-                <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#2B2418]/90 border border-[#F5C542]/20">
+                <div
+                    class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#2B2418]/90 border border-[#F5C542]/20">
                     <span class="w-2 h-2 rounded-full bg-[#F5C542] animate-pulse"></span>
-                    <span class="text-[11px] font-medium text-[#C8BDA6]">One Institution · Three Portals · Twelve Modules</span>
+                    <span class="text-[11px] font-medium text-[#C8BDA6]">One Institution · Three Portals · Twelve
+                        Modules</span>
                 </div>
             </div>
 
             <!-- Authenticated Workspace Controls (Hidden on Login Screen) -->
             <div id="header-workspace-actions" class="hidden items-center gap-2 sm:gap-3 shrink-0">
                 <!-- Global Command Search Bar -->
-                <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#211C12]/90 border border-[#F5C542]/20 focus-within:border-[#F5C542]/55 w-64 transition-colors">
-                    <svg class="w-3.5 h-3.5 text-[#A69A7D] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                <div
+                    class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#211C12]/90 border border-[#F5C542]/20 focus-within:border-[#F5C542]/55 w-64 transition-colors">
+                    <svg class="w-3.5 h-3.5 text-[#A69A7D] shrink-0" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
-                    <input id="workspace-global-search" type="text" placeholder="Jump to module, mentor, drive..." class="bg-transparent text-[11.5px] text-[#F4E9CF] placeholder-[#A69A7D] focus:outline-none w-full" />
-                    <kbd class="px-1.5 py-0.5 text-[9.5px] font-mono rounded bg-[#2B2418] border border-[#F5C542]/20 text-[#A69A7D]">⌘K</kbd>
+                    <input id="workspace-global-search" type="text" placeholder="Jump to module, mentor, drive..."
+                        class="bg-transparent text-[11.5px] text-[#F4E9CF] placeholder-[#A69A7D] focus:outline-none w-full" />
+                    <kbd
+                        class="px-1.5 py-0.5 text-[9.5px] font-mono rounded bg-[#2B2418] border border-[#F5C542]/20 text-[#A69A7D]">⌘K</kbd>
                 </div>
 
                 <!-- Multi-role account switcher badge -->
-                <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#2B2418] border border-[#F5C542]/25 text-[11px]">
+                <div
+                    class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#2B2418] border border-[#F5C542]/25 text-[11px]">
                     <span class="w-2 h-2 rounded-full bg-[#F5C542]"></span>
                     <span class="text-[#A69A7D]">Role:</span>
-                    <select id="header-role-switcher" aria-label="Switch Authorised Portal Role" class="bg-transparent text-[#F5C542] font-semibold focus:outline-none cursor-pointer">
+                    <select id="header-role-switcher" aria-label="Switch Authorised Portal Role"
+                        class="bg-transparent text-[#F5C542] font-semibold focus:outline-none cursor-pointer">
                         <option value="student" class="bg-[#211C12] text-[#F4E9CF]">Student</option>
                         <option value="alumni" class="bg-[#211C12] text-[#F4E9CF]">Alumni</option>
                         <option value="faculty" class="bg-[#211C12] text-[#F4E9CF]">Faculty</option>
@@ -378,17 +416,22 @@
                 </div>
 
                 <!-- Notification Bell Button -->
-                <button type="button" id="header-notif-btn" aria-label="Notifications" class="relative p-2 rounded-xl bg-[#2B2418] border border-[#F5C542]/22 text-[#C8BDA6] hover:text-[#F5C542] hover:border-[#F5C542]/45 transition-colors cursor-pointer">
+                <button type="button" id="header-notif-btn" aria-label="Notifications"
+                    class="relative p-2 rounded-xl bg-[#2B2418] border border-[#F5C542]/22 text-[#C8BDA6] hover:text-[#F5C542] hover:border-[#F5C542]/45 transition-colors cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                     </svg>
-                    <span id="header-notif-badge" class="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full bg-[#F5C542] text-[#16120A] text-[9px] font-bold">3</span>
+                    <span id="header-notif-badge"
+                        class="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full bg-[#F5C542] text-[#16120A] text-[9px] font-bold">3</span>
                 </button>
 
-                <button type="button" id="mobile-menu-btn" class="lg:hidden px-2.5 py-1.5 rounded-xl bg-[#2B2418] border border-[#F5C542]/25 text-xs text-[#F4E9CF]">
+                <button type="button" id="mobile-menu-btn"
+                    class="lg:hidden px-2.5 py-1.5 rounded-xl bg-[#2B2418] border border-[#F5C542]/25 text-xs text-[#F4E9CF]">
                     Menu
                 </button>
-                <button type="button" id="signout-btn" class="px-3 py-1.5 rounded-xl bg-[#382D19] border border-[#F5C542]/30 text-[11px] font-semibold text-[#F5C542] hover:bg-[#44351F] transition-colors cursor-pointer">
+                <button type="button" id="signout-btn"
+                    class="px-3 py-1.5 rounded-xl bg-[#382D19] border border-[#F5C542]/30 text-[11px] font-semibold text-[#F5C542] hover:bg-[#44351F] transition-colors cursor-pointer">
                     Sign Out
                 </button>
             </div>
@@ -398,19 +441,24 @@
     <!-- ===================================================================== -->
     <!-- VIEW 1: UNIFIED THREE-PORTAL AUTHENTICATION SCREEN                    -->
     <!-- ===================================================================== -->
-    <main id="login-view" class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10 flex items-center">
+    <main id="login-view"
+        class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10 flex items-center">
         <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
 
             <!-- LEFT COLUMN: MSGI NEXUS Identity & Relationship Intelligence Graph -->
             <div class="lg:col-span-7 flex flex-col gap-5 animate-enter">
                 <div class="flex items-center gap-3.5">
-                    <div class="w-10 h-10 rounded-xl flex items-center justify-center font-display font-bold text-lg border border-[#F5C542]/45 bg-[#382D19]/85 text-[#F5C542] shadow-lg">
+                    <div
+                        class="w-10 h-10 rounded-xl flex items-center justify-center font-display font-bold text-lg border border-[#F5C542]/45 bg-[#382D19]/85 text-[#F5C542] shadow-lg">
                         N
                     </div>
                     <div>
                         <div class="flex items-center gap-2 flex-wrap">
-                            <span class="text-sm sm:text-base font-bold tracking-wider text-[#F4E9CF]">MSGI <span class="text-[#F5C542]">NEXUS</span></span>
-                            <span class="px-2 py-0.5 text-[10px] font-semibold tracking-wider rounded-full bg-[#44351F]/80 border border-[#F5C542]/25 text-[#F5C542]">UNIFIED ECOSYSTEM</span>
+                            <span class="text-sm sm:text-base font-bold tracking-wider text-[#F4E9CF]">MSGI <span
+                                    class="text-[#F5C542]">NEXUS</span></span>
+                            <span
+                                class="px-2 py-0.5 text-[10px] font-semibold tracking-wider rounded-full bg-[#44351F]/80 border border-[#F5C542]/25 text-[#F5C542]">UNIFIED
+                                ECOSYSTEM</span>
                         </div>
                         <p class="text-[10px] tracking-[0.22em] uppercase text-[#A69A7D] font-medium mt-0.5">
                             Intelligent Connections. Limitless Possibilities.
@@ -419,39 +467,49 @@
                 </div>
 
                 <div class="animate-enter delay-1">
-                    <h2 class="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold leading-[1.12] tracking-tight text-[#F4E9CF]">
+                    <h2
+                        class="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold leading-[1.12] tracking-tight text-[#F4E9CF]">
                         Where Global Connections<br>
                         <span class="text-[#F5C542]">Become Opportunities.</span>
                     </h2>
                     <p class="text-sm sm:text-[15px] text-[#C8BDA6] mt-3 max-w-xl leading-relaxed">
-                        One connected institutional ecosystem for Meenakshi Sundararajan Engineering College—uniting <strong class="text-[#F4E9CF]">Students</strong>, <strong class="text-[#F4E9CF]">Alumni</strong>, and <strong class="text-[#F4E9CF]">Faculty</strong> across twelve intelligent modules.
+                        One connected institutional ecosystem for Meenakshi Sundararajan Engineering College—uniting
+                        <strong class="text-[#F4E9CF]">Students</strong>, <strong
+                            class="text-[#F4E9CF]">Alumni</strong>, and <strong class="text-[#F4E9CF]">Faculty</strong>
+                        across twelve intelligent modules.
                     </p>
                 </div>
 
                 <!-- Interactive Relationship Intelligence Graph -->
                 <div class="glass-panel-dark rounded-2xl overflow-hidden animate-enter delay-2">
                     <div class="relative w-full h-[245px] sm:h-[275px] select-none" id="graph-container">
-                        <div class="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2 pointer-events-none">
-                            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#211C12]/80 border border-[#F5C542]/20 backdrop-blur-md text-[10px] sm:text-[11px] font-mono text-[#F4E9CF]">
+                        <div
+                            class="absolute top-3 left-3 right-3 z-10 flex items-center justify-between gap-2 pointer-events-none">
+                            <div
+                                class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#211C12]/80 border border-[#F5C542]/20 backdrop-blur-md text-[10px] sm:text-[11px] font-mono text-[#F4E9CF]">
                                 <span class="w-2 h-2 rounded-full bg-[#F5C542] animate-pulse"></span>
                                 CHENNAI (MSEC HQ) · 13.0587° N, 80.2337° E
                             </div>
-                            <div class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#211C12]/80 border border-[#F5C542]/20 backdrop-blur-md text-[10px] font-mono text-[#C8BDA6]">
+                            <div
+                                class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#211C12]/80 border border-[#F5C542]/20 backdrop-blur-md text-[10px] font-mono text-[#C8BDA6]">
                                 3 PORTALS · 12 MODULES · 32 NATIONS
                             </div>
                         </div>
 
-                        <div id="graph-tooltip" class="absolute z-20 pointer-events-none opacity-0 transition-opacity duration-150 bg-[#211C12]/95 border border-[#F5C542]/30 backdrop-blur-md rounded-xl px-3 py-2 shadow-2xl min-w-[175px]">
+                        <div id="graph-tooltip"
+                            class="absolute z-20 pointer-events-none opacity-0 transition-opacity duration-150 bg-[#211C12]/95 border border-[#F5C542]/30 backdrop-blur-md rounded-xl px-3 py-2 shadow-2xl min-w-[175px]">
                             <div class="flex items-center justify-between gap-2">
                                 <span id="tooltip-name" class="text-[11px] font-semibold text-[#F4E9CF]"></span>
-                                <span id="tooltip-type" class="text-[9px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded bg-[#44351F] text-[#F5C542]"></span>
+                                <span id="tooltip-type"
+                                    class="text-[9px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded bg-[#44351F] text-[#F5C542]"></span>
                             </div>
                             <div id="tooltip-meta" class="text-[10px] text-[#C8BDA6] mt-0.5"></div>
                         </div>
 
                         <canvas id="relationship-canvas" class="w-full h-full block cursor-crosshair"></canvas>
                     </div>
-                    <div class="px-4 py-2.5 border-t border-[#F5C542]/15 bg-[#211C12]/65 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <div
+                        class="px-4 py-2.5 border-t border-[#F5C542]/15 bg-[#211C12]/65 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                         <div class="flex items-center gap-2 font-medium text-[#C8BDA6]">
                             <span class="w-2 h-2 rounded-full bg-[#F5C542] animate-pulse"></span>
                             MSGI Intelligence Orchestration Engine Online
@@ -467,31 +525,39 @@
             <div class="lg:col-span-5 w-full animate-enter delay-2">
                 <div class="glass-panel rounded-3xl p-6 sm:p-7 max-w-md mx-auto lg:ml-auto lg:mr-0">
                     <div class="flex items-center justify-between gap-2 mb-3">
-                        <span id="auth-portal-badge" class="px-2.5 py-0.5 rounded-md bg-[#44351F]/80 border border-[#F5C542]/25 text-[10px] font-bold tracking-wider uppercase text-[#F5C542]">
+                        <span id="auth-portal-badge"
+                            class="px-2.5 py-0.5 rounded-md bg-[#44351F]/80 border border-[#F5C542]/25 text-[10px] font-bold tracking-wider uppercase text-[#F5C542]">
                             PORTAL 01 · STUDENT AUTH
                         </span>
                         <span class="text-[11px] font-mono text-[#A69A7D]">256-bit SSL</span>
                     </div>
 
                     <div class="mb-4">
-                        <h3 id="auth-card-heading" class="font-display text-2xl sm:text-3xl font-bold text-[#F4E9CF] tracking-tight">Student Portal Login</h3>
+                        <h3 id="auth-card-heading"
+                            class="font-display text-2xl sm:text-3xl font-bold text-[#F4E9CF] tracking-tight">Student
+                            Portal Login</h3>
                         <p id="auth-card-subtitle" class="text-xs sm:text-sm text-[#C8BDA6] mt-1">
-                            Sign in with your MSEC student credentials to launch your Career Twin, Opportunity Radar &amp; Mentors.
+                            Sign in with your MSEC student credentials to launch your Career Twin, Opportunity Radar
+                            &amp; Mentors.
                         </p>
                     </div>
 
                     <!-- STRICTLY THREE PORTAL CHOICES: Student (Default), Alumni, Faculty -->
                     <div class="mb-4 p-3 rounded-2xl bg-[#211C12]/70 border border-[#F5C542]/15">
-                        <div class="flex items-center justify-between text-[10px] font-bold tracking-wider uppercase text-[#A69A7D] mb-2">
+                        <div
+                            class="flex items-center justify-between text-[10px] font-bold tracking-wider uppercase text-[#A69A7D] mb-2">
                             <span class="text-[#F5C542]">Institutional Portal</span>
                             <span>Student · Alumni · Faculty</span>
                         </div>
                         <div class="grid grid-cols-3 gap-2" id="portal-selector-grid">
                             <!-- Rendered dynamically: Student, Alumni, Faculty -->
                         </div>
-                        <div class="mt-2.5 pt-2 border-t border-[#F5C542]/10 flex items-center justify-between text-[11px] gap-2">
-                            <span class="text-[#C8BDA6] truncate" id="portal-purpose-text">Discover, Learn, Connect &amp; Grow</span>
-                            <button type="button" id="fill-verified-email-btn" class="text-[#F5C542] hover:text-[#D9AA35] font-semibold cursor-pointer shrink-0">
+                        <div
+                            class="mt-2.5 pt-2 border-t border-[#F5C542]/10 flex items-center justify-between text-[11px] gap-2">
+                            <span class="text-[#C8BDA6] truncate" id="portal-purpose-text">Discover, Learn, Connect
+                                &amp; Grow</span>
+                            <button type="button" id="fill-verified-email-btn"
+                                class="text-[#F5C542] hover:text-[#D9AA35] font-semibold cursor-pointer shrink-0">
                                 Use Student ID
                             </button>
                         </div>
@@ -499,22 +565,21 @@
 
                     <form id="login-form" class="space-y-3.5">
                         <div>
-                            <label for="email-input" id="email-label" class="block text-xs font-semibold text-[#F4E9CF] mb-1.5">
+                            <label for="email-input" id="email-label"
+                                class="block text-xs font-semibold text-[#F4E9CF] mb-1.5">
                                 Student Institutional Email or Register No.
                             </label>
                             <div class="relative">
-                                <span class="absolute inset-y-0 left-3.5 flex items-center text-[#A69A7D] pointer-events-none">
+                                <span
+                                    class="absolute inset-y-0 left-3.5 flex items-center text-[#A69A7D] pointer-events-none">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                            d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                                     </svg>
                                 </span>
-                                <input
-                                    id="email-input"
-                                    type="email"
-                                    value="aryan.sen@msec.edu.in"
+                                <input id="email-input" type="email" value="aryan.sen@msec.edu.in"
                                     placeholder="e.g. aryan.sen@msec.edu.in"
-                                    class="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm glass-input"
-                                />
+                                    class="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm glass-input" />
                             </div>
                         </div>
 
@@ -523,27 +588,29 @@
                                 <label for="password-input" class="block text-xs font-semibold text-[#F4E9CF]">
                                     Password
                                 </label>
-                                <button type="button" id="forgot-link" class="text-xs font-medium text-[#F5C542] hover:text-[#D9AA35] hover:underline cursor-pointer">
+                                <button type="button" id="forgot-link"
+                                    class="text-xs font-medium text-[#F5C542] hover:text-[#D9AA35] hover:underline cursor-pointer">
                                     Forgot password?
                                 </button>
                             </div>
                             <div class="relative">
-                                <span class="absolute inset-y-0 left-3.5 flex items-center text-[#A69A7D] pointer-events-none">
+                                <span
+                                    class="absolute inset-y-0 left-3.5 flex items-center text-[#A69A7D] pointer-events-none">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                                     </svg>
                                 </span>
-                                <input
-                                    id="password-input"
-                                    type="password"
-                                    value="Password123!"
+                                <input id="password-input" type="password" value="Password123!"
                                     placeholder="Enter your security password"
-                                    class="w-full pl-10 pr-11 py-2.5 rounded-xl text-sm glass-input"
-                                />
-                                <button type="button" id="toggle-password" aria-label="Toggle password visibility" class="absolute inset-y-0 right-3 flex items-center text-[#A69A7D] hover:text-[#F5C542] cursor-pointer p-1">
+                                    class="w-full pl-10 pr-11 py-2.5 rounded-xl text-sm glass-input" />
+                                <button type="button" id="toggle-password" aria-label="Toggle password visibility"
+                                    class="absolute inset-y-0 right-3 flex items-center text-[#A69A7D] hover:text-[#F5C542] cursor-pointer p-1">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                     </svg>
                                 </button>
                             </div>
@@ -551,15 +618,18 @@
 
                         <div class="flex items-center justify-between pt-0.5">
                             <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-                                <input type="checkbox" id="remember-check" checked class="w-4 h-4 rounded accent-[#F5C542] cursor-pointer">
+                                <input type="checkbox" id="remember-check" checked
+                                    class="w-4 h-4 rounded accent-[#F5C542] cursor-pointer">
                                 <span class="text-xs text-[#C8BDA6]">Remember me on this device</span>
                             </label>
-                            <span class="px-2 py-0.5 rounded-md bg-[#2B2418]/90 border border-[#F5C542]/18 text-[10px] font-mono text-[#A69A7D]">
+                            <span
+                                class="px-2 py-0.5 rounded-md bg-[#2B2418]/90 border border-[#F5C542]/18 text-[10px] font-mono text-[#A69A7D]">
                                 Multi-Role SSO
                             </span>
                         </div>
 
-                        <button type="submit" id="submit-cta-btn" class="w-full py-3 px-5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 cta-gold cursor-pointer mt-1">
+                        <button type="submit" id="submit-cta-btn"
+                            class="w-full py-3 px-5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 cta-gold cursor-pointer mt-1">
                             <span id="submit-cta-label">Sign In to Student Workspace</span>
                             <span aria-hidden="true" class="text-base leading-none">→</span>
                         </button>
@@ -571,28 +641,35 @@
                             <div class="w-full border-t border-[#F5C542]/15"></div>
                         </div>
                         <div class="relative flex justify-center">
-                            <span class="px-3 text-[10px] font-semibold tracking-widest uppercase text-[#A69A7D] bg-[#312716] rounded-full">
+                            <span
+                                class="px-3 text-[10px] font-semibold tracking-widest uppercase text-[#A69A7D] bg-[#312716] rounded-full">
                                 Or Authenticate With
                             </span>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-2 gap-3">
-                        <button type="button" id="google-sso" class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 oauth-btn cursor-pointer">
+                        <button type="button" id="google-sso"
+                            class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 oauth-btn cursor-pointer">
                             <svg class="w-4 h-4" viewBox="0 0 24 24">
-                                <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
-                                <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
-                                <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.8-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.1 0 10 0 12s.6 3.9 1.6 5.6l3.7-2.8z"/>
-                                <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5L1.6 16.1C3.5 19.9 7.4 23 12 23z"/>
+                                <path fill="#EA4335"
+                                    d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z" />
+                                <path fill="#4285F4"
+                                    d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z" />
+                                <path fill="#FBBC05"
+                                    d="M5.3 14.8c-.2-.8-.4-1.8-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.1 0 10 0 12s.6 3.9 1.6 5.6l3.7-2.8z" />
+                                <path fill="#34A853"
+                                    d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5L1.6 16.1C3.5 19.9 7.4 23 12 23z" />
                             </svg>
                             Google
                         </button>
-                        <button type="button" id="microsoft-sso" class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 oauth-btn cursor-pointer">
+                        <button type="button" id="microsoft-sso"
+                            class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 oauth-btn cursor-pointer">
                             <svg class="w-4 h-4" viewBox="0 0 24 24">
-                                <rect x="2" y="2" width="9" height="9" fill="#F25022"/>
-                                <rect x="13" y="2" width="9" height="9" fill="#7FBA00"/>
-                                <rect x="2" y="13" width="9" height="9" fill="#00A4EF"/>
-                                <rect x="13" y="13" width="9" height="9" fill="#FFB900"/>
+                                <rect x="2" y="2" width="9" height="9" fill="#F25022" />
+                                <rect x="13" y="2" width="9" height="9" fill="#7FBA00" />
+                                <rect x="2" y="13" width="9" height="9" fill="#00A4EF" />
+                                <rect x="13" y="13" width="9" height="9" fill="#FFB900" />
                             </svg>
                             Microsoft
                         </button>
@@ -601,7 +678,9 @@
                     <div class="mt-5 pt-3.5 border-t border-[#F5C542]/15 text-center space-y-1.5">
                         <p class="text-xs text-[#C8BDA6]">
                             First-time MSEC student?
-                            <button type="button" id="verify-account-btn" class="font-semibold text-[#F5C542] hover:text-[#D9AA35] hover:underline cursor-pointer">Activate Student ID</button>
+                            <button type="button" id="verify-account-btn"
+                                class="font-semibold text-[#F5C542] hover:text-[#D9AA35] hover:underline cursor-pointer">Activate
+                                Student ID</button>
                         </p>
                         <div class="flex items-center justify-center gap-2 text-[10.5px] text-[#A69A7D]">
                             <span>Career Twin</span>
@@ -626,7 +705,8 @@
         <div class="flex flex-col lg:flex-row items-start gap-6">
 
             <!-- LEFT SIDEBAR: Role-Specific Portal Navigation (Collapsible Student Sidebar + Alumni/Faculty Sidebar) -->
-            <aside id="portal-sidebar" class="hidden md:flex flex-col shrink-0 student-sidebar rounded-2xl md:sticky md:top-20 max-h-[calc(100vh-6rem)] z-50 md:z-20">
+            <aside id="portal-sidebar"
+                class="hidden md:flex flex-col shrink-0 student-sidebar rounded-2xl md:sticky md:top-20 max-h-[calc(100vh-6rem)] z-50 md:z-20">
                 <!-- Populated dynamically per active portal -->
             </aside>
 
@@ -637,25 +717,21 @@
         </div>
 
         <!-- Floating NEXUS AI Autonomous Copilot Trigger (Workspace Only) -->
-        <button
-            type="button"
-            id="floating-ai-trigger"
-            class="fixed bottom-4 left-4 sm:left-6 z-30 glass-panel-dark px-3.5 py-2 rounded-full border border-[#F5C542]/35 flex items-center gap-2.5 shadow-2xl hover:border-[#F5C542] transition-all cursor-pointer group"
-        >
-            <span class="w-6 h-6 rounded-full bg-[#F5C542] text-[#16120A] flex items-center justify-center text-xs font-bold shadow">✦</span>
+        <button type="button" id="floating-ai-trigger"
+            class="fixed bottom-4 left-4 sm:left-6 z-30 glass-panel-dark px-3.5 py-2 rounded-full border border-[#F5C542]/35 flex items-center gap-2.5 shadow-2xl hover:border-[#F5C542] transition-all cursor-pointer group">
+            <span
+                class="w-6 h-6 rounded-full bg-[#F5C542] text-[#16120A] flex items-center justify-center text-xs font-bold shadow">✦</span>
             <div class="text-left leading-tight">
                 <div class="text-[10px] font-bold tracking-wider uppercase text-[#F5C542]">NEXUS AI</div>
-                <div class="text-[10.5px] text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors">Autonomous Copilot</div>
+                <div class="text-[10.5px] text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors">Autonomous
+                    Copilot</div>
             </div>
         </button>
     </section>
 
     <!-- Bottom-Right Ambient Video Control Pill -->
-    <button
-        type="button"
-        id="video-toggle-btn"
-        class="fixed bottom-4 right-4 z-30 glass-panel-dark px-3.5 py-2 rounded-full text-[11px] font-medium text-[#C8BDA6] flex items-center gap-2 hover:border-[#F5C542]/45 hover:text-[#F4E9CF] transition-colors cursor-pointer"
-    >
+    <button type="button" id="video-toggle-btn"
+        class="fixed bottom-4 right-4 z-30 glass-panel-dark px-3.5 py-2 rounded-full text-[11px] font-medium text-[#C8BDA6] flex items-center gap-2 hover:border-[#F5C542]/45 hover:text-[#F4E9CF] transition-colors cursor-pointer">
         <span id="video-dot" class="w-2 h-2 rounded-full bg-[#F5C542]"></span>
         <span id="video-label">Ambient Video Active</span>
     </button>
@@ -1184,7 +1260,7 @@
             const dot = document.getElementById('video-dot');
             const label = document.getElementById('video-label');
             if (videoEl.paused) {
-                videoEl.play().catch(() => {});
+                videoEl.play().catch(() => { });
                 dot.className = 'w-2 h-2 rounded-full bg-[#F5C542]';
                 label.textContent = 'Ambient Video Active';
             } else {
@@ -1245,8 +1321,8 @@
                 <!-- MAIN NAVIGATION GROUPS -->
                 <nav class="flex-1 overflow-y-auto px-2.5 py-3 space-y-3" aria-label="Student Portal Navigation">
                     ${STUDENT_NAV_GROUPS.map((group) => {
-                        const isClosed = !collapsed && collapsedGroups.has(group.id);
-                        return `
+                const isClosed = !collapsed && collapsedGroups.has(group.id);
+                return `
                             <div class="space-y-0.5">
                                 ${collapsed ? `
                                     <div class="mx-auto my-2 w-6 border-t border-[rgba(214,173,85,0.14)]"></div>
@@ -1264,14 +1340,14 @@
                                 `}
                                 <div class="student-nav-group-body space-y-0.5 ${isClosed ? 'is-closed' : ''}" style="max-height: 420px;">
                                     ${group.items.map((item) => {
-                                        const isActive = activeModuleId === item.id;
-                                        const count = item.badgeKey ? getLiveBadgeCount(item.badgeKey) : 0;
-                                        const badgeHTML = item.pill
-                                            ? `<span class="px-1.5 py-0.2 rounded bg-[#211C12] border border-[rgba(214,173,85,0.28)] text-[9px] font-mono text-[#D6AD55]">${item.pill}</span>`
-                                            : (count > 0
-                                                ? `<span class="px-1.5 py-0.2 rounded-full ${item.badgeKey === 'unreadNotifications' ? 'bg-[#D6AD55] text-[#211C12] font-bold' : 'bg-[#211C12] border border-[rgba(214,173,85,0.25)] text-[#E8D6A8]'} text-[9.5px] font-mono">${count}</span>`
-                                                : '');
-                                        return `
+                    const isActive = activeModuleId === item.id;
+                    const count = item.badgeKey ? getLiveBadgeCount(item.badgeKey) : 0;
+                    const badgeHTML = item.pill
+                        ? `<span class="px-1.5 py-0.2 rounded bg-[#211C12] border border-[rgba(214,173,85,0.28)] text-[9px] font-mono text-[#D6AD55]">${item.pill}</span>`
+                        : (count > 0
+                            ? `<span class="px-1.5 py-0.2 rounded-full ${item.badgeKey === 'unreadNotifications' ? 'bg-[#D6AD55] text-[#211C12] font-bold' : 'bg-[#211C12] border border-[rgba(214,173,85,0.25)] text-[#E8D6A8]'} text-[9.5px] font-mono">${count}</span>`
+                            : '');
+                    return `
                                             <a
                                                 href="${item.route}"
                                                 data-student-nav="${item.id}"
@@ -1289,11 +1365,11 @@
                                                 <span class="sidebar-tooltip">${item.label}${count > 0 ? ` (${count})` : ''}</span>
                                             </a>
                                         `;
-                                    }).join('')}
+                }).join('')}
                                 </div>
                             </div>
                         `;
-                    }).join('')}
+            }).join('')}
                 </nav>
 
                 <!-- BOTTOM SECTION: Student Profile Avatar, Name & Dept + Profile Dropdown (Account Settings, Help & Support, Logout) -->
@@ -1476,8 +1552,8 @@
                             </h2>
                             <p class="text-xs sm:text-sm text-[#C8BDA6] mt-1">
                                 ${portal.id === 'student'
-                                    ? 'Your Career Twin is synchronized for your goal of becoming an AI Research Engineer in Tokyo. 3 verified alumni mentors are currently active.'
-                                    : `${portal.purpose} — Active Copilot: <strong class="text-[#F4E9CF]">${user.copilotName}</strong>`}
+                    ? 'Your Career Twin is synchronized for your goal of becoming an AI Research Engineer in Tokyo. 3 verified alumni mentors are currently active.'
+                    : `${portal.purpose} — Active Copilot: <strong class="text-[#F4E9CF]">${user.copilotName}</strong>`}
                             </p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
@@ -1502,18 +1578,18 @@
                         { label: 'AI Orchestrator', val: '12 Agents', delta: 'LIVE', sub: 'Stateful & Gated', bar: 100 }
                     ]
                     : portal.id === 'alumni'
-                    ? [
-                        { label: 'Students Mentored', val: '14', delta: '+3', sub: '4 Final-Year Capstone Mentees', bar: 85 },
-                        { label: 'Referrals Shared', val: `${SHARED_DB.opportunities.filter(o => o.type === 'Alumni Referral').length}`, delta: 'ACTIVE', sub: 'CareerBridge Active Pipeline', bar: 78 },
-                        { label: 'Global Chapter Network', val: '32 Nations', delta: 'GLOBAL', sub: 'Tokyo & Bay Area Hubs', bar: 92 },
-                        { label: 'Institutional Impact', val: '960 pts', delta: 'TOP 5%', sub: 'Gold Alumni Fellow', bar: 96 }
-                    ]
-                    : [
-                        { label: 'Department Cohort', val: '420', delta: 'AY 26-27', sub: `${user.department}`, bar: 90 },
-                        { label: 'Pending Verifications', val: `${SHARED_DB.verificationQueue.filter(v => v.status === 'Pending').length}`, delta: 'QUEUE', sub: 'Student & Alumni Queue', bar: 65 },
-                        { label: 'CareerBridge Drives', val: `${SHARED_DB.opportunities.length}`, delta: 'VERIFIED', sub: 'Placement & Referral Drives', bar: 84 },
-                        { label: 'Research & Patents', val: '28', delta: '+5', sub: 'Innovation Hub Active', bar: 88 }
-                    ];
+                        ? [
+                            { label: 'Students Mentored', val: '14', delta: '+3', sub: '4 Final-Year Capstone Mentees', bar: 85 },
+                            { label: 'Referrals Shared', val: `${SHARED_DB.opportunities.filter(o => o.type === 'Alumni Referral').length}`, delta: 'ACTIVE', sub: 'CareerBridge Active Pipeline', bar: 78 },
+                            { label: 'Global Chapter Network', val: '32 Nations', delta: 'GLOBAL', sub: 'Tokyo & Bay Area Hubs', bar: 92 },
+                            { label: 'Institutional Impact', val: '960 pts', delta: 'TOP 5%', sub: 'Gold Alumni Fellow', bar: 96 }
+                        ]
+                        : [
+                            { label: 'Department Cohort', val: '420', delta: 'AY 26-27', sub: `${user.department}`, bar: 90 },
+                            { label: 'Pending Verifications', val: `${SHARED_DB.verificationQueue.filter(v => v.status === 'Pending').length}`, delta: 'QUEUE', sub: 'Student & Alumni Queue', bar: 65 },
+                            { label: 'CareerBridge Drives', val: `${SHARED_DB.opportunities.length}`, delta: 'VERIFIED', sub: 'Placement & Referral Drives', bar: 84 },
+                            { label: 'Research & Patents', val: '28', delta: '+5', sub: 'Innovation Hub Active', bar: 88 }
+                        ];
 
                 const studentPathwayHTML = portal.id === 'student' ? `
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -1569,8 +1645,8 @@
                                 </div>
                                 <div class="space-y-2.5">
                                     ${SHARED_DB.mentors.map(m => {
-                                        const mInit = m.name.split(' ').map(s => s[0]).join('').slice(0, 2);
-                                        return `
+                    const mInit = m.name.split(' ').map(s => s[0]).join('').slice(0, 2);
+                    return `
                                             <div class="p-3 rounded-xl bg-[#2B2418]/85 border border-[#F5C542]/16 hover:border-[#F5C542]/40 transition-colors flex items-center justify-between gap-2.5">
                                                 <div class="flex items-center gap-2.5 min-w-0">
                                                     <div class="w-8 h-8 rounded-full bg-[#382D19] border border-[#F5C542]/35 flex items-center justify-center text-[11px] font-bold text-[#F5C542] shrink-0">${mInit}</div>
@@ -1584,7 +1660,7 @@
                                                 </button>
                                             </div>
                                         `;
-                                    }).join('')}
+                }).join('')}
                                 </div>
                             </div>
 
@@ -1710,8 +1786,8 @@
                 const samplePrompt = portal.id === 'student'
                     ? 'Recommend alumni mentors and internships aligned with my CSE AI Career Twin.'
                     : portal.id === 'alumni'
-                    ? 'Find final-year MSEC students seeking mentorship in Edge AI and Tokyo tech roles.'
-                    : 'Summarize AI & DS department placement readiness and pending CareerBridge approvals.';
+                        ? 'Find final-year MSEC students seeking mentorship in Edge AI and Tokyo tech roles.'
+                        : 'Summarize AI & DS department placement readiness and pending CareerBridge approvals.';
 
                 return `
                     ${heroBanner}
@@ -1955,8 +2031,8 @@
                         </div>
                         <p class="text-xs sm:text-sm text-[#A99D83] leading-relaxed">
                             ${isSettings
-                                ? 'Student profile preferences, multi-factor security settings, and notification consent controls will connect directly to the MSEC Identity backend API here.'
-                                : 'MSEC Student Portal documentation, technical support desk ticketing, and onboarding guides will be mounted in this dedicated Help & Support route.'}
+                        ? 'Student profile preferences, multi-factor security settings, and notification consent controls will connect directly to the MSEC Identity backend API here.'
+                        : 'MSEC Student Portal documentation, technical support desk ticketing, and onboarding guides will be mounted in this dedicated Help & Support route.'}
                         </p>
                     </div>
                 `;
@@ -2400,4 +2476,5 @@
         };
     </script>
 </body>
+
 </html>
