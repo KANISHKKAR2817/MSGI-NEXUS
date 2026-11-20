@@ -381,14 +381,10 @@ export const Login: React.FC = () => {
           <div className="lg:col-span-5 xl:col-span-5 2xl:col-span-5 w-full flex justify-end">
             <div className="w-full max-w-xl bg-black/40 backdrop-blur-md rounded-3xl p-6 sm:p-8 xl:p-9 border border-[#785e2f]/50 shadow-[0_20px_60px_rgba(0,0,0,0.7)] relative specular-highlight">
               
-              {/* Badge & SSL Indicator */}
+              {/* Badge */}
               <div className="flex items-center justify-between mb-3">
                 <span className="text-[10px] uppercase font-bold tracking-widest text-[#F5C542] bg-[#382D19]/60 border border-[#785e2f] px-2.5 py-0.5 rounded-full font-mono backdrop-blur-sm">
                   {ROLE_PRESETS[selectedRole].badge}
-                </span>
-                <span className="text-[11px] font-mono text-[#A69A7D] flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#F5C542]" />
-                  256-bit SSL
                 </span>
               </div>
 
