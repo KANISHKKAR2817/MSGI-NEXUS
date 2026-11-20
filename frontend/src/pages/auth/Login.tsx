@@ -301,7 +301,7 @@ export const Login: React.FC = () => {
             </div>
 
             {/* Global Network Intelligence Map Panel */}
-            <div className="relative h-72 sm:h-80 w-full bg-black/40 backdrop-blur-md rounded-2xl overflow-hidden border border-[#785e2f]/50 hover:border-[#F5C542]/40 shadow-2xl transition-colors duration-300">
+            <div className="relative h-80 sm:h-96 lg:h-[450px] w-full bg-black/40 backdrop-blur-md rounded-2xl overflow-hidden border border-[#785e2f]/50 hover:border-[#F5C542]/40 shadow-2xl transition-colors duration-300">
               <NetworkCanvas className="w-full h-full" palette="gold" />
               <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-[11px] text-[#C8BDA6] pointer-events-none">
                 <span className="flex items-center gap-1.5 text-[#F5C542] font-semibold drop-shadow-sm">
@@ -309,71 +309,6 @@ export const Login: React.FC = () => {
                   Global Network Epicenter: Chennai (MSEC) Active
                 </span>
                 <span className="font-mono text-[10px] text-[#A69A7D] hidden sm:inline">14,250+ Verified Nodes in 32 Countries</span>
-              </div>
-            </div>
-
-            {/* Instant Evaluator Access Role Cards — 3 Dedicated Logins: STUDENT • ALUMNI • FACULTY */}
-            <div className="bg-black/40 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-[#785e2f]/40 shadow-2xl space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] uppercase font-bold tracking-wider text-[#F5C542] flex items-center gap-1.5 drop-shadow-sm font-mono">
-                  <Sparkles className="w-3.5 h-3.5 text-[#F5C542]" />
-                  INSTANT ACCESS: STUDENT • ALUMNI • FACULTY
-                </span>
-                <span className="text-[10px] text-[#A69A7D] font-mono">1-Click Fast Login</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {[
-                  {
-                    role: 'student' as const,
-                    badge: 'STUDENT LOGIN',
-                    name: 'Aryan Sen',
-                    subtitle: 'Final Year CSE • Tokyo AI Aspirant',
-                    icon: GraduationCap,
-                  },
-                  {
-                    role: 'alumni' as const,
-                    badge: 'ALUMNI LOGIN',
-                    name: 'Priya Sharma',
-                    subtitle: 'Senior AI Engineer @ Sony AI Tokyo',
-                    icon: Globe,
-                  },
-                  {
-                    role: 'faculty' as const,
-                    badge: 'FACULTY LOGIN',
-                    name: 'Dr. Tanaka',
-                    subtitle: 'Autonomous Robotics & AI Dean',
-                    icon: BookOpen,
-                  },
-                ].map((demo) => {
-                  const Icon = demo.icon;
-                  const isCur = selectedRole === demo.role;
-                  return (
-                    <button
-                      key={demo.role}
-                      type="button"
-                      onClick={() => {
-                        setSelectedRole(demo.role);
-                        handleDemoQuickLogin(demo.role);
-                      }}
-                      className={`p-3 rounded-xl border text-left transition-all duration-200 group cursor-pointer backdrop-blur-sm relative overflow-hidden ${
-                        isCur
-                          ? 'bg-black/60 border-[#F5C542] shadow-[0_0_15px_rgba(245,197,66,0.2)]'
-                          : 'bg-black/35 hover:bg-black/55 border-[#594522]/50 hover:border-[#F5C542]/70'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[9px] uppercase font-mono font-bold tracking-wider text-[#F5C542] bg-[#382D19]/60 px-2 py-0.5 rounded border border-[#785e2f]/50">
-                          {demo.badge}
-                        </span>
-                        <Icon className="w-3.5 h-3.5 text-[#F5C542]/80 group-hover:text-[#F5C542] transition-colors" />
-                      </div>
-                      <div className="text-xs font-bold text-[#F4E9CF] group-hover:text-[#F5C542] truncate transition-colors">
-                        {demo.name}
-                      </div>
-                      <div className="text-[10px] text-[#C8BDA6] truncate mt-0.5">{demo.subtitle}</div>
-                    </button>
-                  );
-                })}
               </div>
             </div>
 
@@ -402,30 +337,101 @@ export const Login: React.FC = () => {
                 </p>
               </div>
 
-              {/* 3 Dedicated Role Selector Tabs: ALUMNI • STUDENT • FACULTY */}
-              <div className="grid grid-cols-3 gap-1.5 p-1 bg-black/50 rounded-xl border border-[#785e2f]/50 mb-5 backdrop-blur-sm">
-                {(['student', 'alumni', 'faculty'] as const).map((r) => {
-                  const isCur = selectedRole === r;
-                  const Icon = ROLE_PRESETS[r].icon;
-                  return (
-                    <button
-                      key={r}
-                      type="button"
-                      onClick={() => {
-                        setSelectedRole(r);
-                        setErrorMsg(null);
-                      }}
-                      className={`py-2 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer uppercase tracking-wider font-mono ${
-                        isCur
-                          ? 'bg-gradient-to-r from-[#f7cb4d] via-[#F5C542] to-[#e5b834] text-[#141009] shadow-md shadow-[#F5C542]/25 font-extrabold'
-                          : 'text-[#C8BDA6] hover:text-[#F4E9CF] hover:bg-white/[0.04]'
-                      }`}
-                    >
-                      <Icon className={`w-3.5 h-3.5 ${isCur ? 'text-[#141009]' : 'text-[#F5C542]'}`} />
-                      <span>{ROLE_PRESETS[r].label}</span>
-                    </button>
-                  );
-                })}
+              {/* 3 Dedicated Role Logins: STUDENT • ALUMNI • FACULTY (Directly Inside Login Card) */}
+              <div className="space-y-2 mb-5">
+                <div className="flex items-center justify-between text-[11px] font-mono">
+                  <span className="uppercase tracking-wider text-[#F5C542] font-bold flex items-center gap-1.5 drop-shadow-sm">
+                    <Sparkles className="w-3.5 h-3.5 text-[#F5C542]" />
+                    SELECT LOGIN PORTAL • 1-CLICK ACCESS
+                  </span>
+                  <span className="text-[10px] text-[#A69A7D]">3 Active Roles</span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    {
+                      role: 'student' as const,
+                      badge: 'STUDENT',
+                      name: 'Aryan Sen',
+                      subtitle: 'Final Year CSE',
+                      icon: GraduationCap,
+                    },
+                    {
+                      role: 'alumni' as const,
+                      badge: 'ALUMNI',
+                      name: 'Priya Sharma',
+                      subtitle: 'Sony AI Tokyo',
+                      icon: Globe,
+                    },
+                    {
+                      role: 'faculty' as const,
+                      badge: 'FACULTY',
+                      name: 'Dr. Tanaka',
+                      subtitle: 'Robotics Dean',
+                      icon: BookOpen,
+                    },
+                  ].map((demo) => {
+                    const Icon = demo.icon;
+                    const isCur = selectedRole === demo.role;
+                    return (
+                      <button
+                        key={demo.role}
+                        type="button"
+                        onClick={() => {
+                          setSelectedRole(demo.role);
+                          setEmail(ROLE_PRESETS[demo.role].defaultEmail);
+                          setPassword('Password123!');
+                          setErrorMsg(null);
+                        }}
+                        onDoubleClick={() => handleDemoQuickLogin(demo.role)}
+                        className={`p-2.5 rounded-xl border text-left transition-all duration-200 cursor-pointer backdrop-blur-sm relative group ${
+                          isCur
+                            ? 'bg-gradient-to-b from-[#F5C542]/20 to-[#382D19]/60 border-[#F5C542] shadow-[0_0_15px_rgba(245,197,66,0.25)]'
+                            : 'bg-black/35 hover:bg-black/55 border-[#594522]/50 hover:border-[#F5C542]/60'
+                        }`}
+                        title={`Click to switch to ${demo.name}'s login. Double-click to sign in instantly.`}
+                      >
+                        <div className="flex items-center justify-between mb-1">
+                          <span
+                            className={`text-[9px] uppercase font-mono font-bold tracking-wider ${
+                              isCur ? 'text-[#F5C542]' : 'text-[#C8BDA6]'
+                            }`}
+                          >
+                            {demo.badge}
+                          </span>
+                          <Icon
+                            className={`w-3.5 h-3.5 ${
+                              isCur ? 'text-[#F5C542]' : 'text-[#A69A7D] group-hover:text-[#F5C542]'
+                            }`}
+                          />
+                        </div>
+                        <div
+                          className={`text-xs font-bold truncate ${
+                            isCur ? 'text-[#F4E9CF]' : 'text-[#C8BDA6] group-hover:text-[#F4E9CF]'
+                          }`}
+                        >
+                          {demo.name}
+                        </div>
+                        <div className="text-[9px] text-[#A69A7D] truncate mt-0.5">{demo.subtitle}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* 1-Click Fast Login Shortcut Pill inside the card */}
+                <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-black/40 border border-[#594522]/40 text-[11px]">
+                  <span className="text-[#C8BDA6]">
+                    Active Persona: <strong className="text-[#F4E9CF]">{ROLE_PRESETS[selectedRole].personaName}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleDemoQuickLogin(selectedRole)}
+                    className="text-[#F5C542] hover:text-[#fff2d1] font-mono font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                  >
+                    <span>1-Click Sign In</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </button>
+                </div>
               </div>
 
               {/* Error Alert */}
