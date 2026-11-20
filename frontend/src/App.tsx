@@ -47,7 +47,7 @@ const AppLayout: React.FC = () => {
 
 
   return (
-    <div className="min-h-screen bg-[#211C12] text-[#F4E9CF] flex flex-col relative overflow-x-hidden selection:bg-[#F5C542] selection:text-black">
+    <div className="h-screen w-screen bg-[#211C12] text-[#F4E9CF] flex flex-col overflow-hidden relative selection:bg-[#F5C542] selection:text-black">
       {/* Ambient Campus Background Video (Actual MSEC Aerial Walkthrough) */}
       <div className="fixed inset-0 -z-20 overflow-hidden bg-[#211C12] pointer-events-none">
         <video
@@ -64,13 +64,13 @@ const AppLayout: React.FC = () => {
       </div>
       <div className="fixed inset-0 -z-10 ambient-overlay pointer-events-none" />
 
-      {/* Sticky Institutional Glass Navbar */}
+      {/* Institutional Glass Navbar */}
       <Navbar />
 
-      {/* Main Content Area: Fluid Full-Width Edge-to-Edge Layout */}
-      <div className="flex-1 flex w-full relative z-10 pb-8 px-2 sm:px-3 lg:px-3.5 pt-2.5 gap-3.5 lg:gap-4 items-start">
+      {/* Main Content Area: Zero-Overscroll Fluid Viewport Layout */}
+      <div className="flex-1 min-h-0 flex w-full relative z-10 px-2 sm:px-3 lg:px-3.5 pt-2 pb-2.5 gap-3.5 lg:gap-4 items-stretch overflow-hidden">
         <Sidebar />
-        <main className="flex-1 min-w-0 overflow-y-auto">
+        <main className="flex-1 min-w-0 h-full overflow-y-auto pr-1 pb-6">
           <Outlet />
         </main>
       </div>

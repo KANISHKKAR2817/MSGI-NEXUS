@@ -275,14 +275,14 @@ export const Sidebar: React.FC = () => {
     .join('') || 'AS';
 
   return (
-    <aside className="w-[276px] shrink-0 sticky top-20 z-30 flex flex-col">
+    <aside className="w-[276px] shrink-0 h-full z-30 flex flex-col">
       {/* =====================================================================
        * STATIC FLOATING SIDEBAR CARD
        * ===================================================================== */}
-      <div className="w-full rounded-2xl bg-gradient-to-b from-[#292316]/95 via-[#231D12]/95 to-[#1E190F]/95 border border-[#D6AD55]/20 backdrop-blur-2xl shadow-[0_24px_48px_-18px_rgba(0,0,0,0.78),inset_0_1px_0_rgba(232,214,168,0.08)] flex flex-col max-h-[calc(100vh-6.8rem)] overflow-hidden">
+      <div className="w-full h-full rounded-2xl bg-gradient-to-b from-[#292316]/95 via-[#231D12]/95 to-[#1E190F]/95 border border-[#D6AD55]/20 backdrop-blur-2xl shadow-[0_24px_48px_-18px_rgba(0,0,0,0.78),inset_0_1px_0_rgba(232,214,168,0.08)] flex flex-col overflow-hidden">
         
         {/* TOP BRANDING CARD: MSGI NEXUS + 3D Logo + Portal Indicator */}
-        <div className="p-3.5 border-b border-[#D6AD55]/15 flex items-center justify-between gap-2">
+        <div className="p-3.5 border-b border-[#D6AD55]/15 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             {/* 3D Golden MSGI NEXUS Emblem */}
             <img
@@ -313,7 +313,7 @@ export const Sidebar: React.FC = () => {
 
         {/* NAVIGATION ITEMS: GROUPED WITH COLLAPSIBLE CATEGORIES & CUSTOM GOLD SCROLLBAR */}
         <nav
-          className="flex-1 overflow-y-auto px-2.5 py-3 space-y-3 sidebar-scrollbar"
+          className="flex-1 min-h-0 overflow-y-auto px-2.5 py-3 space-y-3 sidebar-scrollbar"
           aria-label="Portal Navigation"
         >
           {portal.groups.map(group => {
