@@ -7,7 +7,7 @@ import {
 const API_BASE = '/api/v1';
 
 function getAuthHeaders(): HeadersInit {
-  const token = localStorage.getItem('nexus_token');
+  const token = localStorage.getItem('nexus_token') || sessionStorage.getItem('nexus_token');
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
   };
@@ -19,14 +19,87 @@ function getAuthHeaders(): HeadersInit {
 
 export const api = {
   // Auth & Session
-  async login(email: string, password: string) {
+  async login(email: string, password: string, remember_me: boolean = false) {
     const res = await fetch(`${API_BASE}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, remember_me }),
     });
     if (!res.ok) throw new Error((await res.json()).detail || 'Login failed');
     return res.json();
+  },
+
+  async register(payload: {
+    email: string;
+    password: string;
+    full_name: string;
+    role: string;
+    department?: string;
+    graduation_year?: number;
+    student_id?: string;
+    current_company?: string;
+    designation?: string;
+    company_website?: string;
+  }) {
+    const res = await fetch(`${API_BASE}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error((await res.json()).detail || 'Registration failed');
+    return res.json();
+  },
+
+  async forgotPassword(email: string) {
+    const res = await fetch(`${API_BASE}/auth/forgot-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    if (!res.ok) throw new Error((await res.json()).detail || 'Password recovery request failed');
+    return res.json();
+  },
+
+  async resetPassword(token: string, new_password: string) {
+    const res = await fetch(`${API_BASE}/auth/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, new_password }),
+    });
+    if (!res.ok) throw new Error((await res.json()).detail || 'Password reset failed');
+    return res.json();
+  },
+
+  async verifyEmail(token: string) {
+    const res = await fetch(`${API_BASE}/auth/verify-email?token=${encodeURIComponent(token)}`);
+    if (!res.ok) throw new Error((await res.json()).detail || 'Email verification failed');
+    return res.json();
+  },
+
+  async resendVerification(email: string) {
+    const res = await fetch(`${API_BASE}/auth/resend-verification`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    if (!res.ok) throw new Error((await res.json()).detail || 'Failed to dispatch verification email');
+    return res.json();
+  },
+
+  async getGoogleOAuthStatus() {
+    const res = await fetch(`${API_BASE}/auth/oauth/google`);
+    return res.json();
+  },
+
+  async logout() {
+    try {
+      await fetch(`${API_BASE}/auth/logout`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+      });
+    } catch {
+      // Ignore network errors on logout
+    }
   },
 
   async quickSwitch(role: string) {

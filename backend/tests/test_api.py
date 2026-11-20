@@ -1,4 +1,5 @@
 import pytest
+import time
 from fastapi.testclient import TestClient
 from backend.app.main import app
 
@@ -118,3 +119,71 @@ def test_agent_orchestrator_workflow():
     approval_res = client.post(f"/api/v1/agents/workflows/{wf_id}/approve", json={"approved": True}, headers=headers)
     assert approval_res.status_code == 200
     assert approval_res.json()["status"] == "completed"
+
+def test_role_aware_registration_and_workflow():
+    # 1. Admin registration must be rejected with 403 Forbidden
+    admin_reg = client.post("/api/v1/auth/register", json={
+        "email": "hacker_admin@msgi.nexus",
+        "password": "Password123!",
+        "full_name": "Unauthorized Admin",
+        "role": "admin"
+    })
+    assert admin_reg.status_code == 403
+    assert "Administrative accounts cannot be self-registered" in admin_reg.json()["detail"]
+
+    # 2. Student registration with role-specific fields
+    student_email = f"new_student_{int(time.time())}@msgi.nexus"
+    student_reg = client.post("/api/v1/auth/register", json={
+        "email": student_email,
+        "password": "Password123!",
+        "full_name": "Rohan Deshmukh",
+        "role": "student",
+        "department": "Mechanical Engineering",
+        "graduation_year": 2027,
+        "student_id": "STU-2027-ME-044"
+    })
+    assert student_reg.status_code == 200
+    reg_data = student_reg.json()
+    assert reg_data["user"]["is_verified"] is False
+    assert "verification_token" in reg_data
+
+    # 3. Verify Email flow
+    token = reg_data["verification_token"]
+    verify_res = client.get(f"/api/v1/auth/verify-email?token={token}")
+    assert verify_res.status_code == 200
+    assert verify_res.json()["status"] == "verified"
+    assert verify_res.json()["user"]["is_verified"] is True
+
+def test_password_reset_flow():
+    # 1. Forgot password request (anti-enumeration check)
+    forgot_res = client.post("/api/v1/auth/forgot-password", json={
+        "email": "student@msgi.nexus"
+    })
+    assert forgot_res.status_code == 200
+    data = forgot_res.json()
+    assert data["status"] == "success"
+    assert "reset_token" in data
+    reset_token = data["reset_token"]
+
+    # 2. Reset password using valid token
+    new_pw = "NewSecurePassword2026!"
+    reset_res = client.post("/api/v1/auth/reset-password", json={
+        "token": reset_token,
+        "new_password": new_pw
+    })
+    assert reset_res.status_code == 200
+    assert reset_res.json()["status"] == "success"
+
+    # 3. Verify login works with new password
+    login_new = client.post("/api/v1/auth/login", json={
+        "email": "student@msgi.nexus",
+        "password": new_pw
+    })
+    assert login_new.status_code == 200
+
+    # Reset back to seed password for idempotent test runs
+    client.post("/api/v1/auth/reset-password", json={
+        "token": client.post("/api/v1/auth/forgot-password", json={"email": "student@msgi.nexus"}).json()["reset_token"],
+        "new_password": "Password123!"
+    })
+
