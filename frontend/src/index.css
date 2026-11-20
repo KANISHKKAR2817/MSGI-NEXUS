@@ -3,6 +3,20 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --color-cinematic-bg: #211C12;
+    --color-cinematic-bg-sec: #2B2418;
+    --color-cinematic-card: #382D19;
+    --color-cinematic-elevated: #44351F;
+    --color-cinematic-bronze: #594522;
+    --color-cinematic-gold: #F5C542;
+    --color-cinematic-gold-sec: #D9AA35;
+    --color-cinematic-ivory: #F4E9CF;
+    --color-cinematic-sec-text: #C8BDA6;
+    --color-cinematic-muted: #A69A7D;
+    --color-cinematic-border: rgba(245, 197, 66, 0.18);
+  }
+
   body {
     @apply bg-[#060B18] text-slate-100 font-sans antialiased selection:bg-amber-400 selection:text-slate-950;
     background-color: #060B18;
@@ -57,9 +71,48 @@
 
 /* Typography Gradient */
 .gold-gradient-text {
-  background: linear-gradient(135deg, #F3D578 0%, #D4AF37 50%, #C5A059 100%);
+  background: linear-gradient(135deg, #F5C542 0%, #F5D061 50%, #D9AA35 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+/* Cinematic Dark Olive & Gold Utility Classes */
+.cinematic-glass-card {
+  background: rgba(56, 45, 25, 0.78);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(245, 197, 66, 0.22);
+  box-shadow: 0 20px 60px rgba(18, 14, 8, 0.7);
+}
+
+.cinematic-glass-surface {
+  background: rgba(43, 36, 24, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(245, 197, 66, 0.18);
+  box-shadow: 0 12px 36px rgba(18, 14, 8, 0.55);
+}
+
+.cinematic-inner {
+  background: rgba(68, 53, 31, 0.55);
+  border: 1px solid rgba(245, 197, 66, 0.16);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cinematic-inner:hover {
+  background: rgba(68, 53, 31, 0.8);
+  border-color: rgba(245, 197, 66, 0.4);
+}
+
+.cinematic-gold-btn {
+  background: linear-gradient(135deg, #F5C542 0%, #F5D061 50%, #D9AA35 100%);
+  color: #141009;
+  font-weight: 700;
+  box-shadow: 0 6px 24px rgba(245, 197, 66, 0.32);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cinematic-gold-btn:hover {
+  box-shadow: 0 8px 30px rgba(245, 197, 66, 0.45);
+  filter: brightness(1.06);
 }
 
 /* Specular top-edge shine on cards */
@@ -73,6 +126,6 @@
   left: 0;
   right: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(251, 191, 36, 0.35) 50%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(245, 197, 66, 0.4) 50%, transparent 100%);
   pointer-events: none;
 }

@@ -13,12 +13,12 @@ interface Node {
 
 export interface NetworkCanvasProps {
   className?: string;
-  palette?: 'default' | 'msec';
+  palette?: 'default' | 'msec' | 'gold';
 }
 
 export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
   className = '',
-  palette = 'msec',
+  palette = 'gold',
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -39,49 +39,30 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
     };
     window.addEventListener('resize', handleResize);
 
-    // Initial institutional nodes
-    const nodeConfigs: { type: Node['type']; label: string }[] =
-      palette === 'msec'
-        ? [
-            { type: 'institution', label: 'MSEC Chennai Main Campus' },
-            { type: 'alumni', label: 'Priya S. (Sony AI Tokyo)' },
-            { type: 'mentor', label: 'Dr. K. Balaji (MSEC Robotics)' },
-            { type: 'institution', label: 'MSEC Placement Cell (MSCDC)' },
-            { type: 'student', label: 'Aryan Sen (CSE Batch 2026)' },
-            { type: 'alumni', label: 'Karthik R. (Google Cloud)' },
-            { type: 'institution', label: 'Anna Univ Research Lab' },
-            { type: 'alumni', label: 'Aravind (Amazon Robotics)' },
-            { type: 'mentor', label: 'Prof. Lakshmi (Dean AI & DS)' },
-            { type: 'student', label: 'Deepa V. (MSEC AI Club Lead)' },
-            { type: 'institution', label: 'MSEC Tokyo Alumni Hub' },
-            { type: 'alumni', label: 'Vignesh M. (Microsoft Bay Area)' },
-            { type: 'mentor', label: 'Dr. Ramesh (EDC Director)' },
-            { type: 'student', label: 'Surya K. (MSIIC Hackathon)' },
-            { type: 'institution', label: 'MSEC Global Incubation Centre' },
-          ]
-        : [
-            { type: 'student', label: 'Aryan (Tokyo Aspirant)' },
-            { type: 'alumni', label: 'Priya (Sony AI Tokyo)' },
-            { type: 'mentor', label: 'Dr. Tanaka (Robotics Lab)' },
-            { type: 'institution', label: 'MSGI Global HQ' },
-            { type: 'alumni', label: 'Rahul (Rakuten)' },
-            { type: 'student', label: 'Sara (CSE Batch 2026)' },
-            { type: 'institution', label: 'Tokyo Chapter Hub' },
-            { type: 'alumni', label: 'Kenji (SoftBank)' },
-            { type: 'mentor', label: 'Prof. Sharma (AI Dean)' },
-            { type: 'student', label: 'Ananya (Robotics Lead)' },
-            { type: 'institution', label: 'San Francisco Chapter' },
-            { type: 'alumni', label: 'Marcus (DeepMind)' },
-            { type: 'mentor', label: 'Elena (Venture Partner)' },
-            { type: 'student', label: 'David (Exchange Scholar)' },
-            { type: 'institution', label: 'London Chapter Hub' },
-          ];
+    // Institutional relationship intelligence nodes
+    const nodeConfigs: { type: Node['type']; label: string }[] = [
+      { type: 'institution', label: 'MSGI Global Intelligence HQ' },
+      { type: 'alumni', label: 'Priya Sharma (Sony AI Tokyo)' },
+      { type: 'mentor', label: 'Dr. K. Balaji (Robotics Research Lab)' },
+      { type: 'institution', label: 'Tokyo Chapter Hub' },
+      { type: 'student', label: 'Aryan Sen (CSE Batch 2026)' },
+      { type: 'alumni', label: 'Karthik R. (Google Cloud SF)' },
+      { type: 'institution', label: 'Autonomous Research Lab' },
+      { type: 'alumni', label: 'Aravind (Amazon Robotics)' },
+      { type: 'mentor', label: 'Prof. Lakshmi (Dean AI & DS)' },
+      { type: 'student', label: 'Deepa V. (AI Club Lead)' },
+      { type: 'institution', label: 'London Chapter Hub' },
+      { type: 'alumni', label: 'Vignesh M. (Microsoft Bay Area)' },
+      { type: 'mentor', label: 'Dr. Ramesh (Venture Partner)' },
+      { type: 'student', label: 'Surya K. (Hardware Hackathon)' },
+      { type: 'institution', label: 'Global Incubation Network' },
+    ];
 
     const nodes: Node[] = nodeConfigs.map((cfg) => ({
       x: Math.random() * (width - 80) + 40,
       y: Math.random() * (height - 80) + 40,
-      vx: (Math.random() - 0.5) * 0.45,
-      vy: (Math.random() - 0.5) * 0.45,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: (Math.random() - 0.5) * 0.4,
       radius: cfg.type === 'institution' ? 6 : cfg.type === 'mentor' ? 5 : 4,
       type: cfg.type,
       label: cfg.label,
@@ -89,27 +70,16 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
     }));
 
     const getNodeColor = (type: Node['type'], alpha = 1) => {
-      if (palette === 'msec') {
-        switch (type) {
-          case 'institution':
-            return `rgba(223, 21, 41, ${alpha})`; // Official MSEC Website Red #df1529
-          case 'alumni':
-            return `rgba(56, 189, 248, ${alpha})`; // Sky blue
-          case 'mentor':
-            return `rgba(255, 255, 255, ${alpha})`; // White
-          case 'student':
-            return `rgba(147, 197, 253, ${alpha})`; // Soft blue
-        }
-      }
+      // Cinematic Gold Palette
       switch (type) {
-        case 'student':
-          return `rgba(56, 189, 248, ${alpha})`;
-        case 'alumni':
-          return `rgba(223, 21, 41, ${alpha})`;
-        case 'mentor':
-          return `rgba(52, 211, 153, ${alpha})`;
         case 'institution':
-          return `rgba(1, 52, 131, ${alpha})`;
+          return `rgba(245, 197, 66, ${alpha})`; // Primary Gold #F5C542
+        case 'alumni':
+          return `rgba(217, 170, 53, ${alpha})`; // Secondary Gold #D9AA35
+        case 'mentor':
+          return `rgba(244, 233, 207, ${alpha})`; // Warm Ivory #F4E9CF
+        case 'student':
+          return `rgba(229, 193, 88, ${alpha})`; // Champagne Gold #E5C158
       }
     };
 
@@ -123,20 +93,20 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
     const render = () => {
       ctx.clearRect(0, 0, width, height);
 
-      // Draw connective network lines
+      // Draw connective network lines in warm gold
       for (let i = 0; i < nodes.length; i++) {
         for (let j = i + 1; j < nodes.length; j++) {
           const dx = nodes[i].x - nodes[j].x;
           const dy = nodes[i].y - nodes[j].y;
           const dist = Math.sqrt(dx * dx + dy * dy);
-          const maxDist = 180;
+          const maxDist = 170;
 
           if (dist < maxDist) {
-            const alpha = (1 - dist / maxDist) * 0.35;
+            const alpha = (1 - dist / maxDist) * 0.28;
             ctx.beginPath();
             ctx.moveTo(nodes[i].x, nodes[i].y);
             ctx.lineTo(nodes[j].x, nodes[j].y);
-            ctx.strokeStyle = `rgba(255, 255, 255, ${alpha * 0.3})`;
+            ctx.strokeStyle = `rgba(245, 197, 66, ${alpha})`;
             ctx.lineWidth = 1;
             ctx.stroke();
 
@@ -148,7 +118,7 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
 
             ctx.beginPath();
             ctx.arc(px, py, 1.5, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(223, 21, 41, ${alpha * 1.5})`; // #df1529
+            ctx.fillStyle = `rgba(245, 197, 66, ${alpha * 1.8})`;
             ctx.fill();
           }
         }
@@ -159,7 +129,7 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
         const n = nodes[i];
         n.x += n.vx;
         n.y += n.vy;
-        n.pulse += 0.03;
+        n.pulse += 0.025;
 
         // Bounce on boundaries
         if (n.x < 30 || n.x > width - 30) n.vx *= -1;
@@ -175,10 +145,10 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
         }
 
         // Outer glow
-        const glowRadius = n.radius + Math.sin(n.pulse) * 2 + 3;
+        const glowRadius = n.radius + Math.sin(n.pulse) * 2 + 2.5;
         ctx.beginPath();
         ctx.arc(n.x, n.y, glowRadius, 0, Math.PI * 2);
-        ctx.fillStyle = getNodeColor(n.type, 0.18);
+        ctx.fillStyle = getNodeColor(n.type, 0.16);
         ctx.fill();
 
         // Inner core
@@ -187,9 +157,9 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
         ctx.fillStyle = getNodeColor(n.type, 0.95);
         ctx.fill();
 
-        // Micro-badge label
+        // Small ivory label
         ctx.font = '10px Inter, sans-serif';
-        ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
+        ctx.fillStyle = 'rgba(244, 233, 207, 0.85)';
         ctx.fillText(n.label, n.x + n.radius + 6, n.y + 3);
       }
 
