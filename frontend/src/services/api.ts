@@ -304,12 +304,22 @@ export const api = {
 
   // Module 12: Institutional Intelligence
   async getInstitutionalAnalytics(): Promise<any> {
-    const res = await fetch(`${API_BASE}/institution/analytics`);
+    const res = await fetch(`${API_BASE}/institution/analytics`, { headers: getAuthHeaders() });
     return res.json();
   },
 
   async getDocuments(): Promise<any[]> {
-    const res = await fetch(`${API_BASE}/institution/documents`);
+    const res = await fetch(`${API_BASE}/institution/documents`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async exportInstitutionalReport(reportType = 'comprehensive', format = 'json'): Promise<any> {
+    const res = await fetch(`${API_BASE}/institution/reports/export?report_type=${encodeURIComponent(reportType)}&format=${encodeURIComponent(format)}`, {
+      headers: getAuthHeaders(),
+    });
+    if (format === 'csv') {
+      return res.text();
+    }
     return res.json();
   },
 

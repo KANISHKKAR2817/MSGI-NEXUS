@@ -91,6 +91,7 @@ export const Sidebar: React.FC = () => {
       title: 'INTELLIGENCE',
       items: [
         { id: 'msgi-intelligence', name: 'MSGI Intelligence', path: '/intelligence', icon: Sparkles, pill: 'AI' },
+        { id: 'institution', name: 'Institutional Intelligence', path: '/institution', icon: Building2 },
       ],
     },
     {
@@ -137,6 +138,7 @@ export const Sidebar: React.FC = () => {
       title: 'INTELLIGENCE',
       items: [
         { id: 'msgi-intelligence', name: 'MSGI Intelligence', path: '/intelligence', icon: Sparkles, pill: 'AI' },
+        { id: 'institution', name: 'Institutional Intelligence', path: '/institution', icon: Building2 },
       ],
     },
     {
@@ -353,8 +355,8 @@ export const Sidebar: React.FC = () => {
                       {item.badge !== undefined && (
                         <span
                           className={`w-5 h-5 flex items-center justify-center rounded-full text-[10px] font-mono ${item.badgeHighlight
-                              ? 'bg-[#D6AD55] text-[#211C12] font-bold shadow-[0_0_8px_rgba(214,173,85,0.4)]'
-                              : 'bg-[#211C12] border border-[#D6AD55]/25 text-[#E8D6A8]'
+                            ? 'bg-[#D6AD55] text-[#211C12] font-bold shadow-[0_0_8px_rgba(214,173,85,0.4)]'
+                            : 'bg-[#211C12] border border-[#D6AD55]/25 text-[#E8D6A8]'
                             }`}
                         >
                           {item.badge}
