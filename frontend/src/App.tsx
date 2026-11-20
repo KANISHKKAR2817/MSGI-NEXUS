@@ -3,7 +3,6 @@ import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from 'react-
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Navbar } from './components/layout/Navbar';
 import { Sidebar } from './components/layout/Sidebar';
-import { FloatingAssistant } from './components/layout/FloatingAssistant';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 
 // Authentication Pages
@@ -59,13 +58,6 @@ const AppLayout: React.FC = () => {
     }
   };
 
-  const evaluatorPersonas: { role: 'student' | 'alumni' | 'faculty'; label: string }[] = [
-    { role: 'student', label: 'Aryan Sen' },
-    { role: 'alumni', label: 'Priya Sharma' },
-    { role: 'faculty', label: 'Dr. Tanaka' },
-    { role: 'alumni', label: 'Naomi Sato' },
-    { role: 'faculty', label: 'Administrator' },
-  ];
 
   return (
     <div className="min-h-screen bg-[#211C12] text-[#F4E9CF] flex flex-col relative overflow-x-hidden selection:bg-[#F5C542] selection:text-black">
@@ -96,36 +88,8 @@ const AppLayout: React.FC = () => {
         </main>
       </div>
 
-      {/* Bottom Floating Bar: Instant Evaluator Access & Ambient Video Control */}
-      <div className="fixed bottom-3 left-2 right-2 sm:left-3 sm:right-3 lg:left-3.5 lg:right-3.5 z-40 pointer-events-none flex items-center justify-between gap-3 pl-0 lg:pl-[290px]">
-        {/* Left: Instant Evaluator Access Pills */}
-        <div className="pointer-events-auto p-1.5 rounded-2xl bg-[#1B160E]/90 border border-[#F5C542]/25 backdrop-blur-xl shadow-2xl flex items-center gap-2 text-xs">
-          <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-[#A69A7D] px-2 hidden sm:inline">
-            Instant Evaluator Access
-          </span>
-          <div className="flex items-center gap-1.5">
-            {evaluatorPersonas.map((p) => {
-              const isActive = user?.role === p.role;
-              return (
-                <button
-                  key={p.role}
-                  type="button"
-                  onClick={() => quickSwitchRole(p.role)}
-                  className={`px-3 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
-                    isActive
-                      ? 'bg-[#F5C542]/20 border border-[#F5C542] text-[#F5C542] shadow-[0_0_12px_rgba(245,197,66,0.25)]'
-                      : 'bg-black/40 hover:bg-black/60 text-[#C8BDA6] hover:text-[#F4E9CF] border border-[#F5C542]/15'
-                  }`}
-                >
-                  <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-[#F5C542] animate-pulse' : 'bg-[#A69A7D]'}`} />
-                  {p.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Right: Ambient Video Active Toggle Pill */}
+      {/* Bottom Right: Ambient Video Active Toggle Pill */}
+      <div className="fixed bottom-3 right-3 sm:right-4 z-40 pointer-events-none">
         <button
           type="button"
           onClick={toggleVideo}
@@ -138,9 +102,6 @@ const AppLayout: React.FC = () => {
           </span>
         </button>
       </div>
-
-      {/* Floating Autonomous Multi-Agent Assistant */}
-      <FloatingAssistant />
     </div>
   );
 };

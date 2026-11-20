@@ -489,29 +489,6 @@ export const Sidebar: React.FC = () => {
           </button>
         </div>
       </div>
-
-      {/* =====================================================================
-       * 2. FLOATING NEXUS AI AUTONOMOUS COPILOT BUTTON (Directly Below Sidebar)
-       * ===================================================================== */}
-      <div className="mt-3">
-        <button
-          type="button"
-          onClick={() => navigate('/intelligence')}
-          className={`w-full flex items-center ${
-            isCollapsed ? 'justify-center p-2 rounded-2xl' : 'gap-3 px-3.5 py-2.5 rounded-full'
-          } bg-[#1F190E]/95 border border-[#D6AD55]/40 backdrop-blur-xl shadow-2xl hover:border-[#F5C542] hover:shadow-[0_0_20px_rgba(245,197,66,0.3)] transition-all cursor-pointer group`}
-        >
-          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#D6AD55] to-[#F5C542] text-[#211C12] flex items-center justify-center font-bold shadow-md shrink-0">
-            <Sparkles className="w-4 h-4 fill-current text-[#211C12]" />
-          </div>
-          {!isCollapsed && (
-            <div className="text-left leading-tight min-w-0">
-              <div className="text-[11px] font-bold text-[#F5C542] tracking-wider leading-none">NEXUS AI</div>
-              <div className="text-[9.5px] text-[#C8BDA6] leading-none mt-1 truncate">Autonomous Copilot</div>
-            </div>
-          )}
-        </button>
-      </div>
     </aside>
   );
 };
