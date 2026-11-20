@@ -12,7 +12,6 @@ import {
   Play,
   Pause,
   Sparkles,
-  ShieldCheck,
   ExternalLink,
   Info,
   X,
@@ -351,21 +350,21 @@ export const Login: React.FC = () => {
                   {[
                     {
                       role: 'student' as const,
-                      badge: 'STUDENT',
+                      title: 'STUDENT',
                       name: 'Aryan Sen',
                       subtitle: 'Final Year CSE',
                       icon: GraduationCap,
                     },
                     {
                       role: 'alumni' as const,
-                      badge: 'ALUMNI',
+                      title: 'ALUMNI',
                       name: 'Priya Sharma',
                       subtitle: 'Sony AI Tokyo',
                       icon: Globe,
                     },
                     {
                       role: 'faculty' as const,
-                      badge: 'FACULTY',
+                      title: 'FACULTY',
                       name: 'Dr. Tanaka',
                       subtitle: 'Robotics Dean',
                       icon: BookOpen,
@@ -389,25 +388,25 @@ export const Login: React.FC = () => {
                             ? 'bg-gradient-to-b from-[#F5C542]/20 to-[#382D19]/60 border-[#F5C542] shadow-[0_0_12px_rgba(245,197,66,0.25)]'
                             : 'bg-black/35 hover:bg-black/55 border-[#594522]/50 hover:border-[#F5C542]/60'
                         }`}
-                        title={`Click to switch to ${demo.name}'s login. Double-click to sign in instantly.`}
+                        title={`Click to switch to ${demo.title} portal. Double-click to sign in instantly.`}
                       >
-                        <div className="flex items-center justify-between mb-0.5">
+                        <div className="flex items-center justify-between mb-1">
                           <span
-                            className={`text-[8.5px] uppercase font-mono font-bold tracking-wider ${
-                              isCur ? 'text-[#F5C542]' : 'text-[#C8BDA6]'
+                            className={`text-[11px] sm:text-xs font-mono font-bold tracking-wider ${
+                              isCur ? 'text-[#F5C542]' : 'text-[#F4E9CF] group-hover:text-[#F5C542]'
                             }`}
                           >
-                            {demo.badge}
+                            {demo.title}
                           </span>
                           <Icon
-                            className={`w-3 h-3 ${
+                            className={`w-3.5 h-3.5 ${
                               isCur ? 'text-[#F5C542]' : 'text-[#A69A7D] group-hover:text-[#F5C542]'
                             }`}
                           />
                         </div>
                         <div
-                          className={`text-[11px] font-bold truncate ${
-                            isCur ? 'text-[#F4E9CF]' : 'text-[#C8BDA6] group-hover:text-[#F4E9CF]'
+                          className={`text-[10.5px] font-semibold truncate ${
+                            isCur ? 'text-[#F4E9CF]' : 'text-[#C8BDA6]'
                           }`}
                         >
                           {demo.name}
@@ -529,10 +528,6 @@ export const Login: React.FC = () => {
                     />
                     <span>Remember me</span>
                   </label>
-                  <span className="text-[9px] font-mono text-[#A69A7D] bg-black/50 px-1.5 py-0.5 rounded border border-[#594522]/40 flex items-center gap-1 backdrop-blur-sm">
-                    <ShieldCheck className="w-2.5 h-2.5 text-[#F5C542]" />
-                    256-bit TLS
-                  </span>
                 </div>
 
                 {/* Primary CTA — Dynamic Role Button */}
