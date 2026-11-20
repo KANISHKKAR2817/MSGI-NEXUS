@@ -18,8 +18,8 @@
   }
 
   body {
-    @apply bg-[#060B18] text-slate-100 font-sans antialiased selection:bg-amber-400 selection:text-slate-950;
-    background-color: #060B18;
+    @apply bg-[#211C12] text-[#F4E9CF] font-sans antialiased selection:bg-[#F5C542] selection:text-black;
+    background-color: #211C12;
   }
 
   /* Custom subtle dark scrollbar */
@@ -128,4 +128,19 @@
   height: 1px;
   background: linear-gradient(90deg, transparent 0%, rgba(245, 197, 66, 0.4) 50%, transparent 100%);
   pointer-events: none;
+}
+
+.ambient-overlay {
+  background:
+    radial-gradient(circle at 18% 22%, rgba(245, 197, 66, 0.09), transparent 46%),
+    radial-gradient(circle at 82% 76%, rgba(89, 69, 34, 0.25), transparent 52%),
+    linear-gradient(180deg, rgba(16, 13, 8, 0.88) 0%, rgba(33, 28, 18, 0.56) 42%, rgba(18, 15, 9, 0.90) 100%),
+    linear-gradient(90deg, rgba(20, 16, 10, 0.86) 0%, rgba(33, 28, 18, 0.46) 52%, rgba(18, 14, 8, 0.88) 100%);
+}
+
+.gold-grid-bg {
+  background-image: 
+    linear-gradient(to right, rgba(245, 197, 66, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(245, 197, 66, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
 }

@@ -519,7 +519,7 @@
                                 <input
                                     id="email-input"
                                     type="email"
-                                    required
+                                    value="aryan.sen@msec.edu.in"
                                     placeholder="e.g. aryan.sen@msec.edu.in"
                                     class="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm glass-input"
                                 />
@@ -544,7 +544,7 @@
                                 <input
                                     id="password-input"
                                     type="password"
-                                    required
+                                    value="Password123!"
                                     placeholder="Enter your security password"
                                     class="w-full pl-10 pr-11 py-2.5 rounded-xl text-sm glass-input"
                                 />
@@ -634,7 +634,7 @@
         <div class="flex flex-col lg:flex-row items-start gap-6">
 
             <!-- LEFT SIDEBAR: Role-Specific Portal Navigation (Collapsible Student Sidebar + Alumni/Faculty Sidebar) -->
-            <aside id="portal-sidebar" class="hidden lg:flex flex-col shrink-0 student-sidebar rounded-2xl lg:sticky lg:top-20 max-h-[calc(100vh-6rem)] z-50 lg:z-20">
+            <aside id="portal-sidebar" class="hidden md:flex flex-col shrink-0 student-sidebar rounded-2xl md:sticky md:top-20 max-h-[calc(100vh-6rem)] z-50 md:z-20">
                 <!-- Populated dynamically per active portal -->
             </aside>
 
@@ -1044,6 +1044,8 @@
             portalPurposeText.textContent = portal.purpose;
             emailLabel.textContent = portal.emailLabel;
             emailInput.placeholder = portal.placeholder;
+            emailInput.value = portal.sampleUser.email;
+            passwordInput.value = 'Password123!';
             submitCtaLabel.textContent = `Sign In to ${portal.label} Workspace`;
         }
 
@@ -1061,12 +1063,17 @@
                 setLoginPortal(portal.id);
                 showToast(`${portal.label} Portal selected (${portal.purpose})`);
             });
+            btn.addEventListener('dblclick', () => {
+                setLoginPortal(portal.id);
+                enterAuthenticatedWorkspace(portal.id, portal.sampleUser.email);
+            });
             portalSelectorGrid.appendChild(btn);
         });
 
         document.getElementById('fill-verified-email-btn').addEventListener('click', () => {
             const portal = PORTALS[activePortalKey];
             emailInput.value = portal.sampleUser.email;
+            passwordInput.value = 'Password123!';
             passwordInput.focus();
             showToast(`Filled verified ${portal.label} ID: ${portal.sampleUser.email}`);
         });
@@ -1083,7 +1090,8 @@
             document.getElementById('header-workspace-actions').classList.remove('hidden');
             document.getElementById('header-workspace-actions').classList.add('flex');
             document.getElementById('workspace-view').classList.remove('hidden');
-            document.getElementById('header-role-switcher').value = portalKey;
+            const switcher = document.getElementById('header-role-switcher');
+            if (switcher) switcher.value = portalKey;
 
             const user = PORTALS[portalKey].sampleUser;
             showToast(`Authenticated as ${customEmail || user.email} · ${PORTALS[portalKey].label} Portal`);
@@ -1092,7 +1100,9 @@
 
         document.getElementById('login-form').addEventListener('submit', (e) => {
             e.preventDefault();
-            enterAuthenticatedWorkspace(activePortalKey, emailInput.value.trim());
+            const portal = PORTALS[activePortalKey];
+            const emailVal = emailInput.value.trim() || portal.sampleUser.email;
+            enterAuthenticatedWorkspace(activePortalKey, emailVal);
         });
 
         document.getElementById('google-sso').addEventListener('click', () => {

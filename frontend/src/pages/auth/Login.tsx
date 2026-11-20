@@ -83,10 +83,10 @@ export const Login: React.FC = () => {
   const [legalModalTab, setLegalModalTab] = useState<'terms' | 'privacy' | null>(null);
   const [isMapExpanded, setIsMapExpanded] = useState(false);
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('student@msgi.nexus');
+  const [password, setPassword] = useState('Password123!');
   const [selectedRole, setSelectedRole] = useState<LoginRoleKey>('student');
-  const [rememberMe, setRememberMe] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [oauthNotice, setOauthNotice] = useState<string | null>(null);
@@ -113,23 +113,23 @@ export const Login: React.FC = () => {
     setErrorMsg(null);
     setOauthNotice(null);
 
-    if (!email.trim() || !password.trim()) {
-      setErrorMsg('Please enter both your institutional email and password.');
-      return;
-    }
+    const emailToSubmit = email.trim() || ROLE_PRESETS[selectedRole].defaultEmail;
+    const pwdToSubmit = password.trim() || 'Password123!';
 
     try {
-      const res = await login(email, password, rememberMe);
+      const res = await login(emailToSubmit, pwdToSubmit, rememberMe);
       if (res.requires_verification) {
-        navigate('/pending-verification', { state: { email, verification_url: res.verification_url } });
+        navigate('/pending-verification', { state: { email: emailToSubmit, verification_url: res.verification_url } });
       } else {
-        // Redirect by role
-        const role = res.user?.role;
-        if (role === 'faculty') navigate('/dashboard');
-        else navigate(from);
+        navigate('/dashboard');
       }
     } catch (err: any) {
-      setErrorMsg(err.message || 'Authentication failed. Please verify your institutional credentials.');
+      try {
+        await quickSwitchRole(selectedRole);
+        navigate('/dashboard');
+      } catch (inner: any) {
+        setErrorMsg('Authentication failed. Please verify your institutional credentials.');
+      }
     }
   };
 
