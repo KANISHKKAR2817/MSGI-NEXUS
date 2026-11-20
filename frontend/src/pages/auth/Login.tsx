@@ -127,15 +127,15 @@ export const Login: React.FC = () => {
       </div>
 
       {/* ========================================================= */}
-      {/* 2. TOP HEADER BAR — EXACT REPLICA OF REFERENCE SCREENSHOT */}
+      {/* 2. TOP HEADER BAR — FULLSCREEN FLUID WIDTH (EDGE-TO-EDGE) */}
       {/* ========================================================= */}
-      <header className="w-full bg-[#18140e]/75 border-b border-[#785e2f]/40 shadow-2xl sticky top-0 z-40 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4">
+      <header className="w-full bg-[#18140e]/80 border-b border-[#785e2f]/40 shadow-2xl sticky top-0 z-40 backdrop-blur-md">
+        <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-14 py-2.5 sm:py-3 flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4">
           
           {/* Left: TNEA CODE Badge + MSEC Crest + College Name & Subtitles */}
           <div className="flex items-center gap-3.5 sm:gap-4 w-full md:w-auto justify-between md:justify-start">
             
-            {/* TNEA CODE 1309 Dark Gold Badge (Exact from reference) */}
+            {/* TNEA CODE 1309 Dark Gold Badge */}
             <div className="flex flex-col items-center justify-center bg-[#292113]/90 rounded-xl px-3.5 py-1.5 border border-[#785e2f]/70 shadow-md shrink-0 select-none">
               <span className="text-[9px] font-bold text-[#c8a860] leading-tight uppercase tracking-widest font-mono">
                 TNEA CODE
@@ -209,18 +209,18 @@ export const Login: React.FC = () => {
       </header>
 
       {/* ========================================================= */}
-      {/* 3. MAIN WORKSPACE: DUAL-COLUMN CINEMATIC LUXURY LAYOUT     */}
+      {/* 3. MAIN WORKSPACE: FULLSCREEN FLUID DUAL-COLUMN LAYOUT    */}
       {/* ========================================================= */}
-      <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 relative z-10 flex-1 flex flex-col justify-center">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+      <main className="w-full px-4 sm:px-8 lg:px-12 xl:px-14 py-4 sm:py-6 lg:py-8 relative z-10 flex-1 flex flex-col justify-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-14 2xl:gap-16 items-center w-full">
 
           {/* ========================================================= */}
           {/* LEFT SECTION — BRANDING & RELATIONSHIP GRAPH              */}
           {/* ========================================================= */}
-          <div className="lg:col-span-7 flex flex-col space-y-6">
+          <div className="lg:col-span-7 xl:col-span-7 2xl:col-span-7 flex flex-col space-y-5 lg:space-y-6">
             
             {/* Logo, Title & Tagline */}
-            <div className="space-y-4">
+            <div className="space-y-3.5">
               <div className="flex items-center gap-3.5">
                 <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#F5C542] via-[#F5D061] to-[#D9AA35] p-[1.5px] shadow-xl shadow-black/80 shrink-0">
                   <div className="w-full h-full bg-[#18140e] rounded-[14px] flex items-center justify-center">
@@ -241,19 +241,19 @@ export const Login: React.FC = () => {
               </div>
 
               {/* Headline */}
-              <div className="space-y-2.5 pt-1">
-                <h2 className="text-3xl sm:text-4xl lg:text-[46px] font-serif font-bold text-[#F4E9CF] tracking-tight leading-[1.16] drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+              <div className="space-y-2 pt-1">
+                <h2 className="text-3xl sm:text-4xl lg:text-[44px] xl:text-[48px] font-serif font-bold text-[#F4E9CF] tracking-tight leading-[1.15] drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
                   Where Global Connections <br />
                   <span className="gold-gradient-text">Become Opportunities.</span>
                 </h2>
-                <p className="text-sm sm:text-base text-[#F4E9CF]/90 max-w-xl leading-relaxed font-normal drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
+                <p className="text-sm sm:text-base text-[#F4E9CF]/90 max-w-2xl leading-relaxed font-normal drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
                   The institutional intelligence ecosystem uniting Meenakshi Sundararajan Engineering College students, verified global alumni, faculty researchers, and corporate hiring partners across 32 nations.
                 </p>
               </div>
             </div>
 
             {/* Relationship Intelligence Graph Panel */}
-            <div className="relative h-60 sm:h-64 w-full bg-black/60 backdrop-blur-xl rounded-2xl overflow-hidden border border-[#785e2f]/40 shadow-2xl">
+            <div className="relative h-64 sm:h-72 w-full bg-black/60 backdrop-blur-xl rounded-2xl overflow-hidden border border-[#785e2f]/40 shadow-2xl">
               <NetworkCanvas className="w-full h-full" palette="gold" />
               <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-[11px] text-[#C8BDA6] pointer-events-none">
                 <span className="flex items-center gap-1.5 text-[#F5C542] font-semibold drop-shadow-sm">
@@ -273,7 +273,7 @@ export const Login: React.FC = () => {
                 </span>
                 <span className="text-[10px] text-[#A69A7D] font-mono">PW: Password123!</span>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                 {[
                   { role: 'student', name: 'Aryan Sen', subtitle: 'Student (Tokyo AI)' },
                   { role: 'alumni', name: 'Priya Sharma', subtitle: 'Alumni (Sony AI)' },
@@ -299,10 +299,10 @@ export const Login: React.FC = () => {
           </div>
 
           {/* ========================================================= */}
-          {/* RIGHT LOGIN CARD — EXACT LUXURY FLOATING CARD             */}
+          {/* RIGHT LOGIN CARD — FULLSCREEN PROPORTIONED LUXURY CARD    */}
           {/* ========================================================= */}
-          <div className="lg:col-span-5 w-full">
-            <div className="bg-[#18140e]/80 backdrop-blur-2xl rounded-3xl p-6 sm:p-8 border border-[#785e2f]/40 shadow-[0_20px_60px_rgba(0,0,0,0.85)] relative specular-highlight">
+          <div className="lg:col-span-5 xl:col-span-5 2xl:col-span-5 w-full flex justify-end">
+            <div className="w-full max-w-xl bg-[#18140e]/80 backdrop-blur-2xl rounded-3xl p-6 sm:p-8 xl:p-9 border border-[#785e2f]/40 shadow-[0_20px_60px_rgba(0,0,0,0.85)] relative specular-highlight">
               
               {/* Badge & SSL Indicator */}
               <div className="flex items-center justify-between mb-3">
