@@ -56,175 +56,200 @@ export const Intelligence: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="border-b border-slate-200 pb-5">
+      <div className="border-b border-white/[0.08] pb-5">
         <div className="flex items-center gap-2">
-          <span className="text-[10px] uppercase font-bold tracking-widest text-gold-600 bg-gold-50 px-2.5 py-0.5 rounded border border-gold-200">
+          <span className="text-[10px] uppercase font-bold tracking-widest text-amber-300 bg-amber-400/10 px-2.5 py-0.5 rounded-full border border-amber-400/20">
             Module 05 & Innovation A
           </span>
-          <h1 className="text-xl sm:text-2xl font-display font-bold text-navy-950">
+          <h1 className="text-xl sm:text-2xl font-display font-bold text-white tracking-tight">
             MSGI Intelligence: Autonomous Multi-Agent Command Centre
           </h1>
         </div>
-        <p className="text-xs text-slate-500 mt-1">
+        <p className="text-xs text-slate-400 mt-1">
           Stateful LangGraph-style Master Orchestrator coordinating 12 specialized agents with verifiable tool results.
         </p>
       </div>
 
       {/* Goal Formulation Console */}
-      <div className="bg-navy-950 rounded-2xl border border-gold-500/30 p-6 text-white shadow-xl space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-          <div className="flex items-center gap-2">
-            <Cpu className="w-5 h-5 text-gold-400" />
+      <div className="glass-card-elevated rounded-2xl p-6 text-white space-y-4">
+        <div className="flex items-center justify-between border-b border-white/[0.08] pb-3.5">
+          <div className="flex items-center gap-2.5">
+            <Cpu className="w-5 h-5 text-amber-400" />
             <h3 className="text-sm font-bold text-white">Autonomous Mission Prompt</h3>
           </div>
-          <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+          <span className="text-[10px] uppercase font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             Orchestrator Online
           </span>
         </div>
 
-        <div className="space-y-2">
-          <label className="text-xs font-semibold text-gold-300">Natural-Language Mission Description</label>
+        <div className="space-y-2.5">
+          <label className="text-xs font-semibold text-amber-300">Natural-Language Mission Description</label>
           <div className="flex flex-col sm:flex-row gap-3">
             <input
               type="text"
               value={goal}
               onChange={(e) => setGoal(e.target.value)}
               placeholder="e.g. I am an IT student. I want to become an AI engineer in Japan. Help me prepare."
-              className="flex-1 bg-navy-900 border border-slate-700 rounded-xl px-4 py-3 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-gold-500"
+              className="flex-1 bg-white/[0.04] border border-white/[0.08] rounded-xl px-4 py-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400/50 focus:ring-1 focus:ring-amber-400/20"
             />
             <button
               onClick={handleRunWorkflow}
               disabled={isLoading || !goal.trim()}
-              className="px-6 py-3 bg-gradient-to-r from-gold-500 to-gold-600 text-navy-950 font-bold rounded-xl text-xs hover:brightness-110 disabled:opacity-50 transition-all flex items-center justify-center gap-2 shrink-0 shadow-lg"
+              className="px-6 py-3 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold rounded-xl text-xs disabled:opacity-50 transition-all flex items-center justify-center gap-2 shrink-0 shadow-lg shadow-amber-400/20"
             >
               {isLoading ? <Clock className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-              Launch Multi-Agent Plan
+              Dispatch Multi-Agent Swarm
             </button>
           </div>
         </div>
       </div>
 
-      {/* Live Workflow Graph Output */}
+      {/* Autonomous Workflow Execution Inspector */}
       {workflow && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5 animate-in fade-in">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="glass-panel rounded-2xl p-6 space-y-5 animate-in fade-in">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
             <div>
-              <div className="text-xs font-bold text-navy-950">Active Multi-Agent Workflow State</div>
-              <div className="text-[11px] text-slate-500 font-mono mt-0.5">Workflow ID: {workflow.workflow_id}</div>
+              <span className="text-[10px] font-mono uppercase tracking-wider text-amber-400">
+                Workflow ID: {workflow.workflow_id}
+              </span>
+              <h3 className="text-base font-bold text-white mt-0.5">{goal}</h3>
             </div>
-            <span className={`text-xs font-bold uppercase px-3 py-1 rounded-full self-start sm:self-auto ${
-              workflow.status === 'completed'
-                ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                : workflow.status === 'awaiting_approval'
-                ? 'bg-amber-100 text-amber-800 border border-amber-300'
-                : 'bg-blue-100 text-blue-800 border border-blue-300'
-            }`}>
-              Status: {workflow.status.replace('_', ' ')}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className={`px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
+                workflow.status === 'completed'
+                  ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
+                  : workflow.status === 'awaiting_approval'
+                  ? 'bg-amber-400/15 text-amber-300 border border-amber-400/40 animate-pulse'
+                  : 'bg-sky-500/10 text-sky-400 border border-sky-500/30'
+              }`}>
+                {workflow.status.replace('_', ' ')}
+              </span>
+            </div>
           </div>
 
-          {/* Approval Gate Alert */}
+          {/* Stepper Graph Visualizer */}
+          <div className="space-y-2">
+            <div className="text-xs font-bold uppercase text-slate-400 tracking-wider flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-amber-400" />
+              Multi-Agent DAG Execution Graph
+            </div>
+            <div className="flex items-center gap-2 overflow-x-auto py-2">
+              {workflow.plan.map((st, idx) => (
+                <React.Fragment key={idx}>
+                  <button
+                    onClick={() => setActiveStepTab(idx)}
+                    className={`p-3 rounded-xl border text-xs text-left transition-all shrink-0 min-w-[170px] ${
+                      activeStepTab === idx
+                        ? 'bg-amber-400/15 border-amber-400/60 shadow-md ring-1 ring-amber-400/40'
+                        : 'glass-inner border-white/[0.06] hover:border-white/[0.12]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+                      <span>Step {idx + 1}</span>
+                      <span className="capitalize font-semibold text-amber-300">{st.status}</span>
+                    </div>
+                    <div className="font-bold text-white truncate">{st.agent_name.replace('_', ' ')}</div>
+                    <div className="text-[10px] text-slate-400 truncate mt-0.5">{st.tool || 'Autonomous Reasoning'}</div>
+                  </button>
+                  {idx < workflow.plan.length - 1 && (
+                    <ArrowRight className="w-4 h-4 text-slate-600 shrink-0" />
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
+
+          {/* Human in the loop action block */}
           {workflow.requires_approval && workflow.status === 'awaiting_approval' && (
-            <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="flex items-start gap-3">
-                <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                <div>
-                  <h4 className="text-xs font-bold text-amber-900">Human-in-the-Loop Approval Required</h4>
-                  <p className="text-xs text-amber-800 mt-0.5">
-                    {workflow.approval_details || 'The Trust & Safety agent paused execution to request approval before initiating outreach to verified Tokyo alumni.'}
-                  </p>
-                </div>
+            <div className="p-5 rounded-xl border border-amber-400/40 bg-amber-400/[0.06] backdrop-blur-md space-y-3">
+              <div className="flex items-center gap-2 text-amber-300 font-bold text-xs uppercase tracking-wider">
+                <ShieldAlert className="w-4 h-4 text-amber-400" /> Human-in-the-Loop Governance Gate Active
               </div>
-              <div className="flex gap-2 shrink-0">
+              <p className="text-xs text-slate-300 leading-relaxed">
+                {workflow.approval_details ||
+                  'The Master Orchestrator generated an actionable career roadmap and matching verified Tokyo mentors. Administrative confirmation is required before broadcasting introductions.'}
+              </p>
+              <div className="flex gap-2.5 pt-1">
                 <button
                   onClick={() => handleApproval(true)}
-                  className="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-500 shadow-sm"
+                  disabled={isLoading}
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-bold text-xs shadow-md transition-all flex items-center gap-1.5"
                 >
-                  Approve Execution
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Approve & Execute Actions
                 </button>
                 <button
                   onClick={() => handleApproval(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 font-semibold text-xs hover:bg-slate-300"
+                  disabled={isLoading}
+                  className="px-4 py-2 rounded-xl glass-inner text-rose-300 hover:text-rose-200 border border-rose-500/30 text-xs font-semibold transition-all"
                 >
-                  Reject
+                  Reject Plan
                 </button>
               </div>
             </div>
           )}
 
-          {/* Stepper Pipeline */}
-          <div className="space-y-2">
-            <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-              Step Pipeline & Checkpoints ({workflow.plan.length} Steps)
-            </h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {workflow.plan.map((step, idx) => (
-                <div
-                  key={step.step_id}
-                  onClick={() => setActiveStepTab(idx)}
-                  className={`p-4 rounded-xl border text-xs cursor-pointer transition-all ${
-                    activeStepTab === idx
-                      ? 'bg-navy-950 text-white border-gold-500 shadow-md ring-1 ring-gold-500'
-                      : 'bg-slate-50 text-slate-800 border-slate-200 hover:border-slate-300'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="font-bold truncate">{step.agent_name}</span>
-                    {step.status === 'completed' && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
-                    {step.status === 'awaiting_approval' && <Clock className="w-4 h-4 text-amber-400 animate-pulse" />}
-                  </div>
-                  <p className={`text-[11px] line-clamp-2 ${activeStepTab === idx ? 'text-slate-300' : 'text-slate-600'}`}>
-                    {step.description}
+          {/* Active Step Details */}
+          {workflow.plan[activeStepTab] && (
+            <div className="glass-inner rounded-xl p-5 space-y-3 font-mono text-xs">
+              <div className="flex items-center justify-between text-slate-400 border-b border-white/[0.06] pb-2">
+                <span className="flex items-center gap-2 text-white font-bold">
+                  <Terminal className="w-4 h-4 text-amber-400" />
+                  Agent Execution Log: {workflow.plan[activeStepTab].agent_name}
+                </span>
+                <span className="text-[10px] text-emerald-400">Tool: {workflow.plan[activeStepTab].tool || 'Internal Reasoning'}</span>
+              </div>
+              <div className="space-y-2 text-slate-300">
+                <div>
+                  <span className="text-slate-500">Task Description:</span>
+                  <p className="text-slate-200 font-sans mt-1 leading-relaxed bg-black/30 p-3 rounded-lg border border-white/[0.05]">
+                    {workflow.plan[activeStepTab].description}
                   </p>
                 </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Step Telemetry & Output */}
-          {workflow.plan[activeStepTab] && (
-            <div className="bg-slate-900 rounded-xl p-4 text-slate-200 font-mono text-xs space-y-2">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-2 text-[11px] text-gold-400">
-                <span className="flex items-center gap-1.5">
-                  <Terminal className="w-3.5 h-3.5" />
-                  Telemetry: {workflow.plan[activeStepTab].agent_name}
-                </span>
-                <span>Tool: {workflow.plan[activeStepTab].tool}</span>
+                {workflow.plan[activeStepTab].output_data && (
+                  <div>
+                    <span className="text-slate-500">Tool Result Data:</span>
+                    <pre className="bg-black/40 p-3 rounded-lg overflow-x-auto text-[11px] text-amber-300/90 mt-1 border border-white/[0.05]">
+                      {JSON.stringify(workflow.plan[activeStepTab].output_data, null, 2)}
+                    </pre>
+                  </div>
+                )}
               </div>
-              <pre className="text-[11px] whitespace-pre-wrap max-h-56 overflow-y-auto">
-                {JSON.stringify(workflow.plan[activeStepTab].output_data || workflow.plan[activeStepTab].input_data, null, 2)}
-              </pre>
             </div>
           )}
         </div>
       )}
 
-      {/* 12 Specialized Agents Roster */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-navy-800" />
-            <h3 className="text-sm font-bold text-navy-950">Active Multi-Agent Roster ({roster.length} Agents)</h3>
-          </div>
-          <span className="text-xs text-slate-500">Strict Server-Side Tool Allowlists</span>
+      {/* 12 Specialized Agent Roster */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-bold text-white flex items-center gap-2">
+            <Activity className="w-4 h-4 text-amber-400" />
+            12 Autonomous Specialized Agents (Active Fleet)
+          </h3>
+          <span className="text-xs text-slate-400">Strict Least-Privilege Tool Execution</span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {roster.map((agent, idx) => (
-            <div key={idx} className="p-4 rounded-xl border border-slate-100 bg-slate-50/70 space-y-2">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-navy-950">{agent.name}</h4>
-                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                  {agent.status}
-                </span>
+          {roster.map((ag) => (
+            <div key={ag.name} className="glass-panel rounded-2xl p-4.5 space-y-3 hover:border-amber-400/30 transition-all duration-200 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-bold text-white">{ag.name.replace('_', ' ')}</h4>
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/50"></span>
+                </div>
+                <p className="text-[11px] text-slate-400 mt-1.5 leading-relaxed">{ag.description}</p>
               </div>
-              <p className="text-[11px] text-slate-600 leading-snug">{agent.role}</p>
-              <div className="flex flex-wrap gap-1 pt-1">
-                {agent.tools.map((t: string, i: number) => (
-                  <span key={i} className="text-[9px] font-mono bg-white text-navy-900 border border-slate-200 px-1.5 py-0.5 rounded">
-                    {t}
-                  </span>
-                ))}
+
+              <div className="pt-2 border-t border-white/[0.06] space-y-1.5">
+                <span className="text-[10px] text-slate-500 uppercase font-semibold">Allowlisted Tools:</span>
+                <div className="flex flex-wrap gap-1">
+                  {ag.tools.map((t: string, i: number) => (
+                    <span key={i} className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-white/[0.04] text-amber-300/90 border border-white/[0.06]">
+                      {t}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
           ))}

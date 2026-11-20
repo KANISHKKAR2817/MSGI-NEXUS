@@ -40,10 +40,10 @@ export const Sidebar: React.FC = () => {
   ];
 
   const signatureInnovations = [
-    { name: 'Career Twin', path: '/career-twin', icon: Compass, highlight: true },
-    { name: 'Opportunity Radar', path: '/radar', icon: Radar, highlight: true },
-    { name: 'Relationship Graph', path: '/relationship-graph', icon: Share2, highlight: true },
-    { name: 'Institutional Memory', path: '/memory-rag', icon: BookOpenCheck, highlight: true },
+    { name: 'Career Twin', path: '/career-twin', icon: Compass },
+    { name: 'Opportunity Radar', path: '/radar', icon: Radar },
+    { name: 'Relationship Graph', path: '/relationship-graph', icon: Share2 },
+    { name: 'Institutional Memory', path: '/memory-rag', icon: BookOpenCheck },
   ];
 
   const getDashboardTitle = () => {
@@ -58,23 +58,25 @@ export const Sidebar: React.FC = () => {
   };
 
   return (
-    <aside className="w-64 bg-navy-950 text-slate-300 flex flex-col border-r border-slate-800/80 shrink-0 min-h-[calc(100vh-4rem)]">
+    <aside className="w-64 bg-white/[0.025] backdrop-blur-2xl border-r border-white/[0.08] text-slate-300 flex flex-col shrink-0 min-h-[calc(100vh-4rem)]">
       {/* Role Dashboard Link */}
-      <div className="p-3 border-b border-slate-800/80">
+      <div className="p-3 border-b border-white/[0.08]">
         <NavLink
           to="/dashboard"
           className={({ isActive }) =>
-            `flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+            `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
               isActive
-                ? 'bg-gradient-to-r from-gold-500/20 to-gold-600/10 text-gold-300 border border-gold-500/40 shadow-sm'
-                : 'text-slate-300 hover:bg-navy-900 hover:text-white'
+                ? 'bg-gradient-to-r from-amber-400/20 via-amber-400/10 to-transparent text-amber-200 border-l-2 border-amber-400 shadow-[0_0_15px_rgba(212,175,55,0.12)]'
+                : 'glass-inner text-slate-300 hover:text-white'
             }`
           }
         >
-          <LayoutDashboard className="w-4 h-4 text-gold-400" />
+          <div className="p-1.5 rounded-lg bg-amber-400/15 border border-amber-400/30 text-amber-400 shadow-sm shrink-0">
+            <LayoutDashboard className="w-4 h-4" />
+          </div>
           <div className="truncate">
-            <div className="text-[10px] uppercase text-gold-400 tracking-wider font-bold">Current Dashboard</div>
-            <div className="truncate text-white">{getDashboardTitle()}</div>
+            <div className="text-[10px] uppercase text-amber-400/90 tracking-wider font-bold">Active Workspace</div>
+            <div className="truncate text-white font-medium">{getDashboardTitle()}</div>
           </div>
         </NavLink>
       </div>
@@ -82,9 +84,9 @@ export const Sidebar: React.FC = () => {
       <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
         {/* Five Signature Innovations */}
         <div>
-          <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-gold-400 mb-2 flex items-center justify-between">
+          <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-amber-400/90 mb-2 flex items-center justify-between">
             <span>Signature Innovations</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-gold-400 animate-pulse"></span>
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse shadow-[0_0_6px_#D4AF37]"></span>
           </div>
           <div className="space-y-1">
             {signatureInnovations.map(item => (
@@ -92,15 +94,15 @@ export const Sidebar: React.FC = () => {
                 key={item.path}
                 to={item.path}
                 className={({ isActive }) =>
-                  `flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+                  `flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium transition-all ${
                     isActive
-                      ? 'bg-gold-500/20 text-gold-300 font-semibold border-l-2 border-gold-400 pl-2.5'
-                      : 'text-slate-300 hover:bg-navy-900 hover:text-white'
+                      ? 'bg-gradient-to-r from-amber-400/15 to-transparent text-amber-200 font-semibold border-l-2 border-amber-400 pl-3 shadow-[0_0_12px_rgba(212,175,55,0.1)]'
+                      : 'text-slate-300 hover:bg-white/[0.05] hover:text-white'
                   }`
                 }
               >
                 <div className="flex items-center gap-2.5 truncate">
-                  <item.icon className="w-4 h-4 text-gold-400 shrink-0" />
+                  <item.icon className="w-4 h-4 text-amber-400/90 shrink-0" />
                   <span className="truncate">{item.name}</span>
                 </div>
               </NavLink>
@@ -119,10 +121,10 @@ export const Sidebar: React.FC = () => {
                 key={item.path}
                 to={item.path}
                 className={({ isActive }) =>
-                  `flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+                  `flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium transition-all ${
                     isActive
-                      ? 'bg-navy-800 text-white font-semibold border-l-2 border-gold-400 pl-2.5'
-                      : 'text-slate-300 hover:bg-navy-900 hover:text-white'
+                      ? 'bg-gradient-to-r from-amber-400/15 to-transparent text-amber-200 font-semibold border-l-2 border-amber-400 pl-3 shadow-[0_0_12px_rgba(212,175,55,0.1)]'
+                      : 'text-slate-300 hover:bg-white/[0.05] hover:text-white'
                   }`
                 }
               >
@@ -130,7 +132,7 @@ export const Sidebar: React.FC = () => {
                   <item.icon className="w-4 h-4 text-slate-400 shrink-0" />
                   <span className="truncate">{item.name}</span>
                 </div>
-                <span className="text-[9px] text-slate-400 bg-navy-900 px-1.5 py-0.5 rounded border border-slate-800">
+                <span className="text-[9px] text-slate-400 bg-white/[0.04] border border-white/[0.07] px-1.5 py-0.5 rounded-full">
                   {item.badge}
                 </span>
               </NavLink>
@@ -140,9 +142,9 @@ export const Sidebar: React.FC = () => {
       </div>
 
       {/* Footer institutional stamp */}
-      <div className="p-3 border-t border-slate-800/80 text-[10px] text-slate-400 text-center">
+      <div className="p-3 border-t border-white/[0.08] text-[10px] text-slate-400 text-center">
         <p className="font-semibold text-slate-300">MSGI Global Ecosystem</p>
-        <p className="text-slate-400 text-[9px] mt-0.5">Verified Institutional Architecture</p>
+        <p className="text-slate-500 text-[9px] mt-0.5">Verified Institutional Architecture</p>
       </div>
     </aside>
   );

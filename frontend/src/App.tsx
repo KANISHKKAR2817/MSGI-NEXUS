@@ -28,11 +28,24 @@ export const App: React.FC = () => {
   return (
     <AuthProvider>
       <Router>
-        <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+        <div className="min-h-screen bg-[#060B18] text-slate-100 flex flex-col relative overflow-x-hidden selection:bg-amber-400 selection:text-slate-950">
+          {/* Ambient Lighting Orbs (Non-interactive, fixed in background) */}
+          <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+            {/* Top-left: Deep Royal Indigo */}
+            <div className="absolute -top-32 -left-32 w-[550px] h-[550px] rounded-full bg-blue-600/[0.14] blur-[120px]" />
+            {/* Top-right: Warm Champagne Gold */}
+            <div className="absolute -top-20 -right-20 w-[500px] h-[500px] rounded-full bg-amber-400/[0.10] blur-[120px]" />
+            {/* Bottom-center: Muted Teal/Cyan */}
+            <div className="absolute -bottom-48 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full bg-teal-500/[0.08] blur-[140px]" />
+          </div>
+
+          {/* Sticky Glass Navbar */}
           <Navbar />
-          <div className="flex-1 flex max-w-7xl w-full mx-auto">
+
+          {/* Main App Container */}
+          <div className="flex-1 flex max-w-7xl w-full mx-auto relative z-10">
             <Sidebar />
-            <main className="flex-1 p-6 overflow-y-auto">
+            <main className="flex-1 p-5 sm:p-8 overflow-y-auto">
               <Routes>
                 <Route path="/" element={<Navigate to="/dashboard" replace />} />
                 <Route path="/dashboard" element={<Dashboard />} />
@@ -56,6 +69,8 @@ export const App: React.FC = () => {
               </Routes>
             </main>
           </div>
+
+          {/* Floating Autonomous Agent Assistant */}
           <FloatingAssistant />
         </div>
       </Router>

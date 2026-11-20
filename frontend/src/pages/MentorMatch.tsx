@@ -12,7 +12,9 @@ import {
   CheckCircle2,
   MapPin,
   Building,
-  GraduationCap
+  GraduationCap,
+  Sparkles,
+  ArrowRight
 } from 'lucide-react';
 
 export const MentorMatch: React.FC = () => {
@@ -57,50 +59,50 @@ export const MentorMatch: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="border-b border-slate-200 pb-5">
+      <div className="border-b border-white/[0.08] pb-5">
         <div className="flex items-center gap-2">
-          <span className="text-[10px] uppercase font-bold tracking-widest text-gold-600 bg-gold-50 px-2.5 py-0.5 rounded border border-gold-200">
+          <span className="text-[10px] uppercase font-bold tracking-widest text-amber-300 bg-amber-400/10 px-2.5 py-0.5 rounded-full border border-amber-400/20">
             Module 04
           </span>
-          <h1 className="text-xl sm:text-2xl font-display font-bold text-navy-950">
+          <h1 className="text-xl sm:text-2xl font-display font-bold text-white tracking-tight">
             MentorMatch: Intelligent Mentorship Ecosystem
           </h1>
         </div>
-        <p className="text-xs text-slate-500 mt-1">
+        <p className="text-xs text-slate-400 mt-1">
           Structured student-to-alumni guidance, career preparation, and international industry roadmaps.
         </p>
       </div>
 
       {/* Active Mentorship Sessions */}
       {myMentorships.length > 0 && (
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-navy-950 flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-gold-600" />
+        <div className="glass-panel rounded-2xl p-6 space-y-4">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-2">
+            <Calendar className="w-4 h-4 text-amber-400" />
             Your Active Mentorship Engagements ({myMentorships.length})
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {myMentorships.map((m) => (
-              <div key={m.id} className="p-4 rounded-xl border border-slate-100 bg-slate-50 space-y-2">
+              <div key={m.id} className="glass-inner rounded-xl p-4 space-y-3">
                 <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-3">
                     <img
                       src={m.counterpart.avatar_url || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100'}
                       alt={m.counterpart.name}
-                      className="w-10 h-10 rounded-full object-cover border border-gold-500/30"
+                      className="w-10 h-10 rounded-full object-cover border border-amber-400/30"
                     />
                     <div>
-                      <h4 className="text-xs font-bold text-navy-950">{m.counterpart.name}</h4>
-                      <p className="text-[11px] text-slate-500">{m.counterpart.headline}</p>
+                      <h4 className="text-xs font-bold text-white">{m.counterpart.name}</h4>
+                      <p className="text-[11px] text-slate-400">{m.counterpart.headline}</p>
                     </div>
                   </div>
-                  <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                     {m.status}
                   </span>
                 </div>
-                <div className="text-xs font-semibold text-slate-700 pt-1">{m.topic}</div>
-                <div className="flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-slate-200/60">
-                  <span className="flex items-center gap-1 font-medium text-navy-800">
-                    <Clock className="w-3.5 h-3.5 text-gold-600" /> {m.next_session}
+                <div className="text-xs font-semibold text-slate-200 pt-1">{m.topic}</div>
+                <div className="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-white/[0.06]">
+                  <span className="flex items-center gap-1.5 font-medium text-amber-300">
+                    <Clock className="w-3.5 h-3.5 text-amber-400" /> {m.next_session}
                   </span>
                   <span>{m.sessions_completed} sessions completed</span>
                 </div>
@@ -113,51 +115,61 @@ export const MentorMatch: React.FC = () => {
       {/* Available Mentors */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-navy-950 flex items-center gap-2">
-            <UserCheck className="w-4 h-4 text-navy-800" />
+          <h3 className="text-sm font-bold text-white flex items-center gap-2">
+            <UserCheck className="w-4 h-4 text-amber-400" />
             Verified Alumni Mentors
           </h3>
-          <span className="text-xs text-slate-500">100% Verified MSGI Graduates</span>
+          <span className="text-xs text-slate-400">100% Verified MSGI Graduates</span>
         </div>
 
         {isLoading ? (
-          <div className="py-12 text-center text-xs text-slate-500">Loading mentors...</div>
+          <div className="py-12 text-center text-xs text-slate-400">Loading mentors...</div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {mentors.map((mentor) => (
-              <div key={mentor.id} className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-gold-500/40 transition-all space-y-3">
-                <div className="flex items-start gap-3">
-                  <img
-                    src={mentor.avatar_url || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100'}
-                    alt={mentor.full_name}
-                    className="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <h4 className="text-sm font-bold text-navy-950 truncate">{mentor.full_name}</h4>
-                    <p className="text-xs text-slate-700 font-semibold truncate">{mentor.designation}</p>
-                    <p className="text-xs text-gold-700 font-medium">{mentor.company}</p>
+              <div key={mentor.id} className="glass-panel rounded-2xl p-5 hover:border-amber-400/30 transition-all duration-300 space-y-4 flex flex-col justify-between group">
+                <div className="space-y-3">
+                  <div className="flex items-start gap-3">
+                    <img
+                      src={mentor.avatar_url || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100'}
+                      alt={mentor.full_name}
+                      className="w-12 h-12 rounded-xl object-cover border border-white/[0.1] shrink-0"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <h4 className="text-sm font-bold text-white group-hover:text-amber-300 transition-colors truncate">{mentor.full_name}</h4>
+                      <p className="text-xs text-slate-300 font-medium truncate">{mentor.designation}</p>
+                      <p className="text-xs text-amber-400/90 font-semibold">{mentor.company}</p>
+                    </div>
+                  </div>
+
+                  <div className="text-xs text-slate-400 space-y-1.5">
+                    <div className="flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-slate-500" />
+                      <span>{mentor.location}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
+                      <span className="font-bold text-slate-200">{mentor.rating}</span>
+                      <span>• {mentor.total_mentees} Mentees Guided</span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1 pt-1">
+                    {mentor.skills.slice(0, 3).map((skill, idx) => (
+                      <span key={idx} className="text-[10px] px-2 py-0.5 rounded-full bg-white/[0.04] text-slate-300 border border-white/[0.06]">
+                        {skill}
+                      </span>
+                    ))}
                   </div>
                 </div>
 
-                <div className="text-xs text-slate-500 space-y-1">
-                  <div className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                    <span>{mentor.location}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                    <span className="font-bold text-slate-700">{mentor.rating}</span>
-                    <span>• {mentor.total_mentees} Mentees Guided</span>
-                  </div>
-                </div>
-
-                <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                  <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded">
+                <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between">
+                  <span className="text-[10px] text-emerald-400 font-semibold bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
                     {mentor.availability}
                   </span>
                   <button
                     onClick={() => setSelectedMentor(mentor)}
-                    className="px-3.5 py-1.5 rounded-lg bg-navy-950 text-gold-300 font-bold text-xs hover:bg-navy-900 transition-colors flex items-center gap-1"
+                    className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold text-xs shadow-md shadow-amber-400/20 transition-all flex items-center gap-1"
                   >
                     Request Mentorship
                   </button>
@@ -170,54 +182,54 @@ export const MentorMatch: React.FC = () => {
 
       {/* Request Modal */}
       {selectedMentor && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200">
-            <h3 className="text-sm font-bold text-navy-950">
-              Request Mentorship with {selectedMentor.full_name}
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="glass-card-elevated rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-white/[0.14] animate-in fade-in">
+            <h3 className="text-sm font-bold text-white">
+              Request Mentorship with <span className="text-amber-300">{selectedMentor.full_name}</span>
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-400">
               {selectedMentor.designation} at {selectedMentor.company} • {selectedMentor.location}
             </p>
 
             {requestSuccess ? (
-              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center space-y-2">
-                <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto" />
-                <div className="text-xs font-bold text-emerald-800">{requestSuccess}</div>
+              <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-2">
+                <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" />
+                <div className="text-xs font-bold text-emerald-300">{requestSuccess}</div>
               </div>
             ) : (
-              <div className="space-y-3 text-xs">
+              <div className="space-y-3.5 text-xs">
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Focus Topic</label>
+                  <label className="font-semibold text-slate-300 block mb-1.5">Focus Topic</label>
                   <input
                     type="text"
                     value={topic}
                     onChange={(e) => setTopic(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-slate-900 focus:outline-none focus:border-navy-700"
+                    className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400/50 focus:ring-1 focus:ring-amber-400/20"
                   />
                 </div>
 
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">What are your specific mentorship goals?</label>
+                  <label className="font-semibold text-slate-300 block mb-1.5">What are your specific mentorship goals?</label>
                   <textarea
                     rows={4}
                     value={goals}
                     onChange={(e) => setGoals(e.target.value)}
                     placeholder="e.g. Seeking guidance on Japanese engineering interview patterns and resume feedback for Tokyo AI roles..."
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-slate-900 focus:outline-none focus:border-navy-700"
+                    className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400/50 focus:ring-1 focus:ring-amber-400/20"
                   />
                 </div>
 
-                <div className="flex justify-end gap-2 pt-2">
+                <div className="flex justify-end gap-2.5 pt-2">
                   <button
                     onClick={() => setSelectedMentor(null)}
-                    className="px-4 py-2 rounded-xl font-semibold text-slate-600 hover:bg-slate-100"
+                    className="px-4 py-2 rounded-xl font-semibold text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleSendRequest}
                     disabled={!goals.trim()}
-                    className="px-4 py-2 rounded-xl bg-navy-950 text-gold-300 font-bold hover:bg-navy-900 disabled:opacity-50 flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold hover:brightness-110 disabled:opacity-50 flex items-center gap-1.5 shadow-md shadow-amber-400/20 transition-all"
                   >
                     <Send className="w-3.5 h-3.5" /> Submit Request
                   </button>

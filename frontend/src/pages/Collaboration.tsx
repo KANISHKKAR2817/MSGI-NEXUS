@@ -42,63 +42,63 @@ export const Collaboration: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="border-b border-slate-200 pb-5">
+      <div className="border-b border-white/[0.08] pb-5">
         <div className="flex items-center gap-2">
-          <span className="text-[10px] uppercase font-bold tracking-widest text-gold-600 bg-gold-50 px-2.5 py-0.5 rounded border border-gold-200">
+          <span className="text-[10px] uppercase font-bold tracking-widest text-amber-300 bg-amber-400/10 px-2.5 py-0.5 rounded-full border border-amber-400/20">
             Module 07
           </span>
-          <h1 className="text-xl sm:text-2xl font-display font-bold text-navy-950">
+          <h1 className="text-xl sm:text-2xl font-display font-bold text-white tracking-tight">
             Innovation Hub & Research Collaboration
           </h1>
         </div>
-        <p className="text-xs text-slate-500 mt-1">
+        <p className="text-xs text-slate-400 mt-1">
           Interdisciplinary faculty-student labs, cross-batch open source initiatives, and venture prototyping.
         </p>
       </div>
 
       {joinMsg && (
-        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-xs font-bold text-emerald-900 flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+        <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs font-bold text-emerald-300 flex items-center gap-2 animate-in fade-in">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           {joinMsg}
         </div>
       )}
 
       {isLoading ? (
-        <div className="py-12 text-center text-xs text-slate-500">Loading innovation projects...</div>
+        <div className="py-12 text-center text-xs text-slate-400">Loading innovation projects...</div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {projects.map((proj) => (
-            <div key={proj.id} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md hover:border-gold-500/40 transition-all flex flex-col justify-between space-y-4">
-              <div className="space-y-2">
+            <div key={proj.id} className="glass-panel rounded-2xl p-6 hover:border-amber-400/30 transition-all duration-300 flex flex-col justify-between space-y-4 group">
+              <div className="space-y-2.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-gold-700">{proj.department}</span>
-                  <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold uppercase text-[10px] border border-emerald-200">
+                  <span className="font-semibold text-amber-300">{proj.department}</span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-bold uppercase text-[10px] border border-emerald-500/20">
                     {proj.status}
                   </span>
                 </div>
-                <h3 className="text-base font-bold text-navy-950">{proj.title}</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">{proj.abstract}</p>
-                <div className="text-xs text-slate-500 pt-1">
-                  Project Lead: <strong className="text-navy-900">{proj.lead_name}</strong>
+                <h3 className="text-base font-bold text-white group-hover:text-amber-300 transition-colors">{proj.title}</h3>
+                <p className="text-xs text-slate-300 leading-relaxed">{proj.abstract}</p>
+                <div className="text-xs text-slate-400 pt-1">
+                  Project Lead: <strong className="text-white">{proj.lead_name}</strong>
                 </div>
               </div>
 
-              <div className="space-y-3 pt-2 border-t border-slate-100">
-                <div className="flex flex-wrap gap-1">
+              <div className="space-y-3.5 pt-2 border-t border-white/[0.06]">
+                <div className="flex flex-wrap gap-1.5">
                   {proj.required_skills.map((skill, idx) => (
-                    <span key={idx} className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                    <span key={idx} className="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-white/[0.04] text-slate-300 border border-white/[0.06]">
                       {skill}
                     </span>
                   ))}
                 </div>
 
                 <div className="flex items-center justify-between pt-1">
-                  <span className="text-xs text-slate-500 flex items-center gap-1.5">
-                    <Users className="w-3.5 h-3.5 text-navy-700" /> {proj.collaborators_count} Active Collaborators
+                  <span className="text-xs text-slate-400 flex items-center gap-1.5">
+                    <Users className="w-3.5 h-3.5 text-amber-400" /> {proj.collaborators_count} Active Collaborators
                   </span>
                   <button
                     onClick={() => handleJoin(proj.id)}
-                    className="px-4 py-2 rounded-xl bg-navy-950 text-gold-300 font-bold text-xs hover:bg-navy-900 transition-colors shadow-sm"
+                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold text-xs shadow-md shadow-amber-400/20 transition-all"
                   >
                     Request to Join Team
                   </button>
