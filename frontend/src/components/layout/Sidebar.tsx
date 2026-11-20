@@ -18,7 +18,6 @@ import {
   GraduationCap,
   FileText,
   Handshake,
-  Bookmark,
   Bell,
   Award,
   Building2,
@@ -120,7 +119,6 @@ export const Sidebar: React.FC = () => {
       items: [
         { id: 'my-applications', name: 'My Applications', path: '/career', icon: FileText, badge: 2 },
         { id: 'my-mentorships', name: 'My Mentorships', path: '/mentorship', icon: Handshake, badge: 2 },
-        { id: 'saved-opportunities', name: 'Saved Opportunities', path: '/career', icon: Bookmark, badge: 2 },
         { id: 'notifications', name: 'Notifications', path: '/notifications', icon: Bell, badge: 3, badgeHighlight: true },
       ],
     },
