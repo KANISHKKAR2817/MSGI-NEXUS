@@ -53,6 +53,15 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
     handleResize();
     window.addEventListener('resize', handleResize);
 
+    // Coordinate projection helpers: expand world map to fill full width & height
+    const projectX = (nx: number, w: number) => {
+      return Math.max(12, Math.min(w - 12, ((nx - 0.52) * 1.15 + 0.50) * w));
+    };
+
+    const projectY = (ny: number, h: number) => {
+      return Math.max(18, Math.min(h - 18, ((ny - 0.48) * 1.20 + 0.50) * h));
+    };
+
     // Mouse tracking
     let mouseX = -1000;
     let mouseY = -1000;
@@ -68,8 +77,8 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
       let found: GlobalHub | null = null;
 
       for (const hub of allPoints) {
-        const hx = hub.nx * width;
-        const hy = hub.ny * height;
+        const hx = projectX(hub.nx, width);
+        const hy = projectY(hub.ny, height);
         const dist = Math.hypot(mouseX - hx, mouseY - hy);
         if (dist < 22) {
           found = hub;
@@ -149,8 +158,8 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
       ctx.clearRect(0, 0, width, height);
 
       const time = performance.now();
-      const chennaiX = CHENNAI_EPICENTER.nx * width;
-      const chennaiY = CHENNAI_EPICENTER.ny * height;
+      const chennaiX = projectX(CHENNAI_EPICENTER.nx, width);
+      const chennaiY = projectY(CHENNAI_EPICENTER.ny, height);
 
       // ========================================================
       // 1. LATITUDE & LONGITUDE CARTOGRAPHIC GRATICULES
@@ -261,9 +270,9 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
       for (const poly of WORLD_CONTINENT_POLYGONS) {
         if (poly.length === 0) continue;
         ctx.beginPath();
-        ctx.moveTo(poly[0][0] * width, poly[0][1] * height);
+        ctx.moveTo(projectX(poly[0][0], width), projectY(poly[0][1], height));
         for (let i = 1; i < poly.length; i++) {
-          ctx.lineTo(poly[i][0] * width, poly[i][1] * height);
+          ctx.lineTo(projectX(poly[i][0], width), projectY(poly[i][1], height));
         }
         ctx.closePath();
         ctx.fillStyle = 'rgba(245, 197, 66, 0.055)';
@@ -280,8 +289,8 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
       ctx.save();
       for (let i = 0; i < WORLD_LAND_DOTS.length; i++) {
         const [nx, ny] = WORLD_LAND_DOTS[i];
-        const dx = nx * width;
-        const dy = ny * height;
+        const dx = projectX(nx, width);
+        const dy = projectY(ny, height);
 
         // Angle from Chennai to this dot
         const angleToDot = Math.atan2(dy - chennaiY, dx - chennaiX);
@@ -331,10 +340,10 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
         const toHub = hubMap.get(link.toId);
         if (!fromHub || !toHub) continue;
 
-        const x0 = fromHub.nx * width;
-        const y0 = fromHub.ny * height;
-        const x1 = toHub.nx * width;
-        const y1 = toHub.ny * height;
+        const x0 = projectX(fromHub.nx, width);
+        const y0 = projectY(fromHub.ny, height);
+        const x1 = projectX(toHub.nx, width);
+        const y1 = projectY(toHub.ny, height);
 
         ctx.beginPath();
         ctx.moveTo(x0, y0);
@@ -360,8 +369,8 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
       // 6. GREAT-CIRCLE FLIGHT ARCS FROM CHENNAI & PHOTON STREAMS
       // ========================================================
       for (const hub of GLOBAL_HUBS) {
-        const hubX = hub.nx * width;
-        const hubY = hub.ny * height;
+        const hubX = projectX(hub.nx, width);
+        const hubY = projectY(hub.ny, height);
         const { cx, cy } = getArcControlPoint(chennaiX, chennaiY, hubX, hubY);
 
         const isHovered = hoveredHub?.id === hub.id;
@@ -463,8 +472,8 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
       // 7. DESTINATION NODES & TYPOGRAPHY
       // ========================================================
       for (const hub of GLOBAL_HUBS) {
-        const hubX = hub.nx * width;
-        const hubY = hub.ny * height;
+        const hubX = projectX(hub.nx, width);
+        const hubY = projectY(hub.ny, height);
         const isHovered = hoveredHub?.id === hub.id;
 
         // Multi-tier breathing halo
@@ -735,8 +744,8 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
       if (hoveredHub) {
         ctx.save();
         const isChennai = hoveredHub.id === 'chennai';
-        const hx = hoveredHub.nx * width;
-        const hy = hoveredHub.ny * height;
+        const hx = projectX(hoveredHub.nx, width);
+        const hy = projectY(hoveredHub.ny, height);
 
         const cardW = 220;
         const cardH = 94;

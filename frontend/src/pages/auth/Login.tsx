@@ -15,6 +15,8 @@ import {
   ExternalLink,
   Info,
   X,
+  Maximize2,
+  Minimize2,
   Compass,
   Calendar,
   Award,
@@ -79,6 +81,7 @@ export const Login: React.FC = () => {
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [isWebsiteModalOpen, setIsWebsiteModalOpen] = useState(false);
   const [legalModalTab, setLegalModalTab] = useState<'terms' | 'privacy' | null>(null);
+  const [isMapExpanded, setIsMapExpanded] = useState(false);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -95,6 +98,7 @@ export const Login: React.FC = () => {
         setIsAboutOpen(false);
         setIsWebsiteModalOpen(false);
         setLegalModalTab(null);
+        setIsMapExpanded(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -299,9 +303,21 @@ export const Login: React.FC = () => {
               </div>
             </div>
 
-            {/* Global Network Intelligence Map Panel */}
-            <div className="relative h-72 sm:h-80 lg:h-[380px] xl:h-[420px] 2xl:h-[460px] w-full bg-black/40 backdrop-blur-md rounded-2xl overflow-hidden border border-[#785e2f]/50 hover:border-[#F5C542]/40 shadow-2xl transition-colors duration-300">
+            {/* Global Network Intelligence Map Panel — Expanded Fully */}
+            <div className="relative h-80 sm:h-96 lg:h-[420px] xl:h-[480px] 2xl:h-[530px] w-full bg-black/45 backdrop-blur-md rounded-2xl overflow-hidden border border-[#785e2f]/50 hover:border-[#F5C542]/50 shadow-[0_20px_60px_rgba(0,0,0,0.8)] transition-all duration-300 group">
               <NetworkCanvas className="w-full h-full" palette="gold" />
+
+              {/* Expand to Fullscreen Action Button */}
+              <button
+                type="button"
+                onClick={() => setIsMapExpanded(true)}
+                className="absolute top-2.5 right-3.5 z-20 px-2.5 py-1 rounded-lg bg-black/60 hover:bg-[#292113] border border-[#785e2f]/70 hover:border-[#F5C542] text-[#F4E9CF] hover:text-[#F5C542] text-[10.5px] font-mono flex items-center gap-1.5 transition-all shadow-md cursor-pointer backdrop-blur-md active:scale-95 group-hover:border-[#F5C542]/70"
+                title="Expand Global World Map to Fullscreen"
+              >
+                <Maximize2 className="w-3.5 h-3.5 text-[#F5C542]" />
+                <span className="hidden sm:inline font-semibold">Expand Fullscreen</span>
+              </button>
+
               <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs sm:text-[11.5px] text-[#C8BDA6] pointer-events-none">
                 <span className="flex items-center gap-2 text-[#F5C542] font-semibold drop-shadow-md">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#F5C542] animate-pulse shadow-[0_0_10px_#F5C542]"></span>
@@ -642,6 +658,58 @@ export const Login: React.FC = () => {
 
         </div>
       </main>
+
+      {/* ========================================================= */}
+      {/* 4B. EXPANDED FULLSCREEN GLOBAL WORLD MAP MODAL            */}
+      {/* ========================================================= */}
+      {isMapExpanded && (
+        <div className="fixed inset-0 z-50 overflow-hidden flex flex-col bg-black/92 backdrop-blur-2xl p-3 sm:p-5 lg:p-6 animate-in fade-in duration-200">
+          {/* Fullscreen Map Header Bar */}
+          <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#785e2f]/50 shrink-0">
+            <div className="flex items-center gap-3">
+              <img
+                src="/images/nexus-logo.png"
+                alt="MSGI NEXUS"
+                className="h-10 w-auto object-contain drop-shadow"
+              />
+              <div>
+                <div className="text-base sm:text-lg font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
+                  MSGI <span className="gold-gradient-text">NEXUS</span> — Global Network Epicenter
+                </div>
+                <p className="text-[10px] sm:text-[11px] text-[#D9AA35] font-mono uppercase tracking-wider">
+                  Chennai Hub (13.0827° N, 80.2707° E) • Connected Worldwide across 32 Countries
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setIsMapExpanded(false)}
+                className="px-3 py-1.5 rounded-lg bg-[#292113] hover:bg-[#382D19] border border-[#785e2f] hover:border-[#F5C542] text-[#F4E9CF] hover:text-[#F5C542] text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer shadow-sm active:scale-95"
+              >
+                <Minimize2 className="w-3.5 h-3.5 text-[#F5C542]" />
+                <span>Exit Fullscreen</span>
+                <span className="text-[9px] text-[#A69A7D] ml-1 bg-black/50 px-1 py-0.2 rounded border border-[#594522]/50">ESC</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Fullscreen Interactive Canvas */}
+          <div className="flex-1 w-full h-full relative rounded-2xl overflow-hidden border border-[#785e2f]/60 bg-black/60 shadow-[0_20px_60px_rgba(0,0,0,0.9)]">
+            <NetworkCanvas className="w-full h-full" palette="gold" />
+            <div className="absolute bottom-4 left-6 right-6 flex items-center justify-between text-xs sm:text-sm text-[#C8BDA6] pointer-events-none">
+              <span className="flex items-center gap-2 text-[#F5C542] font-semibold drop-shadow-md">
+                <span className="w-3 h-3 rounded-full bg-[#F5C542] animate-pulse shadow-[0_0_12px_#F5C542]"></span>
+                Chennai HQ Epicenter (MSEC) Active • 11 Autonomous Global Chapters
+              </span>
+              <span className="font-mono text-[#F4E9CF] font-medium drop-shadow-md hidden sm:inline">
+                14,250+ Verified Institutional Nodes • Live Autonomous Telemetry
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ========================================================= */}
       {/* 4. EMBEDDED OFFICIAL MSEC WEBSITE INTERACTIVE MODAL       */}
