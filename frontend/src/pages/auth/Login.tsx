@@ -244,7 +244,7 @@ export const Login: React.FC = () => {
                   <span className="gold-gradient-text">Become Opportunities.</span>
                 </h2>
                 <p className="text-sm sm:text-base text-[#F4E9CF]/90 max-w-2xl leading-relaxed font-normal drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
-                  The institutional intelligence ecosystem uniting Meenakshi Sundararajan Engineering College students, verified global alumni, faculty researchers, and corporate hiring partners across 32 nations.
+                  An intelligent institutional ecosystem connecting Meenakshi Sundararajan Engineering College students, accomplished alumni worldwide, faculty researchers, and leading industry partners across 32 countries.
                 </p>
               </div>
             </div>
