@@ -26,7 +26,8 @@ import {
   Compass,
   Calendar,
   Layers,
-  ChevronRight
+  ChevronRight,
+  Menu
 } from 'lucide-react';
 
 export const Login: React.FC = () => {
@@ -105,7 +106,7 @@ export const Login: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen text-[#172B45] flex flex-col justify-between relative overflow-x-hidden bg-[#102947]">
+    <div className="min-h-screen text-[#172B45] flex flex-col justify-between relative overflow-x-hidden bg-[#0c2442]">
       {/* ========================================================= */}
       {/* FULL-SCREEN MSEC CAMPUS VIDEO BACKGROUND                  */}
       {/* ========================================================= */}
@@ -123,70 +124,92 @@ export const Login: React.FC = () => {
           <source src="/videos/login-bg.mp4" type="video/mp4" />
         </video>
 
-        {/* Official Dark Navy Overlay & Subtle Navy Gradient */}
-        <div className="absolute inset-0 bg-[#102947]/75 backdrop-blur-[1px]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#102947]/95 via-[#102947]/75 to-[#102947]/60" />
+        {/* Official MSEC Website Colour Overlay (#0c2442 & #013483) */}
+        <div className="absolute inset-0 bg-[#0c2442]/80 backdrop-blur-[1px]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0c2442]/95 via-[#013483]/75 to-[#0c2442]/65" />
       </div>
 
       {/* ========================================================= */}
-      {/* 1. TOP INSTITUTIONAL HEADER (EXACT MSEC WEBSITE BANNER)   */}
+      {/* 1. TOP INSTITUTIONAL HEADER (EXACT MSEC WEBSITE PATTERN)  */}
       {/* ========================================================= */}
-      <header className="w-full bg-[#102947]/95 border-b border-white/15 backdrop-blur-md sticky top-0 z-40 shadow-xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <header className="w-full bg-[#013483] border-b-2 border-[#df1529] shadow-xl sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3.5 flex flex-col md:flex-row items-center justify-between gap-4">
           
-          {/* Left: Exact Banner from msec.edu.in screenshot */}
-          <div className="flex items-center gap-3.5 sm:gap-4.5">
-            <div className="p-1 sm:p-1.5 rounded-lg border border-white/35 bg-[#0A2540] shrink-0 shadow-md">
+          {/* Exact Banner from Screenshot & Website */}
+          <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4.5 text-center sm:text-left">
+            
+            {/* TNEA Code White Button (Official MSEC Style) */}
+            <div className="hidden lg:flex flex-col items-center justify-center bg-white rounded-xl px-3.5 py-1.5 shadow-md border border-slate-200 shrink-0 select-none">
+              <span className="text-[11px] font-bold text-[#172B45] leading-tight uppercase tracking-wider">
+                TNEA code
+              </span>
+              <span className="text-2xl font-black text-[#df1529] font-mono leading-none mt-0.5">
+                1309
+              </span>
+            </div>
+
+            {/* Crest inside rounded blue-bordered container (exact from user's image) */}
+            <div className="p-1.5 rounded-xl border-2 border-[#005fcc] bg-[#0c2442] shrink-0 shadow-lg flex items-center justify-center">
               <img
                 src="/images/msec-crest.png"
                 alt="Meenakshi Sundararajan Engineering College Crest"
-                className="w-12 h-12 sm:w-16 sm:h-16 md:w-18 md:h-18 object-contain"
+                className="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-md"
               />
             </div>
 
-            <div>
-              <h1 className="text-base sm:text-xl md:text-2xl font-extrabold text-white tracking-tight leading-tight">
+            {/* Institutional Title & Official Subtitles (exact layout from user's image) */}
+            <div className="flex flex-col items-center sm:items-start">
+              <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-[30px] font-black text-white tracking-tight leading-tight">
                 Meenakshi Sundararajan Engineering College
               </h1>
-              <p className="text-[11px] sm:text-xs md:text-sm font-semibold text-white/95 mt-0.5">
+              <p className="text-xs sm:text-sm font-semibold text-white/95 mt-1 tracking-wide">
                 (An Autonomous Institution) | Managed by IIET Society
               </p>
-              <p className="text-[10px] sm:text-xs text-slate-200 mt-0.5">
+              <p className="text-[11px] sm:text-xs text-white/90 mt-0.5">
                 Approved by AICTE, New Delhi | Affiliated to Anna University, Chennai
               </p>
-              <p className="text-[10px] sm:text-xs text-slate-300 mt-0.5 font-medium hidden sm:block">
+              <p className="text-[11px] sm:text-xs text-white/90 mt-0.5 font-medium">
                 A Recognized Research Center by Anna University
               </p>
             </div>
+
           </div>
 
-          {/* Right: Top-Right Badges & About MSEC Trigger */}
-          <div className="flex items-center flex-wrap gap-2.5 sm:gap-3 shrink-0 self-start md:self-center">
-            <div className="text-right hidden xl:block pr-3 border-r border-white/15">
-              <div className="text-[10px] uppercase font-bold text-slate-300 tracking-wider">TNEA Code</div>
-              <div className="text-base font-extrabold text-[#E5252A] font-mono leading-none">1309</div>
+          {/* Right: Admissions 2026, About MSEC & Site Link */}
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 self-center md:self-center">
+            
+            {/* Admissions 2026 White Button (Official MSEC Style) */}
+            <div className="hidden sm:flex flex-col items-center justify-center bg-white rounded-xl px-3.5 py-1.5 shadow-md border border-slate-200 select-none">
+              <span className="text-[11px] font-bold text-[#172B45] leading-tight uppercase tracking-wider">
+                Admissions
+              </span>
+              <span className="text-2xl font-black text-[#df1529] font-mono leading-none mt-0.5">
+                2026
+              </span>
             </div>
 
+            {/* About MSEC Button in #df1529 Red */}
+            <button
+              type="button"
+              onClick={() => setIsAboutOpen(true)}
+              className="px-4 py-2 sm:py-2.5 rounded-xl bg-[#df1529] hover:bg-[#b31222] text-white font-bold text-xs sm:text-sm shadow-lg shadow-[#df1529]/30 transition-all flex items-center gap-2 cursor-pointer active:scale-95 border border-white/20"
+            >
+              <Info className="w-4 h-4" />
+              <span>About MSEC</span>
+            </button>
+
+            {/* Official Website Link */}
             <a
               href="https://msec.edu.in/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs font-semibold text-slate-200 hover:text-white px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 transition-all flex items-center gap-1.5"
+              className="px-3.5 py-2 sm:py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs border border-white/25 transition-all flex items-center gap-1.5"
               title="Visit official college website"
             >
               <span>msec.edu.in</span>
-              <ExternalLink className="w-3.5 h-3.5 text-slate-300" />
+              <ExternalLink className="w-3.5 h-3.5 text-white/80" />
             </a>
 
-            {/* "About MSEC" Top-Right Button */}
-            <button
-              type="button"
-              onClick={() => setIsAboutOpen(true)}
-              className="text-xs font-bold text-white px-3.5 py-1.5 sm:py-2 rounded-lg bg-[#E5252A] hover:bg-[#c81e22] shadow-md shadow-[#E5252A]/30 transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
-            >
-              <Info className="w-3.5 h-3.5" />
-              <span>About MSEC</span>
-            </button>
           </div>
 
         </div>
@@ -204,13 +227,13 @@ export const Login: React.FC = () => {
           <div className="lg:col-span-7 flex flex-col space-y-6">
             
             {/* Card 1: 75 Years Legacy & Campus Overview from msec.edu.in */}
-            <div className="bg-[#102947]/85 backdrop-blur-xl border border-white/15 rounded-2xl p-6 sm:p-7 shadow-2xl space-y-4">
+            <div className="bg-[#0c2442]/90 backdrop-blur-xl border border-white/15 rounded-2xl p-6 sm:p-7 shadow-2xl space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#E5252A] text-white">
+                  <span className="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#df1529] text-white">
                     75 Years Legacy
                   </span>
-                  <span className="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#172D48] text-white border border-white/10">
+                  <span className="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#013483] text-white border border-white/20">
                     25 Years Engineering Excellence
                   </span>
                 </div>
@@ -224,7 +247,7 @@ export const Login: React.FC = () => {
                   A Legacy That Shaped Generations. <br />
                   <span className="text-white">An Ecosystem Designed for the Future.</span>
                 </h2>
-                <div className="w-16 h-1 bg-[#E5252A] rounded-full my-3" />
+                <div className="w-16 h-1 bg-[#df1529] rounded-full my-3" />
                 <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
                   Set across 15 acres in the heart of the city (363, Arcot Road, Kodambakkam, Chennai), MSEC brings learning, innovation, and career opportunity together.
                 </p>
@@ -238,7 +261,7 @@ export const Login: React.FC = () => {
                   { title: 'Research Center', desc: 'Anna University' },
                   { title: 'NBA Accredited', desc: 'Core Engineering' },
                 ].map((item, idx) => (
-                  <div key={idx} className="p-2.5 rounded-xl bg-[#172D48]/70 border border-white/10 text-center">
+                  <div key={idx} className="p-2.5 rounded-xl bg-[#013483]/60 border border-white/15 text-center">
                     <div className="text-xs font-bold text-white truncate">{item.title}</div>
                     <div className="text-[10px] text-slate-300 mt-0.5">{item.desc}</div>
                   </div>
@@ -259,27 +282,27 @@ export const Login: React.FC = () => {
             </div>
 
             {/* Card 2: MSGI NEXUS Ecosystem Block */}
-            <div className="bg-[#172D48]/85 backdrop-blur-xl border border-white/15 rounded-2xl p-6 sm:p-7 shadow-2xl space-y-4">
+            <div className="bg-[#013483]/85 backdrop-blur-xl border border-white/15 rounded-2xl p-6 sm:p-7 shadow-2xl space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#E5252A] flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-[#E5252A]/40">
+                  <div className="w-10 h-10 rounded-xl bg-[#df1529] flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-[#df1529]/40">
                     N
                   </div>
                   <div>
                     <div className="text-lg sm:text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
                       MSGI <span className="text-white">NEXUS</span>
-                      <span className="text-[10px] font-mono uppercase bg-[#102947] text-white px-2 py-0.5 rounded-full border border-white/20">
+                      <span className="text-[10px] font-mono uppercase bg-[#0c2442] text-white px-2 py-0.5 rounded-full border border-white/20">
                         Institutional Intelligence
                       </span>
                     </div>
-                    <p className="text-xs font-bold tracking-wide text-[#E5252A] uppercase font-mono mt-0.5">
+                    <p className="text-xs font-bold tracking-wide text-[#df1529] uppercase font-mono mt-0.5">
                       Intelligent Connections. Limitless Possibilities.
                     </p>
                   </div>
                 </div>
 
-                <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-[#102947]/70 border border-white/10 text-slate-200 text-xs">
-                  <span className="w-2 h-2 rounded-full bg-[#E5252A] animate-pulse" />
+                <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-[#0c2442]/70 border border-white/10 text-slate-200 text-xs">
+                  <span className="w-2 h-2 rounded-full bg-[#df1529] animate-pulse" />
                   <span className="font-semibold text-[11px]">Autonomous Graph Online</span>
                 </div>
               </div>
@@ -289,11 +312,11 @@ export const Login: React.FC = () => {
               </p>
 
               {/* Live Institutional Network Visualizer */}
-              <div className="relative h-44 sm:h-48 w-full bg-[#102947]/90 rounded-xl overflow-hidden border border-white/10">
+              <div className="relative h-44 sm:h-48 w-full bg-[#0c2442]/90 rounded-xl overflow-hidden border border-white/10">
                 <NetworkCanvas className="w-full h-full" palette="msec" />
                 <div className="absolute bottom-2.5 left-3.5 right-3.5 flex items-center justify-between text-[11px] text-slate-300 pointer-events-none">
                   <span className="flex items-center gap-1.5 text-white font-semibold">
-                    <span className="w-2 h-2 rounded-full bg-[#E5252A] animate-pulse"></span>
+                    <span className="w-2 h-2 rounded-full bg-[#df1529] animate-pulse"></span>
                     MSEC Autonomous Graph Active
                   </span>
                   <span className="font-mono text-[10px] text-slate-300">14,250+ Verified Institutional Nodes</span>
@@ -302,10 +325,10 @@ export const Login: React.FC = () => {
             </div>
 
             {/* Card 3: Instant Evaluator 1-Click Persona Access */}
-            <div className="bg-[#102947]/85 backdrop-blur-xl rounded-2xl p-4 sm:p-5 border border-white/15 shadow-2xl space-y-2.5">
+            <div className="bg-[#0c2442]/90 backdrop-blur-xl rounded-2xl p-4 sm:p-5 border border-white/15 shadow-2xl space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs uppercase font-bold tracking-wider text-white flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-[#E5252A]" />
+                  <Sparkles className="w-4 h-4 text-[#df1529]" />
                   Instant Institutional Persona Access (1-Click Login)
                 </span>
                 <span className="text-[10px] text-slate-300 font-mono">PW: Password123!</span>
@@ -322,9 +345,9 @@ export const Login: React.FC = () => {
                     key={demo.role}
                     type="button"
                     onClick={() => handleDemoQuickLogin(demo.role as any)}
-                    className="p-2.5 rounded-xl bg-[#172D48] hover:bg-[#102947] border border-white/15 hover:border-[#E5252A] text-left transition-all duration-200 group cursor-pointer"
+                    className="p-2.5 rounded-xl bg-[#013483]/60 hover:bg-[#013483] border border-white/15 hover:border-[#df1529] text-left transition-all duration-200 group cursor-pointer"
                   >
-                    <div className="text-xs font-bold text-white group-hover:text-[#E5252A] truncate transition-colors">
+                    <div className="text-xs font-bold text-white group-hover:text-[#df1529] truncate transition-colors">
                       {demo.name}
                     </div>
                     <div className="text-[10px] text-slate-300 truncate mt-0.5">{demo.subtitle}</div>
@@ -341,10 +364,10 @@ export const Login: React.FC = () => {
           <div className="lg:col-span-5 w-full flex flex-col space-y-4">
             
             {/* Top-Right "About MSEC" Institutional Snapshot Card */}
-            <div className="bg-[#102947]/90 backdrop-blur-xl border border-white/20 rounded-2xl p-4 sm:p-5 shadow-xl text-white">
+            <div className="bg-[#0c2442]/90 backdrop-blur-xl border border-white/20 rounded-2xl p-4 sm:p-5 shadow-xl text-white">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Building className="w-4 h-4 text-[#E5252A]" />
+                  <Building className="w-4 h-4 text-[#df1529]" />
                   <span className="text-xs font-bold uppercase tracking-wider text-white">
                     About MSEC
                   </span>
@@ -352,7 +375,7 @@ export const Login: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsAboutOpen(true)}
-                  className="text-[11px] font-bold text-[#E5252A] hover:text-red-400 flex items-center gap-1 transition-colors cursor-pointer"
+                  className="text-[11px] font-bold text-[#df1529] hover:text-red-400 flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   <span>Explore Full Profile</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -365,24 +388,24 @@ export const Login: React.FC = () => {
 
               <div className="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-300 font-mono">
                 <span>Kodambakkam, Chennai - 600024</span>
-                <span className="text-[#E5252A] font-bold">Estd. 2001</span>
+                <span className="text-[#df1529] font-bold">Estd. 2001</span>
               </div>
             </div>
 
             {/* Premium White Authentication Card */}
-            <div className="bg-white rounded-2xl shadow-[0_20px_60px_rgba(16,41,71,0.4)] p-6 sm:p-8 border border-[#DCE3EA] text-[#172B45] relative">
+            <div className="bg-white rounded-2xl shadow-[0_20px_60px_rgba(1,52,131,0.35)] p-6 sm:p-8 border border-slate-200 text-[#172B45] relative">
               
               <div className="space-y-2 mb-6">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] uppercase font-bold tracking-widest text-[#E5252A] bg-red-50 border border-red-100 px-2.5 py-1 rounded-full">
+                  <span className="text-[10px] uppercase font-bold tracking-widest text-[#df1529] bg-red-50 border border-red-100 px-2.5 py-1 rounded-full">
                     MSEC Authentication
                   </span>
                   <span className="text-[10px] font-mono text-[#657386] flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#102947]" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#013483]" />
                     256-Bit SSL Secured
                   </span>
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#102947] tracking-tight">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#013483] tracking-tight">
                   Welcome Back
                 </h2>
                 <p className="text-xs sm:text-sm text-[#657386]">
@@ -392,16 +415,16 @@ export const Login: React.FC = () => {
 
               {/* Error Alert */}
               {errorMsg && (
-                <div className="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-[#E5252A] text-xs flex items-start gap-2.5">
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#E5252A]" />
+                <div className="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-[#df1529] text-xs flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#df1529]" />
                   <span className="font-medium leading-relaxed">{errorMsg}</span>
                 </div>
               )}
 
               {/* OAuth Notice */}
               {oauthNotice && (
-                <div className="mb-5 p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-[#102947] text-xs flex items-start gap-2.5">
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#102947]" />
+                <div className="mb-5 p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-[#013483] text-xs flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#013483]" />
                   <span className="leading-relaxed">{oauthNotice}</span>
                 </div>
               )}
@@ -422,7 +445,7 @@ export const Login: React.FC = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="e.g. aryan.sen@msec.edu.in"
-                      className="w-full bg-[#F1F4F7] border border-[#DCE3EA] rounded-xl pl-10 pr-4 py-3 text-xs sm:text-sm text-[#172B45] placeholder-[#657386] focus:outline-none focus:border-[#102947] focus:ring-2 focus:ring-[#102947]/15 focus:bg-white transition-all"
+                      className="w-full bg-[#F1F4F7] border border-[#DCE3EA] rounded-xl pl-10 pr-4 py-3 text-xs sm:text-sm text-[#172B45] placeholder-[#657386] focus:outline-none focus:border-[#013483] focus:ring-2 focus:ring-[#013483]/15 focus:bg-white transition-all"
                     />
                   </div>
                 </div>
@@ -435,7 +458,7 @@ export const Login: React.FC = () => {
                     </label>
                     <Link
                       to="/forgot-password"
-                      className="text-xs font-semibold text-[#102947] hover:text-[#E5252A] transition-colors"
+                      className="text-xs font-semibold text-[#013483] hover:text-[#df1529] transition-colors"
                     >
                       Forgot password?
                     </Link>
@@ -449,7 +472,7 @@ export const Login: React.FC = () => {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Enter your security password"
-                      className="w-full bg-[#F1F4F7] border border-[#DCE3EA] rounded-xl pl-10 pr-10 py-3 text-xs sm:text-sm text-[#172B45] placeholder-[#657386] focus:outline-none focus:border-[#102947] focus:ring-2 focus:ring-[#102947]/15 focus:bg-white transition-all"
+                      className="w-full bg-[#F1F4F7] border border-[#DCE3EA] rounded-xl pl-10 pr-10 py-3 text-xs sm:text-sm text-[#172B45] placeholder-[#657386] focus:outline-none focus:border-[#013483] focus:ring-2 focus:ring-[#013483]/15 focus:bg-white transition-all"
                     />
                     <button
                       type="button"
@@ -469,7 +492,7 @@ export const Login: React.FC = () => {
                       type="checkbox"
                       checked={rememberMe}
                       onChange={(e) => setRememberMe(e.target.checked)}
-                      className="rounded border-[#DCE3EA] text-[#E5252A] focus:ring-[#E5252A]/30 w-4 h-4 cursor-pointer accent-[#E5252A]"
+                      className="rounded border-[#DCE3EA] text-[#df1529] focus:ring-[#df1529]/30 w-4 h-4 cursor-pointer accent-[#df1529]"
                     />
                     <span>Remember me on this device</span>
                   </label>
@@ -482,7 +505,7 @@ export const Login: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-3.5 rounded-xl bg-[#E5252A] hover:bg-[#c81e22] active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm tracking-wider uppercase shadow-lg shadow-[#E5252A]/25 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 mt-2 cursor-pointer"
+                  className="w-full py-3.5 rounded-xl bg-[#df1529] hover:bg-[#b31222] active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm tracking-wider uppercase shadow-lg shadow-[#df1529]/25 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 mt-2 cursor-pointer"
                 >
                   {isLoading ? (
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -511,7 +534,7 @@ export const Login: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleOAuthClick('Google Workspace')}
-                  className="py-2.5 px-3 rounded-xl bg-white border border-[#DCE3EA] hover:border-[#102947] hover:bg-[#F1F4F7] text-xs font-bold text-[#172B45] flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
+                  className="py-2.5 px-3 rounded-xl bg-white border border-[#DCE3EA] hover:border-[#013483] hover:bg-[#F1F4F7] text-xs font-bold text-[#172B45] flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
                 >
                   <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                     <path
@@ -537,7 +560,7 @@ export const Login: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleOAuthClick('Microsoft 365')}
-                  className="py-2.5 px-3 rounded-xl bg-white border border-[#DCE3EA] hover:border-[#102947] hover:bg-[#F1F4F7] text-xs font-bold text-[#172B45] flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
+                  className="py-2.5 px-3 rounded-xl bg-white border border-[#DCE3EA] hover:border-[#013483] hover:bg-[#F1F4F7] text-xs font-bold text-[#172B45] flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
                 >
                   <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                     <rect fill="#F25022" x="1" y="1" width="10" height="10" />
@@ -555,18 +578,18 @@ export const Login: React.FC = () => {
                   Don't have an account?{' '}
                   <Link
                     to="/register"
-                    className="font-extrabold text-[#E5252A] hover:underline transition-colors"
+                    className="font-extrabold text-[#df1529] hover:underline transition-colors"
                   >
                     Create Account
                   </Link>
                 </p>
 
                 <div className="flex items-center justify-center gap-3 text-[10px] text-[#657386] pt-1">
-                  <a href="#" className="hover:text-[#102947] transition-colors">Institutional Privacy</a>
+                  <a href="#" className="hover:text-[#013483] transition-colors">Institutional Privacy</a>
                   <span>•</span>
-                  <a href="#" className="hover:text-[#102947] transition-colors">Terms of Use</a>
+                  <a href="#" className="hover:text-[#013483] transition-colors">Terms of Use</a>
                   <span>•</span>
-                  <a href="#" className="hover:text-[#102947] transition-colors">AICTE / Anna Univ</a>
+                  <a href="#" className="hover:text-[#013483] transition-colors">AICTE / Anna Univ</a>
                 </div>
               </div>
 
@@ -589,13 +612,13 @@ export const Login: React.FC = () => {
           />
 
           {/* Slide-over Content Drawer */}
-          <div className="relative w-full max-w-2xl bg-[#102947] border-l border-white/20 text-white shadow-2xl h-full overflow-y-auto p-6 sm:p-8 z-10 flex flex-col justify-between">
+          <div className="relative w-full max-w-2xl bg-[#0c2442] border-l border-white/20 text-white shadow-2xl h-full overflow-y-auto p-6 sm:p-8 z-10 flex flex-col justify-between">
             
             <div className="space-y-6">
               {/* Drawer Header */}
               <div className="flex items-start justify-between pb-4 border-b border-white/15">
                 <div className="flex items-center gap-3.5">
-                  <div className="p-1.5 rounded-lg border border-white/30 bg-[#0A2540] shrink-0">
+                  <div className="p-1.5 rounded-lg border border-[#005fcc] bg-[#0c2442] shrink-0">
                     <img
                       src="/images/msec-crest.png"
                       alt="MSEC Crest"
@@ -606,7 +629,7 @@ export const Login: React.FC = () => {
                     <h3 className="text-lg sm:text-xl font-extrabold text-white leading-tight">
                       Meenakshi Sundararajan Engineering College
                     </h3>
-                    <p className="text-xs text-[#E5252A] font-semibold mt-0.5">
+                    <p className="text-xs text-[#df1529] font-semibold mt-0.5">
                       (An Autonomous Institution) | Managed by IIET Society
                     </p>
                     <p className="text-[11px] text-slate-300">
@@ -626,9 +649,9 @@ export const Login: React.FC = () => {
               </div>
 
               {/* Tagline & Legacy Hero */}
-              <div className="bg-[#172D48] rounded-xl p-4 sm:p-5 border border-white/10 space-y-2">
+              <div className="bg-[#013483] rounded-xl p-4 sm:p-5 border border-white/15 space-y-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider bg-[#E5252A] text-white px-2 py-0.5 rounded">
+                  <span className="text-[10px] font-bold uppercase tracking-wider bg-[#df1529] text-white px-2 py-0.5 rounded">
                     Our Legacy
                   </span>
                   <span className="text-xs font-semibold text-slate-300">
@@ -646,8 +669,8 @@ export const Login: React.FC = () => {
 
               {/* Vision & Mission from msec.edu.in */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 rounded-xl bg-[#172D48]/70 border border-white/10 space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-[#E5252A] text-xs font-bold uppercase tracking-wider">
+                <div className="p-4 rounded-xl bg-[#013483]/60 border border-white/15 space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-[#df1529] text-xs font-bold uppercase tracking-wider">
                     <Compass className="w-3.5 h-3.5" />
                     <span>Our Vision</span>
                   </div>
@@ -656,8 +679,8 @@ export const Login: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#172D48]/70 border border-white/10 space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-[#E5252A] text-xs font-bold uppercase tracking-wider">
+                <div className="p-4 rounded-xl bg-[#013483]/60 border border-white/15 space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-[#df1529] text-xs font-bold uppercase tracking-wider">
                     <Award className="w-3.5 h-3.5" />
                     <span>Our Mission</span>
                   </div>
@@ -690,36 +713,36 @@ export const Login: React.FC = () => {
               {/* Official Milestones from msec.edu.in/about.html */}
               <div className="space-y-2.5">
                 <h5 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-[#E5252A]" />
+                  <Calendar className="w-3.5 h-3.5 text-[#df1529]" />
                   <span>Key Milestones (2001 - 2024)</span>
                 </h5>
-                <div className="space-y-2 text-xs text-slate-200 bg-[#172D48]/50 p-4 rounded-xl border border-white/10">
+                <div className="space-y-2 text-xs text-slate-200 bg-[#013483]/40 p-4 rounded-xl border border-white/15">
                   <div className="flex items-start gap-2.5">
-                    <span className="font-mono font-bold text-[#E5252A] shrink-0">2001:</span>
+                    <span className="font-mono font-bold text-[#df1529] shrink-0">2001:</span>
                     <span>Established with CSE, ECE, and IT departments under the IIET Society.</span>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <span className="font-mono font-bold text-[#E5252A] shrink-0">2011:</span>
+                    <span className="font-mono font-bold text-[#df1529] shrink-0">2011:</span>
                     <span>Mechanical Engineering added; PG Construction Engineering Management introduced.</span>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <span className="font-mono font-bold text-[#E5252A] shrink-0">2019:</span>
+                    <span className="font-mono font-bold text-[#df1529] shrink-0">2019:</span>
                     <span>NBA accreditation conferred for Civil, CSE, ECE, and Mechanical.</span>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <span className="font-mono font-bold text-[#E5252A] shrink-0">2021:</span>
+                    <span className="font-mono font-bold text-[#df1529] shrink-0">2021:</span>
                     <span>Artificial Intelligence and Data Science (AI&DS) Department launched.</span>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <span className="font-mono font-bold text-[#E5252A] shrink-0">2022:</span>
+                    <span className="font-mono font-bold text-[#df1529] shrink-0">2022:</span>
                     <span>NAAC Accredited with ‘A’ Grade by AICTE.</span>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <span className="font-mono font-bold text-[#E5252A] shrink-0">2023:</span>
+                    <span className="font-mono font-bold text-[#df1529] shrink-0">2023:</span>
                     <span>Recognized under section 2(f) & 12(B) of UGC; NBA compliance for Civil, CSE, ECE.</span>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <span className="font-mono font-bold text-[#E5252A] shrink-0">2024:</span>
+                    <span className="font-mono font-bold text-[#df1529] shrink-0">2024:</span>
                     <span>Conferred Autonomous Status; launched ME Programs, MSIIC, and MSCDC.</span>
                   </div>
                 </div>
@@ -750,7 +773,7 @@ export const Login: React.FC = () => {
                 href="https://msec.edu.in/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-2.5 rounded-xl bg-[#E5252A] hover:bg-[#c81e22] text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md"
+                className="w-full py-2.5 rounded-xl bg-[#df1529] hover:bg-[#b31222] text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md"
               >
                 <span>Visit Official MSEC Website</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -764,18 +787,18 @@ export const Login: React.FC = () => {
       {/* ========================================================= */}
       {/* FOOTER BAR                                                */}
       {/* ========================================================= */}
-      <footer className="w-full bg-[#102947]/95 border-t border-white/10 py-3 relative z-10 text-slate-300 text-xs">
+      <footer className="w-full bg-[#013483] border-t border-white/15 py-3 relative z-10 text-white text-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
-          <p className="text-[11px]">
+          <p className="text-[11px] text-white/90">
             © {new Date().getFullYear()} Meenakshi Sundararajan Engineering College (Autonomous) • 363, Arcot Road, Kodambakkam, Chennai - 600024
           </p>
-          <div className="flex items-center gap-4 text-[11px]">
-            <span>TNEA Code: 1309</span>
+          <div className="flex items-center gap-4 text-[11px] text-white/90">
+            <span>TNEA Code: <strong className="text-white">1309</strong></span>
             <span>•</span>
             <button
               type="button"
               onClick={() => setIsAboutOpen(true)}
-              className="text-white hover:text-[#E5252A] transition-colors underline cursor-pointer"
+              className="text-white hover:text-red-200 transition-colors underline cursor-pointer"
             >
               About MSEC
             </button>
@@ -784,7 +807,7 @@ export const Login: React.FC = () => {
               href="https://msec.edu.in/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-white hover:text-[#E5252A] transition-colors"
+              className="text-white hover:text-red-200 transition-colors"
             >
               msec.edu.in
             </a>
@@ -807,13 +830,13 @@ export const Login: React.FC = () => {
               }
             }
           }}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#102947]/90 hover:bg-[#172D48] border border-white/20 text-[10px] text-slate-200 hover:text-white transition-all shadow-xl backdrop-blur-xl group cursor-pointer"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#013483]/90 hover:bg-[#0c2442] border border-white/20 text-[10px] text-white transition-all shadow-xl backdrop-blur-xl group cursor-pointer"
           title={isVideoPlaying ? "Pause campus background video" : "Play campus background video"}
         >
           {isVideoPlaying ? (
             <>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#E5252A] animate-pulse" />
-              <Pause className="w-3 h-3 text-[#E5252A]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#df1529] animate-pulse" />
+              <Pause className="w-3 h-3 text-[#df1529]" />
               <span className="hidden sm:inline font-medium">Campus Video Active</span>
             </>
           ) : (

@@ -92,7 +92,7 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
       if (palette === 'msec') {
         switch (type) {
           case 'institution':
-            return `rgba(229, 37, 42, ${alpha})`; // MSEC Red #E5252A
+            return `rgba(223, 21, 41, ${alpha})`; // Official MSEC Website Red #df1529
           case 'alumni':
             return `rgba(56, 189, 248, ${alpha})`; // Sky blue
           case 'mentor':
@@ -105,11 +105,11 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
         case 'student':
           return `rgba(56, 189, 248, ${alpha})`;
         case 'alumni':
-          return `rgba(212, 175, 55, ${alpha})`;
+          return `rgba(223, 21, 41, ${alpha})`;
         case 'mentor':
           return `rgba(52, 211, 153, ${alpha})`;
         case 'institution':
-          return `rgba(245, 158, 11, ${alpha})`;
+          return `rgba(1, 52, 131, ${alpha})`;
       }
     };
 
@@ -136,10 +136,7 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
             ctx.beginPath();
             ctx.moveTo(nodes[i].x, nodes[i].y);
             ctx.lineTo(nodes[j].x, nodes[j].y);
-            ctx.strokeStyle =
-              palette === 'msec'
-                ? `rgba(255, 255, 255, ${alpha * 0.3})`
-                : `rgba(212, 175, 55, ${alpha})`;
+            ctx.strokeStyle = `rgba(255, 255, 255, ${alpha * 0.3})`;
             ctx.lineWidth = 1;
             ctx.stroke();
 
@@ -151,10 +148,7 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
 
             ctx.beginPath();
             ctx.arc(px, py, 1.5, 0, Math.PI * 2);
-            ctx.fillStyle =
-              palette === 'msec'
-                ? `rgba(229, 37, 42, ${alpha * 1.5})`
-                : `rgba(245, 208, 100, ${alpha * 1.5})`;
+            ctx.fillStyle = `rgba(223, 21, 41, ${alpha * 1.5})`; // #df1529
             ctx.fill();
           }
         }
@@ -195,7 +189,7 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
 
         // Micro-badge label
         ctx.font = '10px Inter, sans-serif';
-        ctx.fillStyle = 'rgba(226, 232, 240, 0.75)';
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
         ctx.fillText(n.label, n.x + n.radius + 6, n.y + 3);
       }
 
