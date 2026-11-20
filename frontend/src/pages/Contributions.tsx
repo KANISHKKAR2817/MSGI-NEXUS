@@ -46,7 +46,7 @@ export const Contributions: React.FC = () => {
   }, []);
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="space-y-6 w-full">
       {/* Header */}
       <div className="border-b border-white/[0.08] pb-5">
         <div className="flex items-center gap-2.5">

@@ -45,7 +45,7 @@ export const Profile: React.FC = () => {
   const RoleIcon = getRoleIcon();
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="space-y-6 w-full">
       {/* Header Banner */}
       <div className="glass-panel p-6 sm:p-8 rounded-3xl relative overflow-hidden border border-[#785e2f]/40 shadow-xl">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative z-10">

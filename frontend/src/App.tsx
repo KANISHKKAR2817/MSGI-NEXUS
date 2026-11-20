@@ -88,8 +88,8 @@ const AppLayout: React.FC = () => {
       {/* Sticky Institutional Glass Navbar */}
       <Navbar />
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex max-w-[1520px] w-full mx-auto relative z-10 pb-20 px-3 sm:px-5 lg:px-6 pt-3 gap-5 lg:gap-6 items-start">
+      {/* Main Content Area: Fluid Full-Width Edge-to-Edge Layout */}
+      <div className="flex-1 flex w-full relative z-10 pb-20 px-3 sm:px-5 lg:px-6 xl:px-8 pt-3 gap-5 lg:gap-6 items-start">
         <Sidebar />
         <main className="flex-1 min-w-0 overflow-y-auto">
           <Outlet />
@@ -97,7 +97,7 @@ const AppLayout: React.FC = () => {
       </div>
 
       {/* Bottom Floating Bar: Instant Evaluator Access & Ambient Video Control */}
-      <div className="fixed bottom-3 left-4 right-4 z-40 max-w-[1480px] mx-auto pointer-events-none flex items-center justify-between gap-3 pl-0 lg:pl-[296px]">
+      <div className="fixed bottom-3 left-4 right-4 sm:left-6 sm:right-6 lg:left-8 lg:right-8 z-40 pointer-events-none flex items-center justify-between gap-3 pl-0 lg:pl-[296px]">
         {/* Left: Instant Evaluator Access Pills */}
         <div className="pointer-events-auto p-1.5 rounded-2xl bg-[#1B160E]/90 border border-[#F5C542]/25 backdrop-blur-xl shadow-2xl flex items-center gap-2 text-xs">
           <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-[#A69A7D] px-2 hidden sm:inline">
