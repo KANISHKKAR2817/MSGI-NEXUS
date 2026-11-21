@@ -16,6 +16,7 @@ import {
   Building,
   ShieldCheck,
   Send,
+  RotateCcw,
   X,
   ExternalLink,
   ChevronRight,
@@ -1359,20 +1360,33 @@ export const Network: React.FC = () => {
 
               <button
                 type="button"
-                onClick={() => fetchAlumni()}
-                className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm shrink-0"
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedDept('');
+                  setSelectedBatch(undefined);
+                  setSelectedCountry('');
+                  setSelectedIndustry('');
+                  setMentorFilter(undefined);
+                  setReferFilter(undefined);
+                  fetchAlumni({
+                    q: undefined,
+                    department: undefined,
+                    graduation_year: undefined,
+                    country: undefined,
+                    industry: undefined,
+                    willing_to_mentor: undefined,
+                    willing_to_refer: undefined
+                  });
+                }}
+                className={`px-4 py-2.5 rounded-2xl border text-xs font-semibold active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm shrink-0 ${
+                  searchQuery || selectedDept || selectedBatch || selectedCountry || selectedIndustry || mentorFilter !== undefined || referFilter !== undefined
+                    ? 'bg-[#F5C542]/20 border-[#F5C542] text-[#F5C542] hover:bg-[#F5C542]/30 font-bold shadow-[0_0_12px_rgba(245,197,66,0.2)]'
+                    : 'bg-black/40 border-[#F5C542]/25 text-[#C8BDA6] hover:text-[#F4E9CF] hover:border-[#F5C542]/50'
+                }`}
+                title="Clear all active filters and search query"
               >
-                {isLoadingAlumni ? (
-                  <>
-                    <RefreshCw className="w-3.5 h-3.5 text-[#141009] animate-spin" />
-                    <span>Filtering...</span>
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-3.5 h-3.5 text-[#141009]" />
-                    <span>Auto-Refresh On</span>
-                  </>
-                )}
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Clear Filter</span>
               </button>
             </div>
 
