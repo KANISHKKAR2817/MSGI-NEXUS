@@ -53,13 +53,18 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
     handleResize();
     window.addEventListener('resize', handleResize);
 
-    // Coordinate projection helpers: expand world map to fill full width & height
+    // Coordinate projection helpers: perfectly align and fit the global map inside the canvas viewport (clearing top HUD and bottom status bar)
     const projectX = (nx: number, w: number) => {
-      return Math.max(12, Math.min(w - 12, ((nx - 0.52) * 1.15 + 0.50) * w));
+      const padX = 22;
+      const usableW = Math.max(80, w - padX * 2);
+      return padX + nx * usableW;
     };
 
     const projectY = (ny: number, h: number) => {
-      return Math.max(18, Math.min(h - 18, ((ny - 0.48) * 1.20 + 0.50) * h));
+      const padTop = 52;    // Clears the top telemetry HUD & expand button
+      const padBottom = 42; // Clears the bottom status bar
+      const usableH = Math.max(80, h - padTop - padBottom);
+      return padTop + ny * usableH;
     };
 
     // Mouse tracking
@@ -169,38 +174,33 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
       ctx.lineWidth = 1;
       ctx.setLineDash([3, 5]);
 
-      // Equator (lat 0)
-      const eqY = ((75 - 0) / 130) * height;
+      // Equator (lat 0 -> ny = 0.50)
+      const eqY = projectY(0.50, height);
       ctx.beginPath();
-      ctx.moveTo(0, eqY);
-      ctx.lineTo(width, eqY);
+      ctx.moveTo(projectX(0, width), eqY);
+      ctx.lineTo(projectX(1, width), eqY);
       ctx.stroke();
 
-      // Tropic of Cancer (lat 23.5)
-      const cancerY = ((75 - 23.5) / 130) * height;
+      // Tropic of Cancer (lat 23.5° N -> ny = 0.369)
+      const cancerY = projectY(0.369, height);
       ctx.beginPath();
-      ctx.moveTo(0, cancerY);
-      ctx.lineTo(width, cancerY);
+      ctx.moveTo(projectX(0, width), cancerY);
+      ctx.lineTo(projectX(1, width), cancerY);
       ctx.stroke();
 
-      // Tropic of Capricorn (lat -23.5)
-      const capricornY = ((75 - -23.5) / 130) * height;
+      // Tropic of Capricorn (lat 23.5° S -> ny = 0.631)
+      const capricornY = projectY(0.631, height);
       ctx.beginPath();
-      ctx.moveTo(0, capricornY);
-      ctx.lineTo(width, capricornY);
+      ctx.moveTo(projectX(0, width), capricornY);
+      ctx.lineTo(projectX(1, width), capricornY);
       ctx.stroke();
 
-      // Prime Meridian
-      ctx.beginPath();
-      ctx.moveTo(width * 0.5, 0);
-      ctx.lineTo(width * 0.5, height);
-      ctx.stroke();
-
-      // 60-degree Meridians
-      [0.1667, 0.3333, 0.6667, 0.8333].forEach((mx) => {
+      // Prime Meridian & Longitudinal Meridians
+      [0.0, 0.1667, 0.3333, 0.5, 0.6667, 0.8333, 1.0].forEach((mx) => {
+        const lineX = projectX(mx, width);
         ctx.beginPath();
-        ctx.moveTo(width * mx, 0);
-        ctx.lineTo(width * mx, height);
+        ctx.moveTo(lineX, projectY(0, height));
+        ctx.lineTo(lineX, projectY(1, height));
         ctx.stroke();
       });
       ctx.restore();
