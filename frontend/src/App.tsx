@@ -73,7 +73,7 @@ const AppLayout: React.FC = () => {
           isMobileOpen={isMobileMenuOpen}
           onCloseMobile={() => setIsMobileMenuOpen(false)}
         />
-        <main className="flex-1 min-w-0 h-full overflow-y-auto pr-1 pb-6">
+        <main className="flex-1 min-w-0 h-full overflow-y-auto pr-1 pb-0">
           <Outlet />
         </main>
       </div>

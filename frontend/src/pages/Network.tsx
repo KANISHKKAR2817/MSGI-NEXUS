@@ -636,7 +636,7 @@ export const Network: React.FC = () => {
   const roleTabs = getRoleTabs();
 
   return (
-    <div className="space-y-6 max-w-[1600px] mx-auto pb-12">
+    <div className={`space-y-6 max-w-[1600px] mx-auto ${activeTab === 'ai-discovery' ? 'pb-0' : 'pb-2'}`}>
       {/* Toast Alert */}
       <AnimatePresence>
         {toastMessage && (
@@ -2255,9 +2255,9 @@ export const Network: React.FC = () => {
        * 15. SUBSECTION: AI CAREER DISCOVERY AGENT (CONVERSATIONAL COPILOT)
        * ========================================================================= */}
       {activeTab === 'ai-discovery' && (
-        <div className="space-y-6 animate-in fade-in">
+        <div className="animate-in fade-in pb-0 mb-0">
           {/* Main Agent Chat Console */}
-          <div className="rounded-3xl p-5 sm:p-7 bg-[#17120A]/95 border border-[#F5C542]/30 shadow-2xl relative overflow-hidden backdrop-blur-xl flex flex-col h-[740px] max-h-[85vh]">
+          <div className="rounded-3xl p-5 sm:p-6 pb-4 sm:pb-5 bg-[#17120A]/95 border border-[#F5C542]/30 shadow-2xl relative overflow-hidden backdrop-blur-xl flex flex-col h-[740px] max-h-[85vh]">
             {/* Ambient Background Glow */}
             <div className="absolute -top-24 -right-24 w-80 h-80 bg-[#F5C542]/10 rounded-full blur-3xl pointer-events-none" />
 
