@@ -69,59 +69,8 @@ export const CareerBridge: React.FC = () => {
 
   // Active Tab & Navigation State
   const [activeTab, setActiveTab] = useState<string>('overview');
-  const [tabLayout, setTabLayout] = useState<'wrap' | 'scroll'>('wrap');
-  const [selectedTabCategory, setSelectedTabCategory] = useState<string>('All');
   const [exploreSubView, setExploreSubView] = useState<'all' | 'recommended' | 'internships' | 'applications' | 'saved'>('all');
   const [resumeSuiteMode, setResumeSuiteMode] = useState<'analyzer' | 'builder'>('analyzer');
-  const tabScrollRef = React.useRef<HTMLDivElement>(null);
-
-  const scrollTabs = (direction: 'left' | 'right') => {
-    if (tabScrollRef.current) {
-      tabScrollRef.current.scrollBy({
-        left: direction === 'left' ? -280 : 280,
-        behavior: 'smooth'
-      });
-    }
-  };
-
-  const handleTabWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    if (tabLayout === 'scroll' && tabScrollRef.current && e.deltaY !== 0) {
-      tabScrollRef.current.scrollLeft += e.deltaY;
-    }
-  };
-
-  const getRoleTabCategories = () => {
-    if (activeRole === 'student') {
-      return [
-        { name: 'All', count: 7 },
-        { name: 'Opportunities', count: 2, tabIds: ['overview', 'explore'] },
-        { name: 'Tracking', count: 1, tabIds: ['tracker'] },
-        { name: 'AI & Career Prep', count: 4, tabIds: ['resume_suite', 'skill_gap', 'interview_prep', 'profile'] }
-      ];
-    }
-    if (activeRole === 'alumni') {
-      return [
-        { name: 'All', count: 11 },
-        { name: 'Opportunities', count: 3, tabIds: ['overview', 'explore', 'recommended'] },
-        { name: 'Profile & Portfolio', count: 3, tabIds: ['applications', 'profile', 'portfolio'] },
-        { name: 'Hiring & Referrals', count: 5, tabIds: ['post_job', 'refer_alumni', 'talent', 'my_listings', 'hiring_activity'] }
-      ];
-    }
-    if (activeRole === 'faculty') {
-      return [
-        { name: 'All', count: 10 },
-        { name: 'Drives & Openings', count: 4, tabIds: ['overview', 'dept_opportunities', 'internships', 'recruitment_drives'] },
-        { name: 'Student Insights', count: 3, tabIds: ['placement_insights', 'eligible_students', 'activities'] },
-        { name: 'Industry & Reports', count: 3, tabIds: ['industry_connections', 'skill_insights', 'placement_reports'] }
-      ];
-    }
-    return [
-      { name: 'All', count: 11 },
-      { name: 'Requisitions', count: 3, tabIds: ['overview', 'post_job', 'my_listings'] },
-      { name: 'Candidates & ATS', count: 4, tabIds: ['applicant_management', 'talent', 'shortlisted', 'assessments'] },
-      { name: 'Interviews & Analytics', count: 4, tabIds: ['interview_management', 'analytics', 'company_profile', 'settings'] }
-    ];
-  };
 
   // Core Data State
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -853,104 +802,17 @@ export const CareerBridge: React.FC = () => {
         </div>
       </motion.div>
 
-      {/* 2. Redesigned Workflow Navigation Dock with Category Filters, Wrap/Scroll Modes, and Scroll Controls */}
+      {/* 2. Streamlined Workflow Navigation Dock */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, delay: 0.05 }}
-        className="rounded-3xl p-4 bg-gradient-to-r from-[#211A10]/95 via-[#1A130A]/95 to-[#130E07]/95 border border-[#F5C542]/30 shadow-2xl backdrop-blur-2xl space-y-3 relative overflow-hidden"
+        className="rounded-2xl p-3 bg-gradient-to-r from-[#211A10]/95 via-[#1A130A]/95 to-[#130E07]/95 border border-[#F5C542]/30 shadow-2xl backdrop-blur-2xl relative overflow-hidden"
       >
         <div className="absolute top-0 right-0 w-80 h-32 bg-[#F5C542]/5 blur-3xl pointer-events-none" />
 
-        {/* Top Control Bar: Category Filters on Left, Layout & Scroll Chevrons on Right */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F5C542]/15 pb-2.5 relative z-10">
-          {/* Category Tabs */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-mono text-[#A69A7D] mr-1 flex items-center gap-1">
-              <Filter className="w-3 h-3 text-[#F5C542]" /> Categories:
-            </span>
-            {getRoleTabCategories().map(cat => {
-              const isSelected = selectedTabCategory === cat.name;
-              return (
-                <button
-                  key={cat.name}
-                  type="button"
-                  onClick={() => setSelectedTabCategory(cat.name)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 ${isSelected
-                    ? 'bg-[#F5C542] text-[#141009] font-bold shadow-sm'
-                    : 'bg-black/40 text-[#C8BDA6] border border-[#F5C542]/20 hover:text-[#F4E9CF] hover:border-[#F5C542]/40'
-                    }`}
-                >
-                  <span>{cat.name}</span>
-                  <span className={`text-[10px] font-mono px-1 rounded-full ${isSelected ? 'bg-black/20 text-[#141009]' : 'bg-[#2E2416] text-[#A69A7D]'}`}>
-                    {cat.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Right: Layout Toggle & Scroll Arrows */}
-          <div className="flex items-center gap-2">
-            {/* View Mode Toggle: Grid vs Strip */}
-            <div className="flex items-center p-0.5 rounded-lg bg-black/60 border border-[#F5C542]/20 text-[11px] font-mono">
-              <button
-                type="button"
-                onClick={() => setTabLayout('wrap')}
-                className={`px-2.5 py-1 rounded-md transition-all cursor-pointer flex items-center gap-1 ${tabLayout === 'wrap'
-                  ? 'bg-[#F5C542] text-[#141009] font-bold shadow-sm'
-                  : 'text-[#A69A7D] hover:text-[#F4E9CF]'
-                  }`}
-                title="View all tabs in clean grid rows"
-              >
-                <span>Grid View</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setTabLayout('scroll')}
-                className={`px-2.5 py-1 rounded-md transition-all cursor-pointer flex items-center gap-1 ${tabLayout === 'scroll'
-                  ? 'bg-[#F5C542] text-[#141009] font-bold shadow-sm'
-                  : 'text-[#A69A7D] hover:text-[#F4E9CF]'
-                  }`}
-                title="Single scrollable row"
-              >
-                <span>Scroll Row</span>
-              </button>
-            </div>
-
-            {/* Left / Right Scroll Chevrons (Active in Scroll Mode) */}
-            {tabLayout === 'scroll' && (
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => scrollTabs('left')}
-                  className="w-7 h-7 rounded-lg bg-black/60 hover:bg-[#F5C542] text-[#A69A7D] hover:text-[#141009] border border-[#F5C542]/30 flex items-center justify-center transition-all cursor-pointer"
-                  title="Scroll left"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollTabs('right')}
-                  className="w-7 h-7 rounded-lg bg-black/60 hover:bg-[#F5C542] text-[#A69A7D] hover:text-[#141009] border border-[#F5C542]/30 flex items-center justify-center transition-all cursor-pointer"
-                  title="Scroll right"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* The Tabs Container (Supports both Wrapped Grid and Smooth Wheel/Button Scroll) */}
-        <div
-          ref={tabScrollRef}
-          onWheel={handleTabWheel}
-          className={`relative z-10 py-1 transition-all ${tabLayout === 'wrap'
-            ? 'flex flex-wrap items-center gap-2'
-            : 'flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth'
-            }`}
-        >
+        {/* The Tabs Container */}
+        <div className="relative z-10 flex flex-wrap items-center gap-2">
           {/* STUDENT TABS (Consolidated Ecosystem: 7 Core Hubs) */}
           {activeRole === 'student' &&
             [
@@ -961,13 +823,7 @@ export const CareerBridge: React.FC = () => {
               { id: 'skill_gap', label: 'Skill Gap Analysis', icon: Target },
               { id: 'interview_prep', label: 'Interview Preparation', icon: HelpCircle },
               { id: 'profile', label: 'Career Profile', icon: GraduationCap }
-            ]
-              .filter(tab => {
-                if (selectedTabCategory === 'All') return true;
-                const cat = getRoleTabCategories().find(c => c.name === selectedTabCategory);
-                return cat?.tabIds ? cat.tabIds.includes(tab.id) : true;
-              })
-              .map(tab => {
+            ].map(tab => {
                 const Icon = tab.icon;
                 const isCurrent = activeTab === tab.id;
                 return (
@@ -1005,13 +861,7 @@ export const CareerBridge: React.FC = () => {
               { id: 'talent', label: 'Talent Discovery', icon: Users },
               { id: 'my_listings', label: 'My Job Listings', icon: Briefcase, badge: jobs.length > 0 ? `${jobs.length}` : undefined },
               { id: 'hiring_activity', label: 'Hiring Activity', icon: BarChart3 }
-            ]
-              .filter(tab => {
-                if (selectedTabCategory === 'All') return true;
-                const cat = getRoleTabCategories().find(c => c.name === selectedTabCategory);
-                return cat?.tabIds ? cat.tabIds.includes(tab.id) : true;
-              })
-              .map(tab => {
+            ].map(tab => {
                 const Icon = tab.icon;
                 const isCurrent = activeTab === tab.id;
                 return (
@@ -1048,13 +898,7 @@ export const CareerBridge: React.FC = () => {
               { id: 'industry_connections', label: 'Industry Connections', icon: Building },
               { id: 'skill_insights', label: 'Department Skill Insights', icon: Cpu },
               { id: 'placement_reports', label: 'Placement Reports', icon: FileCheck, badge: 'CSV' }
-            ]
-              .filter(tab => {
-                if (selectedTabCategory === 'All') return true;
-                const cat = getRoleTabCategories().find(c => c.name === selectedTabCategory);
-                return cat?.tabIds ? cat.tabIds.includes(tab.id) : true;
-              })
-              .map(tab => {
+            ].map(tab => {
                 const Icon = tab.icon;
                 const isCurrent = activeTab === tab.id;
                 return (
@@ -1092,13 +936,7 @@ export const CareerBridge: React.FC = () => {
               { id: 'analytics', label: 'Recruitment Analytics', icon: BarChart3 },
               { id: 'company_profile', label: 'Company Profile', icon: Building },
               { id: 'settings', label: 'Hiring Settings', icon: ShieldCheck }
-            ]
-              .filter(tab => {
-                if (selectedTabCategory === 'All') return true;
-                const cat = getRoleTabCategories().find(c => c.name === selectedTabCategory);
-                return cat?.tabIds ? cat.tabIds.includes(tab.id) : true;
-              })
-              .map(tab => {
+            ].map(tab => {
                 const Icon = tab.icon;
                 const isCurrent = activeTab === tab.id;
                 return (
