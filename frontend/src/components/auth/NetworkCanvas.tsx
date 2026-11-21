@@ -55,14 +55,14 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
 
     // Coordinate projection helpers: perfectly align and fit the global map inside the canvas viewport (clearing top HUD and bottom status bar)
     const projectX = (nx: number, w: number) => {
-      const padX = 22;
+      const padX = 36;
       const usableW = Math.max(80, w - padX * 2);
       return padX + nx * usableW;
     };
 
     const projectY = (ny: number, h: number) => {
-      const padTop = 52;    // Clears the top telemetry HUD & expand button
-      const padBottom = 42; // Clears the bottom status bar
+      const padTop = 58;    // Clears the top telemetry HUD & expand button
+      const padBottom = 46; // Clears the bottom status bar
       const usableH = Math.max(80, h - padTop - padBottom);
       return padTop + ny * usableH;
     };

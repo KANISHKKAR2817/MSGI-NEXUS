@@ -290,8 +290,8 @@ export const Login: React.FC = () => {
               </div>
             </div>
 
-            {/* Global Network Intelligence Map Panel — Expanded Fully */}
-            <div className="relative h-80 sm:h-96 lg:h-[420px] xl:h-[480px] 2xl:h-[530px] w-full bg-black/45 backdrop-blur-md rounded-2xl overflow-hidden border border-[#785e2f]/50 hover:border-[#F5C542]/50 shadow-[0_20px_60px_rgba(0,0,0,0.8)] transition-all duration-300 group">
+            {/* Global Network Intelligence Map Panel — Reduced slightly for optimal viewport balance */}
+            <div className="relative h-72 sm:h-80 lg:h-[360px] xl:h-[410px] 2xl:h-[450px] w-full bg-black/45 backdrop-blur-md rounded-2xl overflow-hidden border border-[#785e2f]/50 hover:border-[#F5C542]/50 shadow-[0_20px_60px_rgba(0,0,0,0.8)] transition-all duration-300 group">
               <NetworkCanvas className="w-full h-full" palette="gold" />
 
               {/* Expand to Fullscreen Action Button */}
