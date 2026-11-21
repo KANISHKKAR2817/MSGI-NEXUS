@@ -53,7 +53,9 @@ import {
   Sliders,
   RefreshCw,
   TrendingUp,
-  UserCheck
+  UserCheck,
+  Trash2,
+  PanelLeft
 } from 'lucide-react';
 
 // =============================================================================
@@ -97,6 +99,122 @@ interface ChatMessage {
   attachedFile?: string;
 }
 
+interface ChatSession {
+  id: string;
+  title: string;
+  timestamp: string;
+  dateGroup: 'Today' | 'Yesterday' | 'Previous 7 Days';
+  messages: ChatMessage[];
+  selectedAgent: string;
+}
+
+const INITIAL_SESSIONS: ChatSession[] = [
+  {
+    id: 'session-1',
+    title: 'Tokyo AI Placement Requisitions',
+    timestamp: 'Just now',
+    dateGroup: 'Today',
+    selectedAgent: 'all_agents',
+    messages: [
+      {
+        id: 'msg-init',
+        sender: 'assistant',
+        content:
+          'MSGI Intelligence is online. Operating as an autonomous Agentic AI ecosystem, I coordinate 12 specialised institutional agents across career requisitions, autonomous regulations, research clusters, and global alumni networks.\n\nAsk anything, assign an autonomous mission, or select a quick action below.',
+        timestamp: 'Online',
+        agentChain: ['Master Orchestrator', 'Autonomous Multi-Agent Swarm', 'Grounding Core']
+      }
+    ]
+  },
+  {
+    id: 'session-2',
+    title: 'ATS Resume Optimization (Sony Track)',
+    timestamp: '2 hours ago',
+    dateGroup: 'Today',
+    selectedAgent: 'resume_intelligence',
+    messages: [
+      {
+        id: 'msg-s2-1',
+        sender: 'user',
+        content: 'Analyse my resume for ATS readiness and identify missing production vectors for robotics engineering.',
+        timestamp: '2:15 PM'
+      },
+      {
+        id: 'msg-s2-2',
+        sender: 'assistant',
+        content: 'Resume vector scan complete. Your profile demonstrates exceptional foundational robotics competencies with an ATS semantic alignment score of 92/100.',
+        timestamp: '2:15 PM',
+        structuredData: {
+          type: 'resume',
+          atsScore: 92,
+          missing: ['Quantified production latency metrics (e.g. p99 reduction %)', 'Docker / CI/CD pipeline verification'],
+          recommendation: 'Highlight your capstone project benchmarks to clear Tier-1 screening thresholds.'
+        },
+        agentChain: ['Resume Intelligence Agent', 'ATS Semantic Parser']
+      }
+    ]
+  },
+  {
+    id: 'session-3',
+    title: 'Alumni Robotics Mentor Matching',
+    timestamp: 'Yesterday',
+    dateGroup: 'Yesterday',
+    selectedAgent: 'mentor_discovery',
+    messages: [
+      {
+        id: 'msg-s3-1',
+        sender: 'user',
+        content: 'Discover suitable alumni and faculty mentors aligned with my career goals and check availability.',
+        timestamp: 'Yesterday 4:30 PM'
+      },
+      {
+        id: 'msg-s3-2',
+        sender: 'assistant',
+        content: 'Identified 2 verified mentors in the MSEC Alumni & Faculty network matching your autonomous robotics background with verified bilateral availability.',
+        timestamp: 'Yesterday 4:30 PM',
+        structuredData: {
+          type: 'mentors',
+          items: [
+            { id: 'm1', name: 'Kenji Sato', role: 'Lead AI Engineer, Sony AI', dept: 'CSE (Alumni 2018)', compatibility: '98%' },
+            { id: 'm2', name: 'Dr. K. S. Meenakshi', role: 'Professor & Head, Robotics Lab', dept: 'CSE Faculty', compatibility: '94%' }
+          ]
+        },
+        agentChain: ['Mentor Discovery Agent', 'Alumni Graph Core']
+      }
+    ]
+  },
+  {
+    id: 'session-4',
+    title: 'Anna University CBCS Course Map',
+    timestamp: '3 days ago',
+    dateGroup: 'Previous 7 Days',
+    selectedAgent: 'academic_intelligence',
+    messages: [
+      {
+        id: 'msg-s4-1',
+        sender: 'user',
+        content: 'Formulate an autonomous curriculum learning roadmap for production AI engineering under CBCS Sem 7.',
+        timestamp: 'Nov 18'
+      },
+      {
+        id: 'msg-s4-2',
+        sender: 'assistant',
+        content: 'Compiled verified learning pathway mapped to Anna University 2024 autonomous regulations.',
+        timestamp: 'Nov 18',
+        structuredData: {
+          type: 'learning',
+          steps: [
+            { order: 1, title: 'Distributed Systems & Consistency Models', duration: 'Week 1-2' },
+            { order: 2, title: 'Autonomous Multi-Agent Systems Integration', duration: 'Week 3-4' },
+            { order: 3, title: 'Japanese Technical Communication (JLPT N3)', duration: 'Week 5-6' }
+          ]
+        },
+        agentChain: ['Academic Intelligence Agent', 'CBCS Regulatory Core']
+      }
+    ]
+  }
+];
+
 export const Intelligence: React.FC = () => {
   const { user } = useAuth();
 
@@ -109,6 +227,12 @@ export const Intelligence: React.FC = () => {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [attachedFile, setAttachedFile] = useState<string | null>(null);
   const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
+
+  // Chat History Management States
+  const [sessions, setSessions] = useState<ChatSession[]>(INITIAL_SESSIONS);
+  const [activeSessionId, setActiveSessionId] = useState<string>('session-1');
+  const [isHistoryOpen, setIsHistoryOpen] = useState<boolean>(true);
+  const [historySearchQuery, setHistorySearchQuery] = useState<string>('');
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -141,20 +265,80 @@ export const Intelligence: React.FC = () => {
     description: string;
   } | null>(null);
 
-  // Conversations State
-  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
-    {
-      id: 'msg-init',
-      sender: 'assistant',
-      content:
-        'MSGI Intelligence is online. Operating as an autonomous Agentic AI ecosystem, I coordinate 12 specialised institutional agents across career requisitions, autonomous regulations, research clusters, and global alumni networks.\n\nAsk anything, assign an autonomous mission, or select a quick action below.',
-      timestamp: 'Online',
-      agentChain: ['Master Orchestrator', 'Autonomous Multi-Agent Swarm', 'Grounding Core']
-    }
-  ]);
+  // Conversations State (initialized from active session)
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>(INITIAL_SESSIONS[0].messages);
   const [chatInput, setChatInput] = useState<string>('');
   const [isChatThinking, setIsChatThinking] = useState<boolean>(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
+
+  // Session Management Handlers
+  const handleSelectSession = (session: ChatSession) => {
+    setActiveSessionId(session.id);
+    setChatMessages(session.messages);
+    setSelectedAgent(session.selectedAgent || 'all_agents');
+    showToast(`Loaded: ${session.title}`);
+  };
+
+  const handleNewSession = () => {
+    const newId = `session-${Date.now()}`;
+    const initialMsg: ChatMessage = {
+      id: `msg-init-${Date.now()}`,
+      sender: 'assistant',
+      content: 'New intelligence session initialized. All 12 specialised agentic AI copilots are ready. Tell me what you want to accomplish.',
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      agentChain: ['Master Orchestrator', 'Autonomous Multi-Agent Swarm', 'Grounding Core']
+    };
+    const newSession: ChatSession = {
+      id: newId,
+      title: 'New Conversation',
+      timestamp: 'Just now',
+      dateGroup: 'Today',
+      selectedAgent: 'all_agents',
+      messages: [initialMsg]
+    };
+    setSessions(prev => [newSession, ...prev]);
+    setActiveSessionId(newId);
+    setChatMessages([initialMsg]);
+    setSelectedAgent('all_agents');
+    showToast('Started new chat session');
+  };
+
+  const handleDeleteSession = (e: React.MouseEvent, sessionId: string) => {
+    e.stopPropagation();
+    const remaining = sessions.filter(s => s.id !== sessionId);
+    setSessions(remaining);
+    if (activeSessionId === sessionId) {
+      if (remaining.length > 0) {
+        setActiveSessionId(remaining[0].id);
+        setChatMessages(remaining[0].messages);
+        setSelectedAgent(remaining[0].selectedAgent || 'all_agents');
+      } else {
+        handleNewSession();
+      }
+    }
+    showToast('Chat session removed');
+  };
+
+  // Filtered Sessions for Search & Grouping
+  const filteredSessions = useMemo(() => {
+    if (!historySearchQuery.trim()) return sessions;
+    const q = historySearchQuery.toLowerCase();
+    return sessions.filter(s => s.title.toLowerCase().includes(q));
+  }, [sessions, historySearchQuery]);
+
+  const sessionsByGroup = useMemo(() => {
+    const groups: { [key: string]: ChatSession[] } = {
+      'Today': [],
+      'Yesterday': [],
+      'Previous 7 Days': []
+    };
+    filteredSessions.forEach(s => {
+      const grp = s.dateGroup || 'Today';
+      if (!groups[grp]) groups[grp] = [];
+      groups[grp].push(s);
+    });
+    return groups;
+  }, [filteredSessions]);
 
   // Load dashboard data on mount
   useEffect(() => {
@@ -221,6 +405,28 @@ export const Intelligence: React.FC = () => {
     if (!overridePrompt) setChatInput('');
     setAttachedFile(null);
     setIsChatThinking(true);
+
+    // Sync user message and title to active session
+    setSessions((prev) =>
+      prev.map((s) => {
+        if (s.id === activeSessionId) {
+          const isDefaultTitle = s.title === 'New Conversation' || s.title.startsWith('Tokyo AI');
+          const cleanTitle =
+            s.title === 'New Conversation'
+              ? textToSend.length > 34
+                ? textToSend.slice(0, 34).trim() + '...'
+                : textToSend.trim()
+              : s.title;
+          return {
+            ...s,
+            title: cleanTitle,
+            messages: [...s.messages, userMsg],
+            timestamp: 'Just now'
+          };
+        }
+        return s;
+      })
+    );
 
     try {
       const res = await api.chatWithIntelligence({
@@ -312,16 +518,39 @@ export const Intelligence: React.FC = () => {
       };
 
       setChatMessages((prev) => [...prev, assistantMsg]);
+
+      // Sync assistant message to active session
+      setSessions((prev) =>
+        prev.map((s) => {
+          if (s.id === activeSessionId) {
+            return {
+              ...s,
+              messages: [...s.messages, assistantMsg],
+              timestamp: 'Just now'
+            };
+          }
+          return s;
+        })
+      );
     } catch (err) {
-      setChatMessages((prev) => [
-        ...prev,
-        {
-          id: `asst-${Date.now()}`,
-          sender: 'assistant',
-          content: 'Unable to reach backend agents. Please verify connectivity or check permissions.',
-          timestamp: 'Now'
-        }
-      ]);
+      const errorMsg: ChatMessage = {
+        id: `asst-${Date.now()}`,
+        sender: 'assistant',
+        content: 'Unable to reach backend agents. Please verify connectivity or check permissions.',
+        timestamp: 'Now'
+      };
+      setChatMessages((prev) => [...prev, errorMsg]);
+      setSessions((prev) =>
+        prev.map((s) => {
+          if (s.id === activeSessionId) {
+            return {
+              ...s,
+              messages: [...s.messages, errorMsg]
+            };
+          }
+          return s;
+        })
+      );
     } finally {
       setIsChatThinking(false);
     }
@@ -455,6 +684,24 @@ export const Intelligence: React.FC = () => {
 
             {/* Agentic Swarm Selector & Actions */}
             <div className="flex flex-wrap items-center gap-2">
+              {/* Chat History Toggle Button */}
+              <button
+                type="button"
+                onClick={() => setIsHistoryOpen((prev) => !prev)}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center space-x-1.5 cursor-pointer transition-colors ${
+                  isHistoryOpen
+                    ? 'bg-[#251D12] border-[#F5C542] text-[#F5C542]'
+                    : 'bg-[#141009] border-[#594522] text-[#A89D88] hover:text-[#F4E9CF] hover:border-[#F5C542]'
+                }`}
+                title={isHistoryOpen ? 'Collapse Chat History' : 'Expand Chat History'}
+              >
+                <PanelLeft className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">History</span>
+                <span className="px-1.5 py-0.2 rounded-full bg-[#1C160E] border border-[#594522] text-[10px] text-[#F5C542] font-mono">
+                  {sessions.length}
+                </span>
+              </button>
+
               {/* Agentic Mode Dropdown */}
               <div className="flex items-center bg-[#141009] border border-[#594522] rounded-xl px-2.5 py-1.5 text-xs">
                 <Cpu className="w-3.5 h-3.5 text-[#F5C542] mr-1.5 shrink-0" />
@@ -496,19 +743,9 @@ export const Intelligence: React.FC = () => {
               {/* New Session Button */}
               <button
                 type="button"
-                onClick={() => {
-                  setChatMessages([
-                    {
-                      id: `new-${Date.now()}`,
-                      sender: 'assistant',
-                      content: 'New intelligence session initialized. All 12 specialised agentic AI copilots are ready. Tell me what you want to accomplish.',
-                      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                      agentChain: ['Master Orchestrator', 'Autonomous Multi-Agent Swarm', 'Grounding Core']
-                    }
-                  ]);
-                  showToast('Started new intelligence session');
-                }}
+                onClick={handleNewSession}
                 className="px-3 py-1.5 rounded-xl bg-[#251D12] border border-[#594522] text-[#F4E9CF] hover:border-[#F5C542] text-xs font-semibold flex items-center space-x-1.5 cursor-pointer transition-colors"
+                title="Start a new intelligence conversation"
               >
                 <Plus className="w-3.5 h-3.5 text-[#F5C542]" />
                 <span className="hidden sm:inline">New Session</span>
@@ -516,8 +753,138 @@ export const Intelligence: React.FC = () => {
             </div>
           </div>
 
-          {/* Chatbox Message Stream */}
-          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-6">
+          {/* Main Chatbox Workspace: Collapsible History Sidebar + Active Chat Panel */}
+          <div className="flex-1 min-h-0 flex overflow-hidden relative">
+            {/* Collapsible Chat History Sidebar */}
+            <AnimatePresence initial={false}>
+              {isHistoryOpen && (
+                <motion.aside
+                  initial={{ width: 0, opacity: 0 }}
+                  animate={{ width: 280, opacity: 1 }}
+                  exit={{ width: 0, opacity: 0 }}
+                  transition={{ duration: 0.22, ease: 'easeInOut' }}
+                  className="h-full border-r border-[#594522]/60 bg-[#141009] flex flex-col shrink-0 overflow-hidden select-none z-10"
+                >
+                  {/* History Header */}
+                  <div className="p-3 border-b border-[#594522]/40 flex items-center justify-between shrink-0">
+                    <div className="flex items-center space-x-2">
+                      <Clock className="w-4 h-4 text-[#F5C542]" />
+                      <span className="font-serif text-xs font-bold text-[#F4E9CF] tracking-wide">
+                        Chat History
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleNewSession}
+                      className="px-2 py-1 rounded-lg bg-[#1C160E] border border-[#594522] hover:border-[#F5C542] text-[#F5C542] text-[11px] font-semibold flex items-center space-x-1 cursor-pointer transition-colors"
+                      title="New Chat Session"
+                    >
+                      <Plus className="w-3 h-3" />
+                      <span>New</span>
+                    </button>
+                  </div>
+
+                  {/* History Search Bar */}
+                  <div className="p-2.5 border-b border-[#594522]/30 shrink-0">
+                    <div className="flex items-center bg-[#1C160E] border border-[#594522]/60 focus-within:border-[#F5C542] rounded-xl px-2.5 py-1.5 transition-colors">
+                      <Search className="w-3.5 h-3.5 text-[#8A7E68] mr-2 shrink-0" />
+                      <input
+                        type="text"
+                        value={historySearchQuery}
+                        onChange={(e) => setHistorySearchQuery(e.target.value)}
+                        placeholder="Search conversations..."
+                        className="bg-transparent text-[11px] text-[#F4E9CF] placeholder-[#8A7E68] outline-none w-full"
+                      />
+                      {historySearchQuery && (
+                        <button
+                          type="button"
+                          onClick={() => setHistorySearchQuery('')}
+                          className="text-[#8A7E68] hover:text-[#F4E9CF] ml-1 cursor-pointer"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* History Sessions List */}
+                  <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-2 space-y-4">
+                    {filteredSessions.length === 0 ? (
+                      <div className="text-center py-8 text-xs text-[#8A7E68] px-4 space-y-1">
+                        <MessageSquare className="w-5 h-5 mx-auto text-[#594522] mb-2" />
+                        <p className="font-semibold text-[#A89D88]">No matching conversations</p>
+                        <p className="text-[10px]">Try adjusting your search query</p>
+                      </div>
+                    ) : (
+                      Object.entries(sessionsByGroup).map(([groupName, groupSessions]) => {
+                        if (groupSessions.length === 0) return null;
+                        return (
+                          <div key={groupName} className="space-y-1">
+                            <div className="text-[10px] font-mono font-bold text-[#8A7E68] uppercase tracking-wider px-2 py-1">
+                              {groupName}
+                            </div>
+                            <div className="space-y-1">
+                              {groupSessions.map((session) => {
+                                const isActive = session.id === activeSessionId;
+                                return (
+                                  <div
+                                    key={session.id}
+                                    onClick={() => handleSelectSession(session)}
+                                    className={`w-full group rounded-xl px-2.5 py-2 text-left transition-all cursor-pointer flex items-center justify-between border ${
+                                      isActive
+                                        ? 'bg-[#251D12] border-[#F5C542]/60 text-[#F5C542] shadow-sm'
+                                        : 'bg-transparent border-transparent text-[#C8BDA6] hover:bg-[#1C160E] hover:text-[#F4E9CF]'
+                                    }`}
+                                  >
+                                    <div className="flex items-center space-x-2.5 min-w-0 pr-1">
+                                      <MessageSquare
+                                        className={`w-3.5 h-3.5 shrink-0 ${
+                                          isActive ? 'text-[#F5C542]' : 'text-[#8A7E68] group-hover:text-[#F5C542]'
+                                        }`}
+                                      />
+                                      <div className="min-w-0">
+                                        <p className="text-xs font-medium truncate leading-tight">
+                                          {session.title}
+                                        </p>
+                                        <p className="text-[10px] text-[#8A7E68] font-mono mt-0.5">
+                                          {session.timestamp}
+                                        </p>
+                                      </div>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={(e) => handleDeleteSession(e, session.id)}
+                                      className="opacity-0 group-hover:opacity-100 p-1 text-[#8A7E68] hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-all shrink-0 cursor-pointer"
+                                      title="Delete conversation"
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+
+                  {/* History Footer */}
+                  <div className="p-3 border-t border-[#594522]/40 bg-[#17120A] shrink-0 flex items-center justify-between text-[11px] text-[#A89D88]">
+                    <div className="flex items-center space-x-1.5">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="font-mono text-[10px] text-emerald-400 font-semibold">12 Agents Active</span>
+                    </div>
+                    <span className="font-mono text-[10px] text-[#8A7E68]">Session Synced</span>
+                  </div>
+                </motion.aside>
+              )}
+            </AnimatePresence>
+
+            {/* Active Conversation & Input Panel */}
+            <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden relative">
+              {/* Chatbox Message Stream */}
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-6">
             {/* If conversation has only initial greeting, show the Hero & Quick Action Launchpad */}
             {chatMessages.length <= 1 && (
               <div className="space-y-6 max-w-3xl mx-auto py-4">
@@ -924,7 +1291,9 @@ export const Intelligence: React.FC = () => {
             </div>
           </div>
         </div>
-      )}
+      </div>
+    </div>
+  )}
 
       {/* =========================================================================
           ITEM 2: AI AGENTS DIRECTORY — ALL SPECIALISED AGENTS CATALOG
