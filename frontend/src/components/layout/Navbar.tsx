@@ -4,10 +4,6 @@ import { NotificationItem } from '../../types';
 import { api } from '../../services/api';
 import {
   Bell,
-  LogOut,
-  User,
-  KeyRound,
-  CheckCircle2,
   Menu,
   Info,
   Power,
@@ -26,7 +22,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [showNotifs, setShowNotifs] = useState(false);
-  const [showUserMenu, setShowUserMenu] = useState(false);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [isWebsiteModalOpen, setIsWebsiteModalOpen] = useState(false);
 
@@ -40,7 +35,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
 
   const handleLogout = () => {
     logout();
-    setShowUserMenu(false);
     navigate('/login');
   };
 
@@ -122,10 +116,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
           {/* Notifications Bell */}
           <div className="relative">
             <button
-              onClick={() => {
-                setShowNotifs(!showNotifs);
-                setShowUserMenu(false);
-              }}
+              onClick={() => setShowNotifs(!showNotifs)}
               className="relative w-10 h-10 rounded-2xl bg-[#251D12]/80 border border-[#F5C542]/30 flex items-center justify-center text-[#F4E9CF] hover:border-[#F5C542]/60 hover:text-[#F5C542] transition-colors cursor-pointer"
               title="Notifications"
             >
@@ -154,98 +145,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
               </div>
             )}
           </div>
-
-          {/* User Profile Avatar & Menu */}
-          {user && (
-            <div className="relative">
-              <button
-                onClick={() => {
-                  setShowUserMenu(!showUserMenu);
-                  setShowNotifs(false);
-                }}
-                className="flex items-center gap-2 p-1 pl-1.5 pr-2.5 rounded-2xl bg-[#251D12]/80 border border-[#F5C542]/30 hover:border-[#F5C542]/70 transition-all cursor-pointer shadow-sm"
-              >
-                <div className="w-8 h-8 rounded-xl overflow-hidden border border-[#F5C542]/40 bg-[#16120B]">
-                  <img
-                    src={user.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}
-                    alt={user.full_name}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="text-left hidden lg:block">
-                  <div className="text-xs font-bold text-[#F4E9CF] leading-tight truncate max-w-[110px]">
-                    {user.full_name}
-                  </div>
-                  <div className="text-[9px] font-mono text-[#F5C542] capitalize leading-none mt-0.5">
-                    {user.role}
-                  </div>
-                </div>
-              </button>
-
-              {showUserMenu && (
-                <div className="absolute right-0 mt-2.5 w-64 rounded-2xl p-3 z-50 bg-[#1D170E]/98 border border-[#F5C542]/35 shadow-2xl backdrop-blur-2xl animate-in fade-in zoom-in-95 space-y-3">
-                  <div className="border-b border-[#F5C542]/15 pb-2.5">
-                    <div className="font-bold text-xs text-[#F4E9CF]">{user.full_name}</div>
-                    <div className="text-[10.5px] text-[#A69A7D] truncate mt-0.5">{user.email}</div>
-                    <div className="flex items-center justify-between mt-2">
-                      <span className="text-[9.5px] font-mono uppercase text-[#F5C542] bg-[#F5C542]/10 px-2 py-0.5 rounded-full border border-[#F5C542]/20">
-                        {user.role} Portal
-                      </span>
-                      <span className="text-[10px] font-mono uppercase bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/30 flex items-center gap-1">
-                        <CheckCircle2 className="w-2.5 h-2.5" /> Verified
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1 text-xs">
-                    <Link
-                      to="/profile"
-                      onClick={() => setShowUserMenu(false)}
-                      className="w-full text-left px-3 py-2 rounded-xl text-[#C8BDA6] hover:text-[#F4E9CF] hover:bg-black/40 flex items-center gap-2 transition-colors"
-                    >
-                      <User className="w-3.5 h-3.5 text-[#F5C542]" /> My Profile & Portfolio
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowUserMenu(false);
-                        setIsAboutOpen(true);
-                      }}
-                      className="w-full text-left px-3 py-2 rounded-xl text-[#C8BDA6] hover:text-[#F5C542] hover:bg-black/40 flex items-center gap-2 transition-colors cursor-pointer"
-                    >
-                      <Info className="w-3.5 h-3.5 text-[#F5C542]" /> About MSEC (Autonomous)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowUserMenu(false);
-                        setIsWebsiteModalOpen(true);
-                      }}
-                      className="w-full text-left px-3 py-2 rounded-xl text-[#C8BDA6] hover:text-[#F5C542] hover:bg-black/40 flex items-center gap-2 transition-colors cursor-pointer"
-                    >
-                      <Globe className="w-3.5 h-3.5 text-[#F5C542]" /> Official MSEC Portal (msec.edu.in)
-                    </button>
-                    <Link
-                      to="/login"
-                      onClick={() => setShowUserMenu(false)}
-                      className="w-full text-left px-3 py-2 rounded-xl text-[#C8BDA6] hover:text-[#F4E9CF] hover:bg-black/40 flex items-center gap-2 transition-colors"
-                    >
-                      <KeyRound className="w-3.5 h-3.5 text-[#F5C542]" /> Switch Account
-                    </Link>
-                  </div>
-
-                  <div className="border-t border-[#F5C542]/15 pt-2">
-                    <button
-                      onClick={handleLogout}
-                      className="w-full text-left px-3 py-2 rounded-xl text-rose-300 hover:text-rose-200 hover:bg-rose-500/10 flex items-center gap-2 text-xs font-medium transition-colors cursor-pointer"
-                    >
-                      <LogOut className="w-3.5 h-3.5 text-rose-400" /> Sign Out of NEXUS
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
 
           {/* Dedicated Power Off / Log Out Button */}
           {user && (
