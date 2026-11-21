@@ -487,208 +487,222 @@ export const Dashboard: React.FC = () => {
       {/* 1. Institutional Executive Identity Hero Banner (Redesigned) */}
       <motion.div
         variants={itemVariants}
-        className="rounded-3xl p-6 sm:p-7 relative overflow-hidden bg-gradient-to-br from-[#231C12]/95 via-[#1D170E]/95 to-[#151009]/95 border border-[#F5C542]/35 shadow-[0_20px_50px_rgba(0,0,0,0.7)] backdrop-blur-2xl"
+        className="rounded-3xl p-6 sm:p-8 relative overflow-hidden bg-gradient-to-br from-[#231C12]/95 via-[#1D170E]/95 to-[#151009]/95 border border-[#F5C542]/35 shadow-[0_20px_50px_rgba(0,0,0,0.7)] backdrop-blur-2xl space-y-6"
       >
         {/* Ambient Gold Radial Flare & Grid Accent */}
         <div className="absolute right-0 top-0 bottom-0 w-[420px] gold-grid-bg opacity-15 pointer-events-none" />
         <div className="absolute -top-28 -right-28 w-96 h-96 rounded-full bg-[#F5C542]/12 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-[#E8B838]/5 blur-3xl pointer-events-none" />
 
-        <div className="relative z-10 space-y-5">
-          {/* Top Institutional Header Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F5C542]/20 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#F5C542] via-[#E5B232] to-[#B88720] p-[1.5px] shadow-[0_0_15px_rgba(245,197,66,0.3)] shrink-0">
-                <div className="w-full h-full bg-[#18120B] rounded-[10px] flex items-center justify-center">
-                  <Building2 className="w-4 h-4 text-[#F5C542]" />
-                </div>
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs sm:text-sm font-bold tracking-wider text-[#F4E9CF] font-serif uppercase">
-                    Meenakshi Sundararajan Engineering College
-                  </span>
-                </div>
-                <div className="flex flex-wrap items-center gap-2 text-[10.5px] font-mono text-[#A69A7D] pt-0.5">
-                  <span className="text-[#F5C542] font-semibold">TNEA Code: 1309</span>
-                  <span className="text-[#594522]">•</span>
-                  <span className="text-emerald-400 font-medium">Autonomous</span>
-                  <span className="text-[#594522]">•</span>
-                  <span>NBA Tier-1 Accredited</span>
-                </div>
+        {/* Top Institutional Header Bar */}
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[#F5C542]/15 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#F5C542] via-[#E5B232] to-[#B88720] p-[1.5px] shadow-[0_0_15px_rgba(245,197,66,0.3)] shrink-0">
+              <div className="w-full h-full bg-[#18120B] rounded-[10px] flex items-center justify-center">
+                <Building2 className="w-4 h-4 text-[#F5C542]" />
               </div>
             </div>
-
-            {/* Active Session Pill */}
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r from-[#1E170E] to-[#140F08] border border-[#F5C542]/30 shadow-inner text-[10.5px] font-mono text-[#E5D7B5]">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              <span className="font-semibold text-emerald-400 uppercase tracking-wider">
-                {role === 'student' ? 'Student Portal' : role === 'faculty' ? 'Faculty Portal' : 'Alumni Hub'} Active
-              </span>
-              <span className="text-[#594522]">|</span>
-              <span className="text-[#C8BDA6]">Autumn 2026</span>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs sm:text-sm font-bold tracking-wider text-[#F4E9CF] font-serif uppercase">
+                  Meenakshi Sundararajan Engineering College
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-[10.5px] font-mono text-[#A69A7D] pt-0.5">
+                <span className="text-[#F5C542] font-semibold">TNEA Code: 1309</span>
+                <span className="text-[#594522]">•</span>
+                <span className="text-emerald-400 font-medium">Autonomous</span>
+                <span className="text-[#594522]">•</span>
+                <span>NBA Tier-1 Accredited</span>
+              </div>
             </div>
           </div>
 
-          {/* Main Hero Body: Greeting + Telemetry HUD */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            {/* Left Column: Title, Academic Subtitles, Digest & Action CTAs */}
-            <div className="space-y-4 max-w-3xl">
-              <div className="space-y-1.5">
-                <h1 className="text-2xl sm:text-3xl lg:text-[38px] font-serif font-bold text-[#F4E9CF] tracking-tight leading-tight">
-                  Welcome back,{' '}
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F5C542] via-[#F8D572] to-[#E5AE2E] drop-shadow-[0_2px_15px_rgba(245,197,66,0.3)]">
-                    {user?.full_name || 'Aryan Sen'}
-                  </span>
-                </h1>
-                <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#241B10] border border-[#F5C542]/30 text-[#F5C542] font-mono font-medium">
-                    <GraduationCap className="w-3.5 h-3.5 text-[#F5C542]" />
-                    {user?.department || (role === 'student' ? 'Computer Science & Engineering' : 'Autonomous Governance')}
-                  </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-black/40 border border-[#594522]/40 text-[#C8BDA6] font-mono">
-                    {role === 'student' ? 'Class of 2025 · Sem 7' : 'Executive Member'}
-                  </span>
-                  {role === 'student' && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono font-semibold">
-                      <Target className="w-3 h-3 text-emerald-400" />
-                      Tokyo AI Research Trajectory
-                    </span>
-                  )}
-                </div>
-              </div>
+          {/* Active Session Pill */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/60 border border-[#F5C542]/30 shadow-inner text-[10.5px] font-mono text-[#E5D7B5]">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            <span className="font-semibold text-emerald-400 uppercase tracking-wider">
+              {role === 'student' ? 'Student Portal Active' : role === 'faculty' ? 'Faculty Portal Active' : 'Alumni Hub Active'}
+            </span>
+            <span className="text-[#594522]">|</span>
+            <span className="text-[#C8BDA6]">Autumn 2026</span>
+          </div>
+        </div>
 
-              {/* Context Prose per Role */}
-              <p className="text-xs sm:text-sm text-[#C8BDA6] leading-relaxed max-w-2xl">
-                {role === 'student' &&
-                  'Your student profile is synchronized for your target placement trajectory in AI Systems Engineering (Tokyo). 3 verified MSEC alumni mentors across Sony AI and Google DeepMind are ready for portfolio reviews, and your Semester 6 SGPA (9.12) qualifies for direct autonomous referral.'}
-                {role === 'alumni' &&
-                  'Welcome to the Alumni Command Hub. Reconnect with peers, mentor current MSEC engineers, contribute to institutional initiatives, and expand your professional network across 32 nations.'}
-                {role === 'faculty' &&
-                  'Department Academic Governance and autonomous syllabus alignment are tracking at 94.2%. 42 active student capstone projects are currently undergoing autonomous accreditation audit.'}
-              </p>
-
-              {/* Primary Action CTAs */}
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link
-                  to="/intelligence"
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] font-bold text-xs shadow-[0_0_20px_rgba(245,197,66,0.3)] hover:brightness-110 active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
-                >
-                  <Cpu className="w-4 h-4 text-[#141009]" />
-                  <span>Launch Agentic AI Command Centre</span>
-                </Link>
-
+        {/* Main Hero Body: Greeting + Telemetry HUD */}
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          {/* Left Column: Title, Academic Subtitles, Digest & Action CTAs */}
+          <div className="space-y-4 max-w-3xl flex-1">
+            <div className="space-y-1.5">
+              <h1 className="text-2xl sm:text-3xl lg:text-[40px] font-serif font-bold text-[#F4E9CF] tracking-tight leading-tight">
+                Welcome back,{' '}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F5C542] via-[#F8D572] to-[#E5AE2E] drop-shadow-[0_2px_15px_rgba(245,197,66,0.3)]">
+                  {user?.full_name || 'Aryan Sen'}
+                </span>
+              </h1>
+              <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#241B10] border border-[#F5C542]/30 text-[#F5C542] font-mono font-medium">
+                  <GraduationCap className="w-3.5 h-3.5 text-[#F5C542]" />
+                  {user?.department || (role === 'student' ? 'Computer Science & Engineering' : 'Autonomous Governance')}
+                </span>
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-black/40 border border-[#594522]/40 text-[#C8BDA6] font-mono">
+                  {role === 'student' ? 'Class of 2025 · Sem 7' : 'Executive Member'}
+                </span>
                 {role === 'student' && (
-                  <Link
-                    to="/twin"
-                    className="px-4 py-2.5 rounded-xl bg-[#1C160E]/90 hover:bg-[#251D12] border border-[#F5C542]/30 text-[#F5C542] text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
-                  >
-                    <Target className="w-3.5 h-3.5 text-[#F5C542]" />
-                    <span>Career Twin Studio</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#F5C542]" />
-                  </Link>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono font-semibold shadow-[0_0_10px_rgba(16,185,129,0.15)]">
+                    <Target className="w-3.5 h-3.5 text-emerald-400" />
+                    Tokyo AI Research Trajectory
+                  </span>
                 )}
               </div>
             </div>
 
-            {/* Right Campus & Student Telemetry Glass HUD Card */}
-            <div className="shrink-0 p-4 sm:p-5 rounded-2xl bg-gradient-to-b from-[#1C160E]/95 via-[#161009]/95 to-[#100C07]/95 border border-[#F5C542]/35 shadow-2xl backdrop-blur-2xl space-y-3 min-w-[280px] sm:min-w-[310px]">
-              {/* Telemetry Header */}
-              <div className="flex items-center justify-between border-b border-[#F5C542]/20 pb-2.5">
-                <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-[#F5C542] flex items-center gap-1.5">
-                  <Radio className="w-3.5 h-3.5 text-[#F5C542] animate-pulse" />
-                  {role === 'student' ? 'Student Telemetry HUD' : 'Campus Telemetry'}
-                </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[9px] font-mono text-emerald-400 font-bold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                  ONLINE
-                </span>
-              </div>
+            {/* Context Prose per Role */}
+            <p className="text-xs sm:text-sm text-[#C8BDA6] leading-relaxed max-w-2xl">
+              {role === 'student' &&
+                'Your student profile is synchronized for your target placement trajectory in AI Systems Engineering (Tokyo). 3 verified MSEC alumni mentors across Sony AI and Google DeepMind are ready for portfolio reviews, and your Semester 6 SGPA (9.12) qualifies for direct autonomous referral.'}
+              {role === 'alumni' &&
+                'Welcome to the Alumni Command Hub. Reconnect with peers, mentor current MSEC engineers, contribute to institutional initiatives, and expand your professional network across 32 nations.'}
+              {role === 'faculty' &&
+                'Department Academic Governance and autonomous syllabus alignment are tracking at 94.2%. 42 active student capstone projects are currently undergoing autonomous accreditation audit.'}
+            </p>
 
-              {/* Structured Telemetry Grid */}
+            {/* Primary Action CTAs */}
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <Link
+                to="/intelligence"
+                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] font-bold text-xs shadow-[0_0_25px_rgba(245,197,66,0.35)] hover:brightness-110 active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
+              >
+                <Cpu className="w-4 h-4 text-[#141009]" />
+                <span>Launch Agentic AI Command Centre</span>
+              </Link>
+
+              {role === 'student' && (
+                <Link
+                  to="/twin"
+                  className="px-4 py-2.5 rounded-xl bg-[#1C160E]/90 hover:bg-[#251D12] border border-[#F5C542]/30 text-[#F5C542] text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer hover:border-[#F5C542]/60"
+                >
+                  <Target className="w-3.5 h-3.5 text-[#F5C542]" />
+                  <span>Career Twin Studio</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#F5C542]" />
+                </Link>
+              )}
+            </div>
+          </div>
+
+          {/* Right Campus & Student Telemetry Glass Flight Deck */}
+          <div className="shrink-0 w-full lg:w-[380px] p-5 rounded-2xl bg-gradient-to-b from-[#1C160E]/95 via-[#161009]/95 to-[#100C07]/95 border border-[#F5C542]/35 shadow-2xl backdrop-blur-2xl space-y-4">
+            {/* Telemetry Header */}
+            <div className="flex items-center justify-between border-b border-[#F5C542]/20 pb-3">
+              <span className="text-[11px] font-mono uppercase tracking-wider font-bold text-[#F5C542] flex items-center gap-1.5">
+                <Radio className="w-3.5 h-3.5 text-[#F5C542] animate-pulse" />
+                {role === 'student' ? 'Student Telemetry Flight Deck' : 'Campus Telemetry HUD'}
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[9.5px] font-mono text-emerald-400 font-bold">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                ONLINE
+              </span>
+            </div>
+
+            {/* 2x2 Telemetry Metric Grid */}
+            {role === 'student' ? (
+              <>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="p-3 rounded-xl bg-black/50 border border-[#F5C542]/20 space-y-1">
+                    <div className="flex items-center justify-between text-[10px] font-mono text-[#A69A7D] uppercase">
+                      <span className="flex items-center gap-1">
+                        <Award className="w-3 h-3 text-[#F5C542]" />
+                        CGPA
+                      </span>
+                      <span className="text-emerald-400 font-bold bg-emerald-500/15 px-1 rounded">TOP 5%</span>
+                    </div>
+                    <div className="text-xl font-serif font-bold text-[#F4E9CF]">8.94</div>
+                    <div className="text-[9.5px] font-mono text-[#A69A7D]">Sem 6: 9.12 SGPA</div>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-black/50 border border-[#F5C542]/20 space-y-1">
+                    <div className="flex items-center justify-between text-[10px] font-mono text-[#A69A7D] uppercase">
+                      <span className="flex items-center gap-1">
+                        <Target className="w-3 h-3 text-emerald-400" />
+                        Pathway
+                      </span>
+                      <span className="text-[#F5C542] font-bold">TOKYO</span>
+                    </div>
+                    <div className="text-xl font-serif font-bold text-emerald-400">82% Sync</div>
+                    <div className="text-[9.5px] font-mono text-[#A69A7D] truncate">AI Systems Track</div>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-black/50 border border-[#F5C542]/20 space-y-1">
+                    <div className="flex items-center gap-1 text-[10px] font-mono text-[#A69A7D] uppercase">
+                      <Users className="w-3 h-3 text-[#F5C542]" />
+                      Mentors
+                    </div>
+                    <div className="text-xl font-serif font-bold text-[#F5C542]">3 Active</div>
+                    <div className="text-[9.5px] font-mono text-[#A69A7D] truncate">Sony AI &amp; DeepMind</div>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-black/50 border border-[#F5C542]/20 space-y-1">
+                    <div className="flex items-center gap-1 text-[10px] font-mono text-[#A69A7D] uppercase">
+                      <Cpu className="w-3 h-3 text-emerald-400" />
+                      Agent Core
+                    </div>
+                    <div className="text-xl font-serif font-bold text-[#F4E9CF] flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      Gemini 2.5
+                    </div>
+                    <div className="text-[9.5px] font-mono text-emerald-400">MSEC Grounded</div>
+                  </div>
+                </div>
+
+                {/* Target Progress Bar */}
+                <div className="space-y-1.5 pt-1">
+                  <div className="flex justify-between text-[10px] font-mono">
+                    <span className="text-[#A69A7D]">Target: AI Systems Engineer (Tokyo)</span>
+                    <span className="text-emerald-400 font-bold">82% Match</span>
+                  </div>
+                  <div className="w-full h-1.5 rounded-full bg-black/60 overflow-hidden border border-[#F5C542]/15">
+                    <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-[#F5C542] w-[82%]" />
+                  </div>
+                </div>
+              </>
+            ) : (
               <div className="space-y-2 text-xs">
-                {role === 'student' ? (
-                  <>
-                    <div className="p-2 rounded-xl bg-black/40 border border-[#594522]/30 flex items-center justify-between">
-                      <span className="text-[#A69A7D] text-[11px] flex items-center gap-1.5">
-                        <Award className="w-3.5 h-3.5 text-[#F5C542]" />
-                        Academic Standing
-                      </span>
-                      <div className="text-right">
-                        <span className="font-serif font-bold text-[#F4E9CF] text-xs">8.94 CGPA</span>
-                        <span className="ml-1.5 text-[9px] font-mono text-emerald-400 bg-emerald-500/15 px-1.5 py-0.5 rounded border border-emerald-500/30 font-semibold">
-                          TOP 5%
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="p-2 rounded-xl bg-black/40 border border-[#594522]/30 flex items-center justify-between">
-                      <span className="text-[#A69A7D] text-[11px] flex items-center gap-1.5">
-                        <Target className="w-3.5 h-3.5 text-[#F5C542]" />
-                        Tokyo Pathway Sync
-                      </span>
-                      <span className="font-mono text-emerald-400 font-bold text-xs">82% Ready</span>
-                    </div>
-
-                    <div className="p-2 rounded-xl bg-black/40 border border-[#594522]/30 flex items-center justify-between">
-                      <span className="text-[#A69A7D] text-[11px] flex items-center gap-1.5">
-                        <Users className="w-3.5 h-3.5 text-[#F5C542]" />
-                        Senior Mentors
-                      </span>
-                      <span className="font-mono text-[#F5C542] font-semibold text-xs">3 Active (Sony / DeepMind)</span>
-                    </div>
-
-                    <div className="p-2 rounded-xl bg-black/40 border border-[#594522]/30 flex items-center justify-between">
-                      <span className="text-[#A69A7D] text-[11px] flex items-center gap-1.5">
-                        <Cpu className="w-3.5 h-3.5 text-[#F5C542]" />
-                        AI Agent Core
-                      </span>
-                      <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#F5C542] font-semibold">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#F5C542] animate-pulse" />
-                        Gemini 2.5 Live
-                      </span>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="flex items-center justify-between py-1 border-b border-[#594522]/25">
-                      <span className="text-[#A69A7D] text-[11px]">Academic Term</span>
-                      <span className="font-semibold text-[#F4E9CF] font-mono text-[11.5px]">Autumn 2026</span>
-                    </div>
-                    <div className="flex items-center justify-between py-1 border-b border-[#594522]/25">
-                      <span className="text-[#A69A7D] text-[11px]">Logged Persona</span>
-                      <span className="font-bold text-[#F5C542] capitalize flex items-center gap-1 text-[11.5px]">
-                        <GraduationCap className="w-3.5 h-3.5 text-[#F5C542]" />
-                        {role}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between py-1 border-b border-[#594522]/25">
-                      <span className="text-[#A69A7D] text-[11px]">Verified Nodes</span>
-                      <span className="font-mono text-emerald-400 font-bold text-[11px]">14,250+ Alumni</span>
-                    </div>
-                    <div className="flex items-center justify-between pt-0.5">
-                      <span className="text-[#A69A7D] text-[11px]">AI Agent Core</span>
-                      <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#F5C542] font-semibold">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#F5C542] animate-pulse" />
-                        Gemini 2.5 Live
-                      </span>
-                    </div>
-                  </>
-                )}
-              </div>
-
-              {/* Bottom Security / RBAC Pill */}
-              <div className="pt-0.5">
-                <div className="p-2 rounded-xl bg-black/40 border border-[#F5C542]/15 flex items-center justify-between text-[10px] font-mono text-[#A69A7D]">
-                  <span>RBAC 12 Modules</span>
-                  <span className="text-emerald-400 font-semibold flex items-center gap-1">
-                    <ShieldCheck className="w-3 h-3 text-emerald-400" />
-                    Verified
+                <div className="flex items-center justify-between py-1 border-b border-[#594522]/25">
+                  <span className="text-[#A69A7D] text-[11px]">Academic Term</span>
+                  <span className="font-semibold text-[#F4E9CF] font-mono text-[11.5px]">Autumn 2026</span>
+                </div>
+                <div className="flex items-center justify-between py-1 border-b border-[#594522]/25">
+                  <span className="text-[#A69A7D] text-[11px]">Logged Persona</span>
+                  <span className="font-bold text-[#F5C542] capitalize flex items-center gap-1 text-[11.5px]">
+                    <GraduationCap className="w-3.5 h-3.5 text-[#F5C542]" />
+                    {role}
                   </span>
                 </div>
+                <div className="flex items-center justify-between py-1 border-b border-[#594522]/25">
+                  <span className="text-[#A69A7D] text-[11px]">Verified Nodes</span>
+                  <span className="font-mono text-emerald-400 font-bold text-[11px]">14,250+ Alumni</span>
+                </div>
+                <div className="flex items-center justify-between pt-0.5">
+                  <span className="text-[#A69A7D] text-[11px]">AI Agent Core</span>
+                  <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#F5C542] font-semibold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#F5C542] animate-pulse" />
+                    Gemini 2.5 Live
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* Bottom Security / RBAC Pill */}
+            <div className="pt-1 border-t border-[#F5C542]/15">
+              <div className="p-2 rounded-xl bg-black/40 border border-[#F5C542]/15 flex items-center justify-between text-[10px] font-mono text-[#A69A7D]">
+                <span>RBAC 12 Modules</span>
+                <span className="text-emerald-400 font-semibold flex items-center gap-1">
+                  <ShieldCheck className="w-3 h-3 text-emerald-400" />
+                  Verified
+                </span>
               </div>
             </div>
           </div>
