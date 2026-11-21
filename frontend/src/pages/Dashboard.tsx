@@ -304,16 +304,30 @@ export const Dashboard: React.FC = () => {
           icon: GraduationCap,
           color: '#F5C542',
           path: '/network',
+          telemetryHeader: '32 Global Tech Chapters',
+          telemetryStatus: 'Active Mentors',
+          skills: [
+            { name: 'Tokyo Corridor (Sony AI / Rakuten)', pct: 95, val: '38 Seniors', color: 'from-emerald-500 to-teal-400' },
+            { name: 'Bengaluru Product Hubs', pct: 85, val: '64 Seniors', color: 'from-[#F5C542] to-amber-400' },
+            { name: 'US & European Research Labs', pct: 75, val: '40 Seniors', color: 'from-cyan-400 to-blue-500' }
+          ]
         },
         {
           label: 'Corporate Job Referrals',
           val: '89 Roles',
-          delta: 'ACTIVE',
+          delta: '85+ ROLES',
           sub: 'Direct senior referral gateway (SWE & AI)',
           bar: 92,
           icon: Briefcase,
           color: '#10B981',
           path: '/career',
+          telemetryHeader: 'Direct Referral Pipeline',
+          telemetryStatus: '94.6% Conversion',
+          skills: [
+            { name: 'Software & Cloud Engineering', pct: 92, val: '42 Openings', color: 'from-emerald-500 to-teal-400' },
+            { name: 'AI, ML & Robotics Tracks', pct: 88, val: '28 Openings', color: 'from-[#F5C542] to-amber-400' },
+            { name: 'Full-Stack & Systems Core', pct: 78, val: '19 Openings', color: 'from-cyan-400 to-blue-500' }
+          ]
         },
         {
           label: 'Academic Standing & CGPA',
@@ -325,7 +339,7 @@ export const Dashboard: React.FC = () => {
           color: '#F5C542',
           path: '/learning',
           telemetryHeader: '164 / 180 Credits (91%)',
-          telemetryStatus: 'First Class with Distinction',
+          telemetryStatus: 'Distinction',
           skills: [
             { name: 'Semester 6 SGPA', pct: 91, val: '9.12 SGPA', color: 'from-emerald-500 to-teal-400' },
             { name: 'Core CS & Systems Electives', pct: 88, val: '8.85 GPA', color: 'from-[#F5C542] to-amber-400' },
@@ -617,7 +631,7 @@ export const Dashboard: React.FC = () => {
                     <div className="text-2xl sm:text-3xl font-serif font-bold text-[#F4E9CF] tracking-tight group-hover:text-[#F5C542] transition-colors">
                       {kpi.val}
                     </div>
-                    <div className="text-[11px] text-[#A69A7D] mt-1 font-medium truncate max-w-[200px]">
+                    <div className="text-[11px] text-[#A69A7D] mt-1 font-medium truncate">
                       {kpi.sub}
                     </div>
                   </div>
