@@ -358,28 +358,45 @@ export const Login: React.FC = () => {
                 </div>
               )}
 
-              {/* 1-Click Role Login: Student, Alumni, Faculty */}
-              <div className="mb-3.5 space-y-1.5">
-                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#A69A7D] font-bold">
-                  <span>1-CLICK INSTANT LOGIN</span>
-                  <span className="text-[#F5C542]">Select Role</span>
+              {/* 1-Click Role Login: Student, Alumni, Faculty (Redesigned Luxury Role Cards) */}
+              <div className="mb-3.5 space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-[#F5C542] font-bold">
+                    <Sparkles className="w-3 h-3 text-[#F5C542] animate-pulse" />
+                    <span>1-CLICK INSTANT LOGIN</span>
+                  </div>
+                  <span className="text-[9.5px] font-mono px-2 py-0.5 rounded-full bg-[#F5C542]/10 border border-[#F5C542]/25 text-[#F5C542] font-semibold flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    SELECT ROLE
+                  </span>
                 </div>
-                <div className="grid grid-cols-3 gap-2">
+
+                <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                   {/* Student */}
                   <button
                     type="button"
                     onClick={() => handleDemoQuickLogin('student')}
-                    className="p-2 sm:p-2.5 rounded-xl bg-[#292113]/90 hover:bg-[#382D19] border border-[#785e2f]/60 hover:border-[#F5C542] text-center transition-all cursor-pointer group shadow-sm active:scale-95 flex flex-col items-center justify-center"
-                    title="Login directly as Student (Aryan Sen)"
+                    className="relative overflow-hidden p-2.5 rounded-xl bg-gradient-to-b from-[#2A2114]/90 via-[#1F180F]/95 to-[#151009] hover:from-[#382D19] hover:to-[#221A10] border border-[#785e2f]/50 hover:border-[#F5C542] text-center transition-all duration-200 cursor-pointer group shadow-[0_4px_16px_rgba(0,0,0,0.5)] hover:shadow-[0_0_24px_rgba(245,197,66,0.25)] active:scale-[0.97] flex flex-col items-center justify-between"
+                    title="Login directly as Student (Aryan Sen — Final Year CSE)"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-black/40 border border-[#F5C542]/30 flex items-center justify-center text-[#F5C542] mb-1 group-hover:scale-110 transition-transform">
-                      <GraduationCap className="w-3.5 h-3.5" />
+                    {/* Top Golden Accent Highlight Line */}
+                    <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#F5C542]/80 to-transparent opacity-40 group-hover:opacity-100 transition-opacity" />
+
+                    {/* Icon Container with Radiant Glow */}
+                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#3D301B] to-[#1C150C] border border-[#F5C542]/35 group-hover:border-[#F5C542] flex items-center justify-center text-[#F5C542] mb-1.5 shadow-inner group-hover:scale-110 group-hover:shadow-[0_0_12px_rgba(245,197,66,0.4)] transition-all">
+                      <GraduationCap className="w-4 h-4 text-[#F5C542]" />
                     </div>
-                    <div className="text-[11px] font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors leading-tight">
-                      Student
-                    </div>
-                    <div className="text-[9px] text-[#A69A7D] truncate mt-0.5 font-mono">
-                      Aryan Sen
+
+                    <div className="w-full">
+                      <div className="text-xs font-serif font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors leading-tight">
+                        Student
+                      </div>
+                      <div className="text-[10px] text-[#C8BDA6] truncate font-medium mt-0.5">
+                        Aryan Sen
+                      </div>
+                      <div className="mt-1 inline-block text-[8.5px] font-mono text-[#D6AD55] bg-black/50 px-1.5 py-0.5 rounded border border-[#785e2f]/50 uppercase tracking-wide">
+                        CSE '26
+                      </div>
                     </div>
                   </button>
 
@@ -387,17 +404,25 @@ export const Login: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleDemoQuickLogin('alumni')}
-                    className="p-2 sm:p-2.5 rounded-xl bg-[#292113]/90 hover:bg-[#382D19] border border-[#785e2f]/60 hover:border-[#F5C542] text-center transition-all cursor-pointer group shadow-sm active:scale-95 flex flex-col items-center justify-center"
-                    title="Login directly as Alumni (Priya Sharma)"
+                    className="relative overflow-hidden p-2.5 rounded-xl bg-gradient-to-b from-[#2A2114]/90 via-[#1F180F]/95 to-[#151009] hover:from-[#382D19] hover:to-[#221A10] border border-[#785e2f]/50 hover:border-[#F5C542] text-center transition-all duration-200 cursor-pointer group shadow-[0_4px_16px_rgba(0,0,0,0.5)] hover:shadow-[0_0_24px_rgba(245,197,66,0.25)] active:scale-[0.97] flex flex-col items-center justify-between"
+                    title="Login directly as Alumni (Priya Sharma — Sony AI Tokyo)"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-black/40 border border-[#F5C542]/30 flex items-center justify-center text-[#F5C542] mb-1 group-hover:scale-110 transition-transform">
-                      <Globe className="w-3.5 h-3.5" />
+                    <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#F5C542]/80 to-transparent opacity-40 group-hover:opacity-100 transition-opacity" />
+
+                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#3D301B] to-[#1C150C] border border-[#F5C542]/35 group-hover:border-[#F5C542] flex items-center justify-center text-[#F5C542] mb-1.5 shadow-inner group-hover:scale-110 group-hover:shadow-[0_0_12px_rgba(245,197,66,0.4)] transition-all">
+                      <Globe className="w-4 h-4 text-[#F5C542]" />
                     </div>
-                    <div className="text-[11px] font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors leading-tight">
-                      Alumni
-                    </div>
-                    <div className="text-[9px] text-[#A69A7D] truncate mt-0.5 font-mono">
-                      Priya Sharma
+
+                    <div className="w-full">
+                      <div className="text-xs font-serif font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors leading-tight">
+                        Alumni
+                      </div>
+                      <div className="text-[10px] text-[#C8BDA6] truncate font-medium mt-0.5">
+                        Priya Sharma
+                      </div>
+                      <div className="mt-1 inline-block text-[8.5px] font-mono text-[#D6AD55] bg-black/50 px-1.5 py-0.5 rounded border border-[#785e2f]/50 uppercase tracking-wide">
+                        Sony AI
+                      </div>
                     </div>
                   </button>
 
@@ -405,17 +430,25 @@ export const Login: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleDemoQuickLogin('faculty')}
-                    className="p-2 sm:p-2.5 rounded-xl bg-[#292113]/90 hover:bg-[#382D19] border border-[#785e2f]/60 hover:border-[#F5C542] text-center transition-all cursor-pointer group shadow-sm active:scale-95 flex flex-col items-center justify-center"
-                    title="Login directly as Faculty (Dr. Akira Tanaka)"
+                    className="relative overflow-hidden p-2.5 rounded-xl bg-gradient-to-b from-[#2A2114]/90 via-[#1F180F]/95 to-[#151009] hover:from-[#382D19] hover:to-[#221A10] border border-[#785e2f]/50 hover:border-[#F5C542] text-center transition-all duration-200 cursor-pointer group shadow-[0_4px_16px_rgba(0,0,0,0.5)] hover:shadow-[0_0_24px_rgba(245,197,66,0.25)] active:scale-[0.97] flex flex-col items-center justify-between"
+                    title="Login directly as Faculty (Dr. Akira Tanaka — Robotics & AI Dean)"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-black/40 border border-[#F5C542]/30 flex items-center justify-center text-[#F5C542] mb-1 group-hover:scale-110 transition-transform">
-                      <BookOpen className="w-3.5 h-3.5" />
+                    <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#F5C542]/80 to-transparent opacity-40 group-hover:opacity-100 transition-opacity" />
+
+                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#3D301B] to-[#1C150C] border border-[#F5C542]/35 group-hover:border-[#F5C542] flex items-center justify-center text-[#F5C542] mb-1.5 shadow-inner group-hover:scale-110 group-hover:shadow-[0_0_12px_rgba(245,197,66,0.4)] transition-all">
+                      <BookOpen className="w-4 h-4 text-[#F5C542]" />
                     </div>
-                    <div className="text-[11px] font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors leading-tight">
-                      Faculty
-                    </div>
-                    <div className="text-[9px] text-[#A69A7D] truncate mt-0.5 font-mono">
-                      Dr. Tanaka
+
+                    <div className="w-full">
+                      <div className="text-xs font-serif font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors leading-tight">
+                        Faculty
+                      </div>
+                      <div className="text-[10px] text-[#C8BDA6] truncate font-medium mt-0.5">
+                        Dr. Tanaka
+                      </div>
+                      <div className="mt-1 inline-block text-[8.5px] font-mono text-[#D6AD55] bg-black/50 px-1.5 py-0.5 rounded border border-[#785e2f]/50 uppercase tracking-wide">
+                        Dean
+                      </div>
                     </div>
                   </button>
                 </div>
