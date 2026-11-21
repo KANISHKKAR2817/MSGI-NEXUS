@@ -1125,48 +1125,57 @@ export const Dashboard: React.FC = () => {
       {/* 4. Complete 12 Integrated Ecosystem Modules Matrix */}
       <motion.div variants={itemVariants} className="space-y-4">
         {/* Section Header & Category Filter */}
-        <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="rounded-3xl p-6 bg-gradient-to-r from-[#211A10]/95 via-[#1A130A]/95 to-[#130E07]/95 border border-[#F5C542]/30 shadow-2xl backdrop-blur-2xl space-y-4 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-80 h-32 bg-[#F5C542]/5 blur-3xl pointer-events-none" />
+
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
             <div>
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#F5C542]" />
+                <span className="p-1.5 rounded-lg bg-[#F5C542]/15 border border-[#F5C542]/30 text-[#F5C542]">
+                  <Sparkles className="w-4 h-4 text-[#F5C542]" />
+                </span>
                 <h2 className="text-lg sm:text-xl font-serif font-bold text-[#F4E9CF]">
                   All Twelve Integrated Modules
                 </h2>
               </div>
               <p className="text-xs text-[#A69A7D] mt-1">
                 Role-based access permissions (RBAC) enforced automatically for{' '}
-                <span className="text-[#F5C542] font-semibold capitalize">{role} Portal</span>.
+                <span className="text-[#F5C542] font-semibold capitalize font-mono">{role} Portal</span>.
               </p>
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="px-3 py-1 rounded-full bg-[#2B2418] border border-[#F5C542]/25 text-[11px] font-mono text-[#F5C542] flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5" />
+              <span className="px-3 py-1.5 rounded-full bg-black/60 border border-[#F5C542]/30 text-[11px] font-mono text-[#F5C542] flex items-center gap-2 shadow-inner">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <Layers className="w-3.5 h-3.5 text-[#F5C542]" />
                 Shared Institutional Database
               </span>
             </div>
           </div>
 
           {/* Category Tabs */}
-          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#F5C542]/15">
-            <span className="text-xs font-mono text-[#A69A7D] mr-1 flex items-center gap-1">
-              <Filter className="w-3 h-3 text-[#F5C542]" /> Filter:
+          <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#F5C542]/15 relative z-10">
+            <span className="text-xs font-mono text-[#A69A7D] mr-1 flex items-center gap-1.5">
+              <Filter className="w-3.5 h-3.5 text-[#F5C542]" /> Filter:
             </span>
             {categories.map((cat) => {
               const isSelected = selectedCategory === cat;
+              const count = cat === 'All' ? ECOSYSTEM_MODULES.length : ECOSYSTEM_MODULES.filter(m => m.category === cat).length;
               return (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                     isSelected
-                      ? 'bg-[#F5C542] text-[#16120B] shadow-[0_0_12px_rgba(245,197,66,0.35)]'
-                      : 'bg-black/40 text-[#C8BDA6] border border-[#F5C542]/20 hover:text-[#F4E9CF] hover:border-[#F5C542]/50'
+                      ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] font-bold shadow-[0_0_15px_rgba(245,197,66,0.35)] scale-[1.02]'
+                      : 'bg-black/50 text-[#C8BDA6] border border-[#F5C542]/20 hover:text-[#F4E9CF] hover:border-[#F5C542]/50 hover:bg-black/70'
                   }`}
                 >
-                  {cat} {cat === 'All' ? `(${ECOSYSTEM_MODULES.length})` : ''}
+                  <span>{cat}</span>
+                  <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${isSelected ? 'bg-black/25 text-[#141009]' : 'bg-[#2E2416] text-[#A69A7D]'}`}>
+                    {count}
+                  </span>
                 </button>
               );
             })}
@@ -1183,45 +1192,51 @@ export const Dashboard: React.FC = () => {
               <Link
                 key={mod.id}
                 to={mod.path}
-                className="group rounded-2xl p-5 bg-[#211C12]/90 hover:bg-[#2A2317] border border-[#F5C542]/20 hover:border-[#F5C542]/65 shadow-xl hover:shadow-[0_8px_30px_rgba(245,197,66,0.18)] transition-all flex flex-col justify-between cursor-pointer"
+                className="group relative rounded-2xl p-5 bg-gradient-to-b from-[#211A10]/95 via-[#1A130A]/95 to-[#130E07]/95 border border-[#F5C542]/20 hover:border-[#F5C542]/70 shadow-xl hover:shadow-[0_12px_36px_rgba(245,197,66,0.2)] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer"
               >
+                {/* Ambient Hover Flare */}
+                <div className="absolute -top-10 -right-10 w-24 h-24 rounded-full bg-[#F5C542]/0 group-hover:bg-[#F5C542]/10 blur-xl transition-all duration-500 pointer-events-none" />
+
                 <div>
                   {/* Card Header: Module Number & Role Permission Chip */}
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="px-2 py-0.5 rounded-lg bg-black/60 border border-[#F5C542]/30 text-[10px] font-mono font-bold text-[#F5C542]">
+                    <span className="px-2 py-0.5 rounded-md bg-black/60 border border-[#F5C542]/30 text-[10px] font-mono font-bold text-[#F5C542] tracking-wider">
                       MOD {mod.num}
                     </span>
-                    <span className="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-[#382D19] border border-[#F5C542]/20 text-[#C8BDA6] truncate max-w-[130px]">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-[#2C2112] border border-[#F5C542]/20 text-[#D6AD55] group-hover:border-[#F5C542]/50 group-hover:text-[#F4E9CF] transition-colors truncate max-w-[140px]">
+                      <span className="w-1 h-1 rounded-full bg-emerald-400" />
                       {userPermission}
                     </span>
                   </div>
 
                   {/* Icon & Title */}
-                  <div className="flex items-start gap-3 my-2">
-                    <div className="w-10 h-10 rounded-2xl bg-black/50 border border-[#F5C542]/30 flex items-center justify-center text-[#F5C542] group-hover:scale-110 group-hover:border-[#F5C542] transition-all shrink-0">
+                  <div className="flex items-start gap-3 my-2.5">
+                    <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#2D2214] to-black/80 border border-[#F5C542]/30 flex items-center justify-center text-[#F5C542] group-hover:scale-105 group-hover:bg-[#F5C542] group-hover:text-[#141009] group-hover:border-[#F5C542] group-hover:shadow-[0_0_16px_rgba(245,197,66,0.35)] transition-all shrink-0">
                       <Icon className="w-5 h-5" />
                     </div>
-                    <div className="min-w-0">
-                      <h4 className="text-sm font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors leading-tight">
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-[14.5px] font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors leading-snug font-serif">
                         {mod.name}
                       </h4>
-                      <div className="text-[10px] font-mono text-emerald-400 mt-1">
+                      <div className="inline-flex items-center gap-1 mt-1 text-[10.5px] font-mono text-emerald-400 font-semibold">
                         {mod.stat}
                       </div>
                     </div>
                   </div>
 
                   {/* Description */}
-                  <p className="text-[11px] text-[#A69A7D] mt-2.5 leading-relaxed line-clamp-3">
+                  <p className="text-[11.5px] text-[#A69A7D] group-hover:text-[#C8BDA6] mt-2 leading-relaxed line-clamp-2 transition-colors">
                     {mod.desc}
                   </p>
                 </div>
 
                 {/* Footer Action */}
-                <div className="mt-4 pt-3 border-t border-[#F5C542]/10 flex items-center justify-between text-xs font-semibold text-[#F5C542]">
-                  <span>Launch Module</span>
-                  <div className="flex items-center gap-0.5 transform group-hover:translate-x-1.5 transition-transform">
-                    <ArrowRight className="w-3.5 h-3.5 text-[#F5C542]" />
+                <div className="mt-4 pt-3 border-t border-[#F5C542]/15 flex items-center justify-between text-xs font-semibold">
+                  <span className="text-[#A69A7D] group-hover:text-[#F5C542] transition-colors text-[11px] font-mono">
+                    Launch Module
+                  </span>
+                  <div className="w-6 h-6 rounded-lg bg-black/60 border border-[#F5C542]/25 flex items-center justify-center text-[#F5C542] group-hover:bg-[#F5C542] group-hover:text-[#141009] group-hover:border-[#F5C542] transition-all transform group-hover:translate-x-1">
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </div>
                 </div>
               </Link>
