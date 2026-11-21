@@ -793,11 +793,10 @@ export const Network: React.FC = () => {
       </div>
 
       {/* =========================================================================
-       * 2. ROLE-BASED DEDICATED SUBSECTIONS NAVIGATION DOCK (EXECUTIVE REDESIGN)
+       * 2. ROLE-BASED DEDICATED SUBSECTIONS NAVIGATION BAR
        * ========================================================================= */}
-      <div className="rounded-2xl p-2 bg-[#17120A]/95 border border-[#F5C542]/30 shadow-[0_12px_32px_rgba(0,0,0,0.65)] backdrop-blur-xl flex flex-col md:flex-row md:items-center justify-between gap-3">
-        {/* Segmented Floating Navigation Island */}
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
+      <div className="rounded-2xl p-1.5 bg-[#17120A]/90 border border-[#F5C542]/25 shadow-xl backdrop-blur-xl">
+        <div className="flex flex-wrap items-center gap-1.5">
           {roleTabs.map(tab => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -807,44 +806,36 @@ export const Network: React.FC = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id as NetworkTab)}
-                className={`relative px-4 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer shrink-0 select-none ${
+                className={`flex-1 min-w-[140px] sm:min-w-[160px] py-2.5 px-3 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer select-none ${
                   isActive
-                    ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] font-bold shadow-[0_0_20px_rgba(245,197,66,0.35)] scale-[1.01]'
+                    ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] font-bold shadow-[0_0_16px_rgba(245,197,66,0.3)] scale-[1.01]'
                     : isAi
-                    ? 'bg-[#251B0F]/80 text-[#F5C542] border border-[#F5C542]/40 hover:bg-[#2F2212] hover:border-[#F5C542]'
-                    : 'bg-black/30 text-[#C8BDA6] border border-transparent hover:border-[#F5C542]/25 hover:bg-black/60 hover:text-[#F4E9CF]'
+                    ? 'bg-[#22180D] text-[#F5C542] border border-[#F5C542]/35 hover:border-[#F5C542] hover:bg-[#2C1E10]'
+                    : 'bg-black/35 text-[#C8BDA6] border border-transparent hover:border-[#F5C542]/20 hover:bg-black/60 hover:text-[#F4E9CF]'
                 }`}
               >
-                {/* AI tab glowing micro-beacon */}
-                {isAi && (
-                  <span className="relative flex h-2 w-2">
-                    <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isActive ? 'bg-[#141009]' : 'bg-[#F5C542]'}`} />
-                    <span className={`relative inline-flex rounded-full h-2 w-2 ${isActive ? 'bg-[#141009]' : 'bg-[#F5C542]'}`} />
-                  </span>
-                )}
+                <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-[#141009]' : isAi ? 'text-[#F5C542]' : 'text-[#D4A333]'}`} />
+                <span className="truncate">{tab.label}</span>
 
-                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#141009]' : isAi ? 'text-[#F5C542]' : 'text-[#D4A333]'}`} />
-                <span className="tracking-tight">{tab.label}</span>
-
-                {/* Badge for Pending Requests / Live Counters */}
+                {/* Badge for Pending Requests */}
                 {tab.badge !== undefined && tab.badge > 0 && (
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono leading-none ${
+                  <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono leading-none shrink-0 ${
                     tab.badgeHighlight
-                      ? 'bg-rose-500 text-white font-bold animate-pulse'
+                      ? 'bg-rose-500 text-white font-bold'
                       : isActive
                       ? 'bg-black/25 text-[#141009] font-bold'
-                      : 'bg-[#F5C542]/20 text-[#F5C542] border border-[#F5C542]/30'
+                      : 'bg-[#F5C542]/20 text-[#F5C542]'
                   }`}>
                     {tab.badge}
                   </span>
                 )}
 
-                {/* Status Pill (e.g. LLM / AI) */}
+                {/* AI / LLM Pill */}
                 {tab.pill && (
-                  <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded uppercase font-extrabold tracking-wider ${
+                  <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded uppercase font-extrabold tracking-wider shrink-0 ${
                     isActive
                       ? 'bg-[#141009] text-[#F5C542]'
-                      : 'bg-gradient-to-r from-amber-400 to-[#F5C542] text-black shadow-sm'
+                      : 'bg-[#F5C542] text-black'
                   }`}>
                     {tab.pill}
                   </span>
@@ -852,18 +843,6 @@ export const Network: React.FC = () => {
               </button>
             );
           })}
-        </div>
-
-        {/* Right-Hand Institutional Context & Status HUD */}
-        <div className="hidden lg:flex items-center gap-3 px-3.5 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/20 text-[11px] font-mono text-[#A69A7D] shrink-0 self-center">
-          <div className="flex items-center gap-1.5 text-emerald-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-[10px] font-bold tracking-wider uppercase">GRAPH ONLINE</span>
-          </div>
-          <span className="text-[#594522]">|</span>
-          <span>14,250+ Verified Alumni</span>
-          <span className="text-[#594522]">|</span>
-          <span className="text-[#F5C542] font-semibold">{myConnections.length} Connected</span>
         </div>
       </div>
 
