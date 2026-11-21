@@ -1763,7 +1763,26 @@ def run_ai_alumni_discovery(
     else:
         conversational_response = f"I searched our verified alumni database for '{payload.query}'. Explore the recommended alumni profiles below or try one of the suggested prompts."
 
-    # 3. High-LLM Chain of Thought (Thinking Process)
+    # 3. OpenRouter Agentic LLM Enhancement (Live AI Synthesis)
+    try:
+        from backend.app.services.llm_service import generate_career_copilot_response
+        llm_output = generate_career_copilot_response(
+            query=payload.query,
+            user_name=user_name,
+            user_dept=user_dept,
+            top_matches=top_matches,
+            model=selected_model
+        )
+        if llm_output.get("conversational_response"):
+            conversational_response = llm_output["conversational_response"]
+        if llm_output.get("outreach_note"):
+            outreach_template_override = llm_output["outreach_note"]
+        else:
+            outreach_template_override = None
+    except Exception:
+        outreach_template_override = None
+
+    # 4. High-LLM Chain of Thought (Thinking Process)
     thinking_process = [
         f"1. Context Decomposition: Parsing natural language intent for {user_role.upper()} ({user_name}, {user_dept}).",
         f"2. Knowledge Graph Traversal: Grounding query over 14,250+ verified MSEC Alumni nodes and active placement corridor data.",
@@ -1796,7 +1815,7 @@ Connect with **{top_mentor_name}** early in the recruiting cycle. Senior alumni 
 """
 
     # 5. Tailored Outreach Template (Ready-to-send InMail)
-    outreach_template = f"Hello {top_mentor_name}, I am {user_name}, currently in my pre-final year of {user_dept} at MSEC. I have been following your impressive trajectory at {top_mentor_company} and would love to connect. I am preparing for {target_skill or 'software engineering'} roles and would deeply appreciate 15 minutes of your guidance or a brief mock interview review if your schedule allows. Thank you for supporting the MSEC community!"
+    outreach_template = outreach_template_override or f"Hello {top_mentor_name}, I am {user_name}, currently in my pre-final year of {user_dept} at MSEC. I have been following your impressive trajectory at {top_mentor_company} and would love to connect. I am preparing for {target_skill or 'software engineering'} roles and would deeply appreciate 15 minutes of your guidance or a brief mock interview review if your schedule allows. Thank you for supporting the MSEC community!"
 
     # 6. Suggested Follow-Ups
     suggested_followups = [
