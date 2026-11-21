@@ -183,18 +183,8 @@ export const Login: React.FC = () => {
       <header className="w-full bg-black/45 border-b border-[#785e2f]/40 shadow-2xl sticky top-0 z-40 backdrop-blur-md shrink-0">
         <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-1.5 sm:py-2 flex flex-col md:flex-row items-center justify-between gap-2 sm:gap-3">
 
-          {/* Left: TNEA Code + College Crest + Name & Subtitles */}
+          {/* Left: College Crest + Name & Subtitles */}
           <div className="flex items-center gap-2.5 sm:gap-3 w-full md:w-auto justify-between md:justify-start">
-
-            {/* Official TNEA Code Badge */}
-            <div className="hidden sm:flex flex-col items-center justify-center border border-[#F5C542]/40 bg-[#16120B]/90 rounded-xl px-2.5 py-1 text-center shadow-[0_0_12px_rgba(245,197,66,0.12)] shrink-0">
-              <span className="text-[8px] font-mono tracking-wider text-[#A69A7D] font-bold uppercase leading-none">
-                TNEA CODE
-              </span>
-              <span className="text-xs font-bold text-[#F5C542] tracking-wider leading-none mt-0.5 font-mono">
-                1309
-              </span>
-            </div>
 
             {/* Official MSEC Shield Crest */}
             <div className="p-1 rounded-lg bg-[#241c10]/60 border border-[#785e2f]/40 shrink-0">
