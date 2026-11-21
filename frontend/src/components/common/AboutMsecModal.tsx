@@ -7,7 +7,9 @@ import {
   Calendar,
   ExternalLink,
   MapPin,
-  ShieldCheck
+  ShieldCheck,
+  Building2,
+  GraduationCap
 } from 'lucide-react';
 
 interface AboutMsecModalProps {
@@ -41,53 +43,54 @@ export const AboutMsecModal: React.FC<AboutMsecModalProps> = ({ isOpen, onClose 
     <div className="fixed inset-0 z-[9999] overflow-hidden flex justify-end">
       {/* Full Viewport Dark Backdrop */}
       <div
-        className="fixed inset-0 bg-black/85 backdrop-blur-md transition-opacity duration-300 animate-in fade-in cursor-pointer"
+        className="fixed inset-0 bg-black/85 backdrop-blur-md transition-opacity duration-300 cursor-pointer"
         onClick={onClose}
         aria-label="Close modal backdrop"
       />
 
-      {/* Slide-over Content Drawer */}
-      <div className="relative w-full max-w-2xl bg-[#18140e] border-l border-[#785e2f]/50 text-[#F4E9CF] shadow-[0_0_50px_rgba(0,0,0,0.9)] h-full overflow-y-auto p-6 sm:p-8 z-[10000] flex flex-col justify-between animate-in slide-in-from-right duration-300">
-        <div className="space-y-6">
-          {/* Drawer Header */}
-          <div className="flex items-start justify-between pb-4 border-b border-[#785e2f]/30">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 flex items-center justify-center shrink-0 drop-shadow-[0_0_12px_rgba(245,197,66,0.35)] rounded-xl overflow-hidden bg-white/10 p-1 border border-[#F5C542]/40">
-                <img
-                  src="/images/msec-crest.svg"
-                  alt="MSEC Crest"
-                  className="w-full h-full object-contain"
-                />
-              </div>
-              <div>
-                <h4 className="text-base sm:text-lg font-serif font-bold text-[#F4E9CF] leading-tight">
-                  Meenakshi Sundararajan Engineering College
-                </h4>
-                <p className="text-xs text-[#F5C542] font-semibold mt-0.5">
-                  (An Autonomous Institution | Managed by IIET Society)
-                </p>
-                <div className="flex flex-wrap items-center gap-2 mt-1">
-                  <span className="text-[10px] text-[#A69A7D] font-mono px-2 py-0.5 rounded-full bg-black/50 border border-[#594522]/60">
-                    TNEA CODE: 1309 • Estd. 2001
-                  </span>
-                  <span className="text-[10px] text-emerald-400 font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center gap-1">
-                    <ShieldCheck className="w-3 h-3" />
-                    AUTONOMOUS • NBA TIER-1
-                  </span>
-                </div>
+      {/* Slide-over Content Drawer (Fixed to Right Edge, Full Height, Isolated Scrolling Body) */}
+      <div className="relative w-full max-w-2xl bg-[#18140e] border-l border-[#785e2f]/50 text-[#F4E9CF] shadow-[0_0_60px_rgba(0,0,0,0.9)] h-screen max-h-screen z-[10000] flex flex-col justify-between">
+        {/* 1. FIXED HEADER */}
+        <div className="shrink-0 p-5 sm:p-6 pb-4 border-b border-[#785e2f]/30 flex items-start justify-between bg-[#18140e]/95 backdrop-blur-md">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 flex items-center justify-center shrink-0 drop-shadow-[0_0_12px_rgba(245,197,66,0.35)] rounded-xl overflow-hidden bg-white/10 p-1 border border-[#F5C542]/40">
+              <img
+                src="/images/msec-crest.svg"
+                alt="MSEC Crest"
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <div>
+              <h4 className="text-base sm:text-lg font-serif font-bold text-[#F4E9CF] leading-tight">
+                Meenakshi Sundararajan Engineering College
+              </h4>
+              <p className="text-xs text-[#F5C542] font-semibold mt-0.5">
+                (An Autonomous Institution | Managed by IIET Society)
+              </p>
+              <div className="flex flex-wrap items-center gap-2 mt-1">
+                <span className="text-[10px] text-[#A69A7D] font-mono px-2 py-0.5 rounded-full bg-black/50 border border-[#594522]/60">
+                  TNEA CODE: 1309 • Estd. 2001
+                </span>
+                <span className="text-[10px] text-emerald-400 font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center gap-1">
+                  <ShieldCheck className="w-3 h-3" />
+                  AUTONOMOUS • NBA TIER-1
+                </span>
               </div>
             </div>
-
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#F4E9CF] transition-all cursor-pointer shrink-0"
-              title="Close About Drawer"
-            >
-              <X className="w-5 h-5" />
-            </button>
           </div>
 
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#F4E9CF] transition-all cursor-pointer shrink-0 ml-2"
+            title="Close About Drawer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* 2. SCROLLABLE BODY */}
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
           {/* Tagline & Legacy Hero */}
           <div className="bg-[#241c10] rounded-2xl p-5 border border-[#785e2f]/40 space-y-2.5 shadow-lg relative overflow-hidden">
             <div className="flex items-center gap-2">
@@ -139,7 +142,7 @@ export const AboutMsecModal: React.FC<AboutMsecModalProps> = ({ isOpen, onClose 
             <div className="space-y-2.5 text-xs text-[#C8BDA6] bg-[#241c10]/50 p-4 rounded-2xl border border-[#785e2f]/30">
               <div className="flex items-start gap-2.5">
                 <span className="font-mono font-bold text-[#F5C542] shrink-0">2001:</span>
-                <span>Established with CSE, ECE, and IT departments under the historic IIET Society.</span>
+                <span>Established with CSE, ECE, and IT departments under the Indian Institute of Engineering Technology (IIET) Society.</span>
               </div>
               <div className="flex items-start gap-2.5">
                 <span className="font-mono font-bold text-[#F5C542] shrink-0">2011:</span>
@@ -147,7 +150,7 @@ export const AboutMsecModal: React.FC<AboutMsecModalProps> = ({ isOpen, onClose 
               </div>
               <div className="flex items-start gap-2.5">
                 <span className="font-mono font-bold text-[#F5C542] shrink-0">2019:</span>
-                <span>NBA accreditation conferred for Civil, CSE, ECE, and Mechanical Engineering.</span>
+                <span>NBA accreditation conferred for Civil, CSE, ECE, and Mechanical.</span>
               </div>
               <div className="flex items-start gap-2.5">
                 <span className="font-mono font-bold text-[#F5C542] shrink-0">2021:</span>
@@ -155,20 +158,58 @@ export const AboutMsecModal: React.FC<AboutMsecModalProps> = ({ isOpen, onClose 
               </div>
               <div className="flex items-start gap-2.5">
                 <span className="font-mono font-bold text-[#F5C542] shrink-0">2022:</span>
-                <span>NAAC Accredited with ‘A’ Grade by AICTE / UGC.</span>
+                <span>NAAC Accredited with ‘A’ Grade by AICTE & UGC.</span>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <span className="font-mono font-bold text-[#F5C542] shrink-0">2023:</span>
+                <span>Recognized under section 2(f) & 12(B) of UGC; NBA Tier-1 compliance renewed for Core Engineering branches.</span>
               </div>
               <div className="flex items-start gap-2.5">
                 <span className="font-mono font-bold text-[#F5C542] shrink-0">2024:</span>
-                <span>Conferred Autonomous Status; launched ME Programs, MSIIC Innovation Cell, and MSCDC.</span>
+                <span>Conferred Autonomous Status by UGC & Anna University; launched MSEC Innovation & Incubation Centre (MSIIC) and Career Development Cell (MSCDC).</span>
               </div>
               <div className="flex items-start gap-2.5">
                 <span className="font-mono font-bold text-[#F5C542] shrink-0">2026:</span>
-                <span>MSGI NEXUS Global Ecosystem launched with Tokyo & Silicon Valley Career Corridors.</span>
+                <span>MSGI NEXUS deployed campus-wide as the Autonomous Institution Unified Intelligence Ecosystem.</span>
               </div>
             </div>
           </div>
 
-          {/* Campus Location & Infrastructure */}
+          {/* Autonomous Status & Accreditations */}
+          <div className="p-4 rounded-xl bg-[#241c10]/70 border border-[#785e2f]/30 space-y-2.5">
+            <div className="flex items-center gap-1.5 text-[#F5C542] text-xs font-bold uppercase tracking-wider">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Autonomous Accreditation & Approvals</span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
+              <div className="p-2 rounded-lg bg-black/40 border border-[#594522]/50 text-center">
+                <div className="text-[10px] text-[#A69A7D] font-mono">STATUS</div>
+                <div className="text-xs font-bold text-[#F4E9CF]">Autonomous</div>
+              </div>
+              <div className="p-2 rounded-lg bg-black/40 border border-[#594522]/50 text-center">
+                <div className="text-[10px] text-[#A69A7D] font-mono">AFFILIATION</div>
+                <div className="text-xs font-bold text-[#F4E9CF]">Anna University</div>
+              </div>
+              <div className="p-2 rounded-lg bg-black/40 border border-[#594522]/50 text-center">
+                <div className="text-[10px] text-[#A69A7D] font-mono">APPROVAL</div>
+                <div className="text-xs font-bold text-[#F4E9CF]">AICTE, New Delhi</div>
+              </div>
+              <div className="p-2 rounded-lg bg-black/40 border border-[#594522]/50 text-center">
+                <div className="text-[10px] text-[#A69A7D] font-mono">ACCREDITATION</div>
+                <div className="text-xs font-bold text-amber-400">NAAC ‘A’ Grade</div>
+              </div>
+              <div className="p-2 rounded-lg bg-black/40 border border-[#594522]/50 text-center">
+                <div className="text-[10px] text-[#A69A7D] font-mono">PROGRAMS</div>
+                <div className="text-xs font-bold text-emerald-400">NBA Tier-1</div>
+              </div>
+              <div className="p-2 rounded-lg bg-black/40 border border-[#594522]/50 text-center">
+                <div className="text-[10px] text-[#A69A7D] font-mono">UGC STATUS</div>
+                <div className="text-xs font-bold text-[#F4E9CF]">2(f) & 12(B)</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Campus Location */}
           <div className="p-4 rounded-xl bg-[#241c10]/60 border border-[#785e2f]/30 space-y-2">
             <div className="flex items-center justify-between text-xs font-bold text-[#F4E9CF]">
               <span className="flex items-center gap-1.5 text-[#F5C542]">
@@ -182,8 +223,8 @@ export const AboutMsecModal: React.FC<AboutMsecModalProps> = ({ isOpen, onClose 
           </div>
         </div>
 
-        {/* Drawer Footer Actions */}
-        <div className="pt-6 mt-6 border-t border-[#785e2f]/30 flex flex-col sm:flex-row items-center gap-3">
+        {/* 3. FIXED FOOTER */}
+        <div className="shrink-0 p-5 sm:p-6 pt-4 border-t border-[#785e2f]/30 flex flex-col sm:flex-row items-center gap-3 bg-[#18140e]/95 backdrop-blur-md">
           <a
             href="https://msec.edu.in/"
             target="_blank"

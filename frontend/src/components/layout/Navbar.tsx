@@ -41,7 +41,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
   };
 
   return (
-    <header className="shrink-0 sticky top-0 z-40 backdrop-blur-2xl bg-[#1C160E]/90 border-b border-[#F5C542]/20 text-[#F4E9CF] shadow-[0_4px_30px_rgba(0,0,0,0.6)]">
+    <>
+      <header className="shrink-0 sticky top-0 z-40 backdrop-blur-2xl bg-[#1C160E]/90 border-b border-[#F5C542]/20 text-[#F4E9CF] shadow-[0_4px_30px_rgba(0,0,0,0.6)]">
       <div className="w-full px-2.5 sm:px-3.5 lg:px-4 h-20 flex items-center justify-between gap-3 sm:gap-4">
         {/* Left: Mobile Menu Toggle + TNEA Code Badge + Golden MSEC Crest + College Title */}
         <div className="flex items-center gap-3 sm:gap-4">
@@ -235,9 +236,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
           )}
         </div>
       </div>
-
-      {/* Interactive About MSEC Drawer */}
-      <AboutMsecModal isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
     </header>
-  );
+
+    {/* Interactive About MSEC Drawer */}
+    <AboutMsecModal isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
+  </>
+);
 };

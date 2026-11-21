@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { NetworkCanvas } from '../../components/auth/NetworkCanvas';
+import { AboutMsecModal } from '../../components/common/AboutMsecModal';
 import {
   Lock,
   Mail,
@@ -24,7 +25,8 @@ import {
   GraduationCap,
   BookOpen,
   FileText,
-  Shield
+  Shield,
+  ShieldCheck
 } from 'lucide-react';
 
 const ROLE_PRESETS = {
@@ -162,9 +164,8 @@ export const Login: React.FC = () => {
           loop
           muted
           playsInline
-          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
-            isVideoPlaying ? 'opacity-100' : 'opacity-0'
-          }`}
+          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${isVideoPlaying ? 'opacity-100' : 'opacity-0'
+            }`}
         >
           <source src="/videos/login-bg.mp4" type="video/mp4" />
         </video>
@@ -180,10 +181,10 @@ export const Login: React.FC = () => {
       {/* ========================================================= */}
       <header className="w-full bg-black/45 border-b border-[#785e2f]/40 shadow-2xl sticky top-0 z-40 backdrop-blur-md shrink-0">
         <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-1.5 sm:py-2 flex flex-col md:flex-row items-center justify-between gap-2 sm:gap-3">
-          
+
           {/* Left: TNEA CODE Badge + MSEC Crest + College Name & Subtitles */}
           <div className="flex items-center gap-2.5 sm:gap-3 w-full md:w-auto justify-between md:justify-start">
-            
+
             {/* TNEA CODE 1309 Dark Gold Badge */}
             <div className="flex flex-col items-center justify-center bg-[#292113]/90 rounded-lg px-2.5 py-1 border border-[#785e2f]/70 shadow-md shrink-0 select-none">
               <span className="text-[8px] font-bold text-[#c8a860] leading-tight uppercase tracking-widest font-mono">
@@ -220,7 +221,7 @@ export const Login: React.FC = () => {
 
           {/* Right: "Explore msec.edu.in", "About MSEC", External Link */}
           <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
-            
+
             {/* "Explore msec.edu.in" Gold Pill Button */}
             <button
               type="button"
@@ -267,7 +268,7 @@ export const Login: React.FC = () => {
           {/* LEFT SECTION — BRANDING & RELATIONSHIP GRAPH              */}
           {/* ========================================================= */}
           <div className="lg:col-span-7 xl:col-span-7 2xl:col-span-7 flex flex-col space-y-2.5 xl:space-y-3.5">
-            
+
             {/* Logo, Title & Tagline */}
             <div className="space-y-1.5 sm:space-y-2">
               <div className="flex items-center gap-3">
@@ -331,119 +332,24 @@ export const Login: React.FC = () => {
           {/* ========================================================= */}
           <div className="lg:col-span-5 xl:col-span-5 2xl:col-span-5 w-full flex justify-end">
             <div className="w-full max-w-lg lg:max-w-md xl:max-w-lg bg-black/40 backdrop-blur-md rounded-2xl p-4 sm:p-5 xl:p-5 border border-[#785e2f]/50 shadow-[0_15px_45px_rgba(0,0,0,0.7)] relative specular-highlight">
-              
+
               {/* Badge */}
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[9px] uppercase font-bold tracking-widest text-[#F5C542] bg-[#382D19]/60 border border-[#785e2f] px-2 py-0.5 rounded-full font-mono backdrop-blur-sm">
-                  {ROLE_PRESETS[selectedRole].badge}
+                <span className="text-[9px] uppercase font-bold tracking-widest text-[#F5C542] bg-[#382D19]/60 border border-[#785e2f] px-2.5 py-0.5 rounded-full font-mono backdrop-blur-sm flex items-center gap-1.5">
+                  <ShieldCheck className="w-3 h-3 text-[#F5C542]" />
+                  INSTITUTIONAL LOGIN PORTAL
                 </span>
+                <span className="text-[9.5px] font-mono text-[#A69A7D]">TNEA: 1309</span>
               </div>
 
               {/* Title & Subtitle */}
-              <div className="space-y-0.5 mb-2.5">
+              <div className="space-y-0.5 mb-4">
                 <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#F4E9CF] tracking-tight drop-shadow-sm">
-                  Welcome Back
+                  Welcome to MSGI NEXUS
                 </h3>
                 <p className="text-[11px] sm:text-xs text-[#C8BDA6]">
-                  {ROLE_PRESETS[selectedRole].subtitle}
+                  Sign in with your institutional credentials to access your autonomous workspace.
                 </p>
-              </div>
-
-              {/* 3 Dedicated Role Logins: STUDENT • ALUMNI • FACULTY */}
-              <div className="space-y-1.5 mb-3">
-                <div className="flex items-center justify-between text-[10px] font-mono">
-                  <span className="uppercase tracking-wider text-[#F5C542] font-bold flex items-center gap-1.5 drop-shadow-sm">
-                    <Sparkles className="w-3 h-3 text-[#F5C542]" />
-                    SELECT LOGIN PORTAL • 1-CLICK ACCESS
-                  </span>
-                  <span className="text-[9px] text-[#A69A7D]">3 Active Roles</span>
-                </div>
-
-                <div className="grid grid-cols-3 gap-1.5">
-                  {[
-                    {
-                      role: 'student' as const,
-                      title: 'STUDENT',
-                      name: 'Aryan Sen',
-                      subtitle: 'Final Year CSE',
-                      icon: GraduationCap,
-                    },
-                    {
-                      role: 'alumni' as const,
-                      title: 'ALUMNI',
-                      name: 'Priya Sharma',
-                      subtitle: 'Sony AI Tokyo',
-                      icon: Globe,
-                    },
-                    {
-                      role: 'faculty' as const,
-                      title: 'FACULTY',
-                      name: 'Dr. Tanaka',
-                      subtitle: 'Robotics Dean',
-                      icon: BookOpen,
-                    },
-                  ].map((demo) => {
-                    const Icon = demo.icon;
-                    const isCur = selectedRole === demo.role;
-                    return (
-                      <button
-                        key={demo.role}
-                        type="button"
-                        onClick={() => {
-                          setSelectedRole(demo.role);
-                          setEmail(ROLE_PRESETS[demo.role].defaultEmail);
-                          setPassword('Password123!');
-                          setErrorMsg(null);
-                        }}
-                        onDoubleClick={() => handleDemoQuickLogin(demo.role)}
-                        className={`p-2 rounded-xl border text-left transition-all duration-200 cursor-pointer backdrop-blur-sm relative group ${
-                          isCur
-                            ? 'bg-gradient-to-b from-[#F5C542]/20 to-[#382D19]/60 border-[#F5C542] shadow-[0_0_12px_rgba(245,197,66,0.25)]'
-                            : 'bg-black/35 hover:bg-black/55 border-[#594522]/50 hover:border-[#F5C542]/60'
-                        }`}
-                        title={`Click to switch to ${demo.title} portal. Double-click to sign in instantly.`}
-                      >
-                        <div className="flex items-center justify-between mb-1">
-                          <span
-                            className={`text-[11px] sm:text-xs font-mono font-bold tracking-wider ${
-                              isCur ? 'text-[#F5C542]' : 'text-[#F4E9CF] group-hover:text-[#F5C542]'
-                            }`}
-                          >
-                            {demo.title}
-                          </span>
-                          <Icon
-                            className={`w-3.5 h-3.5 ${
-                              isCur ? 'text-[#F5C542]' : 'text-[#A69A7D] group-hover:text-[#F5C542]'
-                            }`}
-                          />
-                        </div>
-                        <div
-                          className={`text-[10.5px] font-semibold truncate ${
-                            isCur ? 'text-[#F4E9CF]' : 'text-[#C8BDA6]'
-                          }`}
-                        >
-                          {demo.name}
-                        </div>
-                        <div className="text-[8.5px] text-[#A69A7D] truncate mt-0.5">{demo.subtitle}</div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* 1-Click Fast Login Shortcut Pill inside the card */}
-                <div className="flex items-center justify-between px-2.5 py-1 rounded-lg bg-black/40 border border-[#594522]/40 text-[10px]">
-                  <span className="text-[#C8BDA6]">
-                    Active: <strong className="text-[#F4E9CF]">{ROLE_PRESETS[selectedRole].personaName}</strong>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleDemoQuickLogin(selectedRole)}
-                    className="text-[#F5C542] hover:text-[#fff2d1] font-mono font-bold flex items-center gap-1 cursor-pointer transition-colors"
-                  >
-                    <span>1-Click Sign In</span>
-                    <ArrowRight className="w-2.5 h-2.5" />
-                  </button>
-                </div>
               </div>
 
               {/* Error Alert */}
@@ -468,12 +374,12 @@ export const Login: React.FC = () => {
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
                     <label className="text-[11px] font-semibold text-[#F4E9CF] block drop-shadow-sm" htmlFor="email-input">
-                      {ROLE_PRESETS[selectedRole].emailLabel}
+                      Institutional Email Address
                     </label>
                     <button
                       type="button"
                       onClick={() => {
-                        setEmail(ROLE_PRESETS[selectedRole].defaultEmail);
+                        setEmail('student@msgi.nexus');
                         setPassword('Password123!');
                       }}
                       className="text-[10px] text-[#F5C542] hover:text-[#f3db98] transition-colors font-mono font-medium cursor-pointer"
@@ -489,7 +395,7 @@ export const Login: React.FC = () => {
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder={ROLE_PRESETS[selectedRole].placeholder}
+                      placeholder="e.g. aryan.sen@msec.edu.in or student@msgi.nexus"
                       className="w-full bg-black/35 backdrop-blur-sm border border-[#594522]/50 hover:bg-black/45 focus:bg-black/55 focus:border-[#F5C542] rounded-lg pl-9 pr-3 py-2 text-xs text-[#F4E9CF] placeholder-[#786c52] focus:outline-none focus:ring-1 focus:ring-[#F5C542]/30 transition-all shadow-inner"
                     />
                   </div>
@@ -553,7 +459,7 @@ export const Login: React.FC = () => {
                     <div className="w-4 h-4 border-2 border-[#141009] border-t-transparent rounded-full animate-spin" />
                   ) : (
                     <>
-                      {ROLE_PRESETS[selectedRole].btnText} <ArrowRight className="w-3.5 h-3.5" />
+                      <span>Sign In to Workspace</span> <ArrowRight className="w-3.5 h-3.5" />
                     </>
                   )}
                 </button>
@@ -761,149 +667,9 @@ export const Login: React.FC = () => {
       )}
 
       {/* ========================================================= */}
-      {/* 5. "ABOUT MSEC" SLIDE-OVER DRAWER                         */}
+      {/* 5. "ABOUT MSEC" SLIDE-OVER DRAWER (React Portal)          */}
       {/* ========================================================= */}
-      {isAboutOpen && (
-        <div className="fixed inset-0 z-50 overflow-hidden flex justify-end">
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
-            onClick={() => setIsAboutOpen(false)}
-          />
-
-          {/* Slide-over Content Drawer */}
-          <div className="relative w-full max-w-2xl bg-[#18140e] border-l border-[#785e2f]/50 text-[#F4E9CF] shadow-2xl h-full overflow-y-auto p-6 sm:p-8 z-10 flex flex-col justify-between">
-            
-            <div className="space-y-6">
-              {/* Drawer Header */}
-              <div className="flex items-start justify-between pb-4 border-b border-[#785e2f]/30">
-                <div className="flex items-center gap-3">
-                  <img
-                    src="/images/msec-crest.svg"
-                    alt="MSEC Crest"
-                    className="w-11 h-11 object-contain"
-                  />
-                  <div>
-                    <h4 className="text-base sm:text-lg font-serif font-bold text-[#F4E9CF] leading-tight">
-                      Meenakshi Sundararajan Engineering College
-                    </h4>
-                    <p className="text-xs text-[#F5C542] font-semibold mt-0.5">
-                      (An Autonomous Institution | Managed by IIET Society)
-                    </p>
-                    <p className="text-[11px] text-[#A69A7D] font-mono">
-                      TNEA Counselling Code: 1309 • Estd. 2001
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setIsAboutOpen(false)}
-                  className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#F4E9CF] transition-all cursor-pointer"
-                  title="Close About Drawer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              {/* Tagline & Legacy Hero */}
-              <div className="bg-[#241c10] rounded-xl p-4 sm:p-5 border border-[#785e2f]/40 space-y-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider bg-[#F5C542] text-[#141009] px-2 py-0.5 rounded font-mono">
-                    Our Legacy
-                  </span>
-                  <span className="text-xs font-semibold text-[#C8BDA6]">
-                    Educating Minds, Inspiring Hearts
-                  </span>
-                </div>
-                <h5 className="text-base sm:text-lg font-serif font-bold text-[#F4E9CF] leading-snug">
-                  75 Years of Educational Legacy. <br />
-                  25 Years of Engineering Excellence.
-                </h5>
-                <p className="text-xs text-[#C8BDA6] leading-relaxed">
-                  A legacy that shaped generations. An ecosystem designed for the future. Set across 15 acres in the heart of the city (363, Arcot Road, Kodambakkam, Chennai), MSEC brings learning, innovation and opportunity together.
-                </p>
-              </div>
-
-              {/* Vision & Mission */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 rounded-xl bg-[#241c10]/70 border border-[#785e2f]/30 space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-[#F5C542] text-xs font-bold uppercase tracking-wider">
-                    <Compass className="w-3.5 h-3.5" />
-                    <span>Our Vision</span>
-                  </div>
-                  <p className="text-[11px] text-[#C8BDA6] leading-relaxed">
-                    To impart state-of-the-art technical education, including sterling values and shining character, producing engineers who contribute to nation building thereby achieving sustained development of society.
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-[#241c10]/70 border border-[#785e2f]/30 space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-[#F5C542] text-xs font-bold uppercase tracking-wider">
-                    <Award className="w-3.5 h-3.5" />
-                    <span>Our Mission</span>
-                  </div>
-                  <p className="text-[11px] text-[#C8BDA6] leading-relaxed">
-                    MSEC constantly strives to be a Centre of Excellence with the singular aim of producing students of outstanding academic excellence and sterling character to benefit society, our nation, and the world.
-                  </p>
-                </div>
-              </div>
-
-              {/* Milestones */}
-              <div className="space-y-2.5">
-                <h5 className="text-xs font-bold uppercase tracking-wider text-[#A69A7D] flex items-center gap-1.5 font-mono">
-                  <Calendar className="w-3.5 h-3.5 text-[#F5C542]" />
-                  <span>Key Milestones (2001 - 2024)</span>
-                </h5>
-                <div className="space-y-2 text-xs text-[#C8BDA6] bg-[#241c10]/50 p-4 rounded-xl border border-[#785e2f]/30">
-                  <div className="flex items-start gap-2.5">
-                    <span className="font-mono font-bold text-[#F5C542] shrink-0">2001:</span>
-                    <span>Established with CSE, ECE, and IT departments under the IIET Society.</span>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <span className="font-mono font-bold text-[#F5C542] shrink-0">2011:</span>
-                    <span>Mechanical Engineering added; PG Construction Engineering Management introduced.</span>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <span className="font-mono font-bold text-[#F5C542] shrink-0">2019:</span>
-                    <span>NBA accreditation conferred for Civil, CSE, ECE, and Mechanical.</span>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <span className="font-mono font-bold text-[#F5C542] shrink-0">2021:</span>
-                    <span>Artificial Intelligence and Data Science (AI&DS) Department launched.</span>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <span className="font-mono font-bold text-[#F5C542] shrink-0">2022:</span>
-                    <span>NAAC Accredited with ‘A’ Grade by AICTE.</span>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <span className="font-mono font-bold text-[#F5C542] shrink-0">2023:</span>
-                    <span>Recognized under section 2(f) & 12(B) of UGC; NBA compliance for Civil, CSE, ECE.</span>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <span className="font-mono font-bold text-[#F5C542] shrink-0">2024:</span>
-                    <span>Conferred Autonomous Status; launched ME Programs, MSIIC, and MSCDC.</span>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-
-            {/* Drawer Footer Actions */}
-            <div className="pt-6 mt-6 border-t border-[#785e2f]/30 flex items-center justify-between gap-3">
-              <a
-                href="https://msec.edu.in/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#f7cb4d] via-[#F5C542] to-[#e5b834] text-[#141009] font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md"
-              >
-                <span>Visit Official Website (msec.edu.in)</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
-
-          </div>
-        </div>
-      )}
+      <AboutMsecModal isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
 
       {/* ========================================================= */}
       {/* 6. LEGAL MODAL (TERMS OF SERVICE & PRIVACY POLICY)        */}
@@ -951,11 +717,10 @@ export const Login: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setLegalModalTab('terms')}
-                className={`pb-2.5 text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-1.5 border-b-2 transition-all cursor-pointer ${
-                  legalModalTab === 'terms'
-                    ? 'border-[#F5C542] text-[#F5C542]'
-                    : 'border-transparent text-[#A69A7D] hover:text-[#F4E9CF]'
-                }`}
+                className={`pb-2.5 text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-1.5 border-b-2 transition-all cursor-pointer ${legalModalTab === 'terms'
+                  ? 'border-[#F5C542] text-[#F5C542]'
+                  : 'border-transparent text-[#A69A7D] hover:text-[#F4E9CF]'
+                  }`}
               >
                 <FileText className="w-3.5 h-3.5" />
                 <span>Terms of Service</span>
@@ -964,11 +729,10 @@ export const Login: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setLegalModalTab('privacy')}
-                className={`pb-2.5 text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-1.5 border-b-2 transition-all cursor-pointer ${
-                  legalModalTab === 'privacy'
-                    ? 'border-[#F5C542] text-[#F5C542]'
-                    : 'border-transparent text-[#A69A7D] hover:text-[#F4E9CF]'
-                }`}
+                className={`pb-2.5 text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-1.5 border-b-2 transition-all cursor-pointer ${legalModalTab === 'privacy'
+                  ? 'border-[#F5C542] text-[#F5C542]'
+                  : 'border-transparent text-[#A69A7D] hover:text-[#F4E9CF]'
+                  }`}
               >
                 <Shield className="w-3.5 h-3.5" />
                 <span>Privacy Policy</span>
