@@ -440,10 +440,16 @@ export const CareerBridge: React.FC = () => {
         <div className="absolute -top-28 -right-28 w-96 h-96 rounded-full bg-[#F5C542]/12 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-[#E8B838]/5 blur-3xl pointer-events-none" />
 
-        {/* Main Hero Body */}
-        <div className="relative z-10 space-y-4 max-w-4xl">
-            <div className="space-y-1.5">
-              <h1 className="text-2xl sm:text-3xl lg:text-[38px] font-serif font-bold text-[#F4E9CF] tracking-tight leading-tight">
+        {/* Main Hero Body: Split into Left Mission + Right Executive Telemetry Metrics */}
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          {/* Left Column: Mission & Persona Identity */}
+          <div className="space-y-4 max-w-2xl flex-1">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5C542]/10 border border-[#F5C542]/25 text-[10.5px] font-mono font-bold text-[#F5C542]">
+                <Sparkles className="w-3 h-3 text-[#F5C542] animate-pulse" />
+                <span>MSEC AUTONOMOUS PLACEMENT ECOSYSTEM · MODULE 03</span>
+              </div>
+              <h1 className="text-2xl sm:text-3xl lg:text-[36px] font-serif font-bold text-[#F4E9CF] tracking-tight leading-tight">
                 {activeRole === 'student' && 'Student Career Command & '}
                 {activeRole === 'alumni' && 'Alumni Opportunity Desk & '}
                 {activeRole === 'faculty' && 'Department Placement Governance & '}
@@ -457,7 +463,7 @@ export const CareerBridge: React.FC = () => {
               </h1>
 
               {/* Dynamic Credentials & Specialization Tags */}
-              <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+              <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
                 {activeRole === 'student' && (
                   <>
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#241B10] border border-[#F5C542]/30 text-[#F5C542] font-mono font-medium">
@@ -466,6 +472,10 @@ export const CareerBridge: React.FC = () => {
                     </span>
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-black/40 border border-[#594522]/40 text-[#C8BDA6] font-mono">
                       Class of 2025 · Sem 7
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono text-[11px] font-semibold">
+                      <ShieldCheck className="w-3 h-3 text-emerald-400" />
+                      STD-2024-042 Verified
                     </span>
                   </>
                 )}
@@ -518,7 +528,7 @@ export const CareerBridge: React.FC = () => {
             </div>
 
             {/* Context Prose per Role */}
-            <p className="text-xs sm:text-sm text-[#C8BDA6] leading-relaxed max-w-2xl">
+            <p className="text-xs sm:text-sm text-[#C8BDA6] leading-relaxed">
               {activeRole === 'student' &&
                 'Explore verified international recruitment drives, 8-stage ATS application workflows, AI resume analysis, and direct senior alumni referrals synchronized with your MSEC autonomous syllabus.'}
               {activeRole === 'alumni' &&
@@ -530,11 +540,11 @@ export const CareerBridge: React.FC = () => {
             </p>
 
             {/* Primary Action CTAs */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => setShowAIOrchestrator(true)}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] font-bold text-xs shadow-[0_0_25px_rgba(245,197,66,0.35)] hover:brightness-110 active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] font-bold text-xs shadow-[0_0_20px_rgba(245,197,66,0.3)] hover:brightness-110 active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
               >
                 <Cpu className="w-4 h-4 text-[#141009]" />
                 <span>Launch CareerBridge AI Copilot</span>
@@ -567,6 +577,134 @@ export const CareerBridge: React.FC = () => {
               )}
             </div>
           </div>
+
+          {/* Right Column: Sleek Institutional Executive Telemetry Tiles */}
+          <div className="grid grid-cols-2 gap-2.5 w-full lg:w-[380px] shrink-0">
+            {activeRole === 'student' && (
+              <>
+                <div className="p-3.5 rounded-2xl bg-black/40 border border-[#F5C542]/20 backdrop-blur-md space-y-1">
+                  <div className="flex items-center justify-between text-[10.5px] font-mono text-[#A89D88]">
+                    <span>Academic CGPA</span>
+                    <span className="text-emerald-400 font-bold">TOP 5%</span>
+                  </div>
+                  <div className="text-2xl font-serif font-bold text-[#F4E9CF]">8.94 / 10</div>
+                  <div className="text-[10px] text-[#A89D88] flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    First Class Distinction
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-2xl bg-black/40 border border-[#F5C542]/20 backdrop-blur-md space-y-1">
+                  <div className="flex items-center justify-between text-[10.5px] font-mono text-[#A89D88]">
+                    <span>Tokyo Corridor</span>
+                    <span className="text-[#F5C542] font-bold">94% SYNC</span>
+                  </div>
+                  <div className="text-2xl font-serif font-bold text-[#F5C542]">Tier-1</div>
+                  <div className="text-[10px] text-[#A89D88] flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#F5C542]" />
+                    Sony AI Robotics Track
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-2xl bg-black/40 border border-[#F5C542]/20 backdrop-blur-md space-y-1">
+                  <div className="flex items-center justify-between text-[10.5px] font-mono text-[#A89D88]">
+                    <span>ATS Resume Score</span>
+                    <span className="text-emerald-400 font-bold">ATS 92</span>
+                  </div>
+                  <div className="text-2xl font-serif font-bold text-[#F4E9CF]">92 / 100</div>
+                  <div className="text-[10px] text-[#A89D88] flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    24 Verified Vectors
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-2xl bg-black/40 border border-[#F5C542]/20 backdrop-blur-md space-y-1">
+                  <div className="flex items-center justify-between text-[10.5px] font-mono text-[#A89D88]">
+                    <span>Active Funnel</span>
+                    <span className="text-sky-400 font-bold">8 STAGES</span>
+                  </div>
+                  <div className="text-2xl font-serif font-bold text-[#F4E9CF]">{applications.length} In Review</div>
+                  <div className="text-[10px] text-[#A89D88] flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
+                    Autonomous Sync Active
+                  </div>
+                </div>
+              </>
+            )}
+            {activeRole === 'alumni' && (
+              <>
+                <div className="p-3.5 rounded-2xl bg-black/40 border border-[#F5C542]/20 backdrop-blur-md space-y-1">
+                  <div className="text-[10.5px] font-mono text-[#A89D88]">Referred Candidates</div>
+                  <div className="text-2xl font-serif font-bold text-[#F4E9CF]">14 Vouchers</div>
+                  <div className="text-[10px] text-emerald-400">4 Successfully Placed</div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-black/40 border border-[#F5C542]/20 backdrop-blur-md space-y-1">
+                  <div className="text-[10.5px] font-mono text-[#A89D88]">Open Requisitions</div>
+                  <div className="text-2xl font-serif font-bold text-[#F5C542]">5 Active</div>
+                  <div className="text-[10px] text-[#A89D88]">Tokyo / Bay Area Hubs</div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-black/40 border border-[#F5C542]/20 backdrop-blur-md space-y-1">
+                  <div className="text-[10.5px] font-mono text-[#A89D88]">Talent Match Rate</div>
+                  <div className="text-2xl font-serif font-bold text-emerald-400">94.6%</div>
+                  <div className="text-[10px] text-[#A89D88]">MSEC Autonomous Cohort</div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-black/40 border border-[#F5C542]/20 backdrop-blur-md space-y-1">
+                  <div className="text-[10.5px] font-mono text-[#A89D88]">Chapter Network</div>
+                  <div className="text-2xl font-serif font-bold text-[#F4E9CF]">32 Nations</div>
+                  <div className="text-[10px] text-[#A89D88]">Global Alumni Council</div>
+                </div>
+              </>
+            )}
+            {activeRole === 'faculty' && (
+              <>
+                <div className="p-3.5 rounded-2xl bg-black/40 border border-[#F5C542]/20 backdrop-blur-md space-y-1">
+                  <div className="text-[10.5px] font-mono text-[#A89D88]">Placement Rate</div>
+                  <div className="text-2xl font-serif font-bold text-emerald-400">94.6%</div>
+                  <div className="text-[10px] text-[#A89D88]">Batch 2025 Placed</div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-black/40 border border-[#F5C542]/20 backdrop-blur-md space-y-1">
+                  <div className="text-[10.5px] font-mono text-[#A89D88]">On-Campus Drives</div>
+                  <div className="text-2xl font-serif font-bold text-[#F5C542]">18 Drives</div>
+                  <div className="text-[10px] text-[#A89D88]">Tier-1 Global MNCs</div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-black/40 border border-[#F5C542]/20 backdrop-blur-md space-y-1">
+                  <div className="text-[10.5px] font-mono text-[#A89D88]">NBA Accreditation</div>
+                  <div className="text-2xl font-serif font-bold text-emerald-400">100%</div>
+                  <div className="text-[10px] text-[#A89D88]">Criterion 5.2 Compliant</div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-black/40 border border-[#F5C542]/20 backdrop-blur-md space-y-1">
+                  <div className="text-[10.5px] font-mono text-[#A89D88]">Eligible Students</div>
+                  <div className="text-2xl font-serif font-bold text-[#F4E9CF]">250 Verified</div>
+                  <div className="text-[10px] text-[#A89D88]">CGPA &gt; 7.5 Cleared</div>
+                </div>
+              </>
+            )}
+            {activeRole === 'recruiter' && (
+              <>
+                <div className="p-3.5 rounded-2xl bg-black/40 border border-[#F5C542]/20 backdrop-blur-md space-y-1">
+                  <div className="text-[10.5px] font-mono text-[#A89D88]">Candidate Pool</div>
+                  <div className="text-2xl font-serif font-bold text-[#F4E9CF]">{recruiterApplicants.length || 34} Apps</div>
+                  <div className="text-[10px] text-emerald-400">Vetted by Gemini Agent</div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-black/40 border border-[#F5C542]/20 backdrop-blur-md space-y-1">
+                  <div className="text-[10.5px] font-mono text-[#A89D88]">Shortlisted</div>
+                  <div className="text-2xl font-serif font-bold text-[#F5C542]">12 Finalists</div>
+                  <div className="text-[10px] text-[#A89D88]">Ready for R2 Screen</div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-black/40 border border-[#F5C542]/20 backdrop-blur-md space-y-1">
+                  <div className="text-[10.5px] font-mono text-[#A89D88]">Conversion ATS</div>
+                  <div className="text-2xl font-serif font-bold text-emerald-400">24.5%</div>
+                  <div className="text-[10px] text-[#A89D88]">Industry Avg: 12.0%</div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-black/40 border border-[#F5C542]/20 backdrop-blur-md space-y-1">
+                  <div className="text-[10.5px] font-mono text-[#A89D88]">Google Meets</div>
+                  <div className="text-2xl font-serif font-bold text-[#F4E9CF]">6 Scheduled</div>
+                  <div className="text-[10px] text-[#A89D88]">Live Proctored Room</div>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
       </motion.div>
 
       {/* 2. Streamlined Workflow Navigation Dock */}
@@ -574,15 +712,16 @@ export const CareerBridge: React.FC = () => {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, delay: 0.05 }}
-        className="rounded-2xl p-2 sm:p-2.5 bg-[#17120A]/90 border border-[#F5C542]/25 shadow-[0_12px_40px_rgba(0,0,0,0.55)] backdrop-blur-2xl relative overflow-hidden"
+        className="rounded-2xl p-2 bg-[#17120A]/90 border border-[#F5C542]/25 shadow-[0_12px_40px_rgba(0,0,0,0.55)] backdrop-blur-2xl relative overflow-hidden"
       >
         <div className="absolute top-0 right-0 w-96 h-full bg-gradient-to-l from-[#F5C542]/5 to-transparent blur-2xl pointer-events-none" />
 
-        {/* The Tabs Container */}
-        <div className="relative z-10 flex flex-wrap items-center gap-1.5 sm:gap-2">
-          {/* STUDENT TABS (Consolidated Ecosystem: 6 Core Hubs with Semantic Telemetry) */}
-            {activeRole === 'student' &&
-              [
+        {/* The Tabs Container (Full Responsive Grid: 6 Columns on LG for Student) */}
+        <div className="relative z-10 w-full">
+          {/* STUDENT TABS (Exact 6-Column Grid: Never Wraps Awkwardly) */}
+          {activeRole === 'student' && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 w-full">
+              {[
                 { id: 'overview', label: 'Career Overview', icon: TrendingUp, badge: '94% READY', semanticData: 'Tokyo Pathway' },
                 { id: 'explore', label: 'Explore Jobs', icon: Search, badge: jobs.length > 0 ? `${jobs.length} ACTIVE` : '12 ACTIVE', semanticData: '3 AI Matched' },
                 { id: 'resume_suite', label: 'AI Resume Suite', icon: Sparkles, badge: 'ATS 92', semanticData: 'Vector Studio' },
@@ -597,46 +736,43 @@ export const CareerBridge: React.FC = () => {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-2.5 group ${
+                    className={`relative p-2.5 rounded-xl text-left transition-all duration-200 cursor-pointer flex flex-col justify-between gap-1.5 group h-full ${
                       isCurrent
-                        ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] shadow-[0_4px_18px_rgba(245,197,66,0.32)] ring-1 ring-[#FFF2B2]/40 scale-[1.02]'
-                        : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
+                        ? 'bg-gradient-to-br from-[#F5C542] via-[#E8B838] to-[#D49E24] text-[#120D05] shadow-[0_4px_16px_rgba(245,197,66,0.28)] ring-1 ring-[#FFF2B2]/60 scale-[1.01]'
+                        : 'bg-black/35 hover:bg-black/60 border border-[#F5C542]/15 hover:border-[#F5C542]/40 text-[#A89D88] hover:text-[#F4E9CF]'
                     }`}
                   >
-                    <Icon className={`w-4 h-4 transition-colors shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#A89D88] group-hover:text-[#F5C542]'}`} />
-                    <div className="flex flex-col items-start leading-tight">
-                      <div className="flex items-center gap-1.5">
-                        <span>{tab.label}</span>
-                        {tab.badge && (
-                          <span
-                            className={`text-[9px] font-mono font-bold px-1.5 py-0.2 rounded transition-colors ${
-                              isCurrent
-                                ? 'bg-black/25 text-[#120D05]'
-                                : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/25'
-                            }`}
-                          >
-                            {tab.badge}
-                          </span>
-                        )}
+                    <div className="flex items-center justify-between gap-1 w-full">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55] group-hover:text-[#F5C542]'}`} />
+                        <span className="font-bold text-xs truncate">{tab.label}</span>
                       </div>
-                      {tab.semanticData && (
-                        <span
-                          className={`text-[9px] font-mono transition-opacity flex items-center gap-1 mt-0.5 ${
-                            isCurrent ? 'text-[#120D05]/80 font-medium' : 'text-[#A89D88]/70 group-hover:text-[#F5C542]/80'
-                          }`}
-                        >
-                          <span className={`w-1 h-1 rounded-full ${isCurrent ? 'bg-[#120D05]' : 'bg-emerald-400'}`} />
-                          {tab.semanticData}
+                      {tab.badge && (
+                        <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0 ${
+                          isCurrent ? 'bg-black/20 text-[#120D05]' : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/20'
+                        }`}>
+                          {tab.badge}
                         </span>
                       )}
                     </div>
+                    {tab.semanticData && (
+                      <div className={`text-[10px] font-mono flex items-center gap-1.5 truncate ${
+                        isCurrent ? 'text-[#120D05]/80 font-medium' : 'text-[#A89D88]/70'
+                      }`}>
+                        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isCurrent ? 'bg-[#120D05]' : 'bg-emerald-400'}`} />
+                        <span className="truncate">{tab.semanticData}</span>
+                      </div>
+                    )}
                   </button>
                 );
               })}
+            </div>
+          )}
 
-            {/* ALUMNI TABS (11 Required Views with Semantic Telemetry) */}
-            {activeRole === 'alumni' &&
-              [
+          {/* ALUMNI TABS (11 Required Views) */}
+          {activeRole === 'alumni' && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 w-full">
+              {[
                 { id: 'overview', label: 'Career Overview', icon: TrendingUp, badge: 'ALM-2024-012', semanticData: 'Senior AI Lead' },
                 { id: 'explore', label: 'Explore Opportunities', icon: Search, badge: '38 ROLES', semanticData: 'Tokyo / Global' },
                 { id: 'recommended', label: 'Recommended Jobs', icon: Sparkles, badge: '96% FIT', semanticData: 'Staff AI Reqs' },
@@ -656,46 +792,43 @@ export const CareerBridge: React.FC = () => {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-2.5 group ${
+                    className={`relative p-2.5 rounded-xl text-left transition-all duration-200 cursor-pointer flex flex-col justify-between gap-1.5 group h-full ${
                       isCurrent
-                        ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] shadow-[0_4px_18px_rgba(245,197,66,0.32)] ring-1 ring-[#FFF2B2]/40 scale-[1.02]'
-                        : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
+                        ? 'bg-gradient-to-br from-[#F5C542] via-[#E8B838] to-[#D49E24] text-[#120D05] shadow-[0_4px_16px_rgba(245,197,66,0.28)] ring-1 ring-[#FFF2B2]/60 scale-[1.01]'
+                        : 'bg-black/35 hover:bg-black/60 border border-[#F5C542]/15 hover:border-[#F5C542]/40 text-[#A89D88] hover:text-[#F4E9CF]'
                     }`}
                   >
-                    <Icon className={`w-4 h-4 transition-colors shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#A89D88] group-hover:text-[#F5C542]'}`} />
-                    <div className="flex flex-col items-start leading-tight">
-                      <div className="flex items-center gap-1.5">
-                        <span>{tab.label}</span>
-                        {tab.badge && (
-                          <span
-                            className={`text-[9px] font-mono font-bold px-1.5 py-0.2 rounded transition-colors ${
-                              isCurrent
-                                ? 'bg-black/25 text-[#120D05]'
-                                : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/25'
-                            }`}
-                          >
-                            {tab.badge}
-                          </span>
-                        )}
+                    <div className="flex items-center justify-between gap-1 w-full">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55] group-hover:text-[#F5C542]'}`} />
+                        <span className="font-bold text-xs truncate">{tab.label}</span>
                       </div>
-                      {tab.semanticData && (
-                        <span
-                          className={`text-[9px] font-mono transition-opacity flex items-center gap-1 mt-0.5 ${
-                            isCurrent ? 'text-[#120D05]/80 font-medium' : 'text-[#A89D88]/70 group-hover:text-[#F5C542]/80'
-                          }`}
-                        >
-                          <span className={`w-1 h-1 rounded-full ${isCurrent ? 'bg-[#120D05]' : 'bg-emerald-400'}`} />
-                          {tab.semanticData}
+                      {tab.badge && (
+                        <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0 ${
+                          isCurrent ? 'bg-black/20 text-[#120D05]' : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/20'
+                        }`}>
+                          {tab.badge}
                         </span>
                       )}
                     </div>
+                    {tab.semanticData && (
+                      <div className={`text-[10px] font-mono flex items-center gap-1.5 truncate ${
+                        isCurrent ? 'text-[#120D05]/80 font-medium' : 'text-[#A89D88]/70'
+                      }`}>
+                        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isCurrent ? 'bg-[#120D05]' : 'bg-emerald-400'}`} />
+                        <span className="truncate">{tab.semanticData}</span>
+                      </div>
+                    )}
                   </button>
                 );
               })}
+            </div>
+          )}
 
-            {/* FACULTY TABS (10 Required Views with Semantic Telemetry) */}
-            {activeRole === 'faculty' &&
-              [
+          {/* FACULTY TABS (10 Required Views) */}
+          {activeRole === 'faculty' && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 w-full">
+              {[
                 { id: 'overview', label: 'Career Overview', icon: TrendingUp, badge: 'FAC-2024-008', semanticData: 'CSE HoD Office' },
                 { id: 'dept_opportunities', label: 'Department Opportunities', icon: Briefcase, badge: '42 DRIVES', semanticData: 'Tier-1 MNCs' },
                 { id: 'placement_insights', label: 'Student Placement Insights', icon: BarChart3, badge: '91.4%', semanticData: 'Batch 2025' },
@@ -714,46 +847,43 @@ export const CareerBridge: React.FC = () => {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-2.5 group ${
+                    className={`relative p-2.5 rounded-xl text-left transition-all duration-200 cursor-pointer flex flex-col justify-between gap-1.5 group h-full ${
                       isCurrent
-                        ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] shadow-[0_4px_18px_rgba(245,197,66,0.32)] ring-1 ring-[#FFF2B2]/40 scale-[1.02]'
-                        : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
+                        ? 'bg-gradient-to-br from-[#F5C542] via-[#E8B838] to-[#D49E24] text-[#120D05] shadow-[0_4px_16px_rgba(245,197,66,0.28)] ring-1 ring-[#FFF2B2]/60 scale-[1.01]'
+                        : 'bg-black/35 hover:bg-black/60 border border-[#F5C542]/15 hover:border-[#F5C542]/40 text-[#A89D88] hover:text-[#F4E9CF]'
                     }`}
                   >
-                    <Icon className={`w-4 h-4 transition-colors shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#A89D88] group-hover:text-[#F5C542]'}`} />
-                    <div className="flex flex-col items-start leading-tight">
-                      <div className="flex items-center gap-1.5">
-                        <span>{tab.label}</span>
-                        {tab.badge && (
-                          <span
-                            className={`text-[9px] font-mono font-bold px-1.5 py-0.2 rounded transition-colors ${
-                              isCurrent
-                                ? 'bg-black/25 text-[#120D05]'
-                                : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/25'
-                            }`}
-                          >
-                            {tab.badge}
-                          </span>
-                        )}
+                    <div className="flex items-center justify-between gap-1 w-full">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55] group-hover:text-[#F5C542]'}`} />
+                        <span className="font-bold text-xs truncate">{tab.label}</span>
                       </div>
-                      {tab.semanticData && (
-                        <span
-                          className={`text-[9px] font-mono transition-opacity flex items-center gap-1 mt-0.5 ${
-                            isCurrent ? 'text-[#120D05]/80 font-medium' : 'text-[#A89D88]/70 group-hover:text-[#F5C542]/80'
-                          }`}
-                        >
-                          <span className={`w-1 h-1 rounded-full ${isCurrent ? 'bg-[#120D05]' : 'bg-emerald-400'}`} />
-                          {tab.semanticData}
+                      {tab.badge && (
+                        <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0 ${
+                          isCurrent ? 'bg-black/20 text-[#120D05]' : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/20'
+                        }`}>
+                          {tab.badge}
                         </span>
                       )}
                     </div>
+                    {tab.semanticData && (
+                      <div className={`text-[10px] font-mono flex items-center gap-1.5 truncate ${
+                        isCurrent ? 'text-[#120D05]/80 font-medium' : 'text-[#A89D88]/70'
+                      }`}>
+                        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isCurrent ? 'bg-[#120D05]' : 'bg-emerald-400'}`} />
+                        <span className="truncate">{tab.semanticData}</span>
+                      </div>
+                    )}
                   </button>
                 );
               })}
+            </div>
+          )}
 
-            {/* RECRUITER TABS (11 Required Views with Semantic Telemetry) */}
-            {activeRole === 'recruiter' &&
-              [
+          {/* RECRUITER TABS (11 Required Views) */}
+          {activeRole === 'recruiter' && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 w-full">
+              {[
                 { id: 'overview', label: 'Hiring Overview', icon: TrendingUp, badge: 'REC-MNC-001', semanticData: 'Sony AI Tokyo' },
                 { id: 'post_job', label: 'Post a Job', icon: Plus, badge: 'INSTANT', semanticData: 'AI Match Feed' },
                 { id: 'my_listings', label: 'My Job Listings', icon: Briefcase, badge: jobs.length > 0 ? `${jobs.length} LIVE` : '12 ROLES', semanticData: 'Tokyo AI Track' },
@@ -773,42 +903,38 @@ export const CareerBridge: React.FC = () => {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-2.5 group ${
+                    className={`relative p-2.5 rounded-xl text-left transition-all duration-200 cursor-pointer flex flex-col justify-between gap-1.5 group h-full ${
                       isCurrent
-                        ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] shadow-[0_4px_18px_rgba(245,197,66,0.32)] ring-1 ring-[#FFF2B2]/40 scale-[1.02]'
-                        : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
+                        ? 'bg-gradient-to-br from-[#F5C542] via-[#E8B838] to-[#D49E24] text-[#120D05] shadow-[0_4px_16px_rgba(245,197,66,0.28)] ring-1 ring-[#FFF2B2]/60 scale-[1.01]'
+                        : 'bg-black/35 hover:bg-black/60 border border-[#F5C542]/15 hover:border-[#F5C542]/40 text-[#A89D88] hover:text-[#F4E9CF]'
                     }`}
                   >
-                    <Icon className={`w-4 h-4 transition-colors shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#A89D88] group-hover:text-[#F5C542]'}`} />
-                    <div className="flex flex-col items-start leading-tight">
-                      <div className="flex items-center gap-1.5">
-                        <span>{tab.label}</span>
-                        {tab.badge && (
-                          <span
-                            className={`text-[9px] font-mono font-bold px-1.5 py-0.2 rounded transition-colors ${
-                              isCurrent
-                                ? 'bg-black/25 text-[#120D05]'
-                                : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/25'
-                            }`}
-                          >
-                            {tab.badge}
-                          </span>
-                        )}
+                    <div className="flex items-center justify-between gap-1 w-full">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55] group-hover:text-[#F5C542]'}`} />
+                        <span className="font-bold text-xs truncate">{tab.label}</span>
                       </div>
-                      {tab.semanticData && (
-                        <span
-                          className={`text-[9px] font-mono transition-opacity flex items-center gap-1 mt-0.5 ${
-                            isCurrent ? 'text-[#120D05]/80 font-medium' : 'text-[#A89D88]/70 group-hover:text-[#F5C542]/80'
-                          }`}
-                        >
-                          <span className={`w-1 h-1 rounded-full ${isCurrent ? 'bg-[#120D05]' : 'bg-emerald-400'}`} />
-                          {tab.semanticData}
+                      {tab.badge && (
+                        <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0 ${
+                          isCurrent ? 'bg-black/20 text-[#120D05]' : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/20'
+                        }`}>
+                          {tab.badge}
                         </span>
                       )}
                     </div>
+                    {tab.semanticData && (
+                      <div className={`text-[10px] font-mono flex items-center gap-1.5 truncate ${
+                        isCurrent ? 'text-[#120D05]/80 font-medium' : 'text-[#A89D88]/70'
+                      }`}>
+                        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isCurrent ? 'bg-[#120D05]' : 'bg-emerald-400'}`} />
+                        <span className="truncate">{tab.semanticData}</span>
+                      </div>
+                    )}
                   </button>
                 );
               })}
+            </div>
+          )}
         </div>
       </motion.div>
 
