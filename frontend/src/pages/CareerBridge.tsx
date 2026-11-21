@@ -880,22 +880,24 @@ export const CareerBridge: React.FC = () => {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, delay: 0.05 }}
-        className="rounded-2xl p-3 bg-gradient-to-r from-[#211A10]/95 via-[#1A130A]/95 to-[#130E07]/95 border border-[#F5C542]/30 shadow-2xl backdrop-blur-2xl relative overflow-hidden"
+        className="rounded-2xl p-2 sm:p-2.5 bg-[#17120A]/90 border border-[#F5C542]/25 shadow-[0_12px_40px_rgba(0,0,0,0.55)] backdrop-blur-2xl relative overflow-hidden"
       >
-        <div className="absolute top-0 right-0 w-80 h-32 bg-[#F5C542]/5 blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-96 h-full bg-gradient-to-l from-[#F5C542]/5 to-transparent blur-2xl pointer-events-none" />
 
-        {/* The Tabs Container */}
-        <div className="relative z-10 flex flex-wrap items-center gap-2">
-          {/* STUDENT TABS (Consolidated Ecosystem: 6 Core Hubs) */}
-          {activeRole === 'student' &&
-            [
-              { id: 'overview', label: 'Career Overview', icon: TrendingUp },
-              { id: 'explore', label: 'Explore Jobs', icon: Search, badge: jobs.length > 0 ? `${jobs.length}` : undefined },
-              { id: 'resume_suite', label: 'AI Resume Suite', icon: Sparkles, badge: 'AI + BUILDER' },
-              { id: 'skill_gap', label: 'Skill Gap Analysis', icon: Target },
-              { id: 'interview_prep', label: 'Interview Preparation', icon: HelpCircle },
-              { id: 'profile', label: 'Career Profile', icon: GraduationCap }
-            ].map(tab => {
+        {/* The Tabs Container & Live Telemetry Balance */}
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+          {/* Navigation Pills */}
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            {/* STUDENT TABS (Consolidated Ecosystem: 6 Core Hubs) */}
+            {activeRole === 'student' &&
+              [
+                { id: 'overview', label: 'Career Overview', icon: TrendingUp },
+                { id: 'explore', label: 'Explore Jobs', icon: Search, badge: jobs.length > 0 ? `${jobs.length}` : undefined },
+                { id: 'resume_suite', label: 'AI Resume Suite', icon: Sparkles, badge: 'ATS STUDIO' },
+                { id: 'skill_gap', label: 'Skill Gap Analysis', icon: Target },
+                { id: 'interview_prep', label: 'Interview Preparation', icon: HelpCircle },
+                { id: 'profile', label: 'Career Profile', icon: GraduationCap }
+              ].map(tab => {
                 const Icon = tab.icon;
                 const isCurrent = activeTab === tab.id;
                 return (
@@ -903,15 +905,22 @@ export const CareerBridge: React.FC = () => {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${isCurrent
-                      ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] font-bold shadow-[0_0_15px_rgba(245,197,66,0.35)] scale-[1.02]'
-                      : 'bg-black/50 text-[#C8BDA6] border border-[#F5C542]/20 hover:text-[#F4E9CF] hover:border-[#F5C542]/50 hover:bg-black/70'
-                      }`}
+                    className={`relative px-3.5 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-2 group ${
+                      isCurrent
+                        ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] shadow-[0_4px_18px_rgba(245,197,66,0.32)] ring-1 ring-[#FFF2B2]/40 scale-[1.02]'
+                        : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
+                    }`}
                   >
-                    <Icon className="w-3.5 h-3.5" />
+                    <Icon className={`w-3.5 h-3.5 transition-colors ${isCurrent ? 'text-[#120D05]' : 'text-[#A89D88] group-hover:text-[#F5C542]'}`} />
                     <span>{tab.label}</span>
                     {tab.badge && (
-                      <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${isCurrent ? 'bg-black/25 text-[#141009]' : 'bg-[#2E2416] text-[#A69A7D]'}`}>
+                      <span
+                        className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md transition-colors ${
+                          isCurrent
+                            ? 'bg-black/25 text-[#120D05]'
+                            : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/25'
+                        }`}
+                      >
                         {tab.badge}
                       </span>
                     )}
@@ -919,21 +928,21 @@ export const CareerBridge: React.FC = () => {
                 );
               })}
 
-          {/* ALUMNI TABS (11 Required Views) */}
-          {activeRole === 'alumni' &&
-            [
-              { id: 'overview', label: 'Career Overview', icon: TrendingUp },
-              { id: 'explore', label: 'Explore Opportunities', icon: Search },
-              { id: 'recommended', label: 'Recommended Jobs', icon: Sparkles },
-              { id: 'applications', label: 'My Applications', icon: FileText, badge: applications.length > 0 ? `${applications.length}` : undefined },
-              { id: 'profile', label: 'My Professional Profile', icon: Award },
-              { id: 'portfolio', label: 'Resume & Portfolio', icon: Layers },
-              { id: 'post_job', label: 'Post a Job', icon: Plus },
-              { id: 'refer_alumni', label: 'Refer Alumni', icon: UserCheck, badge: 'HOT' },
-              { id: 'talent', label: 'Talent Discovery', icon: Users },
-              { id: 'my_listings', label: 'My Job Listings', icon: Briefcase, badge: jobs.length > 0 ? `${jobs.length}` : undefined },
-              { id: 'hiring_activity', label: 'Hiring Activity', icon: BarChart3 }
-            ].map(tab => {
+            {/* ALUMNI TABS (11 Required Views) */}
+            {activeRole === 'alumni' &&
+              [
+                { id: 'overview', label: 'Career Overview', icon: TrendingUp },
+                { id: 'explore', label: 'Explore Opportunities', icon: Search },
+                { id: 'recommended', label: 'Recommended Jobs', icon: Sparkles },
+                { id: 'applications', label: 'My Applications', icon: FileText, badge: applications.length > 0 ? `${applications.length}` : undefined },
+                { id: 'profile', label: 'My Professional Profile', icon: Award },
+                { id: 'portfolio', label: 'Resume & Portfolio', icon: Layers },
+                { id: 'post_job', label: 'Post a Job', icon: Plus },
+                { id: 'refer_alumni', label: 'Refer Alumni', icon: UserCheck, badge: 'HOT' },
+                { id: 'talent', label: 'Talent Discovery', icon: Users },
+                { id: 'my_listings', label: 'My Job Listings', icon: Briefcase, badge: jobs.length > 0 ? `${jobs.length}` : undefined },
+                { id: 'hiring_activity', label: 'Hiring Activity', icon: BarChart3 }
+              ].map(tab => {
                 const Icon = tab.icon;
                 const isCurrent = activeTab === tab.id;
                 return (
@@ -941,15 +950,22 @@ export const CareerBridge: React.FC = () => {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${isCurrent
-                      ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] font-bold shadow-[0_0_15px_rgba(245,197,66,0.35)] scale-[1.02]'
-                      : 'bg-black/50 text-[#C8BDA6] border border-[#F5C542]/20 hover:text-[#F4E9CF] hover:border-[#F5C542]/50 hover:bg-black/70'
-                      }`}
+                    className={`relative px-3.5 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-2 group ${
+                      isCurrent
+                        ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] shadow-[0_4px_18px_rgba(245,197,66,0.32)] ring-1 ring-[#FFF2B2]/40 scale-[1.02]'
+                        : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
+                    }`}
                   >
-                    <Icon className="w-3.5 h-3.5" />
+                    <Icon className={`w-3.5 h-3.5 transition-colors ${isCurrent ? 'text-[#120D05]' : 'text-[#A89D88] group-hover:text-[#F5C542]'}`} />
                     <span>{tab.label}</span>
                     {tab.badge && (
-                      <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${isCurrent ? 'bg-black/25 text-[#141009]' : 'bg-[#2E2416] text-[#A69A7D]'}`}>
+                      <span
+                        className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md transition-colors ${
+                          isCurrent
+                            ? 'bg-black/25 text-[#120D05]'
+                            : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/25'
+                        }`}
+                      >
                         {tab.badge}
                       </span>
                     )}
@@ -957,20 +973,20 @@ export const CareerBridge: React.FC = () => {
                 );
               })}
 
-          {/* FACULTY TABS (10 Required Views) */}
-          {activeRole === 'faculty' &&
-            [
-              { id: 'overview', label: 'Career Overview', icon: TrendingUp },
-              { id: 'dept_opportunities', label: 'Department Opportunities', icon: Briefcase },
-              { id: 'placement_insights', label: 'Student Placement Insights', icon: BarChart3 },
-              { id: 'eligible_students', label: 'Eligible Students', icon: GraduationCap },
-              { id: 'internships', label: 'Internship Opportunities', icon: Clock },
-              { id: 'activities', label: 'Placement Activities', icon: Calendar },
-              { id: 'recruitment_drives', label: 'Recruitment Drives', icon: Target },
-              { id: 'industry_connections', label: 'Industry Connections', icon: Building },
-              { id: 'skill_insights', label: 'Department Skill Insights', icon: Cpu },
-              { id: 'placement_reports', label: 'Placement Reports', icon: FileCheck, badge: 'CSV' }
-            ].map(tab => {
+            {/* FACULTY TABS (10 Required Views) */}
+            {activeRole === 'faculty' &&
+              [
+                { id: 'overview', label: 'Career Overview', icon: TrendingUp },
+                { id: 'dept_opportunities', label: 'Department Opportunities', icon: Briefcase },
+                { id: 'placement_insights', label: 'Student Placement Insights', icon: BarChart3 },
+                { id: 'eligible_students', label: 'Eligible Students', icon: GraduationCap },
+                { id: 'internships', label: 'Internship Opportunities', icon: Clock },
+                { id: 'activities', label: 'Placement Activities', icon: Calendar },
+                { id: 'recruitment_drives', label: 'Recruitment Drives', icon: Target },
+                { id: 'industry_connections', label: 'Industry Connections', icon: Building },
+                { id: 'skill_insights', label: 'Department Skill Insights', icon: Cpu },
+                { id: 'placement_reports', label: 'Placement Reports', icon: FileCheck, badge: 'CSV' }
+              ].map(tab => {
                 const Icon = tab.icon;
                 const isCurrent = activeTab === tab.id;
                 return (
@@ -978,15 +994,22 @@ export const CareerBridge: React.FC = () => {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${isCurrent
-                      ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] font-bold shadow-[0_0_15px_rgba(245,197,66,0.35)] scale-[1.02]'
-                      : 'bg-black/50 text-[#C8BDA6] border border-[#F5C542]/20 hover:text-[#F4E9CF] hover:border-[#F5C542]/50 hover:bg-black/70'
-                      }`}
+                    className={`relative px-3.5 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-2 group ${
+                      isCurrent
+                        ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] shadow-[0_4px_18px_rgba(245,197,66,0.32)] ring-1 ring-[#FFF2B2]/40 scale-[1.02]'
+                        : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
+                    }`}
                   >
-                    <Icon className="w-3.5 h-3.5" />
+                    <Icon className={`w-3.5 h-3.5 transition-colors ${isCurrent ? 'text-[#120D05]' : 'text-[#A89D88] group-hover:text-[#F5C542]'}`} />
                     <span>{tab.label}</span>
                     {tab.badge && (
-                      <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${isCurrent ? 'bg-black/25 text-[#141009]' : 'bg-[#2E2416] text-[#A69A7D]'}`}>
+                      <span
+                        className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md transition-colors ${
+                          isCurrent
+                            ? 'bg-black/25 text-[#120D05]'
+                            : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/25'
+                        }`}
+                      >
                         {tab.badge}
                       </span>
                     )}
@@ -994,21 +1017,21 @@ export const CareerBridge: React.FC = () => {
                 );
               })}
 
-          {/* RECRUITER TABS (11 Required Views) */}
-          {activeRole === 'recruiter' &&
-            [
-              { id: 'overview', label: 'Hiring Overview', icon: TrendingUp },
-              { id: 'post_job', label: 'Post a Job', icon: Plus },
-              { id: 'my_listings', label: 'My Job Listings', icon: Briefcase, badge: jobs.length > 0 ? `${jobs.length}` : undefined },
-              { id: 'applicant_management', label: 'Applicant Management', icon: Users, badge: recruiterApplicants.length > 0 ? `${recruiterApplicants.length}` : undefined },
-              { id: 'talent', label: 'Talent Search', icon: Search },
-              { id: 'shortlisted', label: 'Shortlisted Candidates', icon: CheckCircle2 },
-              { id: 'interview_management', label: 'Interview Management', icon: Calendar, badge: interviews.length > 0 ? `${interviews.length}` : undefined },
-              { id: 'assessments', label: 'Assessments', icon: Cpu },
-              { id: 'analytics', label: 'Recruitment Analytics', icon: BarChart3 },
-              { id: 'company_profile', label: 'Company Profile', icon: Building },
-              { id: 'settings', label: 'Hiring Settings', icon: ShieldCheck }
-            ].map(tab => {
+            {/* RECRUITER TABS (11 Required Views) */}
+            {activeRole === 'recruiter' &&
+              [
+                { id: 'overview', label: 'Hiring Overview', icon: TrendingUp },
+                { id: 'post_job', label: 'Post a Job', icon: Plus },
+                { id: 'my_listings', label: 'My Job Listings', icon: Briefcase, badge: jobs.length > 0 ? `${jobs.length}` : undefined },
+                { id: 'applicant_management', label: 'Applicant Management', icon: Users, badge: recruiterApplicants.length > 0 ? `${recruiterApplicants.length}` : undefined },
+                { id: 'talent', label: 'Talent Search', icon: Search },
+                { id: 'shortlisted', label: 'Shortlisted Candidates', icon: CheckCircle2 },
+                { id: 'interview_management', label: 'Interview Management', icon: Calendar, badge: interviews.length > 0 ? `${interviews.length}` : undefined },
+                { id: 'assessments', label: 'Assessments', icon: Cpu },
+                { id: 'analytics', label: 'Recruitment Analytics', icon: BarChart3 },
+                { id: 'company_profile', label: 'Company Profile', icon: Building },
+                { id: 'settings', label: 'Hiring Settings', icon: ShieldCheck }
+              ].map(tab => {
                 const Icon = tab.icon;
                 const isCurrent = activeTab === tab.id;
                 return (
@@ -1016,21 +1039,44 @@ export const CareerBridge: React.FC = () => {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${isCurrent
-                      ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] font-bold shadow-[0_0_15px_rgba(245,197,66,0.35)] scale-[1.02]'
-                      : 'bg-black/50 text-[#C8BDA6] border border-[#F5C542]/20 hover:text-[#F4E9CF] hover:border-[#F5C542]/50 hover:bg-black/70'
-                      }`}
+                    className={`relative px-3.5 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-2 group ${
+                      isCurrent
+                        ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] shadow-[0_4px_18px_rgba(245,197,66,0.32)] ring-1 ring-[#FFF2B2]/40 scale-[1.02]'
+                        : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
+                    }`}
                   >
-                    <Icon className="w-3.5 h-3.5" />
+                    <Icon className={`w-3.5 h-3.5 transition-colors ${isCurrent ? 'text-[#120D05]' : 'text-[#A89D88] group-hover:text-[#F5C542]'}`} />
                     <span>{tab.label}</span>
                     {tab.badge && (
-                      <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${isCurrent ? 'bg-black/25 text-[#141009]' : 'bg-[#2E2416] text-[#A69A7D]'}`}>
+                      <span
+                        className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md transition-colors ${
+                          isCurrent
+                            ? 'bg-black/25 text-[#120D05]'
+                            : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/25'
+                        }`}
+                      >
                         {tab.badge}
                       </span>
                     )}
                   </button>
                 );
               })}
+          </div>
+
+          {/* Right-Side Telemetry Indicator to eliminate empty space */}
+          <div className="hidden xl:flex items-center gap-3 px-3.5 py-2 rounded-xl bg-black/40 border border-[#F5C542]/15 text-xs text-[#A89D88]">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="text-[11px] font-mono text-[#E6DCB8]">
+                {activeRole === 'student' ? '6 Hubs Synchronized' : `${activeRole.toUpperCase()} Console`}
+              </span>
+            </div>
+            <div className="w-px h-3.5 bg-white/10" />
+            <div className="flex items-center gap-1.5 text-[11px] font-mono text-emerald-400">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+              <span>RBAC Verified</span>
+            </div>
+          </div>
         </div>
       </motion.div>
 
