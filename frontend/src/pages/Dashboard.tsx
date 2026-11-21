@@ -316,14 +316,14 @@ export const Dashboard: React.FC = () => {
           path: '/career',
         },
         {
-          label: 'Career Twin Trajectory',
-          val: '82%',
-          delta: '+6.0%',
-          sub: 'Target: AI Systems Engineer (Tokyo)',
-          bar: 82,
-          icon: Target,
-          color: '#38BDF8',
-          path: '/career-twin',
+          label: 'Campus Placement Drives',
+          val: '28 Active',
+          delta: 'TIER-1 ELIGIBLE',
+          sub: 'Sony AI Tokyo, Google, Amazon & Zoho',
+          bar: 93,
+          icon: Award,
+          color: '#10B981',
+          path: '/career',
         },
         {
           label: 'Mock Technical Screens',
@@ -508,7 +508,7 @@ export const Dashboard: React.FC = () => {
             {/* Context Prose per Role */}
             <p className="text-xs sm:text-sm text-[#C8BDA6] leading-relaxed max-w-2xl">
               {role === 'student' &&
-                'Your Career Twin is synchronized with your target trajectory for AI Systems Engineering in Tokyo. 3 verified MSEC alumni mentors across Sony AI and Google DeepMind are ready for mock screens and portfolio reviews.'}
+                'Your student profile is synchronized for your target placement trajectory in AI Systems Engineering (Tokyo). 3 verified MSEC alumni mentors across Sony AI and Google DeepMind are ready for mock screens and portfolio reviews.'}
               {role === 'alumni' &&
                 'Welcome to the Alumni Command Hub. Reconnect with peers, mentor current MSEC engineers, contribute to institutional initiatives, and expand your professional network across 32 nations.'}
               {role === 'faculty' &&
@@ -532,10 +532,10 @@ export const Dashboard: React.FC = () => {
                 <span>{role === 'student' ? 'View Opportunity Radar' : 'Open CareerBridge'}</span>
               </Link>
               <Link
-                to="/career-twin"
+                to="/career"
                 className="px-4 py-2.5 rounded-xl bg-black/40 hover:bg-black/60 border border-[#F5C542]/20 hover:border-[#F5C542]/45 text-[#C8BDA6] hover:text-[#F4E9CF] text-xs font-medium active:scale-95 transition-all inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <span>Career Twin Studio</span>
+                <span>CareerBridge Drives</span>
                 <ArrowUpRight className="w-3.5 h-3.5 text-[#D6AD55]" />
               </Link>
             </div>
