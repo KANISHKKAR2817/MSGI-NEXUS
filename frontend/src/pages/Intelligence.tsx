@@ -538,19 +538,6 @@ export const Intelligence: React.FC = () => {
                         ))}
                       </select>
                     </div>
-
-                    {/* Model Switcher */}
-                    <div className="flex items-center bg-[#1C160E] border border-[#594522] rounded-xl px-2.5 py-1.5 text-xs">
-                      <select
-                        value={selectedModel}
-                        onChange={(e) => setSelectedModel(e.target.value)}
-                        className="bg-transparent text-[#C8BDA6] text-xs outline-none cursor-pointer"
-                      >
-                        <option value="gemini-1.5-pro" className="bg-[#1C160E]">Gemini 1.5 Pro</option>
-                        <option value="claude-3.5-sonnet" className="bg-[#1C160E]">Claude 3.5 Sonnet</option>
-                        <option value="gpt-4o" className="bg-[#1C160E]">GPT-4o Enterprise</option>
-                      </select>
-                    </div>
                   </div>
 
                   <button
