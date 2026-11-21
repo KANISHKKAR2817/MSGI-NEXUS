@@ -154,7 +154,6 @@ export const Network: React.FC = () => {
 
   // Student specific preset filter state
   const [activeStudentPreset, setActiveStudentPreset] = useState<'all' | 'mentor' | 'referral' | 'seniors' | 'tokyo' | 'dept'>('all');
-  const [showEtiquetteGuide, setShowEtiquetteGuide] = useState(true);
 
   // Toast message
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -769,95 +768,6 @@ export const Network: React.FC = () => {
           </div>
         </div>
       </div>
-
-      {/* Student Fast-Track Presets Ribbon (Student Role Only) */}
-      {role === 'student' && (
-        <div className="space-y-3">
-          <div className="rounded-2xl p-3 bg-[#211C12]/95 border border-[#F5C542]/30 shadow-xl backdrop-blur-md flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] uppercase font-bold font-mono text-[#F5C542] tracking-wider flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/40 border border-[#F5C542]/20">
-                <Filter className="w-3 h-3 text-[#F5C542]" />
-                STUDENT FILTERS:
-              </span>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {[
-                  { id: 'all', label: 'All Alumni (14,250+)' },
-                  { id: 'mentor', label: '🤝 Open for Mentorship (140+)' },
-                  { id: 'referral', label: '💼 Job Referrals (85+)' },
-                  { id: 'seniors', label: '🎓 CSE Seniors (2024)' },
-                  { id: 'tokyo', label: '🗼 Tokyo Corridor (38)' },
-                  { id: 'dept', label: '💻 Computer Science Network' }
-                ].map(p => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => applyStudentPreset(p.id as any)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
-                      activeStudentPreset === p.id && activeTab === 'discover'
-                        ? 'bg-[#F5C542] text-black font-bold shadow-[0_0_12px_rgba(245,197,66,0.4)]'
-                        : 'bg-black/50 text-[#C8BDA6] border border-[#F5C542]/20 hover:border-[#F5C542]/50 hover:text-[#F4E9CF]'
-                    }`}
-                  >
-                    <span>{p.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setShowEtiquetteGuide(!showEtiquetteGuide)}
-              className="text-xs text-[#A69A7D] hover:text-[#F5C542] flex items-center gap-1 font-medium transition-colors cursor-pointer"
-            >
-              <Lightbulb className="w-3.5 h-3.5 text-[#F5C542]" />
-              <span>{showEtiquetteGuide ? 'Hide Outreach Guide' : 'Senior Outreach Playbook'}</span>
-            </button>
-          </div>
-
-          <AnimatePresence>
-            {showEtiquetteGuide && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                className="rounded-2xl p-4.5 bg-gradient-to-r from-[#2A2113]/90 via-[#211A0E]/90 to-[#18130B]/90 border border-[#F5C542]/30 shadow-lg space-y-2 overflow-hidden"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#F5C542] flex items-center gap-1.5">
-                    <Lightbulb className="w-4 h-4 text-[#F5C542]" />
-                    MSEC Student-to-Senior Networking Etiquette Playbook
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setShowEtiquetteGuide(false)}
-                    className="text-[#A69A7D] hover:text-[#F4E9CF] text-xs cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-[11px] text-[#C8BDA6] pt-1">
-                  <div className="p-2.5 rounded-xl bg-black/40 border border-[#F5C542]/15">
-                    <span className="font-bold text-[#F4E9CF] block mb-0.5">1. State Context First</span>
-                    Introduce your department and year (e.g. "Final Year CSE at MSEC") and your technical goal.
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-black/40 border border-[#F5C542]/15">
-                    <span className="font-bold text-[#F4E9CF] block mb-0.5">2. Be Targeted &amp; Clear</span>
-                    Ask for a specific topic (e.g. "20-minute mock coding critique" or "Guidance on Sony AI Tokyo").
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-black/40 border border-[#F5C542]/15">
-                    <span className="font-bold text-[#F4E9CF] block mb-0.5">3. Reference Their Work</span>
-                    Mention an article, project, or milestone from their profile to show genuine preparation.
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-black/40 border border-[#F5C542]/15">
-                    <span className="font-bold text-[#F4E9CF] block mb-0.5">4. Respect Schedules</span>
-                    Keep meetings to 15-20 minutes, send a Google Meet link, and follow up with a thank-you note.
-                  </div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      )}
 
       {/* =========================================================================
        * 2. ROLE-BASED DEDICATED SUBSECTIONS NAVIGATION BAR
