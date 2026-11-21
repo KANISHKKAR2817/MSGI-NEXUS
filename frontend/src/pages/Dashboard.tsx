@@ -296,40 +296,44 @@ export const Dashboard: React.FC = () => {
     if (role === 'student') {
       return [
         {
-          label: 'Verified Alumni Network',
-          val: stats?.metrics?.verified_alumni_network?.toLocaleString() || '14,250',
-          delta: '+4.2%',
-          sub: 'Across 32 global countries',
+          label: 'Senior Alumni Mentors',
+          val: '142 Open',
+          delta: '38 TOKYO',
+          sub: 'Sony AI Tokyo, Rakuten & DeepMind',
           bar: 88,
-          icon: Users,
+          icon: GraduationCap,
           color: '#F5C542',
+          path: '/network',
         },
         {
-          label: 'Placement Conversion',
-          val: `${stats?.metrics?.placement_rate_percent || '94.6'}%`,
-          delta: '+1.8%',
-          sub: '₹42.5 LPA Highest CTC (Tokyo)',
-          bar: 95,
-          icon: TrendingUp,
+          label: 'Corporate Job Referrals',
+          val: '89 Roles',
+          delta: 'ACTIVE',
+          sub: 'Direct senior referral gateway (SWE & AI)',
+          bar: 92,
+          icon: Briefcase,
           color: '#10B981',
+          path: '/career',
         },
         {
-          label: 'Career Twin Readiness',
+          label: 'Career Twin Trajectory',
           val: '82%',
           delta: '+6.0%',
-          sub: 'Target: AI Engineer (Tokyo)',
+          sub: 'Target: AI Systems Engineer (Tokyo)',
           bar: 82,
           icon: Target,
           color: '#38BDF8',
+          path: '/career-twin',
         },
         {
-          label: 'AI Copilot Orchestrator',
-          val: '12 Agents',
-          delta: 'LIVE',
-          sub: 'Gemini • Claude • GPT-4o',
-          bar: 100,
-          icon: Cpu,
+          label: 'Mock Technical Screens',
+          val: '4 Ready',
+          delta: 'SCHEDULED',
+          sub: 'LeetCode patterns & systems architecture',
+          bar: 85,
+          icon: Sparkles,
           color: '#F5C542',
+          path: '/intelligence',
         },
       ];
     }
@@ -344,6 +348,7 @@ export const Dashboard: React.FC = () => {
           bar: 85,
           icon: UserCheck,
           color: '#F5C542',
+          path: '/mentorship',
         },
         {
           label: 'Referrals Shared',
@@ -353,6 +358,7 @@ export const Dashboard: React.FC = () => {
           bar: 78,
           icon: Briefcase,
           color: '#10B981',
+          path: '/career',
         },
         {
           label: 'Global Chapter Network',
@@ -362,6 +368,7 @@ export const Dashboard: React.FC = () => {
           bar: 92,
           icon: Globe,
           color: '#38BDF8',
+          path: '/global-connect',
         },
         {
           label: 'Institutional Impact',
@@ -371,6 +378,7 @@ export const Dashboard: React.FC = () => {
           bar: 96,
           icon: Award,
           color: '#F5C542',
+          path: '/institutional',
         },
       ];
     }
@@ -385,6 +393,7 @@ export const Dashboard: React.FC = () => {
         bar: 90,
         icon: Users,
         color: '#F5C542',
+        path: '/institutional',
       },
       {
         label: 'Curriculum & NBA Audit',
@@ -394,6 +403,7 @@ export const Dashboard: React.FC = () => {
         bar: 94,
         icon: Award,
         color: '#10B981',
+        path: '/learning',
       },
       {
         label: 'CareerBridge Drives',
@@ -403,6 +413,7 @@ export const Dashboard: React.FC = () => {
         bar: 84,
         icon: Briefcase,
         color: '#38BDF8',
+        path: '/career',
       },
       {
         label: 'Research & Grants',
@@ -412,6 +423,7 @@ export const Dashboard: React.FC = () => {
         bar: 88,
         icon: Lightbulb,
         color: '#F5C542',
+        path: '/collaboration',
       },
     ];
   };
@@ -590,35 +602,40 @@ export const Dashboard: React.FC = () => {
           return (
             <div
               key={idx}
-              className="rounded-2xl p-5 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl flex flex-col justify-between hover:border-[#F5C542]/55 transition-all group"
+              onClick={() => kpi.path && navigate(kpi.path)}
+              className={`rounded-2xl p-5 bg-gradient-to-b from-[#21180D]/95 via-[#1A130A]/95 to-[#140F08]/95 border border-[#F5C542]/25 shadow-xl flex flex-col justify-between hover:border-[#F5C542]/65 hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(245,197,66,0.15)] transition-all duration-300 group ${kpi.path ? 'cursor-pointer' : ''}`}
             >
               <div>
                 <div className="flex items-center justify-between text-[#A69A7D] text-xs mb-3">
-                  <span className="font-semibold text-[#F4E9CF]">{kpi.label}</span>
-                  <div className="p-2 rounded-xl bg-black/40 border border-[#F5C542]/25 text-[#F5C542] group-hover:scale-105 transition-transform">
+                  <span className="font-semibold text-[#F4E9CF] text-xs tracking-wide">{kpi.label}</span>
+                  <div className="p-2 rounded-xl bg-black/50 border border-[#F5C542]/25 text-[#F5C542] group-hover:scale-110 group-hover:bg-[#F5C542] group-hover:text-[#141009] transition-all shadow-sm">
                     <Icon className="w-4 h-4" />
                   </div>
                 </div>
                 <div className="flex items-baseline justify-between gap-2">
                   <div>
-                    <div className="text-3xl font-serif font-bold text-[#F4E9CF] tracking-tight">
+                    <div className="text-2xl sm:text-3xl font-serif font-bold text-[#F4E9CF] tracking-tight group-hover:text-[#F5C542] transition-colors">
                       {kpi.val}
                     </div>
-                    <div className="text-[11px] text-[#A69A7D] mt-1 font-medium">
+                    <div className="text-[11px] text-[#A69A7D] mt-1 font-medium truncate max-w-[200px]">
                       {kpi.sub}
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded bg-black/50 border border-[#F5C542]/30 text-[10.5px] font-mono text-[#F5C542] font-bold">
+                  <span className="px-2 py-0.5 rounded-full bg-black/60 border border-[#F5C542]/35 text-[10px] font-mono text-[#F5C542] font-bold shadow-inner shrink-0">
                     {kpi.delta}
                   </span>
                 </div>
               </div>
 
-              {/* Progress Bar */}
-              <div className="mt-4 pt-2 border-t border-[#F5C542]/10">
-                <div className="w-full h-1.5 rounded-full bg-[#16120B] overflow-hidden border border-[#F5C542]/10">
+              {/* Progress Bar & Interactive Action Footnote */}
+              <div className="mt-4 pt-2.5 border-t border-[#F5C542]/10 flex flex-col gap-1.5">
+                <div className="flex items-center justify-between text-[10px] font-mono text-[#A69A7D]">
+                  <span className="capitalize">{role === 'student' ? 'Cohort Progress' : 'Readiness'}</span>
+                  <span className="text-[#F5C542] font-semibold">{kpi.bar}%</span>
+                </div>
+                <div className="w-full h-1.5 rounded-full bg-black/60 overflow-hidden border border-[#F5C542]/15">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#D9AA35] to-[#F5C542] transition-all duration-700"
+                    className="h-full rounded-full bg-gradient-to-r from-[#D9AA35] via-[#E8B838] to-[#F5C542] transition-all duration-700 shadow-[0_0_8px_rgba(245,197,66,0.3)]"
                     style={{ width: `${kpi.bar}%` }}
                   />
                 </div>
