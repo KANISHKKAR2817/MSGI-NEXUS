@@ -254,45 +254,54 @@ export const Intelligence: React.FC = () => {
 
   // Multi-type Attachment State: Resumes, Photos, ETS Scorecards, Projects, Links
   const [attachments, setAttachments] = useState<AttachedItem[]>([]);
-  const [isAttachMenuOpen, setIsAttachMenuOpen] = useState<boolean>(false);
   const [showLinkModal, setShowLinkModal] = useState<boolean>(false);
   const [linkUrlInput, setLinkUrlInput] = useState<string>('');
   const [linkTitleInput, setLinkTitleInput] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [fileInputAccept, setFileInputAccept] = useState<string>('*');
-  const [currentUploadCategory, setCurrentUploadCategory] = useState<AttachmentCategory>('resume');
 
-  const triggerFileUpload = (category: AttachmentCategory, acceptStr: string) => {
-    setCurrentUploadCategory(category);
-    setFileInputAccept(acceptStr);
-    setIsAttachMenuOpen(false);
-    setTimeout(() => {
-      fileInputRef.current?.click();
-    }, 50);
+  const handleAttachClick = () => {
+    fileInputRef.current?.click();
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const sizeStr = file.size > 1024 * 1024
-        ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
-        : `${Math.round(file.size / 1024)} KB`;
-      const newItem: AttachedItem = {
-        id: `att-${Date.now()}`,
-        type: currentUploadCategory,
-        name: file.name,
-        sizeOrDetail: sizeStr
-      };
-      setAttachments(prev => [...prev, newItem]);
-      showToast(`Attached ${file.name} (${currentUploadCategory.toUpperCase()})`);
+    const files = e.target.files;
+    if (files && files.length > 0) {
+      const newItems: AttachedItem[] = Array.from(files).map((file) => {
+        const ext = file.name.split('.').pop()?.toLowerCase() || '';
+        let detectedType: AttachmentCategory = 'project';
+        if (['pdf', 'doc', 'docx', 'txt', 'rtf'].includes(ext)) {
+          if (
+            file.name.toLowerCase().includes('score') ||
+            file.name.toLowerCase().includes('gre') ||
+            file.name.toLowerCase().includes('gate') ||
+            file.name.toLowerCase().includes('transcript')
+          ) {
+            detectedType = 'ets';
+          } else {
+            detectedType = 'resume';
+          }
+        } else if (['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'].includes(ext)) {
+          detectedType = 'photo';
+        } else if (['zip', 'tar', 'gz', 'rar', 'py', 'ts', 'js', 'json', 'csv', 'cpp', 'java'].includes(ext)) {
+          detectedType = 'project';
+        }
+
+        const sizeStr = file.size > 1024 * 1024
+          ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
+          : `${Math.round(file.size / 1024)} KB`;
+
+        return {
+          id: `file-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+          type: detectedType,
+          name: file.name,
+          sizeOrDetail: sizeStr
+        };
+      });
+
+      setAttachments((prev) => [...prev, ...newItems]);
+      showToast(`Added ${newItems.length} file${newItems.length > 1 ? 's' : ''} from computer`);
       e.target.value = '';
     }
-  };
-
-  const handleAddPresetAttachment = (item: AttachedItem) => {
-    setAttachments(prev => [...prev, item]);
-    setIsAttachMenuOpen(false);
-    showToast(`Attached ${item.name}`);
   };
 
   const handleAddLinkAttachment = () => {
@@ -309,16 +318,15 @@ export const Intelligence: React.FC = () => {
       sizeOrDetail: 'Web Link',
       url: url
     };
-    setAttachments(prev => [...prev, newItem]);
+    setAttachments((prev) => [...prev, newItem]);
     setLinkUrlInput('');
     setLinkTitleInput('');
     setShowLinkModal(false);
-    setIsAttachMenuOpen(false);
     showToast(`Attached link: ${title}`);
   };
 
   const handleRemoveAttachment = (id: string) => {
-    setAttachments(prev => prev.filter(a => a.id !== id));
+    setAttachments((prev) => prev.filter((a) => a.id !== id));
     showToast('Removed attachment');
   };
 
@@ -1009,24 +1017,6 @@ export const Intelligence: React.FC = () => {
               )}
             </AnimatePresence>
 
-            {/* Floating button to Reopen/Maximize History when minimized */}
-            {!isHistoryOpen && (
-              <motion.button
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                type="button"
-                onClick={() => setIsHistoryOpen(true)}
-                className="absolute left-3 top-3 z-30 px-3 py-1.5 rounded-xl bg-[#1C160E]/95 border border-[#594522] hover:border-[#F5C542] text-[#F5C542] shadow-xl flex items-center space-x-1.5 text-xs font-semibold cursor-pointer backdrop-blur-md transition-all group"
-                title="Expand Chat History"
-              >
-                <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                <span className="text-[11px]">History</span>
-                <span className="px-1.5 py-0.2 rounded-full bg-[#141009] border border-[#594522] text-[9px] text-[#A89D88] font-mono">
-                  {sessions.length}
-                </span>
-              </motion.button>
-            )}
-
             {/* Active Conversation & Input Panel */}
             <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden relative">
               {/* Chatbox Message Stream */}
@@ -1370,7 +1360,7 @@ export const Intelligence: React.FC = () => {
               type="file"
               ref={fileInputRef}
               onChange={handleFileChange}
-              accept={fileInputAccept}
+              multiple
               className="hidden"
             />
 
@@ -1404,11 +1394,11 @@ export const Intelligence: React.FC = () => {
                 ))}
                 <button
                   type="button"
-                  onClick={() => setIsAttachMenuOpen(true)}
+                  onClick={handleAttachClick}
                   className="px-2 py-1 rounded-lg border border-dashed border-[#594522] hover:border-[#F5C542] text-[11px] text-[#A89D88] hover:text-[#F4E9CF] flex items-center space-x-1 cursor-pointer"
                 >
                   <Plus className="w-3 h-3 text-[#F5C542]" />
-                  <span>Add More</span>
+                  <span>Add More Files</span>
                 </button>
               </div>
             )}
@@ -1431,236 +1421,36 @@ export const Intelligence: React.FC = () => {
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#594522]/30">
                 <div className="flex items-center space-x-2">
-                  {/* File Attachment Button & Popover */}
-                  <div className="relative">
-                    <button
-                      type="button"
-                      onClick={() => setIsAttachMenuOpen((prev) => !prev)}
-                      title="Attach resume, photo, ETS scorecards, projects, or links"
-                      className={`p-2 rounded-xl border transition-colors cursor-pointer flex items-center space-x-1.5 text-xs ${
-                        attachments.length > 0 || isAttachMenuOpen
-                          ? 'bg-[#F5C542]/20 border-[#F5C542] text-[#F5C542]'
-                          : 'bg-[#1C160E] border-[#594522] text-[#A89D88] hover:text-[#F4E9CF]'
-                      }`}
-                    >
-                      <Paperclip className="w-3.5 h-3.5" />
-                      <span className="text-[11px] hidden sm:inline">Attach</span>
-                      {attachments.length > 0 && (
-                        <span className="px-1.5 py-0.2 rounded-full bg-[#F5C542] text-[#120D05] font-bold text-[9px]">
-                          {attachments.length}
-                        </span>
-                      )}
-                    </button>
+                  {/* File Attachment Button: Directly opens computer file dialog */}
+                  <button
+                    type="button"
+                    onClick={handleAttachClick}
+                    title="Attach files from your computer (Resumes, Photos, ETS Scorecards, Projects)"
+                    className={`p-2 rounded-xl border transition-colors cursor-pointer flex items-center space-x-1.5 text-xs ${
+                      attachments.length > 0
+                        ? 'bg-[#F5C542]/20 border-[#F5C542] text-[#F5C542]'
+                        : 'bg-[#1C160E] border-[#594522] text-[#A89D88] hover:text-[#F4E9CF] hover:border-[#F5C542]'
+                    }`}
+                  >
+                    <Paperclip className="w-3.5 h-3.5" />
+                    <span className="text-[11px] hidden sm:inline">Attach Files</span>
+                    {attachments.length > 0 && (
+                      <span className="px-1.5 py-0.2 rounded-full bg-[#F5C542] text-[#120D05] font-bold text-[9px]">
+                        {attachments.length}
+                      </span>
+                    )}
+                  </button>
 
-                    {/* Rich Attachment Popover Menu */}
-                    <AnimatePresence>
-                      {isAttachMenuOpen && (
-                        <motion.div
-                          initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                          className="absolute bottom-full left-0 mb-2 w-72 sm:w-80 bg-[#1C160E] border border-[#594522] rounded-2xl shadow-2xl p-3 space-y-2 z-50 backdrop-blur-xl"
-                        >
-                          <div className="flex items-center justify-between pb-2 border-b border-[#594522]/50">
-                            <span className="text-xs font-bold text-[#F4E9CF] flex items-center space-x-1.5">
-                              <Paperclip className="w-3.5 h-3.5 text-[#F5C542]" />
-                              <span>Attach Media &amp; Documents</span>
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => setIsAttachMenuOpen(false)}
-                              className="text-[#8A7E68] hover:text-[#F4E9CF] p-1 cursor-pointer"
-                            >
-                              <X className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-
-                          <div className="space-y-1.5 text-xs">
-                            {/* 1. Resume / Documents */}
-                            <div className="p-2 rounded-xl bg-[#141009] border border-[#594522]/40 hover:border-amber-400/60 transition-all">
-                              <div className="flex items-center justify-between mb-1.5">
-                                <div className="flex items-center space-x-2 text-[#F4E9CF] font-semibold">
-                                  <FileText className="w-3.5 h-3.5 text-amber-400" />
-                                  <span>Resume / Documents</span>
-                                </div>
-                                <span className="text-[9px] font-mono text-[#8A7E68]">PDF, DOCX</span>
-                              </div>
-                              <div className="flex items-center space-x-1.5 text-[11px]">
-                                <button
-                                  type="button"
-                                  onClick={() => triggerFileUpload('resume', '.pdf,.doc,.docx')}
-                                  className="flex-1 py-1 px-2 rounded-lg bg-[#1C160E] border border-[#594522] hover:border-[#F5C542] text-[#F4E9CF] text-center cursor-pointer truncate"
-                                >
-                                  Upload File...
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleAddPresetAttachment({
-                                      id: `res-${Date.now()}`,
-                                      type: 'resume',
-                                      name: 'Aryan_Sen_Resume_2025.pdf',
-                                      sizeOrDetail: '1.4 MB · Verified ATS'
-                                    })
-                                  }
-                                  className="py-1 px-2 rounded-lg bg-[#F5C542]/10 border border-[#F5C542]/40 text-[#F5C542] font-semibold hover:bg-[#F5C542]/20 cursor-pointer text-[10px] shrink-0"
-                                >
-                                  Use Profile CV
-                                </button>
-                              </div>
-                            </div>
-
-                            {/* 2. Photo / Image */}
-                            <div className="p-2 rounded-xl bg-[#141009] border border-[#594522]/40 hover:border-cyan-400/60 transition-all">
-                              <div className="flex items-center justify-between mb-1.5">
-                                <div className="flex items-center space-x-2 text-[#F4E9CF] font-semibold">
-                                  <ImageIcon className="w-3.5 h-3.5 text-cyan-400" />
-                                  <span>Photo / Diagram / ID</span>
-                                </div>
-                                <span className="text-[9px] font-mono text-[#8A7E68]">PNG, JPG</span>
-                              </div>
-                              <div className="flex items-center space-x-1.5 text-[11px]">
-                                <button
-                                  type="button"
-                                  onClick={() => triggerFileUpload('photo', 'image/*')}
-                                  className="flex-1 py-1 px-2 rounded-lg bg-[#1C160E] border border-[#594522] hover:border-[#F5C542] text-[#F4E9CF] text-center cursor-pointer truncate"
-                                >
-                                  Upload Photo...
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleAddPresetAttachment({
-                                      id: `photo-${Date.now()}`,
-                                      type: 'photo',
-                                      name: 'Robotics_Circuit_Blueprint.png',
-                                      sizeOrDetail: '2.8 MB'
-                                    })
-                                  }
-                                  className="py-1 px-2 rounded-lg bg-cyan-500/10 border border-cyan-500/40 text-cyan-300 font-semibold hover:bg-cyan-500/20 cursor-pointer text-[10px] shrink-0"
-                                >
-                                  Sample Diagram
-                                </button>
-                              </div>
-                            </div>
-
-                            {/* 3. ETS & Scorecards */}
-                            <div className="p-2 rounded-xl bg-[#141009] border border-[#594522]/40 hover:border-yellow-400/60 transition-all">
-                              <div className="flex items-center justify-between mb-1.5">
-                                <div className="flex items-center space-x-2 text-[#F4E9CF] font-semibold">
-                                  <Award className="w-3.5 h-3.5 text-yellow-400" />
-                                  <span>ETS &amp; Scorecards</span>
-                                </div>
-                                <span className="text-[9px] font-mono text-[#8A7E68]">GRE, GATE, CBCS</span>
-                              </div>
-                              <div className="grid grid-cols-2 gap-1 text-[10px]">
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleAddPresetAttachment({
-                                      id: `ets-gre-${Date.now()}`,
-                                      type: 'ets',
-                                      name: 'ETS_GRE_Official_Score.pdf',
-                                      sizeOrDetail: 'Score: 332 (Q168 V164)'
-                                    })
-                                  }
-                                  className="py-1 px-1.5 rounded-lg bg-[#1C160E] border border-[#594522] hover:border-[#F5C542] text-[#F4E9CF] text-left cursor-pointer truncate"
-                                >
-                                  + GRE Scorecard
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleAddPresetAttachment({
-                                      id: `ets-gate-${Date.now()}`,
-                                      type: 'ets',
-                                      name: 'GATE_2024_CS_Score.pdf',
-                                      sizeOrDetail: 'Score: 780 · Rank 142'
-                                    })
-                                  }
-                                  className="py-1 px-1.5 rounded-lg bg-[#1C160E] border border-[#594522] hover:border-[#F5C542] text-[#F4E9CF] text-left cursor-pointer truncate"
-                                >
-                                  + GATE Scorecard
-                                </button>
-                              </div>
-                            </div>
-
-                            {/* 4. Projects & Code */}
-                            <div className="p-2 rounded-xl bg-[#141009] border border-[#594522]/40 hover:border-purple-400/60 transition-all">
-                              <div className="flex items-center justify-between mb-1.5">
-                                <div className="flex items-center space-x-2 text-[#F4E9CF] font-semibold">
-                                  <Code className="w-3.5 h-3.5 text-purple-400" />
-                                  <span>Projects &amp; Codebases</span>
-                                </div>
-                                <span className="text-[9px] font-mono text-[#8A7E68]">ZIP, Capstone</span>
-                              </div>
-                              <div className="flex items-center space-x-1.5 text-[11px]">
-                                <button
-                                  type="button"
-                                  onClick={() => triggerFileUpload('project', '.zip,.tar.gz,.py,.ts')}
-                                  className="flex-1 py-1 px-2 rounded-lg bg-[#1C160E] border border-[#594522] hover:border-[#F5C542] text-[#F4E9CF] text-center cursor-pointer truncate"
-                                >
-                                  Upload Code (.ZIP)...
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleAddPresetAttachment({
-                                      id: `proj-${Date.now()}`,
-                                      type: 'project',
-                                      name: 'Autonomous_ROS2_Stack.zip',
-                                      sizeOrDetail: '24.8 MB Capstone'
-                                    })
-                                  }
-                                  className="py-1 px-2 rounded-lg bg-purple-500/10 border border-purple-500/40 text-purple-300 font-semibold hover:bg-purple-500/20 cursor-pointer text-[10px] shrink-0"
-                                >
-                                  ROS2 Stack
-                                </button>
-                              </div>
-                            </div>
-
-                            {/* 5. Web & GitHub Links */}
-                            <div className="p-2 rounded-xl bg-[#141009] border border-[#594522]/40 hover:border-sky-400/60 transition-all">
-                              <div className="flex items-center justify-between mb-1.5">
-                                <div className="flex items-center space-x-2 text-[#F4E9CF] font-semibold">
-                                  <Globe className="w-3.5 h-3.5 text-sky-400" />
-                                  <span>Web &amp; GitHub Links</span>
-                                </div>
-                                <span className="text-[9px] font-mono text-[#8A7E68]">URL / Repo</span>
-                              </div>
-                              <div className="flex items-center space-x-1.5 text-[11px]">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setIsAttachMenuOpen(false);
-                                    setShowLinkModal(true);
-                                  }}
-                                  className="flex-1 py-1 px-2 rounded-lg bg-[#1C160E] border border-[#594522] hover:border-[#F5C542] text-[#F4E9CF] text-center cursor-pointer"
-                                >
-                                  Add Custom URL...
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleAddPresetAttachment({
-                                      id: `link-${Date.now()}`,
-                                      type: 'link',
-                                      name: 'GitHub: Autonomous-ROS2-Robotics',
-                                      sizeOrDetail: 'github.com/aryan-sen',
-                                      url: 'https://github.com/aryan-sen/autonomous-nav'
-                                    })
-                                  }
-                                  className="py-1 px-2 rounded-lg bg-sky-500/10 border border-sky-500/40 text-sky-300 font-semibold hover:bg-sky-500/20 cursor-pointer text-[10px] shrink-0"
-                                >
-                                  Sample GitHub
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
+                  {/* Add Web / GitHub Link */}
+                  <button
+                    type="button"
+                    onClick={() => setShowLinkModal(true)}
+                    title="Add Web Link or GitHub Repository"
+                    className="p-2 rounded-xl bg-[#1C160E] border border-[#594522] text-[#A89D88] hover:text-[#F4E9CF] hover:border-[#F5C542] transition-colors cursor-pointer flex items-center space-x-1 text-xs"
+                  >
+                    <Link2 className="w-3.5 h-3.5 text-sky-400" />
+                    <span className="text-[11px] hidden sm:inline">Add Link</span>
+                  </button>
 
                   {/* Agentic AI Selector in Input Bar */}
                   <div className="flex items-center bg-[#1C160E] border border-[#594522] rounded-xl px-2.5 py-1.5 text-xs">
