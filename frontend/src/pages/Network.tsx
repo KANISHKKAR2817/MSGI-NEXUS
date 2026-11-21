@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -165,11 +165,65 @@ export const Network: React.FC = () => {
     }, 3200);
   };
 
-  // Initial Load: Overview, Alumni
+  const isMounted = useRef(false);
+
+  const fetchOverview = () => {
+    setIsLoadingOverview(true);
+    api.getAlumniOverview().then(data => {
+      setOverviewData(data);
+      setIsLoadingOverview(false);
+    }).catch(() => setIsLoadingOverview(false));
+  };
+
+  const fetchAlumni = (overrideParams?: any) => {
+    setIsLoadingAlumni(true);
+    const params = {
+      q: searchQuery || undefined,
+      department: selectedDept || undefined,
+      graduation_year: selectedBatch || undefined,
+      country: selectedCountry || undefined,
+      industry: selectedIndustry || undefined,
+      willing_to_mentor: mentorFilter,
+      willing_to_refer: referFilter,
+      sort_by: sortBy,
+      limit: 48,
+      ...overrideParams
+    };
+    api.getAlumni(params).then(res => {
+      setAlumniList(res.items || []);
+      setTotalAlumni(res.total || 0);
+      setIsLoadingAlumni(false);
+    }).catch(() => setIsLoadingAlumni(false));
+  };
+
+  // Initial Load: Overview and Alumni
   useEffect(() => {
     fetchOverview();
-    fetchAlumni();
   }, [role]);
+
+  // Automatic Refresh: Watch search query and filters with debounced execution
+  useEffect(() => {
+    if (!isMounted.current) {
+      isMounted.current = true;
+      fetchAlumni();
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      fetchAlumni();
+    }, 250);
+
+    return () => clearTimeout(timer);
+  }, [
+    searchQuery,
+    selectedDept,
+    selectedBatch,
+    selectedCountry,
+    selectedIndustry,
+    mentorFilter,
+    referFilter,
+    sortBy,
+  ]);
 
   // Tab change data loading
   useEffect(() => {
@@ -208,35 +262,6 @@ export const Network: React.FC = () => {
       fetchAlumni({ willing_to_mentor: true });
     }
   }, [activeTab]);
-
-  const fetchOverview = () => {
-    setIsLoadingOverview(true);
-    api.getAlumniOverview().then(data => {
-      setOverviewData(data);
-      setIsLoadingOverview(false);
-    }).catch(() => setIsLoadingOverview(false));
-  };
-
-  const fetchAlumni = (overrideParams?: any) => {
-    setIsLoadingAlumni(true);
-    const params = {
-      q: searchQuery || undefined,
-      department: selectedDept || undefined,
-      graduation_year: selectedBatch || undefined,
-      country: selectedCountry || undefined,
-      industry: selectedIndustry || undefined,
-      willing_to_mentor: mentorFilter,
-      willing_to_refer: referFilter,
-      sort_by: sortBy,
-      limit: 48,
-      ...overrideParams
-    };
-    api.getAlumni(params).then(res => {
-      setAlumniList(res.items || []);
-      setTotalAlumni(res.total || 0);
-      setIsLoadingAlumni(false);
-    }).catch(() => setIsLoadingAlumni(false));
-  };
 
   const fetchActivities = () => {
     api.getAlumniActivities().then(setActivities).catch(() => {});
@@ -1335,19 +1360,32 @@ export const Network: React.FC = () => {
               <button
                 type="button"
                 onClick={() => fetchAlumni()}
-                className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
+                className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm shrink-0"
               >
-                <Search className="w-3.5 h-3.5 text-[#141009]" />
-                Filter Directory
+                {isLoadingAlumni ? (
+                  <>
+                    <RefreshCw className="w-3.5 h-3.5 text-[#141009] animate-spin" />
+                    <span>Filtering...</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-3.5 h-3.5 text-[#141009]" />
+                    <span>Auto-Refresh On</span>
+                  </>
+                )}
               </button>
             </div>
 
-            {/* Filter Pills Grid */}
+            {/* Filter Pills Grid (Auto-refreshes immediately on change) */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 border-t border-[#F5C542]/15 text-xs">
               <select
                 value={selectedDept}
-                onChange={e => setSelectedDept(e.target.value)}
-                className="bg-black/50 border border-[#F5C542]/20 rounded-xl px-2.5 py-1.5 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542]"
+                onChange={e => {
+                  const val = e.target.value;
+                  setSelectedDept(val);
+                  fetchAlumni({ department: val || undefined });
+                }}
+                className="bg-black/50 border border-[#F5C542]/20 rounded-xl px-2.5 py-1.5 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542] cursor-pointer"
               >
                 <option value="">All Departments</option>
                 <option value="Computer Science">Computer Science</option>
@@ -1361,8 +1399,12 @@ export const Network: React.FC = () => {
 
               <select
                 value={selectedBatch || ''}
-                onChange={e => setSelectedBatch(e.target.value ? Number(e.target.value) : undefined)}
-                className="bg-black/50 border border-[#F5C542]/20 rounded-xl px-2.5 py-1.5 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542]"
+                onChange={e => {
+                  const val = e.target.value ? Number(e.target.value) : undefined;
+                  setSelectedBatch(val);
+                  fetchAlumni({ graduation_year: val });
+                }}
+                className="bg-black/50 border border-[#F5C542]/20 rounded-xl px-2.5 py-1.5 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542] cursor-pointer"
               >
                 <option value="">All Batches</option>
                 <option value="2025">Class of 2025</option>
@@ -1377,8 +1419,12 @@ export const Network: React.FC = () => {
 
               <select
                 value={selectedCountry}
-                onChange={e => setSelectedCountry(e.target.value)}
-                className="bg-black/50 border border-[#F5C542]/20 rounded-xl px-2.5 py-1.5 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542]"
+                onChange={e => {
+                  const val = e.target.value;
+                  setSelectedCountry(val);
+                  fetchAlumni({ country: val || undefined });
+                }}
+                className="bg-black/50 border border-[#F5C542]/20 rounded-xl px-2.5 py-1.5 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542] cursor-pointer"
               >
                 <option value="">All Countries</option>
                 <option value="India">India</option>
@@ -1392,8 +1438,12 @@ export const Network: React.FC = () => {
 
               <select
                 value={selectedIndustry}
-                onChange={e => setSelectedIndustry(e.target.value)}
-                className="bg-black/50 border border-[#F5C542]/20 rounded-xl px-2.5 py-1.5 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542]"
+                onChange={e => {
+                  const val = e.target.value;
+                  setSelectedIndustry(val);
+                  fetchAlumni({ industry: val || undefined });
+                }}
+                className="bg-black/50 border border-[#F5C542]/20 rounded-xl px-2.5 py-1.5 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542] cursor-pointer"
               >
                 <option value="">All Industries</option>
                 <option value="Artificial Intelligence">AI &amp; Robotics</option>
@@ -1406,7 +1456,11 @@ export const Network: React.FC = () => {
 
               <button
                 type="button"
-                onClick={() => setMentorFilter(prev => prev === true ? undefined : true)}
+                onClick={() => {
+                  const next = mentorFilter === true ? undefined : true;
+                  setMentorFilter(next);
+                  fetchAlumni({ willing_to_mentor: next });
+                }}
                 className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                   mentorFilter === true
                     ? 'bg-[#F5C542] text-[#141009] border-[#F5C542]'
@@ -1419,7 +1473,11 @@ export const Network: React.FC = () => {
 
               <button
                 type="button"
-                onClick={() => setReferFilter(prev => prev === true ? undefined : true)}
+                onClick={() => {
+                  const next = referFilter === true ? undefined : true;
+                  setReferFilter(next);
+                  fetchAlumni({ willing_to_refer: next });
+                }}
                 className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                   referFilter === true
                     ? 'bg-[#F5C542] text-[#141009] border-[#F5C542]'
@@ -1430,6 +1488,152 @@ export const Network: React.FC = () => {
                 Referrals Only
               </button>
             </div>
+
+            {/* Active Filter Chips with 1-Click Clear */}
+            {(selectedDept || selectedBatch || selectedCountry || selectedIndustry || mentorFilter !== undefined || referFilter !== undefined || searchQuery) && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#F5C542]/15 text-[11px]">
+                <span className="text-[10px] uppercase font-mono text-[#A69A7D] mr-1 flex items-center gap-1">
+                  <Filter className="w-3 h-3 text-[#F5C542]" />
+                  Active Filters:
+                </span>
+                {searchQuery && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-black/60 border border-[#F5C542]/30 text-[#F4E9CF]">
+                    Keyword: "{searchQuery}"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        fetchAlumni({ q: undefined });
+                      }}
+                      className="hover:text-rose-400 cursor-pointer ml-0.5"
+                      title="Clear keyword"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+                {selectedDept && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-black/60 border border-[#F5C542]/30 text-[#F4E9CF]">
+                    Dept: {selectedDept}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedDept('');
+                        fetchAlumni({ department: undefined });
+                      }}
+                      className="hover:text-rose-400 cursor-pointer ml-0.5"
+                      title="Clear department"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+                {selectedBatch && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-black/60 border border-[#F5C542]/30 text-[#F4E9CF]">
+                    Batch: {selectedBatch}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedBatch(undefined);
+                        fetchAlumni({ graduation_year: undefined });
+                      }}
+                      className="hover:text-rose-400 cursor-pointer ml-0.5"
+                      title="Clear batch"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+                {selectedCountry && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-black/60 border border-[#F5C542]/30 text-[#F4E9CF]">
+                    Country: {selectedCountry}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCountry('');
+                        fetchAlumni({ country: undefined });
+                      }}
+                      className="hover:text-rose-400 cursor-pointer ml-0.5"
+                      title="Clear country"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+                {selectedIndustry && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-black/60 border border-[#F5C542]/30 text-[#F4E9CF]">
+                    Industry: {selectedIndustry}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedIndustry('');
+                        fetchAlumni({ industry: undefined });
+                      }}
+                      className="hover:text-rose-400 cursor-pointer ml-0.5"
+                      title="Clear industry"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+                {mentorFilter && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#F5C542]/15 border border-[#F5C542]/40 text-[#F5C542]">
+                    Mentors Only
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMentorFilter(undefined);
+                        fetchAlumni({ willing_to_mentor: undefined });
+                      }}
+                      className="hover:text-rose-400 cursor-pointer ml-0.5"
+                      title="Clear mentors filter"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+                {referFilter && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#F5C542]/15 border border-[#F5C542]/40 text-[#F5C542]">
+                    Referrals Only
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setReferFilter(undefined);
+                        fetchAlumni({ willing_to_refer: undefined });
+                      }}
+                      className="hover:text-rose-400 cursor-pointer ml-0.5"
+                      title="Clear referrals filter"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setSelectedDept('');
+                    setSelectedBatch(undefined);
+                    setSelectedCountry('');
+                    setSelectedIndustry('');
+                    setMentorFilter(undefined);
+                    setReferFilter(undefined);
+                    fetchAlumni({
+                      q: undefined,
+                      department: undefined,
+                      graduation_year: undefined,
+                      country: undefined,
+                      industry: undefined,
+                      willing_to_mentor: undefined,
+                      willing_to_refer: undefined
+                    });
+                  }}
+                  className="text-[10px] text-[#A69A7D] hover:text-[#F5C542] underline ml-1 cursor-pointer font-medium"
+                >
+                  Clear All
+                </button>
+              </div>
+            )}
 
             {/* Results count & View controls */}
             <div className="flex items-center justify-between text-xs pt-2 border-t border-[#F5C542]/10">
