@@ -14,6 +14,44 @@ MODEL_MAPPINGS = {
     "default": "google/gemini-2.5-flash"
 }
 
+def call_gemini_direct(
+    prompt_or_messages: Any,
+    model: str = "gemini-flash-latest",
+    timeout: float = 6.0
+) -> Optional[str]:
+    """
+    Direct Google Gemini Developer API inference using user GEMINI_API_KEY.
+    """
+    api_key = settings.GEMINI_API_KEY or settings.GOOGLE_API_KEY
+    if not api_key:
+        return None
+
+    clean_model = model.replace("models/", "")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{clean_model}:generateContent?key={api_key}"
+
+    if isinstance(prompt_or_messages, str):
+        payload = {"contents": [{"parts": [{"text": prompt_or_messages}]}]}
+    elif isinstance(prompt_or_messages, list):
+        combined = "\n\n".join([f"{m.get('role', 'user').upper()}: {m.get('content', '')}" for m in prompt_or_messages])
+        payload = {"contents": [{"parts": [{"text": combined}]}]}
+    else:
+        payload = {"contents": [{"parts": [{"text": str(prompt_or_messages)}]}]}
+
+    try:
+        with httpx.Client(timeout=timeout) as client:
+            resp = client.post(url, json=payload)
+            if resp.status_code == 200:
+                data = resp.json()
+                candidates = data.get("candidates", [])
+                if candidates:
+                    parts = candidates[0].get("content", {}).get("parts", [])
+                    if parts and "text" in parts[0]:
+                        return parts[0]["text"].strip()
+    except Exception:
+        pass
+
+    return None
+
 def call_openrouter(
     messages: List[Dict[str, str]],
     model: str = "google/gemini-2.5-flash",
@@ -22,7 +60,7 @@ def call_openrouter(
     timeout: float = 8.0
 ) -> Optional[str]:
     """
-    Direct LLM inference via OpenRouter API.
+    Direct LLM inference via OpenRouter API (supports Gemini 2.5 Flash, GPT-4o-mini).
     Returns response string or None if unavailable.
     """
     api_key = settings.OPENROUTER_API_KEY
@@ -58,6 +96,23 @@ def call_openrouter(
 
     return None
 
+def call_unified_llm(
+    messages: List[Dict[str, str]],
+    model: str = "gemini-1.5-pro",
+    temperature: float = 0.7,
+    max_tokens: int = 400
+) -> Optional[str]:
+    """
+    Unified AI inference router:
+    1. Tries Google Gemini direct API first with GEMINI_API_KEY.
+    2. Seamlessly falls back to OpenRouter Gemini (high-reliability, sub-second latency).
+    """
+    direct_result = call_gemini_direct(messages)
+    if direct_result:
+        return direct_result
+
+    return call_openrouter(messages, model=model, temperature=temperature, max_tokens=max_tokens)
+
 def generate_career_copilot_response(
     query: str,
     user_name: str,
@@ -92,7 +147,7 @@ Return ONLY the raw JSON without markdown code fences or backticks.
         {"role": "user", "content": f"Query: {query}"}
     ]
 
-    raw_reply = call_openrouter(messages, model=model, temperature=0.6, max_tokens=300)
+    raw_reply = call_unified_llm(messages, model=model, temperature=0.6, max_tokens=300)
     if raw_reply:
         try:
             cleaned = raw_reply.strip()

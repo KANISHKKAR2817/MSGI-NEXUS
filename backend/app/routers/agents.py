@@ -259,15 +259,15 @@ Hello **{user_name}**, here is the synthesized intelligence formulated by **{mod
             "How can I connect with alumni working at Google DeepMind and Sony AI?"
         ]
 
-    # Live OpenRouter Agentic AI Integration
+    # Live Gemini & OpenRouter Agentic AI Integration
     try:
-        from backend.app.services.llm_service import call_openrouter
+        from backend.app.services.llm_service import call_unified_llm
         system_content = f"You are the MSGI NEXUS Central Intelligence AI for Meenakshi Sundararajan Engineering College (MSEC). User is {user_name} ({role}, {user_dept}). Provide an authoritative, structured, and helpful markdown response with key insights."
         llm_messages = [
             {"role": "system", "content": system_content},
             {"role": "user", "content": query}
         ]
-        live_ai_resp = call_openrouter(messages=llm_messages, model=selected_model, temperature=0.7, max_tokens=500)
+        live_ai_resp = call_unified_llm(messages=llm_messages, model=selected_model, temperature=0.7, max_tokens=500)
         if live_ai_resp:
             response_text = live_ai_resp
     except Exception:

@@ -24,10 +24,12 @@ class Settings(BaseSettings):
         "http://127.0.0.1:3000",
     ]
     
-    # AI Engine & OpenRouter Configuration
+    # AI Engine, Gemini Direct & OpenRouter Configuration
+    GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
+    GOOGLE_API_KEY: str = os.getenv("GOOGLE_API_KEY", "")
     OPENROUTER_API_KEY: str = os.getenv("OPENROUTER_API_KEY", "")
-    AI_PROVIDER: str = os.getenv("AI_PROVIDER", "openrouter")
-    AI_MODEL: str = os.getenv("AI_MODEL", "google/gemini-2.5-flash")
+    AI_PROVIDER: str = os.getenv("AI_PROVIDER", "hybrid-gemini")
+    AI_MODEL: str = os.getenv("AI_MODEL", "gemini-2.5-flash")
     AI_API_KEY: str = os.getenv("AI_API_KEY", "")
     
     # Storage
