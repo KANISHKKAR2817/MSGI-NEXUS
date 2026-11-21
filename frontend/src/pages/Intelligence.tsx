@@ -416,7 +416,7 @@ export const Intelligence: React.FC = () => {
   const activeRolePrompts = rolePrompts[activeRole] || rolePrompts.student;
 
   return (
-    <div className="space-y-6 max-w-[1600px] mx-auto pb-16 font-sans">
+    <div className={`font-sans max-w-[1600px] mx-auto ${activeNav === 'chatbox' ? 'h-full flex flex-col min-h-0' : 'space-y-6 pb-12'}`}>
       {/* Toast Notification */}
       <AnimatePresence>
         {toastMessage && (
@@ -436,7 +436,7 @@ export const Intelligence: React.FC = () => {
           ITEM 1: MSGI INTELLIGENCE AI CHATBOX (COMMON MODEL + ALL AGENTIC AI)
       ========================================================================= */}
       {activeNav === 'chatbox' && (
-        <div className="rounded-3xl bg-[#1C160E]/95 border border-[#594522]/60 shadow-2xl overflow-hidden flex flex-col h-[740px] md:h-[800px] relative">
+        <div className="rounded-3xl bg-[#1C160E]/95 border border-[#594522]/60 shadow-2xl overflow-hidden flex flex-col flex-1 min-h-0 h-full relative">
           {/* Chatbox Top Control Bar */}
           <div className="p-4 bg-[#17120A] border-b border-[#594522] flex flex-wrap items-center justify-between gap-3 shrink-0">
             {/* Title & Status */}
@@ -518,7 +518,7 @@ export const Intelligence: React.FC = () => {
           </div>
 
           {/* Chatbox Message Stream */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-6">
             {/* If conversation has only initial greeting, show the Hero & Quick Action Launchpad */}
             {chatMessages.length <= 1 && (
               <div className="space-y-6 max-w-3xl mx-auto py-4">
