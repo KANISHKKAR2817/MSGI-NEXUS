@@ -445,10 +445,6 @@ export const CareerBridge: React.FC = () => {
           {/* Left Column: Mission & Persona Identity */}
           <div className="space-y-4 max-w-2xl flex-1">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5C542]/10 border border-[#F5C542]/25 text-[10.5px] font-mono font-bold text-[#F5C542]">
-                <Sparkles className="w-3 h-3 text-[#F5C542] animate-pulse" />
-                <span>MSEC AUTONOMOUS PLACEMENT ECOSYSTEM · MODULE 03</span>
-              </div>
               <h1 className="text-2xl sm:text-3xl lg:text-[36px] font-serif font-bold text-[#F4E9CF] tracking-tight leading-tight">
                 {activeRole === 'student' && 'Student Career Command & '}
                 {activeRole === 'alumni' && 'Alumni Opportunity Desk & '}
@@ -472,10 +468,6 @@ export const CareerBridge: React.FC = () => {
                     </span>
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-black/40 border border-[#594522]/40 text-[#C8BDA6] font-mono">
                       Class of 2025 · Sem 7
-                    </span>
-                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono text-[11px] font-semibold">
-                      <ShieldCheck className="w-3 h-3 text-emerald-400" />
-                      STD-2024-042 Verified
                     </span>
                   </>
                 )}
@@ -540,17 +532,8 @@ export const CareerBridge: React.FC = () => {
             </p>
 
             {/* Primary Action CTAs */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => setShowAIOrchestrator(true)}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] font-bold text-xs shadow-[0_0_20px_rgba(245,197,66,0.3)] hover:brightness-110 active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
-              >
-                <Cpu className="w-4 h-4 text-[#141009]" />
-                <span>Launch CareerBridge AI Copilot</span>
-              </button>
-
-              {['alumni', 'recruiter', 'faculty'].includes(activeRole) && (
+            {['alumni', 'recruiter', 'faculty'].includes(activeRole) && (
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <button
                   type="button"
                   onClick={() => setShowCreateJob(true)}
@@ -563,19 +546,19 @@ export const CareerBridge: React.FC = () => {
                         : 'Publish Job Listing'}
                   </span>
                 </button>
-              )}
 
-              {activeRole === 'faculty' && (
-                <button
-                  type="button"
-                  onClick={handleExportFacultyReport}
-                  className="px-4 py-2.5 rounded-xl bg-black/60 hover:bg-black/90 border border-emerald-500/30 text-emerald-400 text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer hover:border-emerald-500/60"
-                >
-                  <Download className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Export Report (CSV)</span>
-                </button>
-              )}
-            </div>
+                {activeRole === 'faculty' && (
+                  <button
+                    type="button"
+                    onClick={handleExportFacultyReport}
+                    className="px-4 py-2.5 rounded-xl bg-black/60 hover:bg-black/90 border border-emerald-500/30 text-emerald-400 text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer hover:border-emerald-500/60"
+                  >
+                    <Download className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Export Report (CSV)</span>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Right Column: Sleek Institutional Executive Telemetry Tiles */}
@@ -3153,60 +3136,122 @@ export const CareerBridge: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* AI ORCHESTRATOR HUD MODAL */}
-      <AnimatePresence>
-        {showAIOrchestrator && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+      {/* FLOATING BOTTOM-RIGHT CAREERBRIDGE AI COPILOT POPUP & LAUNCHER */}
+      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+        <AnimatePresence>
+          {showAIOrchestrator && (
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-2xl p-6 rounded-3xl bg-[#1C160E] border border-[#F5C542]/40 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto"
+              initial={{ opacity: 0, scale: 0.9, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 15 }}
+              transition={{ duration: 0.2 }}
+              className="mb-3 w-[92vw] sm:w-[420px] max-h-[75vh] flex flex-col p-5 rounded-3xl bg-[#17120A]/95 border border-[#F5C542]/40 shadow-[0_20px_60px_rgba(0,0,0,0.9)] backdrop-blur-2xl overflow-hidden border-t-2 border-t-[#F5C542]"
             >
-              <div className="flex items-start justify-between border-b border-[#F5C542]/20 pb-3">
-                <div className="flex items-center gap-2">
-                  <Cpu className="w-5 h-5 text-[#F5C542]" />
+              {/* Header */}
+              <div className="flex items-center justify-between pb-3 border-b border-[#F5C542]/20">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#F5C542]/20 to-[#E8B838]/5 border border-[#F5C542]/40 flex items-center justify-center">
+                    <Cpu className="w-4 h-4 text-[#F5C542] animate-pulse" />
+                  </div>
                   <div>
-                    <h3 className="text-base font-bold text-[#F4E9CF]">CareerBridge Agent Orchestrator</h3>
-                    <p className="text-[11px] text-emerald-400 font-mono">7 Specialised Recruitment Agents Online</p>
+                    <h3 className="text-sm font-bold text-[#F4E9CF] font-serif">CareerBridge AI Copilot</h3>
+                    <p className="text-[10.5px] text-emerald-400 font-mono flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping inline-block" />
+                      7 Specialized Agents Active
+                    </p>
                   </div>
                 </div>
-                <button onClick={() => setShowAIOrchestrator(false)} className="text-[#A69A7D] hover:text-[#F4E9CF]">
-                  <X className="w-5 h-5" />
+                <button
+                  type="button"
+                  onClick={() => setShowAIOrchestrator(false)}
+                  className="p-1 rounded-lg text-[#A69A7D] hover:text-[#F4E9CF] hover:bg-white/5 transition-colors cursor-pointer"
+                  title="Close Copilot"
+                >
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                {[
-                  { name: 'Job Matching Agent', desc: 'Analyzes student profile skills and calculates dynamic job match %.', status: 'Active (Gemini 2.5)' },
-                  { name: 'Resume Intelligence Agent', desc: 'Extracts structure, detects missing sections, and suggests Tokyo keywords.', status: 'Active' },
-                  { name: 'Skill Gap Agent', desc: 'Compares verified skills against requisitions and links Learning Academy courses.', status: 'Active' },
-                  { name: 'Interview Intelligence Agent', desc: 'Generates company-specific technical and behavioral rubrics.', status: 'Active' },
-                  { name: 'Recruitment Workflow Agent', desc: 'Tracks applicants across all 8 stages and flags pending actions.', status: 'Active' },
-                  { name: 'Candidate Matching Agent', desc: 'Ranks candidate pools for recruiters against job specifications.', status: 'Active' },
-                  { name: 'Career Path Agent', desc: 'Maps 2-year and 5-year trajectories for Tokyo AI engineering.', status: 'Active' }
-                ].map((ag, idx) => (
-                  <div key={idx} className="p-3 rounded-xl bg-black/50 border border-[#F5C542]/20 space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-[#F4E9CF]">{ag.name}</span>
-                      <span className="text-[9.5px] font-mono text-emerald-400">{ag.status}</span>
-                    </div>
-                    <p className="text-[11px] text-[#A69A7D]">{ag.desc}</p>
+              {/* Scrollable Agent Network & Insights */}
+              <div className="flex-1 overflow-y-auto py-3 space-y-2.5 pr-1 max-h-[50vh]">
+                <div className="p-2.5 rounded-xl bg-gradient-to-r from-[#211C12] to-black/60 border border-[#F5C542]/20 text-[11px] text-[#C8BDA6] space-y-1">
+                  <div className="flex items-center justify-between text-[#F5C542] font-semibold text-xs">
+                    <span className="flex items-center gap-1">
+                      <Sparkles className="w-3.5 h-3.5 text-[#F5C542]" />
+                      Autonomous Synthesis
+                    </span>
+                    <span className="font-mono text-[10px] text-emerald-400">94.6% MATCH</span>
                   </div>
-                ))}
+                  <p className="text-[11px] leading-relaxed">
+                    Synced with Sony AI Tokyo pipeline and MSEC CSE curriculum. Priority referral voucher ready for generation.
+                  </p>
+                </div>
+
+                <div className="text-[10px] font-mono uppercase tracking-wider text-[#A69A7D] pt-1">
+                  Agent Telemetry Matrix
+                </div>
+
+                <div className="space-y-1.5">
+                  {[
+                    { name: 'Job Matching Agent', desc: 'Analyzes student profile skills and calculates dynamic job match %.', status: 'Gemini 2.5' },
+                    { name: 'Resume Intelligence Agent', desc: 'Extracts structure, detects missing sections, suggests Tokyo keywords.', status: 'Active' },
+                    { name: 'Skill Gap Agent', desc: 'Compares verified skills against requisitions and links Learning Academy.', status: 'Active' },
+                    { name: 'Interview Intelligence Agent', desc: 'Generates company-specific technical and behavioral rubrics.', status: 'Active' },
+                    { name: 'Recruitment Workflow Agent', desc: 'Tracks applicants across all 8 stages and flags pending actions.', status: 'Active' },
+                    { name: 'Candidate Matching Agent', desc: 'Ranks candidate pools for recruiters against job specifications.', status: 'Active' },
+                    { name: 'Career Path Agent', desc: 'Maps 2-year and 5-year trajectories for Tokyo AI engineering.', status: 'Active' }
+                  ].map((ag, idx) => (
+                    <div key={idx} className="p-2.5 rounded-xl bg-[#1C160E]/80 border border-[#F5C542]/15 hover:border-[#F5C542]/35 transition-colors space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-xs text-[#F4E9CF]">{ag.name}</span>
+                        <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">{ag.status}</span>
+                      </div>
+                      <p className="text-[10.5px] text-[#A69A7D] leading-tight">{ag.desc}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-black/60 border border-[#F5C542]/20 text-xs text-[#A69A7D] flex items-center justify-between">
-                <span>Orchestrator Mode: {activeRole.toUpperCase()} CONTEXT</span>
-                <span className="text-emerald-400 font-mono font-bold flex items-center gap-1">
+              {/* Footer status bar */}
+              <div className="pt-3 border-t border-[#F5C542]/20 flex items-center justify-between text-[11px] text-[#A69A7D]">
+                <span className="font-mono text-[10px] text-[#C8BDA6]">Mode: {activeRole.toUpperCase()}</span>
+                <span className="text-emerald-400 font-mono text-[10px] font-bold flex items-center gap-1">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
                   RBAC Grounded
                 </span>
               </div>
             </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Floating Launcher Button */}
+        <button
+          type="button"
+          onClick={() => setShowAIOrchestrator(!showAIOrchestrator)}
+          className={`group relative flex items-center gap-2.5 px-4 py-3 rounded-full transition-all duration-300 cursor-pointer shadow-[0_8px_30px_rgba(0,0,0,0.85)] border active:scale-95 ${
+            showAIOrchestrator
+              ? 'bg-[#F5C542] text-[#141009] border-[#F5C542] shadow-[0_0_25px_rgba(245,197,66,0.4)]'
+              : 'bg-[#1C160E]/95 hover:bg-[#251D12] border-[#F5C542]/40 hover:border-[#F5C542] text-[#F5C542]'
+          }`}
+          title="CareerBridge AI Copilot"
+        >
+          <div className="relative flex items-center justify-center">
+            <Cpu className={`w-4 h-4 transition-transform group-hover:scale-110 ${showAIOrchestrator ? 'text-[#141009]' : 'text-[#F5C542] animate-pulse'}`} />
+            {!showAIOrchestrator && (
+              <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#1C160E]" />
+            )}
           </div>
-        )}
-      </AnimatePresence>
+          <span className={`text-xs font-bold font-mono tracking-tight ${showAIOrchestrator ? 'text-[#141009]' : 'text-[#F4E9CF] group-hover:text-[#F5C542]'}`}>
+            CareerBridge AI
+          </span>
+          <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-mono font-bold border ${
+            showAIOrchestrator
+              ? 'bg-black/20 text-[#141009] border-[#141009]/20'
+              : 'bg-[#F5C542]/15 text-[#F5C542] border-[#F5C542]/30'
+          }`}>
+            Copilot
+          </span>
+        </button>
+      </div>
     </div>
   );
 };
