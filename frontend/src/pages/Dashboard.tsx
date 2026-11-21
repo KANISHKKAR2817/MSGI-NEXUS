@@ -316,18 +316,20 @@ export const Dashboard: React.FC = () => {
           path: '/career',
         },
         {
-          label: 'Career Twin Trajectory',
-          val: `${careerTwin?.readiness_score || 82}%`,
-          delta: '+6.0%',
-          sub: 'Target: AI Systems Engineer (Tokyo)',
-          bar: careerTwin?.readiness_score || 82,
-          icon: Target,
-          color: '#38BDF8',
-          path: '/career-twin',
+          label: 'Academic Standing & CGPA',
+          val: '8.94',
+          delta: 'TOP 5%',
+          sub: 'B.E. Computer Science · Class of 2025',
+          bar: 89,
+          icon: Award,
+          color: '#F5C542',
+          path: '/learning',
+          telemetryHeader: '164 / 180 Credits (91%)',
+          telemetryStatus: 'First Class with Distinction',
           skills: [
-            { name: 'Core AI & PyTorch', pct: 94, color: 'from-emerald-500 to-teal-400' },
-            { name: 'CUDA & Embedded', pct: 60, color: 'from-[#F5C542] to-amber-400' },
-            { name: 'Business Japanese N2', pct: 75, color: 'from-amber-400 to-orange-400' }
+            { name: 'Semester 6 SGPA', pct: 91, val: '9.12 SGPA', color: 'from-emerald-500 to-teal-400' },
+            { name: 'Core CS & Systems Electives', pct: 88, val: '8.85 GPA', color: 'from-[#F5C542] to-amber-400' },
+            { name: 'Lab Practical & Capstone', pct: 95, val: '9.50 GPA', color: 'from-cyan-400 to-blue-500' }
           ]
         },
         {
@@ -638,17 +640,17 @@ export const Dashboard: React.FC = () => {
                   <div className="flex items-center justify-between text-[10px] font-mono">
                     <span className="text-[#A69A7D] flex items-center gap-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      Tokyo Pathway Sync
+                      {(kpi as any).telemetryHeader || '164 / 180 Credits (91%)'}
                     </span>
-                    <span className="text-[#F5C542] font-semibold">{kpi.bar}% Match</span>
+                    <span className="text-emerald-400 font-semibold text-[9.5px]">{(kpi as any).telemetryStatus || 'Distinction'}</span>
                   </div>
-                  {/* Micro-skills breakdown bars */}
+                  {/* Micro-breakdown bars */}
                   <div className="space-y-1">
                     {(kpi as any).skills.map((sk: any, sIdx: number) => (
                       <div key={sIdx} className="space-y-0.5">
                         <div className="flex justify-between text-[9px] font-mono text-[#C8BDA6]">
                           <span className="truncate">{sk.name}</span>
-                          <span className="text-[#F5C542] font-semibold">{sk.pct}%</span>
+                          <span className="text-[#F5C542] font-semibold">{sk.val || `${sk.pct}%`}</span>
                         </div>
                         <div className="w-full h-1 rounded-full bg-black/60 overflow-hidden border border-[#F5C542]/10">
                           <div
