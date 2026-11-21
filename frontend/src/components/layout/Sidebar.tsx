@@ -462,21 +462,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <img
               src="/images/nexus-logo.png"
               alt="MSGI NEXUS"
-              className="w-9 h-9 object-contain drop-shadow-[0_2px_12px_rgba(245,197,66,0.4)] shrink-0 select-none transition-transform duration-300 hover:scale-105"
+              className="w-10 h-10 object-contain drop-shadow-[0_2px_14px_rgba(245,197,66,0.45)] shrink-0 select-none transition-transform duration-300 hover:scale-105"
             />
 
             {!collapsed && (
               <div className="min-w-0 animate-in fade-in duration-200">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-bold tracking-wider text-[#F4EBD8] truncate">
-                    MSGI <span className="text-[#D6AD55]">NEXUS</span>
+                <div className="flex items-center">
+                  <span className="text-base sm:text-lg font-bold tracking-wide text-[#F4EBD8] truncate leading-tight">
+                    MSGI <span className="text-[#F5C542] drop-shadow-[0_1px_10px_rgba(245,197,66,0.35)]">NEXUS</span>
                   </span>
-                </div>
-                <div
-                  className="text-[9.5px] text-[#A99D83] truncate font-medium"
-                  title="Meenakshi Sundararajan Engineering College"
-                >
-                  Meenakshi Sundararajan Eng. Coll.
                 </div>
                 <div className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-[#18140E] border border-[#D6AD55]/30 text-[9px] font-bold text-[#F5C542] font-mono tracking-wider">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#F5C542] animate-pulse" />
