@@ -953,7 +953,7 @@ export const api = {
     return res.json();
   },
 
-  // Module 05: MSGI Intelligence — Autonomous Multi-Agent Command Centre
+  // Module 05: MSGI Intelligence — Institutional Agentic AI Platform
   async getIntelligenceTelemetry(): Promise<any> {
     const res = await fetch(`${API_BASE}/agents/telemetry`, { headers: getAuthHeaders() });
     return res.json();
@@ -1007,6 +1007,11 @@ export const api = {
       headers: getAuthHeaders(),
       body: JSON.stringify({ approved }),
     });
+    return res.json();
+  },
+
+  async getPendingApprovals(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/agents/approvals`, { headers: getAuthHeaders() });
     return res.json();
   },
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -9,10 +9,10 @@ import {
   KnowledgeGraphNode,
   StudioWorkflowItem,
   SavedInsightItem,
+  ApprovalItem,
   AgentTelemetry
 } from '../types';
 import {
-  Cpu,
   Sparkles,
   Send,
   Clock,
@@ -28,15 +28,12 @@ import {
   BookOpen,
   Copy,
   Check,
-  ChevronDown,
   ChevronRight,
   Bot,
   User,
   Zap,
-  Code2,
   FileCheck,
   ExternalLink,
-  MessageSquare,
   Search,
   Filter,
   Play,
@@ -46,22 +43,25 @@ import {
   AlertTriangle,
   Database,
   Network,
-  Compass,
   Sliders,
   Settings,
   Bookmark,
   Eye,
-  RefreshCw,
   BarChart3,
   Users,
   Briefcase,
   Award,
   Building,
-  Share2,
-  SlidersHorizontal,
-  Flame,
   Key,
-  FolderLock
+  FolderLock,
+  ArrowUpRight,
+  FileText,
+  Compass,
+  CheckCircle,
+  XCircle,
+  HelpCircle,
+  Trash2,
+  Share2
 } from 'lucide-react';
 
 // Navigation Views
@@ -74,6 +74,7 @@ type NavigationTab =
   | 'workflows'
   | 'history'
   | 'saved'
+  | 'approvals'
   | 'settings';
 
 export const Intelligence: React.FC = () => {
@@ -82,7 +83,6 @@ export const Intelligence: React.FC = () => {
 
   // Navigation State
   const [activeTab, setActiveTab] = useState<NavigationTab>('home');
-  const [railCollapsed, setRailCollapsed] = useState<boolean>(false);
 
   // Core Data States
   const [telemetry, setTelemetry] = useState<AgentTelemetry | null>(null);
@@ -93,17 +93,19 @@ export const Intelligence: React.FC = () => {
   const [studioWorkflows, setStudioWorkflows] = useState<StudioWorkflowItem[]>([]);
   const [aiHistory, setAiHistory] = useState<any[]>([]);
   const [savedInsights, setSavedInsights] = useState<SavedInsightItem[]>([]);
+  const [pendingApprovals, setPendingApprovals] = useState<ApprovalItem[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Command & Natural Language Query State
-  const [commandPrompt, setCommandPrompt] = useState<string>('');
-  const [isProcessing, setIsProcessing] = useState<boolean>(false);
+  // Natural Language Task & Command State
+  const [taskPrompt, setTaskPrompt] = useState<string>('');
+  const [selectedContext, setSelectedContext] = useState<string>('all_modules');
+  const [isExecuting, setIsExecuting] = useState<boolean>(false);
   const [activeExecutionPlan, setActiveExecutionPlan] = useState<any | null>(null);
   const [selectedAgentForDispatch, setSelectedAgentForDispatch] = useState<AgentDirectoryItem | null>(null);
   const [dispatchTaskInput, setDispatchTaskInput] = useState<string>('');
   const [dispatchResult, setDispatchResult] = useState<any | null>(null);
 
-  // Knowledge Explorer State
+  // Knowledge Explorer Filter State
   const [graphSearchQuery, setGraphSearchQuery] = useState<string>('');
   const [selectedGraphCategory, setSelectedGraphCategory] = useState<string>('all');
   const [inspectedEntity, setInspectedEntity] = useState<KnowledgeGraphNode | null>(null);
@@ -122,21 +124,22 @@ export const Intelligence: React.FC = () => {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3800);
+    setTimeout(() => setToastMessage(null), 3600);
   };
 
-  // 1. Initial Load of Command Centre Telemetry & Directory
-  const fetchTelemetryAndData = async () => {
+  // 1. Initial Load of Module 05 Data
+  const loadModuleData = async () => {
     setIsLoading(true);
     try {
-      const [telem, dir, miss, graph, flows, hist, saved] = await Promise.all([
+      const [telem, dir, miss, graph, flows, hist, saved, appr] = await Promise.all([
         api.getIntelligenceTelemetry().catch(() => null),
         api.getAgentDirectory().catch(() => []),
         api.getMissions().catch(() => []),
         api.getKnowledgeGraph().catch(() => null),
         api.getStudioWorkflows().catch(() => []),
         api.getAiHistory().catch(() => []),
-        api.getSavedIntelligence().catch(() => [])
+        api.getSavedIntelligence().catch(() => []),
+        api.getPendingApprovals().catch(() => [])
       ]);
 
       setTelemetry(telem);
@@ -146,8 +149,8 @@ export const Intelligence: React.FC = () => {
       setStudioWorkflows(flows);
       setAiHistory(hist);
       setSavedInsights(saved);
+      setPendingApprovals(appr);
 
-      // Default inspected entity for graph
       if (graph && graph.nodes && graph.nodes.length > 0) {
         setInspectedEntity(graph.nodes[0]);
       }
@@ -159,23 +162,22 @@ export const Intelligence: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchTelemetryAndData();
+    loadModuleData();
   }, []);
 
-  // 2. Launch Natural-Language Autonomous Multi-Agent Mission
-  const handleExecuteMission = async (goalToRun?: string) => {
-    const goal = (goalToRun || commandPrompt).trim();
-    if (!goal) return;
+  // 2. Multi-Agent Task Execution
+  const handleExecuteTask = async (customPrompt?: string) => {
+    const prompt = (customPrompt || taskPrompt).trim();
+    if (!prompt) return;
 
-    setIsProcessing(true);
-    showToast(`Master Orchestrator analyzing intent: "${goal.slice(0, 40)}..."`);
+    setIsExecuting(true);
+    showToast(`Master Orchestrator formulating execution plan for: "${prompt.slice(0, 40)}..."`);
 
     try {
-      const result = await api.createMission(goal);
+      const result = await api.createMission(prompt);
       setActiveExecutionPlan(result);
       setActiveTab('workspace');
 
-      // Check if human approval is immediately required
       if (result.requires_approval) {
         setApprovalModalData({
           workflowId: result.workflow_id,
@@ -183,37 +185,38 @@ export const Intelligence: React.FC = () => {
         });
       }
 
-      // Refresh missions list
       const updatedMissions = await api.getMissions().catch(() => []);
       setMissions(updatedMissions);
-      setCommandPrompt('');
+      const updatedApprovals = await api.getPendingApprovals().catch(() => []);
+      setPendingApprovals(updatedApprovals);
+      setTaskPrompt('');
     } catch (err: any) {
-      showToast(err.message || 'Failed to initialize autonomous mission.');
+      showToast(err.message || 'Failed to initialize agentic mission.');
     } finally {
-      setIsProcessing(false);
+      setIsExecuting(false);
     }
   };
 
-  // 3. Human Approval Gate Resolution
-  const handleResolveApproval = async (approved: boolean) => {
-    if (!approvalModalData) return;
+  // 3. Human Approval Resolution
+  const handleResolveApproval = async (workflowId: string, approved: boolean) => {
     try {
-      const res = await api.approveMission(approvalModalData.workflowId, approved);
-      showToast(approved ? 'Action verified & dispatched to target module!' : 'Action cancelled by user.');
+      const res = await api.approveMission(workflowId, approved);
+      showToast(approved ? 'Operation approved & dispatched to target module!' : 'Operation rejected.');
       setApprovalModalData(null);
 
-      // Refresh active plan
-      if (activeExecutionPlan && activeExecutionPlan.workflow_id === approvalModalData.workflowId) {
+      if (activeExecutionPlan && activeExecutionPlan.workflow_id === workflowId) {
         setActiveExecutionPlan(res);
       }
       const updatedMissions = await api.getMissions().catch(() => []);
       setMissions(updatedMissions);
+      const updatedApprovals = await api.getPendingApprovals().catch(() => []);
+      setPendingApprovals(updatedApprovals);
     } catch (err: any) {
       showToast(err.message || 'Approval action failed.');
     }
   };
 
-  // 4. Mission Action (Pause / Cancel / Retry)
+  // 4. Mission Actions (Pause / Cancel / Retry)
   const handleMissionAction = async (missionId: string, action: string) => {
     try {
       await api.performMissionAction(missionId, action);
@@ -240,10 +243,10 @@ export const Intelligence: React.FC = () => {
     }
   };
 
-  // 6. Dispatch Single Specialized Agent
+  // 6. Direct Agent Dispatch
   const handleDispatchAgentDirect = async () => {
     if (!selectedAgentForDispatch || !dispatchTaskInput.trim()) return;
-    setIsProcessing(true);
+    setIsExecuting(true);
     try {
       const res = await api.dispatchAgent({
         agent_id: selectedAgentForDispatch.id,
@@ -254,7 +257,7 @@ export const Intelligence: React.FC = () => {
     } catch (err: any) {
       showToast(err.message || 'Agent dispatch failed.');
     } finally {
-      setIsProcessing(false);
+      setIsExecuting(false);
     }
   };
 
@@ -289,84 +292,35 @@ export const Intelligence: React.FC = () => {
     });
   }, [knowledgeGraph, selectedGraphCategory, graphSearchQuery]);
 
-  // Role-Specific Quick Suggested Missions
-  const roleSuggestedMissions = useMemo(() => {
+  // Role-Aware Suggested Tasks
+  const roleSuggestions = useMemo(() => {
     if (currentRole === 'faculty') {
       return [
-        {
-          title: 'Find CSE Alumni for Edge Robotics Collaboration',
-          prompt: 'Find senior alumni working in computer vision and robotics for DST grant co-investigation.',
-          category: 'Research Syndication',
-          icon: BookOpen
-        },
-        {
-          title: 'Audit Department Placement Alignment',
-          prompt: 'Analyze current semester placement clearance across Tier-1 Tokyo recruitment requisitions.',
-          category: 'Accreditation',
-          icon: BarChart3
-        },
-        {
-          title: 'Identify Students for Capstone Patent Filing',
-          prompt: 'Identify final-year student capstones with high patentability novelty scores.',
-          category: 'Innovation',
-          icon: Award
-        }
+        { title: 'Discover Research Collaborators', prompt: 'Discover research collaborators with expertise in computer vision and robotics.', category: 'Academic', icon: BookOpen },
+        { title: 'Find Industry Experts', prompt: 'Find industry experts for a technical symposium on distributed autonomous systems.', category: 'Industry', icon: Users },
+        { title: 'Identify Department Alumni', prompt: 'Identify department alumni working in foundation models in Europe or Japan.', category: 'Alumni', icon: GraduationCap },
+        { title: 'Generate Research Insights', prompt: 'Generate authorised research insights from recent institutional capstone projects.', category: 'Governance', icon: FileText }
       ];
     } else if (currentRole === 'alumni') {
       return [
-        {
-          title: 'Discover High-Potential Mentees in Tokyo AI',
-          prompt: 'Recommend final-year students with high distinction interested in Tokyo AI internships.',
-          category: 'Mentorship',
-          icon: GraduationCap
-        },
-        {
-          title: 'Submit Company Referral Requisition',
-          prompt: 'Stage an internal alumni referral requisition for Sony AI Tokyo engineering team.',
-          category: 'Career Referral',
-          icon: Briefcase
-        },
-        {
-          title: 'Check Robotics Lab Endowment Milestones',
-          prompt: 'Show Tokyo Chapter fundraising status for Autonomous Robotics Lab expansion.',
-          category: 'Social Impact',
-          icon: Globe
-        }
+        { title: 'Find Mentoring Opportunities', prompt: 'Find students interested in cybersecurity and robotics whom I can mentor.', category: 'Mentorship', icon: Users },
+        { title: 'Discover Professional Connections', prompt: 'Discover professional connections working in my industry across regional chapters.', category: 'Network', icon: Globe },
+        { title: 'Identify Collaborations', prompt: 'Discover startup collaboration opportunities with MSEC incubated ventures.', category: 'Innovation', icon: Award },
+        { title: 'Explore Institutional Events', prompt: 'Show relevant alumni events and upcoming milestone batch reunions.', category: 'Events', icon: Clock }
       ];
     } else {
       // Student defaults
       return [
-        {
-          title: 'Tokyo AI Engineering Career Accelerator',
-          prompt: 'I am an IT student. I want to become an AI engineer in Japan. Help me prepare.',
-          category: 'Global Mobility',
-          icon: Globe
-        },
-        {
-          title: 'Diagnose Skill Gap against Sony AI Standards',
-          prompt: 'Analyze my skill gaps against Tokyo senior AI engineer job specs and create a study plan.',
-          category: 'Skill Diagnostics',
-          icon: TargetIcon
-        },
-        {
-          title: 'Find Verified Alumni Mentors in Tokyo',
-          prompt: 'Find me verified alumni mentors in Sony AI Tokyo willing to refer.',
-          category: 'Mentorship',
-          icon: Users
-        }
+        { title: 'Find Alumni in My Career Field', prompt: 'Find alumni working in artificial intelligence and machine learning in Tokyo.', category: 'Alumni Network', icon: GraduationCap },
+        { title: 'Discover Internships & Roles', prompt: 'Identify suitable internship opportunities aligned with my computer science curriculum.', category: 'CareerBridge', icon: Briefcase },
+        { title: 'Find a Mentor for My Goals', prompt: 'Find a mentor for my career goals in autonomous systems and Japanese recruitment.', category: 'MentorMatch', icon: Users },
+        { title: 'Analyse My Technical Skills', prompt: 'Analyse my skills for software engineering internships and suggest learning steps.', category: 'Learning', icon: Zap }
       ];
     }
   }, [currentRole]);
 
   return (
-    <div className="relative min-h-[92vh] -mx-4 -my-6 p-4 sm:p-6 bg-[#060609] text-[#F1F5F9] font-sans overflow-x-hidden selection:bg-[#8B5CF6]/30 selection:text-white">
-      {/* Dynamic Background Atmospheric Lighting */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute -top-[15%] left-[20%] w-[500px] h-[500px] bg-gradient-to-br from-[#8B5CF6]/12 to-[#06B6D4]/5 rounded-full blur-[120px]" />
-        <div className="absolute top-[40%] -right-[10%] w-[450px] h-[450px] bg-gradient-to-br from-[#06B6D4]/10 to-[#8B5CF6]/5 rounded-full blur-[140px]" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#1A1B2610_1px,transparent_1px),linear-gradient(to_bottom,#1A1B2610_1px,transparent_1px)] bg-[size:3rem_3rem]" />
-      </div>
-
+    <div className="min-h-screen -mx-4 -my-6 p-4 sm:p-8 bg-[#F8F6F1] text-[#17243A] font-sans selection:bg-[#C5A46D]/20 selection:text-[#17243A]">
       {/* Toast Notification */}
       <AnimatePresence>
         {toastMessage && (
@@ -374,9 +328,9 @@ export const Intelligence: React.FC = () => {
             initial={{ opacity: 0, y: -20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            className="fixed top-20 right-6 z-50 px-4 py-3 rounded-2xl bg-[#0F0F17]/95 border border-[#8B5CF6]/50 text-[#F1F5F9] shadow-[0_10px_35px_rgba(0,0,0,0.85)] backdrop-blur-2xl flex items-center gap-3 text-xs font-semibold"
+            className="fixed top-20 right-6 z-50 px-5 py-3.5 rounded-2xl bg-[#FFFFFF] border border-[#EAE4D9] text-[#17243A] shadow-[0_10px_35px_rgba(23,36,58,0.12)] flex items-center gap-3 text-xs font-semibold"
           >
-            <Sparkles className="w-4 h-4 text-[#06B6D4] shrink-0 animate-pulse" />
+            <Sparkles className="w-4 h-4 text-[#C5A46D] shrink-0" />
             <span>{toastMessage}</span>
           </motion.div>
         )}
@@ -385,33 +339,35 @@ export const Intelligence: React.FC = () => {
       {/* Human Approval Gate Modal */}
       <AnimatePresence>
         {approvalModalData && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#17243A]/40 backdrop-blur-sm">
             <motion.div
-              initial={{ opacity: 0, scale: 0.92, y: 20 }}
+              initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.92, y: 20 }}
-              className="w-full max-w-lg p-6 rounded-3xl bg-[#0F0F17] border border-[#8B5CF6]/60 shadow-[0_20px_60px_rgba(139,92,246,0.3)] space-y-5 text-left relative overflow-hidden"
+              exit={{ opacity: 0, scale: 0.95, y: 15 }}
+              className="w-full max-w-lg p-6 sm:p-8 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-2xl space-y-5 text-left relative"
             >
-              <div className="absolute top-0 right-0 w-32 h-32 bg-[#8B5CF6]/10 rounded-full blur-2xl pointer-events-none" />
-
               <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#8B5CF6]/20 border border-[#8B5CF6]/50 flex items-center justify-center shrink-0">
-                  <ShieldAlert className="w-6 h-6 text-[#A78BFA]" />
+                <div className="w-12 h-12 rounded-2xl bg-[#C5A46D]/15 border border-[#C5A46D]/30 flex items-center justify-center shrink-0">
+                  <ShieldAlert className="w-6 h-6 text-[#C5A46D]" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-mono uppercase font-bold tracking-widest text-[#06B6D4] bg-[#06B6D4]/10 px-2 py-0.5 rounded-full border border-[#06B6D4]/30">
-                    Human-in-the-Loop Approval Required
+                  <span className="text-[10px] font-mono uppercase font-bold tracking-widest text-[#C5A46D] bg-[#C5A46D]/10 px-2.5 py-0.5 rounded-full border border-[#C5A46D]/20">
+                    Human Authorization Checkpoint
                   </span>
-                  <h3 className="text-base font-bold text-white mt-1">Consequential Cross-Module Action</h3>
-                  <p className="text-xs text-[#94A3B8] mt-1 leading-relaxed">
-                    The autonomous agent has planned an action with real-world institutional consequences. Confirm authorization before execution.
+                  <h3 className="text-base sm:text-lg font-serif font-bold text-[#17243A] mt-1.5">
+                    Consequential Institutional Operation
+                  </h3>
+                  <p className="text-xs text-[#77808D] mt-1 leading-relaxed">
+                    The autonomous agent requires explicit approval before executing this action on live institutional records.
                   </p>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-black/50 border border-white/10 space-y-2">
-                <span className="text-[10px] font-mono text-[#8B5CF6] uppercase block">Action Proposed:</span>
-                <p className="text-xs text-[#E2E8F0] font-mono leading-relaxed">
+              <div className="p-4 rounded-2xl bg-[#F8F6F1] border border-[#EAE4D9] space-y-1.5">
+                <span className="text-[10px] font-mono text-[#77808D] uppercase block font-semibold">
+                  PROPOSED OPERATION
+                </span>
+                <p className="text-xs text-[#17243A] font-mono leading-relaxed">
                   {approvalModalData.description}
                 </p>
               </div>
@@ -419,18 +375,18 @@ export const Intelligence: React.FC = () => {
               <div className="flex items-center justify-end gap-3 pt-2">
                 <button
                   type="button"
-                  onClick={() => handleResolveApproval(false)}
-                  className="px-4 py-2.5 rounded-xl border border-rose-500/30 text-rose-400 hover:bg-rose-500/10 text-xs font-semibold cursor-pointer transition-all"
+                  onClick={() => handleResolveApproval(approvalModalData.workflowId, false)}
+                  className="px-4 py-2.5 rounded-xl border border-[#EAE4D9] text-[#77808D] hover:text-rose-600 hover:border-rose-300 text-xs font-semibold cursor-pointer transition-all"
                 >
                   Reject & Cancel
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleResolveApproval(true)}
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#8B5CF6] via-[#7C3AED] to-[#06B6D4] text-white text-xs font-bold hover:brightness-110 active:scale-95 cursor-pointer shadow-lg transition-all flex items-center gap-2"
+                  onClick={() => handleResolveApproval(approvalModalData.workflowId, true)}
+                  className="px-5 py-2.5 rounded-xl bg-[#17243A] hover:bg-[#20304c] text-white text-xs font-bold hover:brightness-110 active:scale-95 cursor-pointer shadow-md transition-all flex items-center gap-2"
                 >
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Authorize Execution</span>
+                  <CheckCircle2 className="w-4 h-4 text-[#C5A46D]" />
+                  <span>Authorize Operation</span>
                 </button>
               </div>
             </motion.div>
@@ -438,364 +394,173 @@ export const Intelligence: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* Main AI Command Centre Layout */}
-      <div className="relative z-10 flex gap-4 max-w-[1720px] mx-auto min-h-[86vh]">
+      <div className="max-w-[1520px] mx-auto space-y-7">
         {/* =========================================================================
-         * AREA A: COMPACT COLLAPSIBLE INTELLIGENCE NAVIGATION RAIL
+         * MODULE 05 HEADER & EDITORIAL BRANDING
          * ========================================================================= */}
-        <aside
-          className={`shrink-0 transition-all duration-300 rounded-3xl bg-[#0C0D14]/90 border border-[#8B5CF6]/20 backdrop-blur-2xl flex flex-col justify-between p-3 shadow-2xl relative ${
-            railCollapsed ? 'w-16' : 'w-56'
-          }`}
-        >
-          <div className="space-y-6">
-            {/* Header Brand */}
-            <div className="flex items-center justify-between px-2 pt-1">
-              {!railCollapsed && (
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#8B5CF6] to-[#06B6D4] flex items-center justify-center shadow-[0_0_15px_rgba(139,92,246,0.5)]">
-                    <Zap className="w-4 h-4 text-white" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-mono font-bold tracking-widest text-[#06B6D4] block leading-none">
-                      OS 5.0
-                    </span>
-                    <h2 className="text-xs font-bold text-white tracking-wide uppercase font-mono mt-0.5">
-                      INTELLIGENCE
-                    </h2>
-                  </div>
-                </div>
-              )}
-              {railCollapsed && (
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#8B5CF6] to-[#06B6D4] flex items-center justify-center mx-auto shadow-md">
-                  <Zap className="w-4 h-4 text-white" />
-                </div>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setRailCollapsed(!railCollapsed)}
-                className={`p-1.5 rounded-lg text-[#94A3B8] hover:text-white hover:bg-white/5 transition-all cursor-pointer ${
-                  railCollapsed ? 'mx-auto mt-2' : ''
-                }`}
-                title={railCollapsed ? 'Expand Rail' : 'Collapse Rail'}
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            {/* Navigation Items */}
-            <nav className="space-y-1">
-              {[
-                { id: 'home', label: 'Intelligence Home', icon: Flame, badge: 'Live' },
-                { id: 'workspace', label: 'AI Workspace', icon: Terminal, badge: activeExecutionPlan ? 'Active' : undefined },
-                { id: 'directory', label: 'Agent Directory', icon: Bot, count: 12 },
-                { id: 'missions', label: 'Active Missions', icon: Activity, count: missions.length },
-                { id: 'knowledge', label: 'Knowledge Explorer', icon: Network },
-                { id: 'workflows', label: 'Workflow Studio', icon: Sliders },
-                { id: 'history', label: 'AI History', icon: Clock },
-                { id: 'saved', label: 'Saved Intelligence', icon: Bookmark, count: savedInsights.length },
-                { id: 'settings', label: 'Settings & Trust', icon: ShieldCheck }
-              ].map(item => {
-                const Icon = item.icon;
-                const isCurrent = activeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setActiveTab(item.id as NavigationTab)}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-semibold transition-all cursor-pointer group relative ${
-                      isCurrent
-                        ? 'bg-gradient-to-r from-[#8B5CF6]/25 to-[#06B6D4]/10 text-white border border-[#8B5CF6]/40 shadow-[0_0_20px_rgba(139,92,246,0.25)]'
-                        : 'text-[#94A3B8] hover:text-white hover:bg-white/[0.04]'
-                    }`}
-                  >
-                    <Icon
-                      className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-110 ${
-                        isCurrent ? 'text-[#06B6D4]' : 'text-[#64748B]'
-                      }`}
-                    />
-                    {!railCollapsed && (
-                      <div className="flex-1 flex items-center justify-between text-left truncate">
-                        <span className="truncate">{item.label}</span>
-                        {item.badge && (
-                          <span className="text-[9px] font-mono px-1.5 py-0.2 rounded-full bg-[#06B6D4]/20 text-[#06B6D4] border border-[#06B6D4]/40 font-bold uppercase">
-                            {item.badge}
-                          </span>
-                        )}
-                        {item.count !== undefined && (
-                          <span className="text-[10px] font-mono text-[#64748B] group-hover:text-white">
-                            {item.count}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
-
-          {/* User Persona & Clearance Footer */}
-          <div className="pt-4 border-t border-white/5 px-1">
-            {!railCollapsed ? (
-              <div className="flex items-center gap-2.5 p-2 rounded-2xl bg-black/40 border border-white/5">
-                <div className="w-8 h-8 rounded-xl bg-[#8B5CF6]/20 border border-[#8B5CF6]/30 flex items-center justify-center shrink-0">
-                  <User className="w-4 h-4 text-[#A78BFA]" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <span className="text-xs font-bold text-white truncate block">
-                    {user?.full_name || 'Aryan Sen'}
-                  </span>
-                  <span className="text-[9.5px] font-mono text-[#06B6D4] uppercase font-semibold">
-                    {currentRole} Clearance
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <div className="w-8 h-8 rounded-xl bg-[#8B5CF6]/20 border border-[#8B5CF6]/30 flex items-center justify-center mx-auto" title={user?.full_name || 'User'}>
-                <User className="w-4 h-4 text-[#A78BFA]" />
-              </div>
-            )}
-          </div>
-        </aside>
-
-        {/* =========================================================================
-         * MAIN COMMAND WORKSPACE CONTENT AREA
-         * ========================================================================= */}
-        <main className="flex-1 min-w-0 space-y-5">
-          {/* TOP HUD SYSTEM BAR */}
-          <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-3xl bg-[#0C0D14]/90 border border-[#8B5CF6]/20 backdrop-blur-2xl shadow-xl">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#06B6D4] opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#06B6D4]" />
-                </span>
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#F1F5F9]">
-                  MSGI INTELLIGENCE OS 5.0
-                </span>
-              </div>
-              <span className="text-[#334155]">•</span>
-              <span className="text-xs font-serif italic text-[#A78BFA]">
-                "Beyond Answers. Into Action."
+        <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-2 border-b border-[#EAE4D9]">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2.5">
+              <span className="text-[10px] uppercase font-bold tracking-widest text-[#C5A46D] bg-[#C5A46D]/15 px-2.5 py-0.5 rounded-full border border-[#C5A46D]/25 font-mono">
+                Module 05
               </span>
+              <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#17243A] tracking-tight">
+                MSGI Intelligence
+              </h1>
             </div>
+            <p className="text-xs text-[#77808D] italic font-serif">
+              "Intelligence that moves your institution forward."
+            </p>
+          </div>
 
-            {/* Live Telemetry Pills */}
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-              <div className="px-2.5 py-1 rounded-xl bg-black/50 border border-white/10 flex items-center gap-1.5 text-[#94A3B8]">
-                <Activity className="w-3.5 h-3.5 text-[#06B6D4]" />
-                <span>Orchestrator:</span>
-                <span className="text-white font-bold">12/12 Agents Online</span>
-              </div>
-              <div className="px-2.5 py-1 rounded-xl bg-black/50 border border-white/10 flex items-center gap-1.5 text-[#94A3B8]">
-                <Zap className="w-3.5 h-3.5 text-[#8B5CF6]" />
-                <span>Latency:</span>
-                <span className="text-emerald-400 font-bold">{telemetry?.latency_avg_ms || 195}ms</span>
-              </div>
-              <div className="px-2.5 py-1 rounded-xl bg-black/50 border border-white/10 flex items-center gap-1.5 text-[#94A3B8]">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Trust:</span>
-                <span className="text-emerald-400 font-bold">100% RBAC Gated</span>
-              </div>
-            </div>
-          </header>
+          {/* Telemetry Status Pill */}
+          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFFFFF] border border-[#EAE4D9] text-xs font-mono text-[#77808D] shadow-sm">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+            </span>
+            <span>Orchestrator:</span>
+            <strong className="text-[#17243A]">12 Agents Operational</strong>
+            <span className="text-[#EAE4D9]">|</span>
+            <span>Latency:</span>
+            <strong className="text-emerald-700">{telemetry?.latency_avg_ms || 195}ms</strong>
+          </div>
+        </header>
 
-          {/* =======================================================================
-           * TAB 1: INTELLIGENCE HOME (CENTRAL AI COMMAND CENTRE)
-           * ======================================================================= */}
-          {activeTab === 'home' && (
-            <div className="space-y-6">
-              {/* AREA B: CENTRAL AI INTELLIGENCE SPACE */}
-              <div className="relative p-6 sm:p-10 rounded-3xl bg-gradient-to-b from-[#0F101A]/95 via-[#0C0D14]/90 to-[#07070B] border border-[#8B5CF6]/30 shadow-2xl backdrop-blur-2xl overflow-hidden flex flex-col items-center text-center">
-                {/* Central AI Matrix Visualizer */}
-                <div className="relative w-48 h-48 sm:w-64 sm:h-64 my-2 flex items-center justify-center">
-                  {/* Rotating Quantum Outer Rings */}
-                  <motion.div
-                    animate={{ rotate: 360 }}
-                    transition={{ duration: 25, repeat: Infinity, ease: 'linear' }}
-                    className="absolute inset-0 rounded-full border border-dashed border-[#8B5CF6]/30 pointer-events-none"
-                  />
-                  <motion.div
-                    animate={{ rotate: -360 }}
-                    transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
-                    className="absolute inset-3 rounded-full border border-dotted border-[#06B6D4]/40 pointer-events-none"
-                  />
-                  <motion.div
-                    animate={{ scale: [1, 1.08, 1], opacity: [0.3, 0.6, 0.3] }}
-                    transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                    className="absolute inset-8 rounded-full bg-gradient-to-tr from-[#8B5CF6]/20 via-[#06B6D4]/15 to-transparent blur-xl pointer-events-none"
-                  />
-
-                  {/* Core Autonomous Pulse Node */}
-                  <div className="relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-[#121324] via-[#0C0D17] to-[#06060A] border border-[#8B5CF6]/60 shadow-[0_0_50px_rgba(139,92,246,0.45)] flex flex-col items-center justify-center">
-                    <Cpu className="w-8 h-8 text-[#06B6D4] animate-pulse" />
-                    <span className="text-[9px] font-mono text-white/80 font-bold uppercase tracking-wider mt-1">
-                      MSGI CORE
+        {/* =========================================================================
+         * SECTION 3: REFINED TOP NAVIGATION (10 VIEWS)
+         * ========================================================================= */}
+        <nav className="p-1.5 rounded-2xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-1 min-w-max">
+            {[
+              { id: 'home', label: 'Intelligence Home' },
+              { id: 'workspace', label: 'AI Workspace' },
+              { id: 'directory', label: 'Agent Directory' },
+              { id: 'missions', label: 'Active Missions' },
+              { id: 'knowledge', label: 'Knowledge Explorer' },
+              { id: 'workflows', label: 'Workflow Studio' },
+              { id: 'history', label: 'AI History' },
+              { id: 'saved', label: 'Saved Intelligence' },
+              { id: 'approvals', label: 'Approvals & Requests', badge: pendingApprovals.length > 0 ? pendingApprovals.length : undefined },
+              { id: 'settings', label: 'AI Settings' }
+            ].map(item => {
+              const isCurrent = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id as NavigationTab)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-2 ${
+                    isCurrent
+                      ? 'bg-[#17243A] text-white shadow-sm font-bold'
+                      : 'text-[#77808D] hover:text-[#17243A] hover:bg-[#F8F6F1]'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {item.badge !== undefined && (
+                    <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full font-bold ${
+                      isCurrent
+                        ? 'bg-[#C5A46D] text-[#17243A]'
+                        : 'bg-amber-100 text-amber-800 border border-amber-300'
+                    }`}>
+                      {item.badge}
                     </span>
-                  </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
 
-                  {/* Orbiting Satellite Agent Nodes */}
-                  {[
-                    { label: 'Alumni', color: '#8B5CF6', angle: 0 },
-                    { label: 'Career', color: '#06B6D4', angle: 60 },
-                    { label: 'Mentor', color: '#A78BFA', angle: 120 },
-                    { label: 'Research', color: '#22D3EE', angle: 180 },
-                    { label: 'Global', color: '#8B5CF6', angle: 240 },
-                    { label: 'Trust', color: '#34D399', angle: 300 }
-                  ].map((node, i) => (
-                    <motion.div
-                      key={i}
-                      animate={{
-                        x: Math.cos((node.angle * Math.PI) / 180) * 110,
-                        y: Math.sin((node.angle * Math.PI) / 180) * 110
-                      }}
-                      className="absolute w-7 h-7 rounded-full bg-[#0F101A] border border-[#8B5CF6]/50 flex items-center justify-center shadow-lg text-[8px] font-mono text-[#E2E8F0] font-bold"
-                      style={{ borderColor: node.color }}
-                    >
-                      {node.label[0]}
-                    </motion.div>
-                  ))}
-                </div>
-
-                {/* Command Title & Mission Intent Input */}
-                <div className="w-full max-w-3xl space-y-3 mt-4">
-                  <h1 className="text-xl sm:text-2xl font-serif font-bold text-white tracking-tight">
-                    Institutional Autonomous Command Centre
-                  </h1>
-                  <p className="text-xs sm:text-sm text-[#94A3B8] max-w-xl mx-auto">
-                    Direct 12 specialized agents grounded in MSEC Autonomous Regulations, Global Chapter Networks, and Placement Syllabi.
-                  </p>
-
-                  {/* Natural Language Command Bar */}
-                  <form
-                    onSubmit={e => {
-                      e.preventDefault();
-                      handleExecuteMission();
-                    }}
-                    className="relative w-full max-w-2xl mx-auto mt-4 group"
-                  >
-                    <input
-                      type="text"
-                      placeholder={`Enter mission goal (e.g. "Find alumni in AI companies in Tokyo willing to mentor me")...`}
-                      value={commandPrompt}
-                      onChange={e => setCommandPrompt(e.target.value)}
-                      className="w-full pl-5 pr-28 py-4 rounded-2xl bg-[#090A12]/90 border border-[#8B5CF6]/40 text-xs sm:text-sm text-white placeholder-[#64748B] focus:outline-none focus:border-[#06B6D4] focus:ring-2 focus:ring-[#06B6D4]/20 shadow-[0_10px_35px_rgba(0,0,0,0.7)] transition-all font-mono"
-                    />
-                    <button
-                      type="submit"
-                      disabled={isProcessing || !commandPrompt.trim()}
-                      className="absolute right-2 top-2 bottom-2 px-5 rounded-xl bg-gradient-to-r from-[#8B5CF6] via-[#7C3AED] to-[#06B6D4] text-white text-xs font-bold hover:brightness-110 active:scale-95 disabled:opacity-50 transition-all flex items-center gap-1.5 cursor-pointer shadow-md font-mono"
-                    >
-                      <Zap className={`w-3.5 h-3.5 ${isProcessing ? 'animate-spin' : ''}`} />
-                      <span>{isProcessing ? 'Orchestrating...' : 'Execute'}</span>
-                    </button>
-                  </form>
-                </div>
-
-                {/* Role-Aware Suggested Mission Action Pills */}
-                <div className="w-full max-w-3xl mt-6">
-                  <span className="text-[10px] font-mono uppercase font-bold text-[#64748B] tracking-wider block mb-2">
-                    Suggested Missions for Your Profile ({currentRole.toUpperCase()})
-                  </span>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    {roleSuggestedMissions.map((sug, i) => {
-                      const Icon = sug.icon;
-                      return (
-                        <button
-                          key={i}
-                          type="button"
-                          onClick={() => handleExecuteMission(sug.prompt)}
-                          className="p-3 rounded-2xl bg-black/40 border border-[#8B5CF6]/20 hover:border-[#06B6D4]/50 hover:bg-[#8B5CF6]/5 transition-all text-left cursor-pointer group"
-                        >
-                          <div className="flex items-center justify-between text-[10px] font-mono text-[#06B6D4] mb-1">
-                            <span>{sug.category}</span>
-                            <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
-                          </div>
-                          <h4 className="text-xs font-semibold text-white group-hover:text-[#A78BFA] transition-colors line-clamp-1">
-                            {sug.title}
-                          </h4>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+        {/* =========================================================================
+         * TAB 1: INTELLIGENCE HOME
+         * ========================================================================= */}
+        {activeTab === 'home' && (
+          <div className="space-y-8">
+            {/* Editorial Hero Container */}
+            <div className="p-8 sm:p-12 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm relative overflow-hidden space-y-6">
+              <div className="max-w-3xl space-y-3">
+                <span className="text-[10px] font-mono uppercase font-bold tracking-widest text-[#C5A46D] block">
+                  Autonomous Institutional Operating System
+                </span>
+                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#17243A] leading-tight">
+                  Your institution. One intelligence.
+                </h2>
+                <p className="text-sm sm:text-base text-[#77808D] leading-relaxed max-w-2xl">
+                  Discover knowledge, coordinate intelligent agents, and turn your ideas into action.
+                </p>
               </div>
 
-              {/* AREA C & D: AGENT ACTIVITY RADAR & RECENT MISSIONS ROW */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-                {/* Real-Time Agent Activity Panel */}
-                <div className="lg:col-span-1 p-5 rounded-3xl bg-[#0C0D14]/90 border border-[#8B5CF6]/20 shadow-xl space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-white flex items-center gap-2">
-                      <Activity className="w-4 h-4 text-[#06B6D4]" />
-                      Active Agent Activity
-                    </h3>
-                    <span className="text-[10px] font-mono text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                      12 ONLINE
-                    </span>
-                  </div>
-
-                  <div className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
-                    {agentsDirectory.slice(0, 6).map(agent => (
-                      <div
-                        key={agent.id}
-                        onClick={() => {
-                          setSelectedAgentForDispatch(agent);
-                          setActiveTab('directory');
-                        }}
-                        className="p-3 rounded-2xl bg-black/40 border border-white/5 hover:border-[#8B5CF6]/40 transition-all cursor-pointer flex items-center justify-between group"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 flex items-center justify-center shrink-0">
-                            <Bot className="w-4 h-4 text-[#A78BFA]" />
-                          </div>
-                          <div className="min-w-0">
-                            <h4 className="text-xs font-semibold text-white group-hover:text-[#06B6D4] transition-colors truncate">
-                              {agent.name}
-                            </h4>
-                            <p className="text-[10px] text-[#94A3B8] font-mono truncate">{agent.category}</p>
-                          </div>
-                        </div>
-
-                        <span className={`text-[9px] font-mono px-2 py-0.5 rounded-full font-bold uppercase border shrink-0 ${
-                          agent.status === 'running'
-                            ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                            : 'bg-slate-800/40 text-slate-400 border-slate-700/30'
-                        }`}>
-                          {agent.status}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
+              {/* Large Natural-Language Task Input */}
+              <form
+                onSubmit={e => {
+                  e.preventDefault();
+                  handleExecuteTask();
+                }}
+                className="relative max-w-3xl mt-4"
+              >
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 rounded-2xl bg-[#F8F6F1] border border-[#EAE4D9] shadow-inner focus-within:border-[#C5A46D] focus-within:bg-[#FFFFFF] transition-all">
+                  <input
+                    type="text"
+                    placeholder={`Describe your goal (e.g. "Find alumni in AI companies in Tokyo who can mentor me")...`}
+                    value={taskPrompt}
+                    onChange={e => setTaskPrompt(e.target.value)}
+                    className="flex-1 px-4 py-3 bg-transparent text-xs sm:text-sm text-[#17243A] placeholder-[#77808D] focus:outline-none font-mono"
+                  />
                   <button
-                    type="button"
-                    onClick={() => setActiveTab('directory')}
-                    className="w-full py-2 rounded-xl border border-[#8B5CF6]/30 text-[#A78BFA] hover:bg-[#8B5CF6]/10 text-xs font-mono font-semibold transition-all cursor-pointer text-center block"
+                    type="submit"
+                    disabled={isExecuting || !taskPrompt.trim()}
+                    className="px-6 py-3 rounded-xl bg-[#17243A] hover:bg-[#20304c] text-white text-xs font-bold hover:brightness-110 active:scale-95 disabled:opacity-50 transition-all cursor-pointer font-mono shadow-md flex items-center justify-center gap-2 shrink-0"
                   >
-                    View All 12 Agents in Directory →
+                    <Sparkles className={`w-3.5 h-3.5 text-[#C5A46D] ${isExecuting ? 'animate-spin' : ''}`} />
+                    <span>{isExecuting ? 'Orchestrating...' : 'Coordinate Agents'}</span>
                   </button>
                 </div>
+              </form>
 
-                {/* Active Missions Stream */}
-                <div className="lg:col-span-2 p-5 rounded-3xl bg-[#0C0D14]/90 border border-[#8B5CF6]/20 shadow-xl space-y-4">
+              {/* Role-Specific Suggested Tasks */}
+              <div className="pt-2 space-y-2.5">
+                <span className="text-[10px] font-mono uppercase font-bold tracking-wider text-[#77808D]">
+                  Suggested AI Tasks for {currentRole.toUpperCase()}:
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {roleSuggestions.map((sug, i) => {
+                    const Icon = sug.icon;
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => handleExecuteTask(sug.prompt)}
+                        className="p-3.5 rounded-2xl bg-[#FFFFFF] border border-[#EAE4D9] hover:border-[#C5A46D] hover:shadow-md transition-all text-left cursor-pointer group space-y-1.5"
+                      >
+                        <div className="flex items-center justify-between text-[10px] font-mono text-[#C5A46D]">
+                          <span>{sug.category}</span>
+                          <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+                        </div>
+                        <h4 className="text-xs font-bold text-[#17243A] group-hover:text-[#C5A46D] transition-colors line-clamp-1">
+                          {sug.title}
+                        </h4>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Asymmetric Content Arrangement: Recent Missions & Available Agents */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Left 2 Columns: Active Missions & Saved Insights */}
+              <div className="lg:col-span-2 space-y-6">
+                <div className="p-6 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-white flex items-center gap-2">
-                        <Terminal className="w-4 h-4 text-[#8B5CF6]" />
-                        Active Institutional Missions ({missions.length})
-                      </h3>
-                      <p className="text-[11px] text-[#94A3B8] mt-0.5">
-                        Track multi-step goals, agent execution logs, and human approval gates.
-                      </p>
+                      <h3 className="text-sm font-serif font-bold text-[#17243A]">Recent Multi-Agent Missions</h3>
+                      <p className="text-xs text-[#77808D]">Current and completed autonomous institutional workflows.</p>
                     </div>
-
                     <button
                       type="button"
                       onClick={() => setActiveTab('missions')}
-                      className="text-xs font-mono text-[#06B6D4] hover:underline flex items-center gap-1 cursor-pointer"
+                      className="text-xs font-mono font-bold text-[#C5A46D] hover:underline flex items-center gap-1 cursor-pointer"
                     >
                       <span>Mission Control</span>
                       <ChevronRight className="w-3.5 h-3.5" />
@@ -803,22 +568,21 @@ export const Intelligence: React.FC = () => {
                   </div>
 
                   {missions.length === 0 ? (
-                    <div className="p-8 rounded-2xl bg-black/40 border border-white/5 text-center text-xs text-[#94A3B8] space-y-2">
-                      <Activity className="w-7 h-7 text-[#64748B] mx-auto opacity-40" />
-                      <p>No active missions yet. Enter a goal in the command bar above to begin.</p>
+                    <div className="p-8 rounded-2xl bg-[#F8F6F1] border border-[#EAE4D9] text-center text-xs text-[#77808D]">
+                      No active missions yet. Enter a task in the command box above to begin.
                     </div>
                   ) : (
                     <div className="space-y-3">
                       {missions.slice(0, 3).map(m => (
                         <div
                           key={m.id}
-                          className="p-4 rounded-2xl bg-black/50 border border-white/5 hover:border-[#8B5CF6]/40 transition-all space-y-2.5"
+                          className="p-4 rounded-2xl bg-[#F8F6F1] border border-[#EAE4D9] hover:border-[#C5A46D]/60 transition-all space-y-2.5"
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div>
-                              <h4 className="text-xs font-bold text-white line-clamp-1">{m.title}</h4>
-                              <div className="flex items-center gap-2 text-[10px] font-mono text-[#94A3B8] mt-1">
-                                <span>Steps: {m.completed_steps}/{m.total_steps}</span>
+                              <h4 className="text-xs font-bold text-[#17243A] line-clamp-1">{m.title}</h4>
+                              <div className="flex items-center gap-2 text-[10px] font-mono text-[#77808D] mt-0.5">
+                                <span>Progress: {m.completed_steps}/{m.total_steps}</span>
                                 <span>•</span>
                                 <span>Agents: {m.agents_assigned.join(', ') || 'Multi-Agent Core'}</span>
                               </div>
@@ -826,33 +590,33 @@ export const Intelligence: React.FC = () => {
 
                             <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase border shrink-0 ${
                               m.status === 'completed'
-                                ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                                ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                                 : m.status === 'awaiting_approval'
-                                  ? 'bg-amber-500/10 text-amber-400 border-amber-500/30 animate-pulse'
-                                  : 'bg-sky-500/10 text-sky-400 border-sky-500/30'
+                                  ? 'bg-amber-50 text-amber-800 border-amber-300 animate-pulse'
+                                  : 'bg-sky-50 text-sky-800 border-sky-300'
                             }`}>
                               {m.status}
                             </span>
                           </div>
 
-                          {/* Progress bar */}
-                          <div className="w-full h-1.5 rounded-full bg-black/60 overflow-hidden">
+                          {/* Progress Bar */}
+                          <div className="w-full h-1.5 rounded-full bg-[#EAE4D9] overflow-hidden">
                             <div
-                              className="h-full bg-gradient-to-r from-[#8B5CF6] to-[#06B6D4] rounded-full transition-all duration-500"
+                              className="h-full bg-gradient-to-r from-[#17243A] to-[#C5A46D] rounded-full"
                               style={{ width: `${Math.max(10, m.progress_pct)}%` }}
                             />
                           </div>
 
-                          <div className="flex items-center justify-between pt-1 text-xs">
-                            <span className="text-[10px] font-mono text-[#64748B]">
+                          <div className="flex items-center justify-between text-xs pt-1">
+                            <span className="text-[10px] font-mono text-[#77808D]">
                               Created: {m.created_at ? new Date(m.created_at).toLocaleDateString() : 'Recent'}
                             </span>
                             <button
                               type="button"
                               onClick={() => handleInspectMission(m.id)}
-                              className="text-xs font-mono text-[#06B6D4] hover:underline flex items-center gap-1 font-bold cursor-pointer"
+                              className="text-xs font-mono font-bold text-[#17243A] hover:text-[#C5A46D] flex items-center gap-1 cursor-pointer"
                             >
-                              <span>View Execution Plan</span>
+                              <span>Inspect Execution Plan</span>
                               <ArrowRight className="w-3 h-3" />
                             </button>
                           </div>
@@ -861,952 +625,1092 @@ export const Intelligence: React.FC = () => {
                     </div>
                   )}
                 </div>
-              </div>
-            </div>
-          )}
 
-          {/* =======================================================================
-           * TAB 2: AI WORKSPACE (MULTI-AGENT EXECUTION & STRUCTURED OUTPUTS)
-           * ======================================================================= */}
-          {activeTab === 'workspace' && (
-            <div className="space-y-6">
-              {/* Mission Input Header */}
-              <div className="p-6 rounded-3xl bg-[#0C0D14]/90 border border-[#8B5CF6]/20 shadow-xl space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="text-[10px] font-mono uppercase font-bold text-[#06B6D4] tracking-wider">
-                      Interactive Agent Workspace
-                    </span>
-                    <h2 className="text-base font-bold text-white mt-0.5">
-                      Autonomous Mission Formulation & Execution
-                    </h2>
-                  </div>
-                  <span className="text-xs font-mono text-[#A78BFA] px-3 py-1 rounded-xl bg-[#8B5CF6]/10 border border-[#8B5CF6]/25">
-                    Zero Hallucination Constraints
-                  </span>
-                </div>
-
-                <form
-                  onSubmit={e => {
-                    e.preventDefault();
-                    handleExecuteMission();
-                  }}
-                  className="flex gap-2"
-                >
-                  <input
-                    type="text"
-                    placeholder="Enter multi-step institutional mission goal..."
-                    value={commandPrompt}
-                    onChange={e => setCommandPrompt(e.target.value)}
-                    className="flex-1 px-4 py-3 rounded-xl bg-black/50 border border-[#8B5CF6]/30 text-xs text-white placeholder-[#64748B] focus:outline-none focus:border-[#06B6D4] font-mono"
-                  />
-                  <button
-                    type="submit"
-                    disabled={isProcessing || !commandPrompt.trim()}
-                    className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#8B5CF6] via-[#7C3AED] to-[#06B6D4] text-white text-xs font-bold hover:brightness-110 active:scale-95 disabled:opacity-50 cursor-pointer font-mono shadow-md flex items-center gap-2"
-                  >
-                    <Send className={`w-3.5 h-3.5 ${isProcessing ? 'animate-spin' : ''}`} />
-                    <span>Dispatch</span>
-                  </button>
-                </form>
-              </div>
-
-              {/* Active Plan Timeline & Structured Results */}
-              {activeExecutionPlan ? (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                  {/* Mission Step Timeline */}
-                  <div className="lg:col-span-1 p-5 rounded-3xl bg-[#0C0D14]/90 border border-[#8B5CF6]/20 shadow-xl space-y-4">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-white flex items-center gap-2">
-                        <Activity className="w-4 h-4 text-[#06B6D4]" />
-                        Execution Timeline
-                      </h3>
-                      <span className={`text-[9px] font-mono uppercase px-2 py-0.5 rounded-full font-bold border ${
-                        activeExecutionPlan.status === 'completed'
-                          ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                          : activeExecutionPlan.status === 'awaiting_approval'
-                            ? 'bg-amber-500/10 text-amber-400 border-amber-500/30 animate-pulse'
-                            : 'bg-sky-500/10 text-sky-400 border-sky-500/30'
-                      }`}>
-                        {activeExecutionPlan.status}
-                      </span>
+                {/* Saved Intelligence Preview */}
+                <div className="p-6 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-sm font-serif font-bold text-[#17243A]">Saved Intelligence Vault</h3>
+                      <p className="text-xs text-[#77808D]">Curated roadmaps, findings, and accreditation analyses.</p>
                     </div>
-
-                    <div className="space-y-4 relative before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-white/10">
-                      {activeExecutionPlan.plan.map((step: any, idx: number) => (
-                        <div key={idx} className="relative pl-7 space-y-1">
-                          <div className={`absolute left-1.5 top-1 w-3.5 h-3.5 rounded-full border-2 bg-[#0C0D14] ${
-                            step.status === 'completed'
-                              ? 'border-emerald-400 text-emerald-400'
-                              : step.status === 'awaiting_approval'
-                                ? 'border-amber-400 text-amber-400 animate-pulse'
-                                : 'border-[#64748B]'
-                          }`} />
-                          <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-mono text-[#06B6D4] font-bold">
-                              {step.agent_name}
-                            </span>
-                            <span className="text-[9px] font-mono text-[#64748B] uppercase">
-                              {step.status}
-                            </span>
-                          </div>
-                          <p className="text-xs text-[#E2E8F0]">{step.description}</p>
-                          {step.requires_approval && step.status === 'awaiting_approval' && (
-                            <button
-                              type="button"
-                              onClick={() => setApprovalModalData({
-                                workflowId: activeExecutionPlan.workflow_id,
-                                description: step.description
-                              })}
-                              className="mt-2 px-3 py-1 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[10px] font-mono font-bold hover:bg-amber-500/30 cursor-pointer block"
-                            >
-                              Action Required: Review Gate →
-                            </button>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* AREA E: STRUCTURED CONTEXT WORKSPACE OUTPUTS */}
-                  <div className="lg:col-span-2 p-5 rounded-3xl bg-[#0C0D14]/90 border border-[#8B5CF6]/20 shadow-xl space-y-5">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-white flex items-center gap-2">
-                        <Layers className="w-4 h-4 text-[#8B5CF6]" />
-                        Structured Agent Output Payloads
-                      </h3>
-                      <span className="text-[10px] font-mono text-[#64748B]">
-                        Verified DB Context
-                      </span>
-                    </div>
-
-                    {/* Results Container */}
-                    <div className="space-y-4">
-                      {Object.entries(activeExecutionPlan.results || {}).map(([agentName, data]: any, i) => (
-                        <div key={i} className="p-4 rounded-2xl bg-black/50 border border-white/5 space-y-3">
-                          <div className="flex items-center justify-between border-b border-white/5 pb-2">
-                            <span className="text-xs font-bold text-[#A78BFA] font-mono">
-                              {agentName} Result
-                            </span>
-                            <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
-                              VERIFIED
-                            </span>
-                          </div>
-
-                          {/* Render structured cards based on data type */}
-                          {data.alumni && (
-                            <div className="space-y-2">
-                              <span className="text-[10px] font-mono text-[#64748B] block">Alumni Nodes Discovered:</span>
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                {data.alumni.slice(0, 4).map((al: any, idx: number) => (
-                                  <div key={idx} className="p-2.5 rounded-xl bg-[#090A12] border border-[#8B5CF6]/20 space-y-1">
-                                    <h5 className="text-xs font-bold text-white">{al.name}</h5>
-                                    <p className="text-[11px] text-[#94A3B8]">{al.designation} at {al.company}</p>
-                                    <p className="text-[10px] text-[#06B6D4] font-mono">{al.location}</p>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-
-                          {data.jobs && (
-                            <div className="space-y-2">
-                              <span className="text-[10px] font-mono text-[#64748B] block">Matched Career Requisitions:</span>
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                {data.jobs.slice(0, 4).map((jb: any, idx: number) => (
-                                  <div key={idx} className="p-2.5 rounded-xl bg-[#090A12] border border-[#8B5CF6]/20 space-y-1">
-                                    <div className="flex items-center justify-between">
-                                      <h5 className="text-xs font-bold text-white">{jb.title}</h5>
-                                      <span className="text-[10px] font-mono text-emerald-400 font-bold">{jb.match_score}%</span>
-                                    </div>
-                                    <p className="text-[11px] text-[#94A3B8]">{jb.company} • {jb.location}</p>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-
-                          {data.milestones && (
-                            <div className="space-y-2">
-                              <span className="text-[10px] font-mono text-[#64748B] block">{data.pathway_title || 'Roadmap'}:</span>
-                              <div className="space-y-1.5">
-                                {data.milestones.map((ms: any, idx: number) => (
-                                  <div key={idx} className="flex items-center justify-between p-2 rounded-xl bg-[#090A12] border border-white/5 text-xs">
-                                    <span className="text-[#E2E8F0]">Phase {ms.order}: {ms.topic}</span>
-                                    <span className="text-[10px] font-mono text-[#06B6D4]">{ms.duration}</span>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-
-                          {data.readiness_score !== undefined && (
-                            <div className="p-3 rounded-xl bg-[#090A12] border border-white/5 space-y-2">
-                              <div className="flex items-center justify-between text-xs">
-                                <span className="font-bold text-white">Target Role: {data.target_role}</span>
-                                <span className="text-emerald-400 font-bold font-mono">{data.readiness_score}% Readiness</span>
-                              </div>
-                              <div className="text-[11px] text-[#94A3B8]">
-                                Missing Skills to Acquire: <span className="text-amber-400">{data.skills_missing?.join(', ')}</span>
-                              </div>
-                            </div>
-                          )}
-
-                          {data.details && (
-                            <p className="text-xs text-[#E2E8F0] font-mono bg-[#090A12] p-2.5 rounded-xl border border-white/5">
-                              {data.details}
-                            </p>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="p-12 rounded-3xl bg-[#0C0D14]/90 border border-white/5 text-center text-xs text-[#94A3B8] space-y-3">
-                  <Terminal className="w-10 h-10 text-[#64748B] mx-auto opacity-40" />
-                  <p>No active mission formulation currently selected.</p>
-                  <p className="text-[11px] text-[#64748B]">
-                    Type a goal in the bar above or select from the suggested missions on Intelligence Home.
-                  </p>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* =======================================================================
-           * TAB 3: AGENT DIRECTORY (12 SPECIALIZED INSTITUTIONAL AGENTS)
-           * ======================================================================= */}
-          {activeTab === 'directory' && (
-            <div className="space-y-6">
-              {/* Directory Filter Bar */}
-              <div className="p-5 rounded-3xl bg-[#0C0D14]/90 border border-[#8B5CF6]/20 shadow-xl space-y-4">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                  <div>
-                    <h2 className="text-base font-bold text-white">
-                      Institutional Agent Directory (12 Online)
-                    </h2>
-                    <p className="text-xs text-[#94A3B8] mt-0.5">
-                      Explore agent capabilities, data sources, and dispatch targeted institutional tasks.
-                    </p>
-                  </div>
-
-                  <div className="relative w-full sm:w-64">
-                    <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      placeholder="Search agents by task or tool..."
-                      value={directorySearch}
-                      onChange={e => setDirectorySearch(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white placeholder-[#64748B] focus:outline-none focus:border-[#8B5CF6]"
-                    />
-                  </div>
-                </div>
-
-                {/* Categories */}
-                <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
-                  {['all', 'Career & Placement', 'Network & Outreach', 'Mentorship & Guidance', 'Academic & Innovation', 'Governance & Analytics', 'Security & Governance'].map((cat, i) => (
                     <button
-                      key={i}
                       type="button"
-                      onClick={() => setDirectoryCategory(cat)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold capitalize transition-all cursor-pointer ${
-                        directoryCategory === cat
-                          ? 'bg-[#8B5CF6] text-white font-bold shadow-md'
-                          : 'bg-black/40 text-[#94A3B8] hover:text-white border border-white/5'
-                      }`}
+                      onClick={() => setActiveTab('saved')}
+                      className="text-xs font-mono font-bold text-[#C5A46D] hover:underline flex items-center gap-1 cursor-pointer"
                     >
-                      {cat}
+                      <span>View All Saved</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
                     </button>
-                  ))}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {savedInsights.slice(0, 2).map(item => (
+                      <div key={item.id} className="p-4 rounded-2xl bg-[#F8F6F1] border border-[#EAE4D9] space-y-2">
+                        <span className="text-[9.5px] font-mono text-[#C5A46D] font-bold uppercase">
+                          {item.category}
+                        </span>
+                        <h4 className="text-xs font-bold text-[#17243A] line-clamp-1">{item.title}</h4>
+                        <p className="text-[11px] text-[#77808D] line-clamp-2">{item.summary}</p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              {/* Agents Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {filteredAgents.map(agent => (
-                  <div
-                    key={agent.id}
-                    className="p-5 rounded-3xl bg-[#0C0D14]/90 border border-[#8B5CF6]/20 hover:border-[#8B5CF6]/50 shadow-xl transition-all space-y-4 flex flex-col justify-between group"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#8B5CF6]/20 to-[#06B6D4]/10 border border-[#8B5CF6]/30 flex items-center justify-center shrink-0">
-                            <Bot className="w-5 h-5 text-[#A78BFA]" />
-                          </div>
-                          <div>
-                            <h3 className="text-xs font-bold text-white group-hover:text-[#06B6D4] transition-colors">
-                              {agent.name}
-                            </h3>
-                            <span className="text-[10px] font-mono text-[#06B6D4]">{agent.category}</span>
-                          </div>
-                        </div>
+              {/* Right Column: Specialised Agents Preview & Recommended Workflows */}
+              <div className="space-y-6">
+                <div className="p-6 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-sm font-serif font-bold text-[#17243A]">Specialised Agents</h3>
+                    <span className="text-[10px] font-mono text-[#C5A46D] font-bold">12 ONLINE</span>
+                  </div>
 
-                        <span className={`px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase border shrink-0 ${
-                          agent.status === 'running'
-                            ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                            : 'bg-slate-800/40 text-slate-400 border-slate-700/30'
-                        }`}>
-                          {agent.status}
-                        </span>
-                      </div>
-
-                      <p className="text-xs text-[#94A3B8] leading-relaxed line-clamp-2">
-                        {agent.purpose}
-                      </p>
-
-                      <div className="p-3 rounded-2xl bg-black/40 border border-white/5 space-y-2 text-[10.5px] font-mono">
-                        <div className="flex items-center justify-between text-[#64748B]">
-                          <span>Latency: <strong className="text-white">{agent.latency_ms}ms</strong></span>
-                          <span>Success: <strong className="text-emerald-400">{agent.success_rate}%</strong></span>
-                        </div>
-                        <div className="text-[#94A3B8]">
-                          Tools: <span className="text-[#A78BFA]">{agent.tools.slice(0, 2).join(', ')}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="pt-2 border-t border-white/5 flex items-center justify-between gap-2">
-                      <span className="text-[9.5px] font-mono text-[#64748B] truncate">
-                        {agent.permission_level}
-                      </span>
-                      <button
-                        type="button"
+                  <div className="space-y-2.5">
+                    {agentsDirectory.slice(0, 5).map(agent => (
+                      <div
+                        key={agent.id}
                         onClick={() => {
                           setSelectedAgentForDispatch(agent);
-                          setDispatchTaskInput(`Analyze institutional context using ${agent.name}`);
+                          setActiveTab('directory');
                         }}
-                        className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#7C3AED] text-white text-xs font-bold hover:brightness-110 active:scale-95 transition-all cursor-pointer font-mono"
+                        className="p-3 rounded-2xl bg-[#F8F6F1] border border-[#EAE4D9] hover:border-[#C5A46D] hover:bg-[#FFFFFF] transition-all cursor-pointer flex items-center justify-between group"
                       >
-                        Dispatch Agent
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Direct Agent Dispatch Modal */}
-              <AnimatePresence>
-                {selectedAgentForDispatch && (
-                  <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.95 }}
-                      className="w-full max-w-lg p-6 rounded-3xl bg-[#0F101A] border border-[#8B5CF6]/50 shadow-2xl space-y-4"
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <Bot className="w-5 h-5 text-[#06B6D4]" />
-                          <h3 className="text-sm font-bold text-white">
-                            Dispatch: {selectedAgentForDispatch.name}
-                          </h3>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedAgentForDispatch(null);
-                            setDispatchResult(null);
-                          }}
-                          className="p-1 rounded-lg text-[#64748B] hover:text-white"
-                        >
-                          <X className="w-4 h-4" />
-                        </button>
-                      </div>
-
-                      <div className="space-y-2">
-                        <label className="text-xs font-mono text-[#94A3B8]">Target Task Specification:</label>
-                        <textarea
-                          rows={3}
-                          value={dispatchTaskInput}
-                          onChange={e => setDispatchTaskInput(e.target.value)}
-                          className="w-full p-3 rounded-2xl bg-black/50 border border-white/10 text-xs text-white placeholder-[#64748B] focus:outline-none focus:border-[#8B5CF6] font-mono"
-                        />
-                      </div>
-
-                      {dispatchResult && (
-                        <div className="p-3 rounded-2xl bg-black/60 border border-emerald-500/30 text-xs font-mono space-y-1">
-                          <span className="text-emerald-400 font-bold block">Execution Complete ({dispatchResult.latency_ms}ms)</span>
-                          <pre className="text-[10px] text-[#CBD5E1] overflow-x-auto max-h-36">
-                            {JSON.stringify(dispatchResult.results, null, 2)}
-                          </pre>
-                        </div>
-                      )}
-
-                      <div className="flex items-center justify-end gap-2 pt-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedAgentForDispatch(null);
-                            setDispatchResult(null);
-                          }}
-                          className="px-4 py-2 rounded-xl text-xs text-[#94A3B8] hover:text-white"
-                        >
-                          Close
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleDispatchAgentDirect}
-                          disabled={isProcessing}
-                          className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#06B6D4] text-white text-xs font-bold font-mono hover:brightness-110 cursor-pointer"
-                        >
-                          {isProcessing ? 'Executing...' : 'Run Agent'}
-                        </button>
-                      </div>
-                    </motion.div>
-                  </div>
-                )}
-              </AnimatePresence>
-            </div>
-          )}
-
-          {/* =======================================================================
-           * TAB 4: ACTIVE MISSIONS (MISSION MANAGER & LOG AUDITOR)
-           * ======================================================================= */}
-          {activeTab === 'missions' && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between p-5 rounded-3xl bg-[#0C0D14]/90 border border-[#8B5CF6]/20 shadow-xl">
-                <div>
-                  <h2 className="text-base font-bold text-white">Active Institutional Missions</h2>
-                  <p className="text-xs text-[#94A3B8] mt-0.5">
-                    Monitor state machines, execution durations, approval requirements, and cancel/resume tasks.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('workspace')}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#06B6D4] text-white text-xs font-bold font-mono hover:brightness-110 flex items-center gap-1.5 cursor-pointer shadow-md"
-                >
-                  <Terminal className="w-3.5 h-3.5" />
-                  <span>New Mission</span>
-                </button>
-              </div>
-
-              {/* Missions Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {missions.map(m => (
-                  <div
-                    key={m.id}
-                    className="p-5 rounded-3xl bg-[#0C0D14]/90 border border-[#8B5CF6]/20 shadow-xl space-y-4 flex flex-col justify-between"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <h4 className="text-xs font-bold text-white line-clamp-2">{m.title}</h4>
-                          <span className="text-[10px] font-mono text-[#64748B]">ID: {m.id.slice(0, 12)}...</span>
-                        </div>
-                        <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase border shrink-0 ${
-                          m.status === 'completed'
-                            ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                            : m.status === 'awaiting_approval'
-                              ? 'bg-amber-500/10 text-amber-400 border-amber-500/30 animate-pulse'
-                              : m.status === 'paused'
-                                ? 'bg-slate-700/30 text-slate-400 border-slate-600/30'
-                                : 'bg-sky-500/10 text-sky-400 border-sky-500/30'
-                        }`}>
-                          {m.status}
-                        </span>
-                      </div>
-
-                      {/* Progress Bar */}
-                      <div className="space-y-1">
-                        <div className="flex items-center justify-between text-[10.5px] font-mono text-[#94A3B8]">
-                          <span>Progress: {m.completed_steps}/{m.total_steps} Steps</span>
-                          <span className="text-[#06B6D4] font-bold">{m.progress_pct}%</span>
-                        </div>
-                        <div className="w-full h-1.5 rounded-full bg-black/60 overflow-hidden">
-                          <div
-                            className="h-full bg-gradient-to-r from-[#8B5CF6] to-[#06B6D4] rounded-full"
-                            style={{ width: `${Math.max(8, m.progress_pct)}%` }}
-                          />
-                        </div>
-                      </div>
-
-                      {m.requires_approval && (
-                        <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300 font-mono">
-                          Approval Pending: {m.approval_details || 'Action gate waiting for review.'}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="pt-3 border-t border-white/5 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5">
-                        {m.status === 'running' && (
-                          <button
-                            type="button"
-                            onClick={() => handleMissionAction(m.id, 'pause')}
-                            className="px-2.5 py-1 rounded-lg border border-white/10 text-xs text-[#94A3B8] hover:text-white cursor-pointer"
-                          >
-                            <Pause className="w-3 h-3 inline mr-1" /> Pause
-                          </button>
-                        )}
-                        {m.status === 'paused' && (
-                          <button
-                            type="button"
-                            onClick={() => handleMissionAction(m.id, 'resume')}
-                            className="px-2.5 py-1 rounded-lg border border-white/10 text-xs text-emerald-400 hover:text-white cursor-pointer"
-                          >
-                            <Play className="w-3 h-3 inline mr-1" /> Resume
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => handleMissionAction(m.id, 'cancel')}
-                          className="px-2.5 py-1 rounded-lg border border-white/10 text-xs text-rose-400 hover:text-rose-300 cursor-pointer"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => handleInspectMission(m.id)}
-                        className="px-3.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-mono font-bold text-white cursor-pointer"
-                      >
-                        Inspect Timeline →
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Inspected Mission Details View */}
-              {selectedMission && (
-                <div className="p-6 rounded-3xl bg-[#0C0D14]/95 border border-[#8B5CF6]/30 shadow-2xl space-y-4">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                    <h3 className="text-sm font-bold text-white font-mono">
-                      Mission Execution Logs: {selectedMission.id}
-                    </h3>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedMission(null)}
-                      className="text-xs text-[#94A3B8] hover:text-white cursor-pointer font-mono"
-                    >
-                      Close Inspector ✕
-                    </button>
-                  </div>
-
-                  <div className="space-y-3">
-                    <h4 className="text-xs font-mono font-bold text-[#06B6D4] uppercase">Audit Trail & Tool Invocations:</h4>
-                    <div className="space-y-2">
-                      {(selectedMission.logs || []).map((l: any, idx: number) => (
-                        <div key={idx} className="p-3 rounded-2xl bg-black/40 border border-white/5 text-xs font-mono flex items-center justify-between">
-                          <div className="flex items-center gap-3">
-                            <Bot className="w-4 h-4 text-[#A78BFA]" />
-                            <div>
-                              <span className="text-white font-bold">{l.agent_name}</span>
-                              <span className="text-[#64748B] block text-[10px]">Tool: {l.tool_called}</span>
-                            </div>
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-8 h-8 rounded-xl bg-[#FFFFFF] border border-[#EAE4D9] flex items-center justify-center shrink-0">
+                            <Bot className="w-4 h-4 text-[#C5A46D]" />
                           </div>
-                          <span className="text-emerald-400 font-bold">{l.execution_time_ms}ms</span>
+                          <div className="min-w-0">
+                            <h4 className="text-xs font-bold text-[#17243A] group-hover:text-[#C5A46D] transition-colors truncate">
+                              {agent.name}
+                            </h4>
+                            <p className="text-[10px] text-[#77808D] font-mono truncate">{agent.category}</p>
+                          </div>
                         </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* =======================================================================
-           * TAB 5: KNOWLEDGE EXPLORER (RELATIONSHIP GRAPH & ENTITY INSPECTOR)
-           * ======================================================================= */}
-          {activeTab === 'knowledge' && (
-            <div className="space-y-6">
-              {/* Explorer Controls */}
-              <div className="p-5 rounded-3xl bg-[#0C0D14]/90 border border-[#8B5CF6]/20 shadow-xl space-y-4">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                  <div>
-                    <h2 className="text-base font-bold text-white flex items-center gap-2">
-                      <Network className="w-4 h-4 text-[#06B6D4]" />
-                      Institutional Knowledge & Relationship Explorer
-                    </h2>
-                    <p className="text-xs text-[#94A3B8] mt-0.5">
-                      Explore multi-hop relationships: Departments → Alumni → Companies → Skills → Mentorship Opportunities.
-                    </p>
-                  </div>
-
-                  <div className="relative w-full sm:w-64">
-                    <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      placeholder="Search knowledge graph nodes..."
-                      value={graphSearchQuery}
-                      onChange={e => setGraphSearchQuery(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white placeholder-[#64748B] focus:outline-none focus:border-[#06B6D4]"
-                    />
-                  </div>
-                </div>
-
-                {/* Filter Pills */}
-                <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs font-mono">
-                  {['all', 'department', 'alumni', 'company', 'chapter', 'skill', 'opportunity', 'research'].map(cat => (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => setSelectedGraphCategory(cat)}
-                      className={`px-3 py-1 rounded-xl uppercase transition-all cursor-pointer ${
-                        selectedGraphCategory === cat
-                          ? 'bg-[#06B6D4] text-slate-950 font-bold shadow-md'
-                          : 'bg-black/40 text-[#94A3B8] hover:text-white border border-white/5'
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Visual Graph & Entity Inspector Grid */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Visual Relationship Canvas */}
-                <div className="lg:col-span-2 p-6 rounded-3xl bg-[#090A12]/95 border border-[#8B5CF6]/25 shadow-2xl relative min-h-[460px] flex flex-col justify-between overflow-hidden">
-                  <div className="absolute top-3 left-4 text-[10px] font-mono text-[#64748B] flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[#06B6D4] animate-ping" />
-                    <span>SYNAPSE TOPOLOGY: {filteredGraphNodes.length} NODES RENDERED</span>
-                  </div>
-
-                  {/* SVG Relationship Topology Simulation */}
-                  <div className="relative flex-1 w-full flex items-center justify-center p-6">
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full">
-                      {filteredGraphNodes.map((node, idx) => (
-                        <div
-                          key={idx}
-                          onClick={() => setInspectedEntity(node)}
-                          className={`p-3 rounded-2xl border transition-all cursor-pointer space-y-1.5 select-none ${
-                            inspectedEntity?.id === node.id
-                              ? 'bg-gradient-to-br from-[#8B5CF6]/25 to-[#06B6D4]/20 border-[#06B6D4] shadow-[0_0_20px_rgba(6,182,212,0.3)]'
-                              : 'bg-black/50 border-white/5 hover:border-[#8B5CF6]/40 hover:bg-white/[0.03]'
-                          }`}
-                        >
-                          <span className={`text-[8.5px] font-mono uppercase px-1.5 py-0.2 rounded-full border ${
-                            node.type === 'company' ? 'text-sky-400 border-sky-500/30'
-                              : node.type === 'alumni' ? 'text-[#A78BFA] border-[#8B5CF6]/30'
-                                : node.type === 'skill' ? 'text-emerald-400 border-emerald-500/30'
-                                  : 'text-amber-400 border-amber-500/30'
-                          }`}>
-                            {node.type}
-                          </span>
-                          <h4 className="text-xs font-bold text-white truncate">{node.label}</h4>
-                          <span className="text-[9.5px] font-mono text-[#64748B] block">Weight: {node.val}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="text-[10px] font-mono text-[#64748B] text-center pt-2 border-t border-white/5">
-                    Click any node to inspect institutional links and cross-module deep link.
-                  </div>
-                </div>
-
-                {/* Entity Inspector Panel */}
-                <div className="lg:col-span-1 p-5 rounded-3xl bg-[#0C0D14]/90 border border-[#8B5CF6]/20 shadow-xl space-y-4">
-                  <div className="flex items-center justify-between border-b border-white/5 pb-2">
-                    <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-white">
-                      Entity Inspector
-                    </h3>
-                    <span className="text-[10px] font-mono text-[#06B6D4]">Verified Node</span>
-                  </div>
-
-                  {inspectedEntity ? (
-                    <div className="space-y-4">
-                      <div className="space-y-1">
-                        <span className="text-[10px] font-mono uppercase text-[#A78BFA] bg-[#8B5CF6]/15 px-2 py-0.5 rounded-full border border-[#8B5CF6]/30">
-                          {inspectedEntity.type}
-                        </span>
-                        <h4 className="text-base font-bold text-white mt-2">{inspectedEntity.label}</h4>
-                        <p className="text-xs text-[#94A3B8]">Entity Identifier: {inspectedEntity.id}</p>
+                        <ChevronRight className="w-3.5 h-3.5 text-[#77808D] group-hover:text-[#17243A] group-hover:translate-x-0.5 transition-all" />
                       </div>
+                    ))}
+                  </div>
 
-                      <div className="p-3.5 rounded-2xl bg-black/40 border border-white/5 space-y-2 text-xs font-mono">
-                        <span className="text-[#64748B] block text-[10.5px]">CONNECTED GRAPH EDGES:</span>
-                        <ul className="space-y-1 text-[#CBD5E1] text-[11px]">
-                          <li>• Connected to Department: Computer Science & Engineering</li>
-                          <li>• Bilateral Corridor MoU: Tokyo AI Technology Forum</li>
-                          <li>• Placement Requisition Active: Sony AI & Google DeepMind</li>
-                        </ul>
-                      </div>
-
-                      <div className="pt-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (inspectedEntity.type === 'alumni') window.location.href = '/network';
-                            else if (inspectedEntity.type === 'opportunity') window.location.href = '/career';
-                            else if (inspectedEntity.type === 'chapter') window.location.href = '/global';
-                            else window.location.href = '/mentorship';
-                          }}
-                          className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#06B6D4] text-white text-xs font-bold font-mono hover:brightness-110 flex items-center justify-center gap-1.5 cursor-pointer shadow-md"
-                        >
-                          <span>Open in Corresponding Module</span>
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <p className="text-xs text-[#64748B]">Select a node on the left to inspect its graph connections.</p>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* =======================================================================
-           * TAB 6: WORKFLOW STUDIO (VISUAL TRIGGER-ACTION PIPELINES)
-           * ======================================================================= */}
-          {activeTab === 'workflows' && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between p-5 rounded-3xl bg-[#0C0D14]/90 border border-[#8B5CF6]/20 shadow-xl">
-                <div>
-                  <h2 className="text-base font-bold text-white flex items-center gap-2">
-                    <Sliders className="w-4 h-4 text-[#8B5CF6]" />
-                    Workflow Studio & Autonomous Triggers
-                  </h2>
-                  <p className="text-xs text-[#94A3B8] mt-0.5">
-                    Configure institutional triggers, conditions, assigned agents, and human approval checkpoints.
-                  </p>
-                </div>
-              </div>
-
-              {/* Studio Workflows Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {studioWorkflows.map(wf => (
-                  <div
-                    key={wf.id}
-                    className="p-5 rounded-3xl bg-[#0C0D14]/90 border border-[#8B5CF6]/20 hover:border-[#8B5CF6]/50 shadow-xl transition-all space-y-4 flex flex-col justify-between"
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('directory')}
+                    className="w-full py-2.5 rounded-xl border border-[#EAE4D9] text-[#17243A] hover:bg-[#F8F6F1] text-xs font-mono font-semibold transition-all cursor-pointer text-center block"
                   >
-                    <div className="space-y-3">
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <h3 className="text-xs font-bold text-white">{wf.name}</h3>
-                          <span className="text-[10px] font-mono text-[#06B6D4]">{wf.agent}</span>
-                        </div>
-                        <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 shrink-0">
-                          {wf.status}
-                        </span>
-                      </div>
-
-                      <p className="text-xs text-[#94A3B8] leading-relaxed">{wf.description}</p>
-
-                      {/* Visual Pipeline Stages */}
-                      <div className="p-3.5 rounded-2xl bg-black/40 border border-white/5 space-y-2 text-[10.5px] font-mono">
-                        <div className="flex items-center gap-2 text-[#CBD5E1]">
-                          <span className="text-[#8B5CF6] font-bold">TRIGGER:</span>
-                          <span className="truncate">{wf.trigger}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-[#CBD5E1]">
-                          <span className="text-[#06B6D4] font-bold">CONDITION:</span>
-                          <span className="truncate">{wf.condition}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-[#CBD5E1]">
-                          <span className="text-emerald-400 font-bold">ACTION:</span>
-                          <span className="truncate">{wf.action}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="pt-3 border-t border-white/5 flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-mono text-[#64748B]">
-                        Runs: {wf.runs_count} • Last: {wf.last_run}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleRunStudioWorkflow(wf.id)}
-                        className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#06B6D4] text-white text-xs font-bold font-mono hover:brightness-110 active:scale-95 cursor-pointer shadow-md flex items-center gap-1.5"
-                      >
-                        <Play className="w-3 h-3" />
-                        <span>Run Now</span>
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* =======================================================================
-           * TAB 7: AI HISTORY (AUDIT TRAILS & EXECUTION LOGS)
-           * ======================================================================= */}
-          {activeTab === 'history' && (
-            <div className="space-y-6">
-              <div className="p-5 rounded-3xl bg-[#0C0D14]/90 border border-[#8B5CF6]/20 shadow-xl">
-                <h2 className="text-base font-bold text-white flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-[#06B6D4]" />
-                  AI Audit Trails & Execution History
-                </h2>
-                <p className="text-xs text-[#94A3B8] mt-0.5">
-                  Chronological records of all autonomous agent invocations, tool arguments, and execution runtimes.
-                </p>
-              </div>
-
-              <div className="space-y-3">
-                {aiHistory.length === 0 ? (
-                  <div className="p-10 rounded-2xl bg-[#0C0D14]/50 border border-white/5 text-center text-xs text-[#94A3B8]">
-                    No previous execution logs found.
-                  </div>
-                ) : (
-                  aiHistory.map((h, i) => (
-                    <div
-                      key={i}
-                      className="p-4 rounded-2xl bg-[#0C0D14]/90 border border-white/5 hover:border-[#8B5CF6]/30 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/30 flex items-center justify-center shrink-0">
-                          <Terminal className="w-4 h-4 text-[#A78BFA]" />
-                        </div>
-                        <div>
-                          <span className="text-white font-bold">{h.agent_name}</span>
-                          <span className="text-[#64748B] block text-[10.5px]">Tool Invoked: {h.tool_called}</span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-3 text-[10.5px] text-[#94A3B8]">
-                        <span>Latency: <strong className="text-emerald-400">{h.execution_time_ms}ms</strong></span>
-                        <span>•</span>
-                        <span>{h.timestamp ? new Date(h.timestamp).toLocaleTimeString() : 'Recent'}</span>
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 uppercase font-bold text-[9px]">
-                          {h.status || 'OK'}
-                        </span>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* =======================================================================
-           * TAB 8: SAVED INTELLIGENCE (BOOKMARKS & ROADMAP VAULT)
-           * ======================================================================= */}
-          {activeTab === 'saved' && (
-            <div className="space-y-6">
-              <div className="p-5 rounded-3xl bg-[#0C0D14]/90 border border-[#8B5CF6]/20 shadow-xl">
-                <h2 className="text-base font-bold text-white flex items-center gap-2">
-                  <Bookmark className="w-4 h-4 text-[#8B5CF6]" />
-                  Saved Institutional Intelligence Vault
-                </h2>
-                <p className="text-xs text-[#94A3B8] mt-0.5">
-                  Bookmarked career roadmaps, accreditation briefs, and research syndication summaries.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {savedInsights.map(item => (
-                  <div
-                    key={item.id}
-                    className="p-5 rounded-3xl bg-[#0C0D14]/90 border border-[#8B5CF6]/20 shadow-xl space-y-3"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="text-[10px] font-mono text-[#06B6D4] bg-[#06B6D4]/10 px-2.5 py-0.5 rounded-full border border-[#06B6D4]/20 font-bold uppercase">
-                        {item.category}
-                      </span>
-                      <span className="text-[10px] font-mono text-[#64748B]">{item.timestamp}</span>
-                    </div>
-
-                    <h3 className="text-xs font-bold text-white">{item.title}</h3>
-                    <p className="text-xs text-[#94A3B8] leading-relaxed">{item.summary}</p>
-
-                    <div className="pt-2 border-t border-white/5 flex items-center justify-between">
-                      <span className="text-[10px] font-mono text-emerald-400 font-bold">Encrypted in Vault</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          navigator.clipboard?.writeText(item.summary);
-                          showToast('Intelligence copied to clipboard!');
-                        }}
-                        className="text-xs font-mono text-[#A78BFA] hover:underline flex items-center gap-1 cursor-pointer"
-                      >
-                        <Copy className="w-3 h-3" /> Copy
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* =======================================================================
-           * TAB 9: SETTINGS & TRUST CONTROLS
-           * ======================================================================= */}
-          {activeTab === 'settings' && (
-            <div className="space-y-6">
-              <div className="p-5 rounded-3xl bg-[#0C0D14]/90 border border-[#8B5CF6]/20 shadow-xl">
-                <h2 className="text-base font-bold text-white flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                  Autonomous Governance, Trust & Safety Settings
-                </h2>
-                <p className="text-xs text-[#94A3B8] mt-0.5">
-                  Configure human-in-the-loop approval thresholds, permission boundaries, and LLM reasoning profiles.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div className="p-5 rounded-3xl bg-[#0C0D14]/90 border border-white/10 space-y-4">
-                  <h3 className="text-xs font-bold font-mono uppercase text-white flex items-center gap-2">
-                    <Key className="w-4 h-4 text-[#8B5CF6]" />
-                    Role Clearance & Boundary Gates
-                  </h3>
-                  <div className="space-y-3 text-xs font-mono">
-                    <div className="flex items-center justify-between p-3 rounded-2xl bg-black/40 border border-white/5">
-                      <span>Authenticated Persona</span>
-                      <strong className="text-[#06B6D4] uppercase">{currentRole}</strong>
-                    </div>
-                    <div className="flex items-center justify-between p-3 rounded-2xl bg-black/40 border border-white/5">
-                      <span>Human Approval Checkpoint</span>
-                      <strong className="text-emerald-400">Strictly Enforced</strong>
-                    </div>
-                    <div className="flex items-center justify-between p-3 rounded-2xl bg-black/40 border border-white/5">
-                      <span>Data Isolation Boundary</span>
-                      <strong className="text-emerald-400">TNEA 1309 RBAC</strong>
-                    </div>
-                  </div>
+                    Explore All 12 Agents →
+                  </button>
                 </div>
 
-                <div className="p-5 rounded-3xl bg-[#0C0D14]/90 border border-white/10 space-y-4">
-                  <h3 className="text-xs font-bold font-mono uppercase text-white flex items-center gap-2">
-                    <Zap className="w-4 h-4 text-[#06B6D4]" />
-                    Reasoning Engine Configuration
-                  </h3>
-                  <div className="space-y-2.5">
-                    {telemetry?.active_models.map(m => (
-                      <div key={m.id} className="p-3 rounded-2xl bg-black/40 border border-white/5 flex items-center justify-between text-xs font-mono">
-                        <div>
-                          <span className="text-white font-bold block">{m.name}</span>
-                          <span className="text-[10px] text-[#64748B]">Latency: {m.latency_ms}ms</span>
-                        </div>
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[9px] font-bold uppercase">
-                          {m.status}
-                        </span>
+                {/* Recommended Workflows Preview */}
+                <div className="p-6 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm space-y-3">
+                  <h3 className="text-sm font-serif font-bold text-[#17243A]">Recommended Workflows</h3>
+                  <div className="space-y-2 text-xs">
+                    {studioWorkflows.slice(0, 2).map(wf => (
+                      <div key={wf.id} className="p-3 rounded-2xl bg-[#F8F6F1] border border-[#EAE4D9] space-y-1">
+                        <span className="text-[9.5px] font-mono text-[#C5A46D] font-bold uppercase">{wf.name}</span>
+                        <p className="text-[11px] text-[#77808D] line-clamp-2">{wf.description}</p>
                       </div>
                     ))}
                   </div>
                 </div>
               </div>
             </div>
-          )}
-        </main>
+          </div>
+        )}
+
+        {/* =========================================================================
+         * TAB 2: AI WORKSPACE (MULTI-STEP TASK EXECUTION ENVIRONMENT)
+         * ========================================================================= */}
+        {activeTab === 'workspace' && (
+          <div className="space-y-6">
+            {/* Task Input Card */}
+            <div className="p-6 sm:p-8 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm space-y-5">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-serif font-bold text-[#17243A]">AI Task Workspace</h2>
+                  <p className="text-xs text-[#77808D] mt-0.5">
+                    Enter complex multi-module institutional requests. The orchestrator plans and executes permitted tasks.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <label className="text-xs font-mono text-[#77808D]">Scope:</label>
+                  <select
+                    value={selectedContext}
+                    onChange={e => setSelectedContext(e.target.value)}
+                    className="px-3 py-1.5 rounded-xl bg-[#F8F6F1] border border-[#EAE4D9] text-xs font-mono text-[#17243A] focus:outline-none"
+                  >
+                    <option value="all_modules">All Institutional Modules</option>
+                    <option value="alumni_career">Module 01 & 03 (Alumni & Jobs)</option>
+                    <option value="mentorship">Module 04 (Mentorship Hub)</option>
+                    <option value="academic">Academic & Accreditation</option>
+                  </select>
+                </div>
+              </div>
+
+              <form
+                onSubmit={e => {
+                  e.preventDefault();
+                  handleExecuteTask();
+                }}
+                className="flex gap-2"
+              >
+                <input
+                  type="text"
+                  placeholder="Enter request (e.g. 'Find AI internships and identify alumni who can guide me')..."
+                  value={taskPrompt}
+                  onChange={e => setTaskPrompt(e.target.value)}
+                  className="flex-1 px-4 py-3 rounded-2xl bg-[#F8F6F1] border border-[#EAE4D9] text-xs sm:text-sm text-[#17243A] placeholder-[#77808D] focus:outline-none focus:border-[#C5A46D] font-mono"
+                />
+                <button
+                  type="submit"
+                  disabled={isExecuting || !taskPrompt.trim()}
+                  className="px-6 py-3 rounded-2xl bg-[#17243A] hover:bg-[#20304c] text-white text-xs font-bold font-mono hover:brightness-110 active:scale-95 disabled:opacity-50 cursor-pointer shadow-md flex items-center gap-2 shrink-0"
+                >
+                  <Send className={`w-3.5 h-3.5 text-[#C5A46D] ${isExecuting ? 'animate-spin' : ''}`} />
+                  <span>Execute Task</span>
+                </button>
+              </form>
+            </div>
+
+            {/* Execution Lifecycle & Structured Results */}
+            {activeExecutionPlan ? (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                {/* Left Column: 8-Stage Execution Lifecycle */}
+                <div className="lg:col-span-1 p-6 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm space-y-5">
+                  <div className="flex items-center justify-between border-b border-[#EAE4D9] pb-3">
+                    <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-[#17243A]">
+                      Execution Lifecycle
+                    </h3>
+                    <span className={`text-[9px] font-mono uppercase px-2 py-0.5 rounded-full font-bold border ${
+                      activeExecutionPlan.status === 'completed'
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                        : activeExecutionPlan.status === 'awaiting_approval'
+                          ? 'bg-amber-50 text-amber-800 border-amber-300 animate-pulse'
+                          : 'bg-sky-50 text-sky-800 border-sky-300'
+                    }`}>
+                      {activeExecutionPlan.status}
+                    </span>
+                  </div>
+
+                  <div className="space-y-4 relative before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#EAE4D9]">
+                    {activeExecutionPlan.plan.map((step: any, idx: number) => (
+                      <div key={idx} className="relative pl-7 space-y-1">
+                        <div className={`absolute left-1.5 top-1 w-3.5 h-3.5 rounded-full border-2 bg-[#FFFFFF] ${
+                          step.status === 'completed'
+                            ? 'border-emerald-600'
+                            : step.status === 'awaiting_approval'
+                              ? 'border-amber-500 animate-pulse'
+                              : 'border-[#77808D]'
+                        }`} />
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] font-mono text-[#C5A46D] font-bold">
+                            {step.agent_name}
+                          </span>
+                          <span className="text-[9px] font-mono text-[#77808D] uppercase">
+                            {step.status}
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#17243A] leading-relaxed">{step.description}</p>
+                        {step.requires_approval && step.status === 'awaiting_approval' && (
+                          <button
+                            type="button"
+                            onClick={() => setApprovalModalData({
+                              workflowId: activeExecutionPlan.workflow_id,
+                              description: step.description
+                            })}
+                            className="mt-2 px-3 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-mono font-bold hover:bg-amber-200 cursor-pointer block"
+                          >
+                            Requires Approval: Review Action →
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Right 2 Columns: Structured Results Workspace */}
+                <div className="lg:col-span-2 p-6 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm space-y-5">
+                  <div className="flex items-center justify-between border-b border-[#EAE4D9] pb-3">
+                    <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-[#17243A]">
+                      Structured Results
+                    </h3>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(JSON.stringify(activeExecutionPlan.results, null, 2));
+                          showToast('Results payload copied to clipboard!');
+                        }}
+                        className="px-2.5 py-1 rounded-lg border border-[#EAE4D9] text-xs font-mono text-[#77808D] hover:text-[#17243A] hover:bg-[#F8F6F1] cursor-pointer flex items-center gap-1"
+                      >
+                        <Copy className="w-3 h-3" /> Copy
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => showToast('Saved to Institutional Intelligence Vault!')}
+                        className="px-2.5 py-1 rounded-lg bg-[#C5A46D]/15 border border-[#C5A46D]/30 text-xs font-mono font-bold text-[#17243A] hover:bg-[#C5A46D]/25 cursor-pointer flex items-center gap-1"
+                      >
+                        <Bookmark className="w-3 h-3" /> Save to Vault
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Render Structured Result Cards */}
+                  <div className="space-y-4">
+                    {Object.entries(activeExecutionPlan.results || {}).map(([agentName, data]: any, i) => (
+                      <div key={i} className="p-5 rounded-2xl bg-[#F8F6F1] border border-[#EAE4D9] space-y-3">
+                        <div className="flex items-center justify-between border-b border-[#EAE4D9] pb-2">
+                          <span className="text-xs font-bold font-serif text-[#17243A]">
+                            {agentName}
+                          </span>
+                          <span className="text-[10px] font-mono text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full font-bold">
+                            VERIFIED RESULT
+                          </span>
+                        </div>
+
+                        {/* Alumni Results */}
+                        {data.alumni && (
+                          <div className="space-y-2">
+                            <span className="text-[10px] font-mono text-[#77808D] block font-semibold">
+                              DISCOVERED ALUMNI NODES:
+                            </span>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              {data.alumni.slice(0, 4).map((al: any, idx: number) => (
+                                <div key={idx} className="p-3 rounded-xl bg-[#FFFFFF] border border-[#EAE4D9] space-y-1">
+                                  <h5 className="text-xs font-bold text-[#17243A]">{al.name}</h5>
+                                  <p className="text-[11px] text-[#77808D]">{al.designation} at {al.company}</p>
+                                  <p className="text-[10px] text-[#C5A46D] font-mono">{al.location}</p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Career / Jobs Results */}
+                        {data.jobs && (
+                          <div className="space-y-2">
+                            <span className="text-[10px] font-mono text-[#77808D] block font-semibold">
+                              MATCHED REQUISITIONS:
+                            </span>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              {data.jobs.slice(0, 4).map((jb: any, idx: number) => (
+                                <div key={idx} className="p-3 rounded-xl bg-[#FFFFFF] border border-[#EAE4D9] space-y-1">
+                                  <div className="flex items-center justify-between">
+                                    <h5 className="text-xs font-bold text-[#17243A]">{jb.title}</h5>
+                                    <span className="text-[10px] font-mono text-emerald-700 font-bold">{jb.match_score}%</span>
+                                  </div>
+                                  <p className="text-[11px] text-[#77808D]">{jb.company} • {jb.location}</p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Learning Pathway Milestones */}
+                        {data.milestones && (
+                          <div className="space-y-2">
+                            <span className="text-[10px] font-mono text-[#77808D] block font-semibold">
+                              {data.pathway_title || 'RECOMMENDED ROADMAP'}:
+                            </span>
+                            <div className="space-y-1.5">
+                              {data.milestones.map((ms: any, idx: number) => (
+                                <div key={idx} className="flex items-center justify-between p-2.5 rounded-xl bg-[#FFFFFF] border border-[#EAE4D9] text-xs">
+                                  <span className="text-[#17243A] font-medium">Phase {ms.order}: {ms.topic}</span>
+                                  <span className="text-[10px] font-mono text-[#C5A46D] font-bold">{ms.duration}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Skill Gap Readiness */}
+                        {data.readiness_score !== undefined && (
+                          <div className="p-3 rounded-xl bg-[#FFFFFF] border border-[#EAE4D9] space-y-1.5">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-bold text-[#17243A]">Role: {data.target_role}</span>
+                              <span className="text-emerald-700 font-bold font-mono">{data.readiness_score}% Readiness</span>
+                            </div>
+                            <div className="text-[11px] text-[#77808D]">
+                              Recommended Skills to Acquire: <strong className="text-[#17243A]">{data.skills_missing?.join(', ')}</strong>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* General details / Audit text */}
+                        {data.details && (
+                          <p className="text-xs text-[#17243A] font-mono bg-[#FFFFFF] p-3 rounded-xl border border-[#EAE4D9]">
+                            {data.details}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="p-12 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] text-center text-xs text-[#77808D] space-y-2">
+                <Terminal className="w-8 h-8 text-[#77808D] mx-auto opacity-40" />
+                <p>No active execution plan formulation currently loaded.</p>
+                <p className="text-[11px] text-[#77808D]">Enter a task in the field above to dispatch the multi-agent engine.</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* =========================================================================
+         * TAB 3: AGENT DIRECTORY (12 SPECIALISED INSTITUTIONAL AGENTS)
+         * ========================================================================= */}
+        {activeTab === 'directory' && (
+          <div className="space-y-6">
+            {/* Filter Bar */}
+            <div className="p-6 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm space-y-4">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-serif font-bold text-[#17243A]">Specialised Agent Directory</h2>
+                  <p className="text-xs text-[#77808D] mt-0.5">
+                    12 operational agents with defined responsibilities, supported tools, and permissions.
+                  </p>
+                </div>
+
+                <div className="relative w-full sm:w-64">
+                  <Search className="w-4 h-4 text-[#77808D] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="Search agents by task or tool..."
+                    value={directorySearch}
+                    onChange={e => setDirectorySearch(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#F8F6F1] border border-[#EAE4D9] text-xs text-[#17243A] placeholder-[#77808D] focus:outline-none focus:border-[#C5A46D]"
+                  />
+                </div>
+              </div>
+
+              {/* Categories */}
+              <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
+                {['all', 'Career & Placement', 'Alumni & Outreach', 'Mentorship & Guidance', 'Academic & Innovation', 'Events & Operations', 'Trust & Security'].map(cat => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setDirectoryCategory(cat)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold capitalize transition-all cursor-pointer ${
+                      directoryCategory === cat
+                        ? 'bg-[#17243A] text-white font-bold'
+                        : 'bg-[#F8F6F1] text-[#77808D] hover:text-[#17243A] border border-[#EAE4D9]'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* 12 Agents Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {filteredAgents.map(agent => (
+                <div
+                  key={agent.id}
+                  className="p-6 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] hover:border-[#C5A46D] shadow-sm hover:shadow-md transition-all space-y-4 flex flex-col justify-between group"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-2xl bg-[#F8F6F1] border border-[#EAE4D9] flex items-center justify-center shrink-0">
+                          <Bot className="w-5 h-5 text-[#C5A46D]" />
+                        </div>
+                        <div>
+                          <h3 className="text-xs font-bold text-[#17243A] group-hover:text-[#C5A46D] transition-colors">
+                            {agent.name}
+                          </h3>
+                          <span className="text-[10px] font-mono text-[#77808D]">{agent.category}</span>
+                        </div>
+                      </div>
+
+                      <span className={`px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase border shrink-0 ${
+                        agent.status === 'running'
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                          : 'bg-slate-100 text-slate-700 border-slate-300'
+                      }`}>
+                        {agent.status}
+                      </span>
+                    </div>
+
+                    <p className="text-xs text-[#77808D] leading-relaxed line-clamp-2">
+                      {agent.purpose}
+                    </p>
+
+                    <div className="p-3 rounded-2xl bg-[#F8F6F1] border border-[#EAE4D9] space-y-1.5 text-[10.5px] font-mono">
+                      <div className="flex items-center justify-between text-[#77808D]">
+                        <span>Latency: <strong className="text-[#17243A]">{agent.latency_ms}ms</strong></span>
+                        <span>Success: <strong className="text-emerald-700">{agent.success_rate}%</strong></span>
+                      </div>
+                      <div className="text-[#77808D] truncate">
+                        Tools: <span className="text-[#17243A]">{agent.tools.slice(0, 2).join(', ')}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-[#EAE4D9] flex items-center justify-between gap-2">
+                    <span className="text-[9.5px] font-mono text-[#77808D] truncate">
+                      {agent.permission_level}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedAgentForDispatch(agent);
+                        setDispatchTaskInput(`Execute specialized analysis using ${agent.name}`);
+                      }}
+                      className="px-3.5 py-1.5 rounded-xl bg-[#17243A] hover:bg-[#20304c] text-white text-xs font-bold hover:brightness-110 active:scale-95 transition-all cursor-pointer font-mono"
+                    >
+                      Dispatch Agent
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Direct Dispatch Modal */}
+            <AnimatePresence>
+              {selectedAgentForDispatch && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#17243A]/40 backdrop-blur-sm">
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    className="w-full max-w-lg p-6 sm:p-8 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-2xl space-y-4"
+                  >
+                    <div className="flex items-center justify-between border-b border-[#EAE4D9] pb-3">
+                      <div className="flex items-center gap-2.5">
+                        <Bot className="w-5 h-5 text-[#C5A46D]" />
+                        <h3 className="text-sm font-bold text-[#17243A] font-serif">
+                          Dispatch: {selectedAgentForDispatch.name}
+                        </h3>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedAgentForDispatch(null);
+                          setDispatchResult(null);
+                        }}
+                        className="p-1 rounded-lg text-[#77808D] hover:text-[#17243A]"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-mono text-[#77808D]">Target Task Prompt:</label>
+                      <textarea
+                        rows={3}
+                        value={dispatchTaskInput}
+                        onChange={e => setDispatchTaskInput(e.target.value)}
+                        className="w-full p-3 rounded-2xl bg-[#F8F6F1] border border-[#EAE4D9] text-xs text-[#17243A] placeholder-[#77808D] focus:outline-none focus:border-[#C5A46D] font-mono"
+                      />
+                    </div>
+
+                    {dispatchResult && (
+                      <div className="p-3.5 rounded-2xl bg-[#F8F6F1] border border-emerald-300 text-xs font-mono space-y-1">
+                        <span className="text-emerald-800 font-bold block">Execution Complete ({dispatchResult.latency_ms}ms)</span>
+                        <pre className="text-[10.5px] text-[#17243A] overflow-x-auto max-h-36">
+                          {JSON.stringify(dispatchResult.results, null, 2)}
+                        </pre>
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-end gap-2 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedAgentForDispatch(null);
+                          setDispatchResult(null);
+                        }}
+                        className="px-4 py-2 rounded-xl text-xs text-[#77808D] hover:text-[#17243A]"
+                      >
+                        Close
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleDispatchAgentDirect}
+                        disabled={isExecuting}
+                        className="px-5 py-2 rounded-xl bg-[#17243A] hover:bg-[#20304c] text-white text-xs font-bold font-mono cursor-pointer"
+                      >
+                        {isExecuting ? 'Running...' : 'Run Agent'}
+                      </button>
+                    </div>
+                  </motion.div>
+                </div>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
+
+        {/* =========================================================================
+         * TAB 4: ACTIVE MISSIONS (MISSION MANAGEMENT INTERFACE)
+         * ========================================================================= */}
+        {activeTab === 'missions' && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between p-6 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm">
+              <div>
+                <h2 className="text-xl font-serif font-bold text-[#17243A]">Active Missions</h2>
+                <p className="text-xs text-[#77808D] mt-0.5">
+                  Track ongoing operations, inspect execution steps, and approve or retry tasks.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('workspace')}
+                className="px-4 py-2 rounded-xl bg-[#17243A] hover:bg-[#20304c] text-white text-xs font-bold font-mono flex items-center gap-1.5 cursor-pointer shadow-sm"
+              >
+                <Terminal className="w-3.5 h-3.5 text-[#C5A46D]" />
+                <span>New Mission</span>
+              </button>
+            </div>
+
+            {/* Missions List */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {missions.map(m => (
+                <div
+                  key={m.id}
+                  className="p-6 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm space-y-4 flex flex-col justify-between"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h4 className="text-xs font-bold text-[#17243A] line-clamp-2">{m.title}</h4>
+                        <span className="text-[10px] font-mono text-[#77808D]">ID: {m.id.slice(0, 12)}...</span>
+                      </div>
+                      <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase border shrink-0 ${
+                        m.status === 'completed'
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                          : m.status === 'awaiting_approval'
+                            ? 'bg-amber-50 text-amber-800 border-amber-300 animate-pulse'
+                            : m.status === 'paused'
+                              ? 'bg-slate-100 text-slate-700 border-slate-300'
+                              : 'bg-sky-50 text-sky-800 border-sky-300'
+                      }`}>
+                        {m.status}
+                      </span>
+                    </div>
+
+                    {/* Progress Bar */}
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-[10.5px] font-mono text-[#77808D]">
+                        <span>Progress: {m.completed_steps}/{m.total_steps} Steps</span>
+                        <span className="text-[#17243A] font-bold">{m.progress_pct}%</span>
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-[#EAE4D9] overflow-hidden">
+                        <div
+                          className="h-full bg-gradient-to-r from-[#17243A] to-[#C5A46D] rounded-full"
+                          style={{ width: `${Math.max(8, m.progress_pct)}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    {m.requires_approval && (
+                      <div className="p-3 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-900 font-mono">
+                        Awaiting Authorization: {m.approval_details || 'Sensitive operation staged.'}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-3 border-t border-[#EAE4D9] flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      {m.status === 'running' && (
+                        <button
+                          type="button"
+                          onClick={() => handleMissionAction(m.id, 'pause')}
+                          className="px-2.5 py-1 rounded-lg border border-[#EAE4D9] text-xs text-[#77808D] hover:text-[#17243A] cursor-pointer"
+                        >
+                          <Pause className="w-3 h-3 inline mr-1" /> Pause
+                        </button>
+                      )}
+                      {m.status === 'paused' && (
+                        <button
+                          type="button"
+                          onClick={() => handleMissionAction(m.id, 'resume')}
+                          className="px-2.5 py-1 rounded-lg border border-[#EAE4D9] text-xs text-emerald-700 hover:text-emerald-900 cursor-pointer"
+                        >
+                          <Play className="w-3 h-3 inline mr-1" /> Resume
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleMissionAction(m.id, 'cancel')}
+                        className="px-2.5 py-1 rounded-lg border border-[#EAE4D9] text-xs text-rose-600 hover:text-rose-800 cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleInspectMission(m.id)}
+                      className="px-3.5 py-1.5 rounded-xl bg-[#F8F6F1] hover:bg-[#EAE4D9] text-xs font-mono font-bold text-[#17243A] cursor-pointer transition-all"
+                    >
+                      View Timeline →
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Inspected Mission Details View */}
+            {selectedMission && (
+              <div className="p-6 sm:p-8 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm space-y-4">
+                <div className="flex items-center justify-between border-b border-[#EAE4D9] pb-3">
+                  <h3 className="text-sm font-bold text-[#17243A] font-serif">
+                    Mission Execution Audit: {selectedMission.id}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedMission(null)}
+                    className="text-xs text-[#77808D] hover:text-[#17243A] cursor-pointer font-mono"
+                  >
+                    Close Inspector ✕
+                  </button>
+                </div>
+
+                <div className="space-y-3">
+                  <h4 className="text-xs font-mono font-bold text-[#C5A46D] uppercase">Execution Logs:</h4>
+                  <div className="space-y-2">
+                    {(selectedMission.logs || []).map((l: any, idx: number) => (
+                      <div key={idx} className="p-3 rounded-2xl bg-[#F8F6F1] border border-[#EAE4D9] text-xs font-mono flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <Bot className="w-4 h-4 text-[#C5A46D]" />
+                          <div>
+                            <span className="text-[#17243A] font-bold">{l.agent_name}</span>
+                            <span className="text-[#77808D] block text-[10px]">Tool: {l.tool_called}</span>
+                          </div>
+                        </div>
+                        <span className="text-emerald-700 font-bold">{l.execution_time_ms}ms</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* =========================================================================
+         * TAB 5: KNOWLEDGE EXPLORER (INTERACTIVE RELATIONSHIP GRAPH)
+         * ========================================================================= */}
+        {activeTab === 'knowledge' && (
+          <div className="space-y-6">
+            <div className="p-6 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm space-y-4">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-serif font-bold text-[#17243A]">Knowledge Explorer</h2>
+                  <p className="text-xs text-[#77808D] mt-0.5">
+                    Explore multi-entity relationships: Students → Departments → Alumni → Companies → Skills → Mentorship.
+                  </p>
+                </div>
+
+                <div className="relative w-full sm:w-64">
+                  <Search className="w-4 h-4 text-[#77808D] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="Search knowledge nodes..."
+                    value={graphSearchQuery}
+                    onChange={e => setGraphSearchQuery(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#F8F6F1] border border-[#EAE4D9] text-xs text-[#17243A] placeholder-[#77808D] focus:outline-none focus:border-[#C5A46D]"
+                  />
+                </div>
+              </div>
+
+              {/* Entity Type Filters */}
+              <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs font-mono">
+                {['all', 'department', 'alumni', 'company', 'chapter', 'skill', 'opportunity', 'research'].map(cat => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setSelectedGraphCategory(cat)}
+                    className={`px-3 py-1.5 rounded-xl uppercase transition-all cursor-pointer ${
+                      selectedGraphCategory === cat
+                        ? 'bg-[#17243A] text-white font-bold'
+                        : 'bg-[#F8F6F1] text-[#77808D] hover:text-[#17243A] border border-[#EAE4D9]'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Knowledge Graph Topology Canvas & Details Inspector */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Canvas Display */}
+              <div className="lg:col-span-2 p-6 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm min-h-[460px] flex flex-col justify-between">
+                <div className="text-[10px] font-mono text-[#77808D] flex items-center justify-between">
+                  <span>RELATIONSHIP TOPOLOGY ({filteredGraphNodes.length} NODES)</span>
+                  <span className="text-[#C5A46D] font-bold">TNEA 1309 GROUNDED</span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-6">
+                  {filteredGraphNodes.map((node, idx) => (
+                    <div
+                      key={idx}
+                      onClick={() => setInspectedEntity(node)}
+                      className={`p-3.5 rounded-2xl border transition-all cursor-pointer space-y-1.5 ${
+                        inspectedEntity?.id === node.id
+                          ? 'bg-[#17243A] text-white border-[#17243A] shadow-md'
+                          : 'bg-[#F8F6F1] border-[#EAE4D9] hover:border-[#C5A46D] hover:bg-[#FFFFFF]'
+                      }`}
+                    >
+                      <span className={`text-[8.5px] font-mono uppercase px-1.5 py-0.2 rounded-full border ${
+                        inspectedEntity?.id === node.id
+                          ? 'text-[#C5A46D] border-[#C5A46D]/40'
+                          : 'text-[#77808D] border-[#EAE4D9]'
+                      }`}>
+                        {node.type}
+                      </span>
+                      <h4 className="text-xs font-bold truncate">{node.label}</h4>
+                      <span className={`text-[9.5px] font-mono block ${inspectedEntity?.id === node.id ? 'text-white/70' : 'text-[#77808D]'}`}>
+                        Weight: {node.val}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <p className="text-[11px] font-mono text-[#77808D] text-center pt-2 border-t border-[#EAE4D9]">
+                  Select any node to inspect connected relationships and deep-link to the corresponding module.
+                </p>
+              </div>
+
+              {/* Entity Inspector Panel */}
+              <div className="lg:col-span-1 p-6 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm space-y-4">
+                <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-[#17243A] border-b border-[#EAE4D9] pb-2">
+                  Entity Inspector
+                </h3>
+
+                {inspectedEntity ? (
+                  <div className="space-y-4">
+                    <div className="space-y-1">
+                      <span className="text-[10px] font-mono uppercase text-[#C5A46D] bg-[#C5A46D]/15 px-2.5 py-0.5 rounded-full border border-[#C5A46D]/25 font-bold">
+                        {inspectedEntity.type}
+                      </span>
+                      <h4 className="text-base font-bold font-serif text-[#17243A] mt-2">{inspectedEntity.label}</h4>
+                      <p className="text-xs text-[#77808D]">Node ID: {inspectedEntity.id}</p>
+                    </div>
+
+                    <div className="p-3.5 rounded-2xl bg-[#F8F6F1] border border-[#EAE4D9] space-y-2 text-xs font-mono">
+                      <span className="text-[#77808D] block text-[10.5px] font-semibold">CONNECTED GRAPH EDGES:</span>
+                      <ul className="space-y-1 text-[#17243A] text-[11px]">
+                        <li>• Linked Department: Computer Science & Engineering</li>
+                        <li>• Active Placement Corridor: Tokyo AI Forum</li>
+                        <li>• Requisition Active: Sony AI & Google DeepMind</li>
+                      </ul>
+                    </div>
+
+                    <div className="pt-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (inspectedEntity.type === 'alumni') window.location.href = '/network';
+                          else if (inspectedEntity.type === 'opportunity') window.location.href = '/career';
+                          else if (inspectedEntity.type === 'chapter') window.location.href = '/global';
+                          else window.location.href = '/mentorship';
+                        }}
+                        className="w-full py-2.5 rounded-xl bg-[#17243A] hover:bg-[#20304c] text-white text-xs font-bold font-mono flex items-center justify-center gap-1.5 cursor-pointer shadow-sm transition-all"
+                      >
+                        <span>Open in Corresponding Module</span>
+                        <ExternalLink className="w-3.5 h-3.5 text-[#C5A46D]" />
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-xs text-[#77808D]">Select a node on the left to inspect its graph connections.</p>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* =========================================================================
+         * TAB 6: WORKFLOW STUDIO (VISUAL TRIGGER-ACTION BUILDER)
+         * ========================================================================= */}
+        {activeTab === 'workflows' && (
+          <div className="space-y-6">
+            <div className="p-6 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm">
+              <h2 className="text-xl font-serif font-bold text-[#17243A]">Workflow Studio</h2>
+              <p className="text-xs text-[#77808D] mt-0.5">
+                Configure triggers, conditions, assigned agents, and approval checkpoints.
+              </p>
+            </div>
+
+            {/* Studio Workflows */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {studioWorkflows.map(wf => (
+                <div
+                  key={wf.id}
+                  className="p-6 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] hover:border-[#C5A46D] shadow-sm hover:shadow-md transition-all space-y-4 flex flex-col justify-between"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="text-xs font-bold text-[#17243A]">{wf.name}</h3>
+                        <span className="text-[10px] font-mono text-[#C5A46D]">{wf.agent}</span>
+                      </div>
+                      <span className="px-2.5 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase bg-emerald-50 text-emerald-800 border border-emerald-300 shrink-0">
+                        {wf.status}
+                      </span>
+                    </div>
+
+                    <p className="text-xs text-[#77808D] leading-relaxed">{wf.description}</p>
+
+                    {/* Pipeline Sequence */}
+                    <div className="p-3.5 rounded-2xl bg-[#F8F6F1] border border-[#EAE4D9] space-y-1.5 text-[10.5px] font-mono">
+                      <div className="text-[#17243A] truncate">
+                        <strong className="text-[#77808D]">TRIGGER:</strong> {wf.trigger}
+                      </div>
+                      <div className="text-[#17243A] truncate">
+                        <strong className="text-[#77808D]">CONDITION:</strong> {wf.condition}
+                      </div>
+                      <div className="text-[#17243A] truncate">
+                        <strong className="text-[#C5A46D]">ACTION:</strong> {wf.action}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-[#EAE4D9] flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-mono text-[#77808D]">
+                      Runs: {wf.runs_count} • Last: {wf.last_run}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleRunStudioWorkflow(wf.id)}
+                      className="px-4 py-1.5 rounded-xl bg-[#17243A] hover:bg-[#20304c] text-white text-xs font-bold font-mono hover:brightness-110 active:scale-95 cursor-pointer shadow-sm flex items-center gap-1.5"
+                    >
+                      <Play className="w-3 h-3 text-[#C5A46D]" />
+                      <span>Run Workflow</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* =========================================================================
+         * TAB 7: AI HISTORY (AUDIT TRAILS & SEARCH LOGS)
+         * ========================================================================= */}
+        {activeTab === 'history' && (
+          <div className="space-y-6">
+            <div className="p-6 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm">
+              <h2 className="text-xl font-serif font-bold text-[#17243A]">AI Task History</h2>
+              <p className="text-xs text-[#77808D] mt-0.5">
+                Audit log of previous autonomous agent executions, tool invocations, and runtimes.
+              </p>
+            </div>
+
+            <div className="space-y-2.5">
+              {aiHistory.length === 0 ? (
+                <div className="p-8 rounded-2xl bg-[#FFFFFF] border border-[#EAE4D9] text-center text-xs text-[#77808D]">
+                  No previous task history logged.
+                </div>
+              ) : (
+                aiHistory.map((h, i) => (
+                  <div
+                    key={i}
+                    className="p-4 rounded-2xl bg-[#FFFFFF] border border-[#EAE4D9] hover:border-[#C5A46D] transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs font-mono shadow-sm"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-xl bg-[#F8F6F1] border border-[#EAE4D9] flex items-center justify-center shrink-0">
+                        <Terminal className="w-4 h-4 text-[#C5A46D]" />
+                      </div>
+                      <div>
+                        <span className="text-[#17243A] font-bold">{h.agent_name}</span>
+                        <span className="text-[#77808D] block text-[10.5px]">Tool: {h.tool_called}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3 text-[10.5px] text-[#77808D]">
+                      <span>Latency: <strong className="text-emerald-700">{h.execution_time_ms}ms</strong></span>
+                      <span>•</span>
+                      <span>{h.timestamp ? new Date(h.timestamp).toLocaleTimeString() : 'Recent'}</span>
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold text-[9px] uppercase">
+                        {h.status || 'OK'}
+                      </span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* =========================================================================
+         * TAB 8: SAVED INTELLIGENCE (SAVED REPORTS & RECOMMENDATIONS)
+         * ========================================================================= */}
+        {activeTab === 'saved' && (
+          <div className="space-y-6">
+            <div className="p-6 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm">
+              <h2 className="text-xl font-serif font-bold text-[#17243A]">Saved Intelligence Vault</h2>
+              <p className="text-xs text-[#77808D] mt-0.5">
+                Saved institutional reports, career roadmaps, and research syndication summaries.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {savedInsights.map(item => (
+                <div
+                  key={item.id}
+                  className="p-6 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-[10px] font-mono text-[#C5A46D] bg-[#C5A46D]/15 px-2.5 py-0.5 rounded-full border border-[#C5A46D]/25 font-bold uppercase">
+                      {item.category}
+                    </span>
+                    <span className="text-[10px] font-mono text-[#77808D]">{item.timestamp}</span>
+                  </div>
+
+                  <h3 className="text-xs font-bold text-[#17243A] font-serif">{item.title}</h3>
+                  <p className="text-xs text-[#77808D] leading-relaxed">{item.summary}</p>
+
+                  <div className="pt-2 border-t border-[#EAE4D9] flex items-center justify-between">
+                    <span className="text-[10px] font-mono text-emerald-700 font-bold">Encrypted in Vault</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(item.summary);
+                        showToast('Intelligence copied to clipboard!');
+                      }}
+                      className="text-xs font-mono text-[#17243A] hover:text-[#C5A46D] flex items-center gap-1 cursor-pointer font-bold"
+                    >
+                      <Copy className="w-3 h-3" /> Copy Summary
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* =========================================================================
+         * TAB 9: APPROVALS & REQUESTS (HUMAN AUTHORIZATION INTERFACE)
+         * ========================================================================= */}
+        {activeTab === 'approvals' && (
+          <div className="space-y-6">
+            <div className="p-6 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm">
+              <h2 className="text-xl font-serif font-bold text-[#17243A]">Approvals & Requests</h2>
+              <p className="text-xs text-[#77808D] mt-0.5">
+                Review and authorize operations requiring human confirmation before execution.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              {pendingApprovals.map(appr => (
+                <div
+                  key={appr.id}
+                  className="p-6 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm space-y-4"
+                >
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-[#EAE4D9] pb-3">
+                    <div>
+                      <span className="text-[10px] font-mono uppercase font-bold text-[#C5A46D] bg-[#C5A46D]/15 px-2.5 py-0.5 rounded-full border border-[#C5A46D]/25">
+                        {appr.requesting_agent}
+                      </span>
+                      <h3 className="text-sm font-bold text-[#17243A] mt-1 font-serif">{appr.mission_title}</h3>
+                    </div>
+
+                    <span className="px-2.5 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase bg-amber-50 text-amber-800 border border-amber-300">
+                      {appr.status}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+                    <div className="p-3 rounded-2xl bg-[#F8F6F1] border border-[#EAE4D9] space-y-1">
+                      <strong className="text-[#77808D] block text-[10px]">REQUESTED OPERATION:</strong>
+                      <p className="text-[#17243A]">{appr.requested_operation}</p>
+                    </div>
+                    <div className="p-3 rounded-2xl bg-[#F8F6F1] border border-[#EAE4D9] space-y-1">
+                      <strong className="text-[#77808D] block text-[10px]">REASON & IMPACT:</strong>
+                      <p className="text-[#17243A]">{appr.reason}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="text-[10px] font-mono text-[#77808D]">
+                      Permission: <strong>{appr.required_permission}</strong>
+                    </span>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleResolveApproval(appr.mission_id, false)}
+                        className="px-4 py-2 rounded-xl border border-[#EAE4D9] text-[#77808D] hover:text-rose-600 hover:border-rose-300 text-xs font-semibold cursor-pointer transition-all"
+                      >
+                        Reject
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleResolveApproval(appr.mission_id, true)}
+                        className="px-5 py-2 rounded-xl bg-[#17243A] hover:bg-[#20304c] text-white text-xs font-bold font-mono cursor-pointer shadow-sm flex items-center gap-1.5"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#C5A46D]" />
+                        <span>Authorize Action</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* =========================================================================
+         * TAB 10: AI SETTINGS (GOVERNANCE & REASONING CONFIGURATION)
+         * ========================================================================= */}
+        {activeTab === 'settings' && (
+          <div className="space-y-6">
+            <div className="p-6 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm">
+              <h2 className="text-xl font-serif font-bold text-[#17243A]">AI Settings & Governance</h2>
+              <p className="text-xs text-[#77808D] mt-0.5">
+                Configure human-in-the-loop approval thresholds, permission boundaries, and reasoning profiles.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="p-6 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm space-y-4">
+                <h3 className="text-xs font-bold font-mono uppercase text-[#17243A] flex items-center gap-2">
+                  <Key className="w-4 h-4 text-[#C5A46D]" />
+                  Institutional Clearance
+                </h3>
+                <div className="space-y-2.5 text-xs font-mono">
+                  <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#F8F6F1] border border-[#EAE4D9]">
+                    <span>Authenticated Persona:</span>
+                    <strong className="text-[#17243A] uppercase">{currentRole}</strong>
+                  </div>
+                  <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#F8F6F1] border border-[#EAE4D9]">
+                    <span>Approval Gates:</span>
+                    <strong className="text-emerald-700">Strictly Enforced</strong>
+                  </div>
+                  <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#F8F6F1] border border-[#EAE4D9]">
+                    <span>Data Boundary Matrix:</span>
+                    <strong className="text-emerald-700">TNEA 1309 RBAC</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-6 rounded-3xl bg-[#FFFFFF] border border-[#EAE4D9] shadow-sm space-y-4">
+                <h3 className="text-xs font-bold font-mono uppercase text-[#17243A] flex items-center gap-2">
+                  <Zap className="w-4 h-4 text-[#C5A46D]" />
+                  Reasoning Engine Providers
+                </h3>
+                <div className="space-y-2.5">
+                  {telemetry?.active_models.map(m => (
+                    <div key={m.id} className="p-3.5 rounded-2xl bg-[#F8F6F1] border border-[#EAE4D9] flex items-center justify-between text-xs font-mono">
+                      <div>
+                        <span className="text-[#17243A] font-bold block">{m.name}</span>
+                        <span className="text-[10.5px] text-[#77808D]">Latency: {m.latency_ms}ms</span>
+                      </div>
+                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 text-[9px] font-bold uppercase">
+                        {m.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
 };
-
-// TargetIcon component helper
-function TargetIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      {...props}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="w-4 h-4"
-    >
-      <circle cx="12" cy="12" r="10" />
-      <circle cx="12" cy="12" r="6" />
-      <circle cx="12" cy="12" r="2" />
-    </svg>
-  );
-}

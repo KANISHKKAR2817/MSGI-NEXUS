@@ -337,6 +337,7 @@ export interface AgentDirectoryItem {
   name: string;
   category: string;
   purpose: string;
+  specialisation?: string;
   supported_tasks: string[];
   data_sources: string[];
   tools: string[];
@@ -344,6 +345,7 @@ export interface AgentDirectoryItem {
   latency_ms: number;
   success_rate: number;
   permission_level: string;
+  recent_executions?: number;
 }
 
 export interface MissionItem {
@@ -363,7 +365,7 @@ export interface MissionItem {
 export interface KnowledgeGraphNode {
   id: string;
   label: string;
-  type: 'institution' | 'department' | 'alumni' | 'company' | 'startup' | 'chapter' | 'skill' | 'opportunity' | 'research';
+  type: 'institution' | 'department' | 'alumni' | 'faculty' | 'student' | 'company' | 'startup' | 'chapter' | 'skill' | 'opportunity' | 'research';
   val: number;
 }
 
@@ -398,6 +400,19 @@ export interface SavedInsightItem {
   category: string;
   summary: string;
   timestamp: string;
+}
+
+export interface ApprovalItem {
+  id: string;
+  mission_id: string;
+  mission_title: string;
+  requested_operation: string;
+  requesting_agent: string;
+  reason: string;
+  expected_impact: string;
+  required_permission: string;
+  status: 'awaiting_approval' | 'approved' | 'rejected';
+  created_at?: string;
 }
 
 export interface AgentTelemetry {
