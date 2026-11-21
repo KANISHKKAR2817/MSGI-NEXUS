@@ -316,14 +316,19 @@ export const Dashboard: React.FC = () => {
           path: '/career',
         },
         {
-          label: 'Campus Placement Drives',
-          val: '28 Active',
-          delta: 'TIER-1 ELIGIBLE',
-          sub: 'Sony AI Tokyo, Google, Amazon & Zoho',
-          bar: 93,
-          icon: Award,
-          color: '#10B981',
-          path: '/career',
+          label: 'Career Twin Trajectory',
+          val: `${careerTwin?.readiness_score || 82}%`,
+          delta: '+6.0%',
+          sub: 'Target: AI Systems Engineer (Tokyo)',
+          bar: careerTwin?.readiness_score || 82,
+          icon: Target,
+          color: '#38BDF8',
+          path: '/career-twin',
+          skills: [
+            { name: 'Core AI & PyTorch', pct: 94, color: 'from-emerald-500 to-teal-400' },
+            { name: 'CUDA & Embedded', pct: 60, color: 'from-[#F5C542] to-amber-400' },
+            { name: 'Business Japanese N2', pct: 75, color: 'from-amber-400 to-orange-400' }
+          ]
         },
         {
           label: 'Mock Technical Screens',
@@ -628,18 +633,47 @@ export const Dashboard: React.FC = () => {
               </div>
 
               {/* Progress Bar & Interactive Action Footnote */}
-              <div className="mt-4 pt-2.5 border-t border-[#F5C542]/10 flex flex-col gap-1.5">
-                <div className="flex items-center justify-between text-[10px] font-mono text-[#A69A7D]">
-                  <span className="capitalize">{role === 'student' ? 'Cohort Progress' : 'Readiness'}</span>
-                  <span className="text-[#F5C542] font-semibold">{kpi.bar}%</span>
+              {(kpi as any).skills ? (
+                <div className="mt-3 pt-2 border-t border-[#F5C542]/15 space-y-1.5">
+                  <div className="flex items-center justify-between text-[10px] font-mono">
+                    <span className="text-[#A69A7D] flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      Tokyo Pathway Sync
+                    </span>
+                    <span className="text-[#F5C542] font-semibold">{kpi.bar}% Match</span>
+                  </div>
+                  {/* Micro-skills breakdown bars */}
+                  <div className="space-y-1">
+                    {(kpi as any).skills.map((sk: any, sIdx: number) => (
+                      <div key={sIdx} className="space-y-0.5">
+                        <div className="flex justify-between text-[9px] font-mono text-[#C8BDA6]">
+                          <span className="truncate">{sk.name}</span>
+                          <span className="text-[#F5C542] font-semibold">{sk.pct}%</span>
+                        </div>
+                        <div className="w-full h-1 rounded-full bg-black/60 overflow-hidden border border-[#F5C542]/10">
+                          <div
+                            className={`h-full rounded-full bg-gradient-to-r ${sk.color}`}
+                            style={{ width: `${sk.pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <div className="w-full h-1.5 rounded-full bg-black/60 overflow-hidden border border-[#F5C542]/15">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#D9AA35] via-[#E8B838] to-[#F5C542] transition-all duration-700 shadow-[0_0_8px_rgba(245,197,66,0.3)]"
-                    style={{ width: `${kpi.bar}%` }}
-                  />
+              ) : (
+                <div className="mt-4 pt-2.5 border-t border-[#F5C542]/10 flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between text-[10px] font-mono text-[#A69A7D]">
+                    <span className="capitalize">{role === 'student' ? 'Cohort Progress' : 'Readiness'}</span>
+                    <span className="text-[#F5C542] font-semibold">{kpi.bar}%</span>
+                  </div>
+                  <div className="w-full h-1.5 rounded-full bg-black/60 overflow-hidden border border-[#F5C542]/15">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[#D9AA35] via-[#E8B838] to-[#F5C542] transition-all duration-700 shadow-[0_0_8px_rgba(245,197,66,0.3)]"
+                      style={{ width: `${kpi.bar}%` }}
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           );
         })}
