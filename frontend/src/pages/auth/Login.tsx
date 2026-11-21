@@ -209,6 +209,42 @@ export const Login: React.FC = () => {
 
           </div>
 
+          {/* Right: "Explore msec.edu.in", "About MSEC", External Link */}
+          <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
+
+            {/* "Explore msec.edu.in" Gold Pill Button */}
+            <button
+              type="button"
+              onClick={() => setIsWebsiteModalOpen(true)}
+              className="px-3 py-1 sm:py-1.5 rounded-lg bg-[#292113]/80 hover:bg-[#3d301b] text-[#F4E9CF] font-semibold text-xs border border-[#785e2f]/70 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
+            >
+              <Globe className="w-3 h-3 text-[#F5C542]" />
+              <span>Explore msec.edu.in</span>
+            </button>
+
+            {/* "About MSEC" Gold Pill Button */}
+            <button
+              type="button"
+              onClick={() => setIsAboutOpen(true)}
+              className="px-3 py-1 sm:py-1.5 rounded-lg bg-[#292113]/80 hover:bg-[#3d301b] text-[#F4E9CF] font-semibold text-xs border border-[#785e2f]/70 transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-sm"
+            >
+              <Info className="w-3 h-3 text-[#F5C542]" />
+              <span>About MSEC</span>
+            </button>
+
+            {/* Direct Browser Link Button */}
+            <a
+              href="https://msec.edu.in/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-1 sm:p-1.5 rounded-lg bg-[#292113]/80 hover:bg-[#3d301b] text-[#F4E9CF] border border-[#785e2f]/70 transition-all cursor-pointer"
+              title="Open msec.edu.in in browser"
+            >
+              <ExternalLink className="w-3 h-3 text-[#C8BDA6]" />
+            </a>
+
+          </div>
+
         </div>
       </header>
 
@@ -320,6 +356,81 @@ export const Login: React.FC = () => {
                   <span className="leading-tight">{oauthNotice}</span>
                 </div>
               )}
+
+              {/* 1-Click Role Login: Student, Alumni, Faculty */}
+              <div className="mb-3.5 space-y-1.5">
+                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#A69A7D] font-bold">
+                  <span>1-CLICK INSTANT LOGIN</span>
+                  <span className="text-[#F5C542]">Select Role</span>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {/* Student */}
+                  <button
+                    type="button"
+                    onClick={() => handleDemoQuickLogin('student')}
+                    className="p-2 sm:p-2.5 rounded-xl bg-[#292113]/90 hover:bg-[#382D19] border border-[#785e2f]/60 hover:border-[#F5C542] text-center transition-all cursor-pointer group shadow-sm active:scale-95 flex flex-col items-center justify-center"
+                    title="Login directly as Student (Aryan Sen)"
+                  >
+                    <div className="w-7 h-7 rounded-lg bg-black/40 border border-[#F5C542]/30 flex items-center justify-center text-[#F5C542] mb-1 group-hover:scale-110 transition-transform">
+                      <GraduationCap className="w-3.5 h-3.5" />
+                    </div>
+                    <div className="text-[11px] font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors leading-tight">
+                      Student
+                    </div>
+                    <div className="text-[9px] text-[#A69A7D] truncate mt-0.5 font-mono">
+                      Aryan Sen
+                    </div>
+                  </button>
+
+                  {/* Alumni */}
+                  <button
+                    type="button"
+                    onClick={() => handleDemoQuickLogin('alumni')}
+                    className="p-2 sm:p-2.5 rounded-xl bg-[#292113]/90 hover:bg-[#382D19] border border-[#785e2f]/60 hover:border-[#F5C542] text-center transition-all cursor-pointer group shadow-sm active:scale-95 flex flex-col items-center justify-center"
+                    title="Login directly as Alumni (Priya Sharma)"
+                  >
+                    <div className="w-7 h-7 rounded-lg bg-black/40 border border-[#F5C542]/30 flex items-center justify-center text-[#F5C542] mb-1 group-hover:scale-110 transition-transform">
+                      <Globe className="w-3.5 h-3.5" />
+                    </div>
+                    <div className="text-[11px] font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors leading-tight">
+                      Alumni
+                    </div>
+                    <div className="text-[9px] text-[#A69A7D] truncate mt-0.5 font-mono">
+                      Priya Sharma
+                    </div>
+                  </button>
+
+                  {/* Faculty */}
+                  <button
+                    type="button"
+                    onClick={() => handleDemoQuickLogin('faculty')}
+                    className="p-2 sm:p-2.5 rounded-xl bg-[#292113]/90 hover:bg-[#382D19] border border-[#785e2f]/60 hover:border-[#F5C542] text-center transition-all cursor-pointer group shadow-sm active:scale-95 flex flex-col items-center justify-center"
+                    title="Login directly as Faculty (Dr. Akira Tanaka)"
+                  >
+                    <div className="w-7 h-7 rounded-lg bg-black/40 border border-[#F5C542]/30 flex items-center justify-center text-[#F5C542] mb-1 group-hover:scale-110 transition-transform">
+                      <BookOpen className="w-3.5 h-3.5" />
+                    </div>
+                    <div className="text-[11px] font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors leading-tight">
+                      Faculty
+                    </div>
+                    <div className="text-[9px] text-[#A69A7D] truncate mt-0.5 font-mono">
+                      Dr. Tanaka
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              {/* Divider */}
+              <div className="relative my-2.5">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-[#594522]/40" />
+                </div>
+                <div className="relative flex justify-center text-[9px] uppercase font-bold text-[#A69A7D] tracking-wider">
+                  <span className="bg-[#18140E] px-2 py-0.5 rounded-full border border-[#594522]/40 font-mono">
+                    OR SIGN IN WITH CREDENTIALS
+                  </span>
+                </div>
+              </div>
 
               {/* Main Login Form */}
               <form onSubmit={handleSubmit} className="space-y-2.5">
