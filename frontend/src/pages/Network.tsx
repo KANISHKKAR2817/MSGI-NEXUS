@@ -174,6 +174,8 @@ export const Network: React.FC = () => {
   const [showThinking, setShowThinking] = useState(true);
   const [aiChatMessages, setAiChatMessages] = useState<AIChatMessage[]>([]);
   const chatMessagesEndRef = useRef<HTMLDivElement>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
+  const [showScrollBottom, setShowScrollBottom] = useState(false);
 
   // Student specific preset filter state
   const [activeStudentPreset, setActiveStudentPreset] = useState<'all' | 'mentor' | 'referral' | 'seniors' | 'tokyo' | 'dept'>('all');
@@ -507,12 +509,32 @@ export const Network: React.FC = () => {
     }
   }, [role, user]);
 
-  // Auto-scroll chat to latest message
+  // Dedicated inner container scroll to bottom (prevents whole-page jumping)
+  const scrollChatToBottom = (behavior: ScrollBehavior = 'smooth') => {
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTo({
+        top: chatContainerRef.current.scrollHeight,
+        behavior
+      });
+    }
+  };
+
+  const handleChatScroll = () => {
+    if (!chatContainerRef.current) return;
+    const { scrollTop, scrollHeight, clientHeight } = chatContainerRef.current;
+    const isScrolledUp = scrollHeight - scrollTop - clientHeight > 140;
+    setShowScrollBottom(isScrolledUp);
+  };
+
+  // Smoothly scroll chat container on new message or status change
   useEffect(() => {
     if (activeTab === 'ai-discovery') {
-      chatMessagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      const timer = setTimeout(() => {
+        scrollChatToBottom('smooth');
+      }, 60);
+      return () => clearTimeout(timer);
     }
-  }, [aiChatMessages, aiLoading, activeTab]);
+  }, [aiChatMessages, aiLoading]);
 
   // Backward compatibility alias
   const handleRunAIDiscovery = (presetPrompt?: string) => handleRunAIChat(presetPrompt);
@@ -2235,12 +2257,12 @@ export const Network: React.FC = () => {
       {activeTab === 'ai-discovery' && (
         <div className="space-y-6 animate-in fade-in">
           {/* Main Agent Chat Console */}
-          <div className="rounded-3xl p-5 sm:p-7 bg-[#17120A]/95 border border-[#F5C542]/30 shadow-2xl space-y-5 relative overflow-hidden backdrop-blur-xl">
+          <div className="rounded-3xl p-5 sm:p-7 bg-[#17120A]/95 border border-[#F5C542]/30 shadow-2xl relative overflow-hidden backdrop-blur-xl flex flex-col h-[740px] max-h-[85vh]">
             {/* Ambient Background Glow */}
             <div className="absolute -top-24 -right-24 w-80 h-80 bg-[#F5C542]/10 rounded-full blur-3xl pointer-events-none" />
 
             {/* Agent Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#F5C542]/20 pb-4">
+            <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#F5C542]/20 pb-4">
               <div className="flex items-center gap-3.5">
                 <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#F5C542] via-[#E8B838] to-[#D9A028] flex items-center justify-center text-[#141009] shadow-[0_0_18px_rgba(245,197,66,0.35)] shrink-0">
                   <Bot className="w-5 h-5 text-[#141009]" />
@@ -2276,8 +2298,12 @@ export const Network: React.FC = () => {
               </div>
             </div>
 
-            {/* Conversational Chat Thread Container */}
-            <div className="space-y-5 max-h-[680px] overflow-y-auto pr-1 sm:pr-2 custom-scrollbar">
+            {/* Conversational Chat Thread Container (Independent Silk-Smooth Scroll) */}
+            <div
+              ref={chatContainerRef}
+              onScroll={handleChatScroll}
+              className="flex-1 overflow-y-auto overscroll-contain pr-1 sm:pr-2.5 py-2 space-y-5 custom-scrollbar min-h-0 relative"
+            >
               {aiChatMessages.map((msg, index) => (
                 <div key={msg.id || index} className="space-y-4">
                   {msg.sender === 'user' ? (
@@ -2507,8 +2533,25 @@ export const Network: React.FC = () => {
               <div ref={chatMessagesEndRef} />
             </div>
 
-            {/* Chat Input Dock */}
-            <div className="pt-3 border-t border-[#F5C542]/20 space-y-2">
+            {/* Floating Jump to Latest Button (visible when scrolled up) */}
+            <AnimatePresence>
+              {showScrollBottom && (
+                <motion.button
+                  initial={{ opacity: 0, y: 10, scale: 0.9 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 10, scale: 0.9 }}
+                  type="button"
+                  onClick={() => scrollChatToBottom('smooth')}
+                  className="absolute bottom-28 right-8 z-30 px-3.5 py-1.5 rounded-full bg-[#1C160E]/95 border border-[#F5C542]/70 text-[#F5C542] text-xs font-semibold shadow-[0_6px_25px_rgba(0,0,0,0.85)] backdrop-blur-md flex items-center gap-1.5 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                >
+                  <ChevronDown className="w-3.5 h-3.5 animate-bounce" />
+                  <span>Jump to latest</span>
+                </motion.button>
+              )}
+            </AnimatePresence>
+
+            {/* Pinned Bottom Chat Input Dock */}
+            <div className="shrink-0 pt-3 border-t border-[#F5C542]/20 space-y-2">
               <div className="relative flex items-center">
                 <Search className="w-4 h-4 text-[#F5C542] absolute left-4 pointer-events-none" />
                 <input
