@@ -182,18 +182,8 @@ export const Login: React.FC = () => {
       <header className="w-full bg-black/45 border-b border-[#785e2f]/40 shadow-2xl sticky top-0 z-40 backdrop-blur-md shrink-0">
         <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-1.5 sm:py-2 flex flex-col md:flex-row items-center justify-between gap-2 sm:gap-3">
 
-          {/* Left: TNEA CODE Badge + MSEC Crest + College Name & Subtitles */}
+          {/* Left: College Crest + Name & Subtitles */}
           <div className="flex items-center gap-2.5 sm:gap-3 w-full md:w-auto justify-between md:justify-start">
-
-            {/* TNEA CODE 1309 Dark Gold Badge */}
-            <div className="flex flex-col items-center justify-center bg-[#292113]/90 rounded-lg px-2.5 py-1 border border-[#785e2f]/70 shadow-md shrink-0 select-none">
-              <span className="text-[8px] font-bold text-[#c8a860] leading-tight uppercase tracking-widest font-mono">
-                TNEA CODE
-              </span>
-              <span className="text-base sm:text-lg font-black text-[#F5C542] font-mono leading-none mt-0.5">
-                1309
-              </span>
-            </div>
 
             {/* Official MSEC Shield Crest */}
             <div className="p-1 rounded-lg bg-[#241c10]/60 border border-[#785e2f]/40 shrink-0">
@@ -339,7 +329,6 @@ export const Login: React.FC = () => {
                   <ShieldCheck className="w-3 h-3 text-[#F5C542]" />
                   INSTITUTIONAL LOGIN PORTAL
                 </span>
-                <span className="text-[9.5px] font-mono text-[#A69A7D]">TNEA: 1309</span>
               </div>
 
               {/* Title & Subtitle */}

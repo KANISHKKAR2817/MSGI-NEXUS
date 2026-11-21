@@ -4,25 +4,18 @@ import { useAuth } from '../../context/AuthContext';
 import {
   LayoutDashboard,
   Cpu,
-  Radar,
   Users,
   Globe,
   Briefcase,
   UserCheck,
-  Sparkles,
   Calendar,
   Lightbulb,
   Rocket,
   MessageSquare,
   Heart,
   GraduationCap,
-  Target,
-  Award,
   Building2,
   BarChart3,
-  ShieldAlert,
-  ChevronDown,
-  ChevronsUpDown,
   Settings,
   HelpCircle,
   LogOut,
@@ -30,7 +23,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   X,
-  Network,
+  ChevronsUpDown,
   LucideIcon
 } from 'lucide-react';
 
@@ -43,12 +36,6 @@ export interface NavItem {
   badgeHighlight?: boolean;
   pill?: string;
   desc?: string;
-}
-
-export interface NavGroup {
-  id: string;
-  title: string;
-  items: NavItem[];
 }
 
 export interface SidebarProps {
@@ -74,7 +61,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }
   });
 
-  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
   const [isProfileOpen, setIsProfileOpen] = useState<boolean>(false);
 
   const toggleCollapse = () => {
@@ -87,18 +73,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     });
   };
 
-  const toggleGroup = (groupId: string) => {
-    setCollapsedGroups(prev => {
-      const next = new Set(prev);
-      if (next.has(groupId)) {
-        next.delete(groupId);
-      } else {
-        next.add(groupId);
-      }
-      return next;
-    });
-  };
-
   // Close profile dropdown on outside click or route change
   useEffect(() => {
     setIsProfileOpen(false);
@@ -106,414 +80,317 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   // =========================================================================
   // 1. STUDENT NAVIGATION CONFIGURATION
-  // Focus: Personal academic development, career opportunities, resume building,
-  // alumni networking, mentorship, learning, campus activities & intelligence.
+  // Purpose: Learn, explore opportunities, connect with alumni and build a career.
   // =========================================================================
-  const studentGroups: NavGroup[] = [
+  const studentItems: NavItem[] = [
     {
-      id: 'student-academic',
-      title: 'ACADEMIC & LEARNING',
-      items: [
-        {
-          id: 'student-overview',
-          name: 'Student Overview',
-          path: '/dashboard',
-          icon: LayoutDashboard,
-          desc: 'Academic roadmap & milestone telemetry'
-        },
-        {
-          id: 'student-career-twin',
-          name: 'Career Twin Studio',
-          path: '/career-twin',
-          icon: Target,
-          pill: 'PATH',
-          desc: 'Autonomous skill progress & Tokyo corridor'
-        },
-        {
-          id: 'student-learning',
-          name: 'Learning Academy',
-          path: '/learning',
-          icon: GraduationCap,
-          desc: 'Autonomous Reg-2023 syllabi & certifications'
-        },
-      ],
-    },
-    {
-      id: 'student-career',
-      title: 'CAREER & OPPORTUNITIES',
-      items: [
-        {
-          id: 'student-career-bridge',
-          name: 'CareerBridge',
-          path: '/career',
-          icon: Briefcase,
-          badge: 8,
-          badgeHighlight: true,
-          desc: 'Tokyo AI jobs, internships & applications'
-        },
-        {
-          id: 'student-radar',
-          name: 'Opportunity Radar',
-          path: '/radar',
-          icon: Radar,
-          desc: 'Skill gap matcher & market fit telemetry'
-        },
-        {
-          id: 'student-profile',
-          name: 'My Portfolio & Resume',
-          path: '/profile',
-          icon: User,
-          desc: 'Technical resume, skills & GitHub portfolio'
-        },
-      ],
+      id: 'student-overview',
+      name: 'Overview',
+      path: '/dashboard',
+      icon: LayoutDashboard,
+      desc: 'Academic roadmap & milestone overview',
     },
     {
       id: 'student-network',
-      title: 'ALUMNI & MENTORSHIP',
-      items: [
-        {
-          id: 'student-alumni-network',
-          name: 'Alumni Network',
-          path: '/network',
-          icon: Users,
-          desc: '14,250 verified alumni directory'
-        },
-        {
-          id: 'student-global-connect',
-          name: 'Global Connect',
-          path: '/global-connect',
-          icon: Globe,
-          desc: 'Tokyo, SF & London international chapters'
-        },
-        {
-          id: 'student-mentor-match',
-          name: 'MentorMatch',
-          path: '/mentorship',
-          icon: UserCheck,
-          badge: 3,
-          desc: 'Direct 1-on-1 alumni pairing & mock interviews'
-        },
-      ],
+      name: 'Alumni Network',
+      path: '/network',
+      icon: Users,
+      desc: 'Connect with verified alumni directory',
     },
     {
-      id: 'student-activities',
-      title: 'INTELLIGENCE & CAMPUS',
-      items: [
-        {
-          id: 'student-intelligence',
-          name: 'MSGI Intelligence',
-          path: '/intelligence',
-          icon: Sparkles,
-          pill: 'AI',
-          desc: 'Gemini, Claude & GPT Career Copilot'
-        },
-        {
-          id: 'student-innovation',
-          name: 'Innovation Hub',
-          path: '/collaboration',
-          icon: Lightbulb,
-          desc: 'Hackathons, capstone projects & hardware labs'
-        },
-        {
-          id: 'student-startups',
-          name: 'Startup Ecosystem',
-          path: '/startups',
-          icon: Rocket,
-          desc: 'Student ventures & incubator grants'
-        },
-        {
-          id: 'student-events',
-          name: 'Campus Events',
-          path: '/events',
-          icon: Calendar,
-          badge: 2,
-          desc: 'Technical symposia & cultural reunions'
-        },
-        {
-          id: 'student-communities',
-          name: 'Tech Communities',
-          path: '/communities',
-          icon: MessageSquare,
-          desc: 'Student circles, clubs & study groups'
-        },
-      ],
+      id: 'student-global-connect',
+      name: 'Global Connect',
+      path: '/global-connect',
+      icon: Globe,
+      desc: 'Worldwide chapters & international network',
+    },
+    {
+      id: 'student-career-bridge',
+      name: 'CareerBridge',
+      path: '/career',
+      icon: Briefcase,
+      badge: 8,
+      badgeHighlight: true,
+      desc: 'Find jobs, internships & interview opportunities',
+    },
+    {
+      id: 'student-mentor-match',
+      name: 'MentorMatch',
+      path: '/mentorship',
+      icon: UserCheck,
+      badge: 3,
+      desc: 'Find alumni mentors & schedule mock sessions',
+    },
+    {
+      id: 'student-intelligence',
+      name: 'MSGI Intelligence',
+      path: '/intelligence',
+      icon: Cpu,
+      pill: 'AI',
+      desc: 'Personal academic & career insights',
+    },
+    {
+      id: 'student-events',
+      name: 'Events & Reunions',
+      path: '/events',
+      icon: Calendar,
+      badge: 2,
+      desc: 'Campus events, symposia & cultural reunions',
+    },
+    {
+      id: 'student-innovation',
+      name: 'Innovation Hub',
+      path: '/collaboration',
+      icon: Lightbulb,
+      desc: 'Submit student projects, hackathons & research',
+    },
+    {
+      id: 'student-startups',
+      name: 'Startup Ecosystem',
+      path: '/startups',
+      icon: Rocket,
+      desc: 'Student ventures, incubators & funding',
+    },
+    {
+      id: 'student-learning',
+      name: 'Learning Academy',
+      path: '/learning',
+      icon: GraduationCap,
+      desc: 'Autonomous curriculum syllabi & skill paths',
+    },
+    {
+      id: 'student-communities',
+      name: 'Communities',
+      path: '/communities',
+      icon: MessageSquare,
+      desc: 'Student circles, clubs & tech forums',
+    },
+    {
+      id: 'student-social-impact',
+      name: 'Social Impact',
+      path: '/social-impact',
+      icon: Heart,
+      desc: 'Community outreach & social initiatives',
     },
   ];
 
   // =========================================================================
   // 2. ALUMNI NAVIGATION CONFIGURATION
-  // Focus: Alumni networking, professional connections, student mentorship,
-  // job referrals, career contributions, reunions, industry collaboration & giving.
+  // Purpose: Reconnect, mentor students, contribute to the institution and expand professional networks.
   // =========================================================================
-  const alumniGroups: NavGroup[] = [
+  const alumniItems: NavItem[] = [
     {
-      id: 'alumni-network-group',
-      title: 'ALUMNI NETWORK & CHAPTERS',
-      items: [
-        {
-          id: 'alumni-overview',
-          name: 'Alumni Overview',
-          path: '/dashboard',
-          icon: LayoutDashboard,
-          desc: 'Chapter leadership hub & giving telemetry'
-        },
-        {
-          id: 'alumni-directory',
-          name: 'Alumni Directory',
-          path: '/network',
-          icon: Users,
-          desc: 'Global alumni peer directory search'
-        },
-        {
-          id: 'alumni-global-connect',
-          name: 'Global Connect',
-          path: '/global-connect',
-          icon: Globe,
-          desc: 'Tokyo, SF Bay & London regional chapters'
-        },
-        {
-          id: 'alumni-graph',
-          name: 'Relationship Graph',
-          path: '/relationship-graph',
-          icon: Network,
-          pill: 'GRAPH',
-          desc: 'Batchmate & industry connection graph'
-        },
-      ],
+      id: 'alumni-overview',
+      name: 'Overview',
+      path: '/dashboard',
+      icon: LayoutDashboard,
+      desc: 'Alumni engagement metrics & institution updates',
     },
     {
-      id: 'alumni-giving-group',
-      title: 'GIVING BACK & MENTORSHIP',
-      items: [
-        {
-          id: 'alumni-mentorship',
-          name: 'Student Mentorship',
-          path: '/mentorship',
-          icon: UserCheck,
-          badge: 2,
-          badgeHighlight: true,
-          desc: 'Mentee inquiries & scheduled sessions'
-        },
-        {
-          id: 'alumni-referrals',
-          name: 'Job Referrals',
-          path: '/career',
-          icon: Briefcase,
-          desc: 'Post job openings & talent scout students'
-        },
-        {
-          id: 'alumni-contributions',
-          name: 'Contributions Log',
-          path: '/contributions',
-          icon: Award,
-          pill: 'LOG',
-          desc: 'Mock interviews, guest talks & panels log'
-        },
-        {
-          id: 'alumni-social-impact',
-          name: 'Social Impact & Giving',
-          path: '/social-impact',
-          icon: Heart,
-          desc: '₹1.85 Cr Endowment fund & scholarships'
-        },
-      ],
+      id: 'alumni-network',
+      name: 'Alumni Network',
+      path: '/network',
+      icon: Users,
+      desc: 'Reconnect with batchmates & directory',
     },
     {
-      id: 'alumni-collaboration-group',
-      title: 'COLLABORATION & REUNIONS',
-      items: [
-        {
-          id: 'alumni-innovation',
-          name: 'Innovation Hub',
-          path: '/collaboration',
-          icon: Lightbulb,
-          desc: 'Industry capstone evaluation & patent advice'
-        },
-        {
-          id: 'alumni-startups',
-          name: 'Startup Ecosystem',
-          path: '/startups',
-          icon: Rocket,
-          desc: 'Angel syndicates, advisory & campus spin-offs'
-        },
-        {
-          id: 'alumni-events',
-          name: 'Reunions & Events',
-          path: '/events',
-          icon: Calendar,
-          desc: 'Annual MSEC Global Alumni Summit'
-        },
-        {
-          id: 'alumni-communities',
-          name: 'Alumni Communities',
-          path: '/communities',
-          icon: MessageSquare,
-          desc: 'Tokyo Chapter & affinity circles'
-        },
-      ],
+      id: 'alumni-global-connect',
+      name: 'Global Connect',
+      path: '/global-connect',
+      icon: Globe,
+      desc: 'International chapters & city meetups',
     },
     {
-      id: 'alumni-intelligence-group',
-      title: 'INTELLIGENCE & IDENTITY',
-      items: [
-        {
-          id: 'alumni-intelligence',
-          name: 'MSGI Intelligence',
-          path: '/intelligence',
-          icon: Sparkles,
-          pill: 'AI',
-          desc: 'Alumni Engagement & Chapter Copilot'
-        },
-        {
-          id: 'alumni-profile',
-          name: 'My Professional Profile',
-          path: '/profile',
-          icon: User,
-          desc: 'Industry credentials & chapter affiliation'
-        },
-      ],
+      id: 'alumni-career-bridge',
+      name: 'CareerBridge',
+      path: '/career',
+      icon: Briefcase,
+      badge: 5,
+      desc: 'Share referrals & hire MSEC talent',
+    },
+    {
+      id: 'alumni-mentor-match',
+      name: 'MentorMatch',
+      path: '/mentorship',
+      icon: UserCheck,
+      badge: 4,
+      desc: 'Become a mentor & guide aspiring students',
+    },
+    {
+      id: 'alumni-intelligence',
+      name: 'MSGI Intelligence',
+      path: '/intelligence',
+      icon: Cpu,
+      pill: 'AI',
+      desc: 'Engagement insights & career market trends',
+    },
+    {
+      id: 'alumni-events',
+      name: 'Events & Reunions',
+      path: '/events',
+      icon: Calendar,
+      desc: 'Organise reunions & attend alumni galas',
+    },
+    {
+      id: 'alumni-innovation',
+      name: 'Innovation Hub',
+      path: '/collaboration',
+      icon: Lightbulb,
+      desc: 'Support innovation, evaluate & sponsor labs',
+    },
+    {
+      id: 'alumni-startups',
+      name: 'Startup Ecosystem',
+      path: '/startups',
+      icon: Rocket,
+      desc: 'Angel investment & startup mentorship',
+    },
+    {
+      id: 'alumni-learning',
+      name: 'Learning Academy',
+      path: '/learning',
+      icon: GraduationCap,
+      desc: 'Guest lectures, industry masterclasses & upskilling',
+    },
+    {
+      id: 'alumni-communities',
+      name: 'Communities',
+      path: '/communities',
+      icon: MessageSquare,
+      desc: 'Professional chapters & industry circles',
+    },
+    {
+      id: 'alumni-social-impact',
+      name: 'Social Impact',
+      path: '/social-impact',
+      icon: Heart,
+      desc: 'Endowment funds, scholarships & giving back',
     },
   ];
 
   // =========================================================================
   // 3. FACULTY NAVIGATION CONFIGURATION
-  // Focus: Department overview, student directory, academic performance, student
-  // engagement, mentorship coordination, placement monitoring, research & institutional intelligence.
+  // Purpose: Manage academic engagement, guide students, collaborate with alumni and monitor institutional activities.
   // =========================================================================
-  const facultyGroups: NavGroup[] = [
+  const facultyItems: NavItem[] = [
     {
-      id: 'faculty-governance',
-      title: 'DEPARTMENT GOVERNANCE',
-      items: [
-        {
-          id: 'faculty-overview',
-          name: 'Faculty Overview',
-          path: '/dashboard',
-          icon: LayoutDashboard,
-          desc: 'Executive academic overview & telemetry'
-        },
-        {
-          id: 'faculty-dept',
-          name: 'Department Management',
-          path: '/institution/department',
-          icon: Building2,
-          pill: 'DEPT',
-          desc: 'Faculty roster, student cohorts & lab metrics'
-        },
-        {
-          id: 'faculty-inst-intel',
-          name: 'Institutional Intelligence',
-          path: '/institution',
-          icon: BarChart3,
-          pill: 'EXEC',
-          desc: 'Accreditation, NAAC/NBA metrics & reports'
-        },
-        {
-          id: 'faculty-audits',
-          name: 'Governance & Audits',
-          path: '/institution/management',
-          icon: ShieldAlert,
-          pill: 'SAR',
-          desc: 'NBA Tier-1 SAR audit readiness & compliance'
-        },
-      ],
+      id: 'faculty-overview',
+      name: 'Overview',
+      path: '/dashboard',
+      icon: LayoutDashboard,
+      desc: 'Department overview & academic KPIs',
     },
     {
-      id: 'faculty-academics',
-      title: 'STUDENTS & ACADEMICS',
-      items: [
-        {
-          id: 'faculty-student-directory',
-          name: 'Student & Alumni Directory',
-          path: '/network',
-          icon: Users,
-          desc: 'Verified student & alumni cohort records'
-        },
-        {
-          id: 'faculty-curriculum',
-          name: 'Curriculum & Learning',
-          path: '/learning',
-          icon: GraduationCap,
-          desc: 'Autonomous Reg-2023 syllabi & course credits'
-        },
-        {
-          id: 'faculty-placements',
-          name: 'Placement Monitoring',
-          path: '/career',
-          icon: Briefcase,
-          desc: 'Cohort placement rates & corporate corridors'
-        },
-        {
-          id: 'faculty-radar',
-          name: 'Opportunity Radar',
-          path: '/radar',
-          icon: Radar,
-          desc: 'Student skill diagnostics & market alignment'
-        },
-      ],
+      id: 'faculty-dept-mgmt',
+      name: 'Department Management',
+      path: '/institution/department',
+      icon: Building2,
+      pill: 'ADMIN',
+      desc: 'Curriculum, staff workload & student directory',
     },
     {
-      id: 'faculty-research',
-      title: 'RESEARCH & MENTORSHIP',
-      items: [
-        {
-          id: 'faculty-mentorship',
-          name: 'Mentorship Coordination',
-          path: '/mentorship',
-          icon: UserCheck,
-          desc: 'Faculty advisor & capstone mentor allocations'
-        },
-        {
-          id: 'faculty-projects',
-          name: 'Project Evaluation',
-          path: '/collaboration',
-          icon: Lightbulb,
-          desc: 'Capstone reviews, patent audits & DST grants'
-        },
-        {
-          id: 'faculty-startups',
-          name: 'Incubation & Startups',
-          path: '/startups',
-          icon: Rocket,
-          desc: 'Campus spin-offs & tech transfer office'
-        },
-        {
-          id: 'faculty-events',
-          name: 'Institutional Events',
-          path: '/events',
-          icon: Calendar,
-          desc: 'Academic conferences, symposia & reunions'
-        },
-      ],
+      id: 'faculty-network',
+      name: 'Alumni Network',
+      path: '/network',
+      icon: Users,
+      desc: 'Engage alumni for guest lectures & research',
     },
     {
-      id: 'faculty-archives',
-      title: 'INTELLIGENCE & ARCHIVES',
-      items: [
-        {
-          id: 'faculty-intelligence',
-          name: 'MSGI Intelligence',
-          path: '/intelligence',
-          icon: Sparkles,
-          pill: 'AI',
-          desc: 'Faculty Academic & Accreditation Copilot'
-        },
-        {
-          id: 'faculty-memory',
-          name: 'Institutional Memory RAG',
-          path: '/memory-rag',
-          icon: Cpu,
-          pill: 'RAG',
-          desc: 'Policy archives & vector knowledge retrieval'
-        },
-        {
-          id: 'faculty-profile',
-          name: 'Faculty Profile',
-          path: '/profile',
-          icon: User,
-          desc: 'Academic credentials, publications & awards'
-        },
-      ],
+      id: 'faculty-global-connect',
+      name: 'Global Connect',
+      path: '/global-connect',
+      icon: Globe,
+      desc: 'International university & lab partnerships',
+    },
+    {
+      id: 'faculty-career-bridge',
+      name: 'CareerBridge',
+      path: '/career',
+      icon: Briefcase,
+      desc: 'Monitor placement activities & corporate drives',
+    },
+    {
+      id: 'faculty-mentor-match',
+      name: 'MentorMatch',
+      path: '/mentorship',
+      icon: UserCheck,
+      desc: 'Coordinate mentorship programs & monitor reviews',
+    },
+    {
+      id: 'faculty-intelligence',
+      name: 'MSGI Intelligence',
+      path: '/intelligence',
+      icon: Cpu,
+      pill: 'AI',
+      desc: 'Authorised institutional analytics & academic AI',
+    },
+    {
+      id: 'faculty-events',
+      name: 'Events Management',
+      path: '/events',
+      icon: Calendar,
+      desc: 'Manage institutional events, conferences & symposia',
+    },
+    {
+      id: 'faculty-innovation',
+      name: 'Innovation Hub',
+      path: '/collaboration',
+      icon: Lightbulb,
+      desc: 'Review projects, patents & grant applications',
+    },
+    {
+      id: 'faculty-startups',
+      name: 'Startup Ecosystem',
+      path: '/startups',
+      icon: Rocket,
+      desc: 'Incubation centre review & faculty spin-offs',
+    },
+    {
+      id: 'faculty-learning',
+      name: 'Learning Academy',
+      path: '/learning',
+      icon: GraduationCap,
+      desc: 'Manage Regulation-2023 courses & assessments',
+    },
+    {
+      id: 'faculty-communities',
+      name: 'Communities',
+      path: '/communities',
+      icon: MessageSquare,
+      desc: 'Department forums, student committees & clubs',
+    },
+    {
+      id: 'faculty-social-impact',
+      name: 'Social Impact',
+      path: '/social-impact',
+      icon: Heart,
+      desc: 'Institutional outreach & community initiatives',
+    },
+    {
+      id: 'faculty-institutional-intelligence',
+      name: 'Institutional Intelligence',
+      path: '/institution',
+      icon: BarChart3,
+      pill: 'GOV',
+      desc: 'Accreditation, NBA Tier-1 & NIRF reporting',
+    },
+  ];
+
+  // Common account navigation items
+  const accountItems: NavItem[] = [
+    {
+      id: 'account-profile',
+      name: 'My Profile',
+      path: '/profile',
+      icon: User,
+      desc: 'Personal portfolio, profile & credentials',
+    },
+    {
+      id: 'account-settings',
+      name: 'Settings',
+      path: '/notifications',
+      icon: Settings,
+      desc: 'Notification settings & account preferences',
     },
   ];
 
@@ -522,31 +399,31 @@ export const Sidebar: React.FC<SidebarProps> = ({
     switch (role) {
       case 'alumni':
         return {
-          portalBadge: 'Alumni Portal',
-          portalTagline: 'Global Network & Mentorship Hub',
-          groups: alumniGroups,
+          portalBadge: 'ALUMNI PORTAL',
+          portalTitle: 'ALUMNI PORTAL',
+          portalTagline: 'Reconnect, mentor students, contribute to the institution and expand professional networks.',
+          items: alumniItems,
           defaultName: 'Priya Sharma',
           defaultDept: 'Sony AI Tokyo · 2019 Batch',
-          accentColor: '#60A5FA',
         };
       case 'faculty':
         return {
-          portalBadge: 'Faculty Portal',
-          portalTagline: 'Academic Governance & Accreditation',
-          groups: facultyGroups,
+          portalBadge: 'FACULTY PORTAL',
+          portalTitle: 'FACULTY PORTAL',
+          portalTagline: 'Manage academic engagement, guide students, collaborate with alumni and monitor institutional activities.',
+          items: facultyItems,
           defaultName: 'Dr. Akira Tanaka',
           defaultDept: 'Dean of Robotics & AI Research',
-          accentColor: '#34D399',
         };
       case 'student':
       default:
         return {
-          portalBadge: 'Student Portal',
-          portalTagline: 'Career & Academic Launchpad',
-          groups: studentGroups,
+          portalBadge: 'STUDENT PORTAL',
+          portalTitle: 'STUDENT PORTAL',
+          portalTagline: 'Learn, explore opportunities, connect with alumni and build a career.',
+          items: studentItems,
           defaultName: 'Aryan Sen',
           defaultDept: 'Computer Science & Engineering',
-          accentColor: '#F5C542',
         };
     }
   };
@@ -596,13 +473,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   </span>
                 </div>
                 <div
-                  className="text-[9.5px] text-[#A99D83] truncate"
+                  className="text-[9.5px] text-[#A99D83] truncate font-medium"
                   title="Meenakshi Sundararajan Engineering College"
                 >
                   Meenakshi Sundararajan Eng. Coll.
                 </div>
-                <div className="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-full bg-[#211C12] border border-[#D6AD55]/25 text-[9px] font-semibold text-[#E8D6A8]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#D6AD55]" />
+                <div className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-[#18140E] border border-[#D6AD55]/30 text-[9px] font-bold text-[#F5C542] font-mono tracking-wider">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#F5C542] animate-pulse" />
                   <span>{portal.portalBadge}</span>
                 </div>
               </div>
@@ -636,108 +513,133 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* ===================================================================
-         * NAVIGATION GROUPS & ITEMS WITH ACTIVE HIGHLIGHTING & TOOLTIPS
+         * PORTAL PURPOSE BANNER (Only in expanded desktop & mobile)
+         * =================================================================== */}
+        {!collapsed && (
+          <div className="px-3.5 pt-2.5 pb-1 shrink-0">
+            <div className="p-2 rounded-xl bg-black/35 border border-[#D6AD55]/15 text-[10.5px] text-[#C8BDA6] leading-snug">
+              <span className="text-[#F5C542] font-bold font-mono block text-[9.5px] uppercase tracking-wider mb-0.5">
+                {portal.portalTitle}
+              </span>
+              <span>{portal.portalTagline}</span>
+            </div>
+          </div>
+        )}
+
+        {/* ===================================================================
+         * NAVIGATION ITEMS WITH ACTIVE HIGHLIGHTING & TOOLTIPS
          * =================================================================== */}
         <nav
-          className="flex-1 min-h-0 overflow-y-auto px-2 py-3 space-y-3 sidebar-scrollbar"
+          className="flex-1 min-h-0 overflow-y-auto px-2 py-2.5 space-y-1 sidebar-scrollbar"
           aria-label="Portal Navigation"
         >
-          {portal.groups.map(group => {
-            const isGroupClosed = collapsedGroups.has(group.id);
+          {portal.items.map(item => {
+            const active = isRouteActive(item.path);
+            const Icon = item.icon;
 
             return (
-              <div key={group.id} className="space-y-0.5">
-                {/* Category Header */}
-                {!collapsed ? (
-                  <button
-                    type="button"
-                    onClick={() => toggleGroup(group.id)}
-                    className="w-full px-2.5 py-1 flex items-center justify-between text-[10px] font-bold tracking-[0.14em] uppercase text-[#A99D83] hover:text-[#E8D6A8] transition-colors cursor-pointer"
-                  >
-                    <span className="truncate">{group.title}</span>
-                    <ChevronDown
-                      className={`w-3 h-3 text-[#A99D83] transition-transform duration-200 shrink-0 ${
-                        isGroupClosed ? '-rotate-90' : ''
-                      }`}
-                    />
-                  </button>
-                ) : (
-                  <div className="my-1.5 border-t border-[#D6AD55]/15" />
-                )}
-
-                {/* Category Items */}
+              <NavLink
+                key={item.id}
+                to={item.path}
+                onClick={() => {
+                  if (mobileView && onCloseMobile) {
+                    onCloseMobile();
+                  }
+                }}
+                title={collapsed ? `${item.name}: ${item.desc || ''}` : item.desc || item.name}
+                className={`relative flex items-center ${
+                  collapsed ? 'justify-center p-2.5' : 'justify-between px-2.5 py-2'
+                } rounded-xl text-[12.5px] transition-all group ${
+                  active
+                    ? 'font-semibold text-[#F5C542] bg-gradient-to-r from-[#D6AD55]/25 via-[#D6AD55]/12 to-transparent border border-[#D6AD55]/45 shadow-[inset_3px_0_0_#D6AD55,0_0_16px_rgba(214,173,85,0.15)]'
+                    : 'font-medium text-[#A99D83] hover:text-[#F4EBD8] hover:bg-[#D6AD55]/10 border border-transparent'
+                }`}
+              >
                 <div
-                  className={`space-y-0.5 transition-all duration-200 overflow-hidden ${
-                    !collapsed && isGroupClosed
-                      ? 'max-h-0 opacity-0 pointer-events-none'
-                      : 'max-h-[600px] opacity-100'
+                  className={`flex items-center gap-2.5 min-w-0 ${
+                    collapsed ? 'justify-center' : ''
                   }`}
                 >
-                  {group.items.map(item => {
-                    const active = isRouteActive(item.path);
-                    const Icon = item.icon;
+                  <Icon
+                    className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-110 ${
+                      active ? 'text-[#F5C542]' : 'text-[#D6AD55]'
+                    }`}
+                  />
+                  {!collapsed && (
+                    <span className="truncate">{item.name}</span>
+                  )}
+                </div>
 
-                    return (
-                      <NavLink
-                        key={item.id}
-                        to={item.path}
-                        onClick={() => {
-                          if (mobileView && onCloseMobile) {
-                            onCloseMobile();
-                          }
-                        }}
-                        title={collapsed ? `${item.name} (${group.title})` : item.desc || item.name}
-                        className={`relative flex items-center ${
-                          collapsed ? 'justify-center p-2.5' : 'justify-between px-2.5 py-2'
-                        } rounded-xl text-[12.5px] transition-all group ${
-                          active
-                            ? 'font-semibold text-[#F5C542] bg-gradient-to-r from-[#D6AD55]/25 via-[#D6AD55]/12 to-transparent border border-[#D6AD55]/45 shadow-[inset_3px_0_0_#D6AD55,0_0_16px_rgba(214,173,85,0.15)]'
-                            : 'font-medium text-[#A99D83] hover:text-[#F4EBD8] hover:bg-[#D6AD55]/10 border border-transparent'
+                {!collapsed && (
+                  <div className="flex items-center gap-1.5 shrink-0 ml-1.5">
+                    {/* Pill Tag */}
+                    {item.pill && (
+                      <span className="px-1.5 py-0.2 rounded-md bg-[#D6AD55]/20 border border-[#D6AD55]/40 text-[9px] font-mono text-[#F4EBD8]">
+                        {item.pill}
+                      </span>
+                    )}
+
+                    {/* Numeric Count Badge */}
+                    {item.badge !== undefined && (
+                      <span
+                        className={`w-5 h-5 flex items-center justify-center rounded-full text-[10px] font-mono ${
+                          item.badgeHighlight
+                            ? 'bg-[#D6AD55] text-[#211C12] font-bold shadow-[0_0_8px_rgba(214,173,85,0.4)]'
+                            : 'bg-[#211C12] border border-[#D6AD55]/25 text-[#E8D6A8]'
                         }`}
                       >
-                        <div
-                          className={`flex items-center gap-2.5 min-w-0 ${
-                            collapsed ? 'justify-center' : ''
-                          }`}
-                        >
-                          <Icon
-                            className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-110 ${
-                              active ? 'text-[#F5C542]' : 'text-[#D6AD55]'
-                            }`}
-                          />
-                          {!collapsed && (
-                            <span className="truncate">{item.name}</span>
-                          )}
-                        </div>
+                        {item.badge}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </NavLink>
+            );
+          })}
 
-                        {!collapsed && (
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            {/* Pill Badge (e.g. AI, PATH, DEPT, SAR) */}
-                            {item.pill && (
-                              <span className="px-1.5 py-0.2 rounded bg-[#211C12] border border-[#D6AD55]/30 text-[9px] font-mono font-bold text-[#D6AD55]">
-                                {item.pill}
-                              </span>
-                            )}
+          {/* Section Divider */}
+          <div className="pt-2 pb-1 px-1">
+            <div className="border-t border-[#D6AD55]/15" />
+          </div>
 
-                            {/* Numeric Count Badge */}
-                            {item.badge !== undefined && (
-                              <span
-                                className={`w-5 h-5 flex items-center justify-center rounded-full text-[10px] font-mono ${
-                                  item.badgeHighlight
-                                    ? 'bg-[#D6AD55] text-[#211C12] font-bold shadow-[0_0_8px_rgba(214,173,85,0.4)]'
-                                    : 'bg-[#211C12] border border-[#D6AD55]/25 text-[#E8D6A8]'
-                                }`}
-                              >
-                                {item.badge}
-                              </span>
-                            )}
-                          </div>
-                        )}
-                      </NavLink>
-                    );
-                  })}
+          {/* Account Items (My Profile, Settings) */}
+          {accountItems.map(item => {
+            const active = isRouteActive(item.path);
+            const Icon = item.icon;
+
+            return (
+              <NavLink
+                key={item.id}
+                to={item.path}
+                onClick={() => {
+                  if (mobileView && onCloseMobile) {
+                    onCloseMobile();
+                  }
+                }}
+                title={collapsed ? item.name : item.desc}
+                className={`relative flex items-center ${
+                  collapsed ? 'justify-center p-2.5' : 'justify-between px-2.5 py-2'
+                } rounded-xl text-[12.5px] transition-all group ${
+                  active
+                    ? 'font-semibold text-[#F5C542] bg-gradient-to-r from-[#D6AD55]/25 via-[#D6AD55]/12 to-transparent border border-[#D6AD55]/45 shadow-[inset_3px_0_0_#D6AD55,0_0_16px_rgba(214,173,85,0.15)]'
+                    : 'font-medium text-[#A99D83] hover:text-[#F4EBD8] hover:bg-[#D6AD55]/10 border border-transparent'
+                }`}
+              >
+                <div
+                  className={`flex items-center gap-2.5 min-w-0 ${
+                    collapsed ? 'justify-center' : ''
+                  }`}
+                >
+                  <Icon
+                    className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-110 ${
+                      active ? 'text-[#F5C542]' : 'text-[#D6AD55]'
+                    }`}
+                  />
+                  {!collapsed && (
+                    <span className="truncate">{item.name}</span>
+                  )}
                 </div>
-              </div>
+              </NavLink>
             );
           })}
         </nav>
@@ -855,17 +757,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {renderSidebarContent(false)}
       </aside>
 
-      {/* 2. MOBILE DRAWER OVERLAY & SLIDE-IN PANEL */}
+      {/* 2. MOBILE OVERLAY & SLIDE-OVER DRAWER */}
       {isMobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div className="lg:hidden fixed inset-0 z-50 flex">
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm animate-in fade-in"
+            className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity duration-300"
             onClick={onCloseMobile}
+            aria-label="Close mobile sidebar backdrop"
           />
 
-          {/* Sliding Panel */}
-          <div className="relative w-[285px] max-w-[85vw] h-full z-50 p-2 animate-in slide-in-from-left duration-300">
+          {/* Slide-over Drawer */}
+          <div className="relative w-[300px] max-w-[85vw] h-full z-10 p-2 animate-in slide-in-from-left duration-300">
             {renderSidebarContent(true)}
           </div>
         </div>
@@ -873,5 +776,3 @@ export const Sidebar: React.FC<SidebarProps> = ({
     </>
   );
 };
-
-export default Sidebar;

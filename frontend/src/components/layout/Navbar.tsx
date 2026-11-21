@@ -77,19 +77,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
             </div>
 
             <div className="leading-tight">
-              <div className="flex items-baseline gap-2.5">
-                <span className="font-display font-bold text-2xl sm:text-3xl text-[#F5C542] tracking-wide">
-                  MSEC
-                </span>
-                <span className="font-semibold text-sm sm:text-base text-[#F4E9CF] hidden md:inline">
-                  Meenakshi Sundararajan Engineering College
-                </span>
-              </div>
-              <p className="text-[10.5px] text-[#A69A7D] hidden md:block tracking-wide mt-0.5">
+              <h1 className="font-serif font-bold text-base sm:text-lg lg:text-xl text-[#F5C542] tracking-wide group-hover:text-[#FBE38E] transition-colors leading-snug">
+                Meenakshi Sundararajan Engineering College
+              </h1>
+              <p className="text-[11px] sm:text-xs text-[#A69A7D] tracking-wide mt-0.5 font-medium">
                 (An Autonomous Institution | Managed by IIET Society)
-              </p>
-              <p className="text-[9.5px] text-[#A69A7D]/70 hidden xl:block tracking-wide">
-                Accredited in the KaIsk Autonomous Institution | Managed by IIET Society
               </p>
             </div>
           </Link>
