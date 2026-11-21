@@ -114,6 +114,7 @@ export const Network: React.FC = () => {
   // Connections & Requests
   const [myConnections, setMyConnections] = useState<any[]>([]);
   const [connectionRequests, setConnectionRequests] = useState<{ received: any[]; sent: any[] }>({ received: [], sent: [] });
+  const [connectionSubTab, setConnectionSubTab] = useState<'accepted' | 'received' | 'sent'>('accepted');
   const [followingData, setFollowingData] = useState<{ following: any[]; followers: any[] }>({ following: [], followers: [] });
   const [followingSubTab, setFollowingSubTab] = useState<'following' | 'followers'>('following');
 
@@ -199,6 +200,7 @@ export const Network: React.FC = () => {
   // Initial Load: Overview and Alumni
   useEffect(() => {
     fetchOverview();
+    api.getConnectionRequests().then(setConnectionRequests).catch(() => {});
   }, [role]);
 
   // Automatic Refresh: Watch search query and filters with debounced execution
@@ -229,22 +231,15 @@ export const Network: React.FC = () => {
   useEffect(() => {
     if (activeTab === 'connections') {
       api.getMyConnections().then(res => setMyConnections(res.items || [])).catch(() => {});
-    } else if (activeTab === 'requests') {
       api.getConnectionRequests().then(setConnectionRequests).catch(() => {});
     } else if (activeTab === 'following') {
       api.getFollowingList().then(setFollowingData).catch(() => {});
-    } else if (activeTab === 'batches') {
-      api.getBatchNetworks().then(setBatches).catch(() => {});
-    } else if (activeTab === 'department-alumni') {
-      api.getDepartmentNetworks().then(setDepartments).catch(() => {});
     } else if (activeTab === 'featured') {
       api.getFeaturedAlumni().then(setFeaturedData).catch(() => {});
     } else if (activeTab === 'activities') {
       fetchActivities();
     } else if (activeTab === 'my-profile') {
       fetchMyProfile();
-    } else if (activeTab === 'communities') {
-      api.getAlumniCommunities().then(setCommunities).catch(() => {});
     } else if (activeTab === 'research') {
       api.getResearchConnections().then(setResearchConnections).catch(() => {});
     } else if (activeTab === 'industry') {
@@ -477,46 +472,39 @@ export const Network: React.FC = () => {
   // ROLE-BASED NAVIGATION CONFIGURATION
   // =========================================================================
   const getRoleTabs = () => {
+    const pendingReqCount = connectionRequests.received?.length || overviewData?.kpis?.pending_requests || 0;
+    const connectionsBadge = pendingReqCount > 0 ? pendingReqCount : (myConnections.length || overviewData?.kpis?.my_connections);
+
     if (role === 'student') {
       return [
         { id: 'discover', label: '1. Discover Alumni', icon: Search },
-        { id: 'connections', label: '2. My Connections', icon: UserCheck, badge: overviewData?.kpis?.my_connections },
-        { id: 'requests', label: '3. Requests', icon: Clock, badge: overviewData?.kpis?.pending_requests, badgeHighlight: true },
-        { id: 'mentorship', label: '4. Mentorship Discovery', icon: Sparkles },
-        { id: 'career-inspiration', label: '5. Career Inspiration', icon: Compass },
-        { id: 'department-alumni', label: '6. Department Alumni', icon: Building },
-        { id: 'batches', label: '7. Batch Network', icon: GraduationCap },
-        { id: 'communities', label: '8. Communities', icon: Globe },
-        { id: 'my-profile', label: '9. My Network Profile', icon: ShieldCheck },
+        { id: 'connections', label: '2. My Connections', icon: UserCheck, badge: connectionsBadge, badgeHighlight: pendingReqCount > 0 },
+        { id: 'mentorship', label: '3. Mentorship Discovery', icon: Sparkles },
+        { id: 'career-inspiration', label: '4. Career Inspiration', icon: Compass },
+        { id: 'my-profile', label: '5. My Network Profile', icon: ShieldCheck },
         { id: 'ai-discovery', label: 'AI Career Agent', icon: Cpu, pill: 'AI' }
       ];
     } else if (role === 'faculty') {
       return [
         { id: 'discover', label: '1. Discover Alumni', icon: Search },
-        { id: 'department-alumni', label: '2. Department Alumni', icon: Building },
-        { id: 'batches', label: '3. Batch Networks', icon: GraduationCap },
-        { id: 'research', label: '4. Research Connections', icon: BookOpen },
-        { id: 'achievements', label: '5. Alumni Achievements', icon: Award },
-        { id: 'industry', label: '6. Industry Connections', icon: Briefcase },
-        { id: 'collaboration', label: '7. Collaboration Hub', icon: Handshake },
-        { id: 'activities', label: '8. Alumni Activities', icon: Flame },
-        { id: 'connections', label: '9. My Connections', icon: UserCheck, badge: overviewData?.kpis?.my_connections },
-        { id: 'my-profile', label: '10. My Faculty Profile', icon: ShieldCheck },
+        { id: 'research', label: '2. Research Connections', icon: BookOpen },
+        { id: 'achievements', label: '3. Alumni Achievements', icon: Award },
+        { id: 'industry', label: '4. Industry Connections', icon: Briefcase },
+        { id: 'collaboration', label: '5. Collaboration Hub', icon: Handshake },
+        { id: 'activities', label: '6. Alumni Activities', icon: Flame },
+        { id: 'connections', label: '7. My Connections', icon: UserCheck, badge: connectionsBadge, badgeHighlight: pendingReqCount > 0 },
+        { id: 'my-profile', label: '8. My Faculty Profile', icon: ShieldCheck },
         { id: 'ai-discovery', label: 'Academic AI Agent', icon: Cpu, pill: 'AI' }
       ];
     } else {
       // Alumni
       return [
         { id: 'discover', label: '1. Discover Alumni', icon: Search },
-        { id: 'connections', label: '2. My Connections', icon: UserCheck, badge: overviewData?.kpis?.my_connections },
-        { id: 'requests', label: '3. Requests', icon: Clock, badge: overviewData?.kpis?.pending_requests, badgeHighlight: true },
-        { id: 'following', label: '4. Following & Followers', icon: Heart },
-        { id: 'batches', label: '5. Batch Network', icon: GraduationCap },
-        { id: 'department-alumni', label: '6. Department Network', icon: Building },
-        { id: 'communities', label: '7. Communities', icon: Globe },
-        { id: 'activities', label: '8. Alumni Activities', icon: Flame },
-        { id: 'featured', label: '9. Featured Alumni', icon: Star },
-        { id: 'my-profile', label: '10. My Alumni Profile', icon: ShieldCheck },
+        { id: 'connections', label: '2. My Connections', icon: UserCheck, badge: connectionsBadge, badgeHighlight: pendingReqCount > 0 },
+        { id: 'following', label: '3. Following & Followers', icon: Heart },
+        { id: 'activities', label: '4. Alumni Activities', icon: Flame },
+        { id: 'featured', label: '5. Featured Alumni', icon: Star },
+        { id: 'my-profile', label: '6. My Alumni Profile', icon: ShieldCheck },
         { id: 'ai-discovery', label: 'Network AI Agent', icon: Cpu, pill: 'AI' }
       ];
     }
@@ -1539,56 +1527,6 @@ export const Network: React.FC = () => {
       )}
 
       {/* =========================================================================
-       * 8. SUBSECTION: PROFESSIONAL COMMUNITIES (STUDENT & ALUMNI)
-       * ========================================================================= */}
-      {activeTab === 'communities' && (
-        <div className="space-y-6 animate-in fade-in">
-          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
-                  <Globe className="w-4 h-4 text-[#F5C542]" />
-                  Professional &amp; Regional Alumni Communities
-                </h3>
-                <p className="text-xs text-[#A69A7D] mt-0.5">
-                  Peer communities organized by technology specializations and global geographic corridors.
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {communities.map((c: any) => (
-                <div key={c.id} className="p-5 rounded-2xl bg-black/40 border border-[#F5C542]/20 space-y-3 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30 font-bold">
-                        {c.badge}
-                      </span>
-                      <span className="text-xs font-mono text-[#A69A7D]">{c.members_count} Verified Members</span>
-                    </div>
-                    <h4 className="text-sm font-bold text-[#F4E9CF] mt-2">{c.name}</h4>
-                    <p className="text-xs text-[#F5C542] mt-0.5">Chapter Lead: {c.lead}</p>
-                    <p className="text-xs text-[#C8BDA6] leading-relaxed mt-1.5">{c.description}</p>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-3 border-t border-[#F5C542]/15 mt-2">
-                    <span className="text-xs text-[#A69A7D]">{c.active_discussions} Active Threads</span>
-                    <button
-                      type="button"
-                      onClick={() => showToast(`Joined ${c.name} discussion channel!`)}
-                      className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-black text-xs font-bold hover:brightness-110 cursor-pointer shadow-sm"
-                    >
-                      Join Community
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* =========================================================================
        * 9. SUBSECTION: CAREER INSPIRATION & TRAJECTORIES (STUDENT ROLE)
        * ========================================================================= */}
       {activeTab === 'career-inspiration' && (
@@ -1668,153 +1606,180 @@ export const Network: React.FC = () => {
       )}
 
       {/* =========================================================================
-       * 11. SUBSECTIONS: BATCH & DEPARTMENT NETWORKS
-       * ========================================================================= */}
-      {activeTab === 'batches' && (
-        <div className="space-y-6 animate-in fade-in">
-          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
-            <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
-              <GraduationCap className="w-4 h-4 text-[#F5C542]" />
-              Graduating Batch Cohorts (2018 – 2025)
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {batches.map((b: any) => (
-                <div key={b.batch} className="p-5 rounded-2xl bg-black/40 border border-[#F5C542]/20 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-sm font-bold text-[#F4E9CF]">{b.label}</h4>
-                    <span className="text-xs font-mono text-[#F5C542]">{b.count} Alumni</span>
-                  </div>
-                  <p className="text-xs text-[#C8BDA6]">{b.theme}</p>
-                  <p className="text-[10.5px] text-[#A69A7D]">Batch Representative: {b.rep}</p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedBatch(b.batch);
-                      setActiveTab('discover');
-                      fetchAlumni({ graduation_year: b.batch });
-                    }}
-                    className="w-full py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs text-[#F4E9CF] hover:border-[#F5C542] mt-2 cursor-pointer"
-                  >
-                    Explore Batch Directory
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {activeTab === 'department-alumni' && (
-        <div className="space-y-6 animate-in fade-in">
-          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
-            <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
-              <Building className="w-4 h-4 text-[#F5C542]" />
-              Engineering Department Networks
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {departments.map((d: any) => (
-                <div key={d.code} className="p-5 rounded-2xl bg-black/40 border border-[#F5C542]/20 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-sm font-bold text-[#F4E9CF]">{d.name}</h4>
-                    <span className="text-xs font-mono text-[#F5C542]">{d.alumni_count} Alumni</span>
-                  </div>
-                  <p className="text-xs text-[#C8BDA6]">Key Domains: {d.key_domains}</p>
-                  <p className="text-[11px] text-[#A69A7D]">Head of Department: {d.head}</p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedDept(d.name);
-                      setActiveTab('discover');
-                      fetchAlumni({ department: d.name });
-                    }}
-                    className="w-full py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs text-[#F4E9CF] hover:border-[#F5C542] mt-2 cursor-pointer"
-                  >
-                    View Department Graduates
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* =========================================================================
-       * 12. SUBSECTIONS: CONNECTIONS, REQUESTS & FOLLOWING
+       * SUBSECTION: MY CONNECTIONS & REQUESTS (UNIFIED)
        * ========================================================================= */}
       {activeTab === 'connections' && (
         <div className="space-y-6 animate-in fade-in">
-          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
-            <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
-              <UserCheck className="w-4 h-4 text-[#F5C542]" />
-              My Accepted Connections ({myConnections.length})
-            </h3>
-            {myConnections.length === 0 ? (
-              <p className="text-xs text-[#A69A7D]">No active connections yet. Explore Discover Alumni to connect!</p>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {myConnections.map(c => (
-                  <div key={c.id} className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <img src={c.other_user?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'} alt={c.other_user?.full_name} className="w-10 h-10 rounded-xl object-cover border border-[#F5C542]/30" />
-                      <div>
-                        <h4 className="text-xs font-bold text-[#F4E9CF]">{c.other_user?.full_name}</h4>
-                        <p className="text-[10px] text-[#A69A7D]">{c.other_user?.department}</p>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => openAlumniDetail(c.other_user?.id)}
-                      className="px-3 py-1 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs text-[#F4E9CF]"
-                    >
-                      Profile
-                    </button>
+          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#F5C542]/15">
+              <div>
+                <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
+                  <UserCheck className="w-4 h-4 text-[#F5C542]" />
+                  My Professional Connections &amp; Requests
+                </h3>
+                <p className="text-xs text-[#A69A7D] mt-0.5">
+                  Manage confirmed alumni connections and review pending inbound and outbound connection requests.
+                </p>
+              </div>
+
+              {/* Sub-tab segment pills */}
+              <div className="flex items-center gap-1.5 p-1 rounded-xl bg-black/50 border border-[#F5C542]/25 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setConnectionSubTab('accepted')}
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                    connectionSubTab === 'accepted'
+                      ? 'bg-[#F5C542] text-black shadow-sm font-bold'
+                      : 'text-[#C8BDA6] hover:text-[#F4E9CF]'
+                  }`}
+                >
+                  <UserCheck className="w-3.5 h-3.5" />
+                  <span>Connected ({myConnections.length})</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setConnectionSubTab('received')}
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                    connectionSubTab === 'received'
+                      ? 'bg-[#F5C542] text-black shadow-sm font-bold'
+                      : 'text-[#C8BDA6] hover:text-[#F4E9CF]'
+                  }`}
+                >
+                  <Clock className="w-3.5 h-3.5" />
+                  <span>Received ({connectionRequests.received?.length || 0})</span>
+                  {(connectionRequests.received?.length || 0) > 0 && (
+                    <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setConnectionSubTab('sent')}
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                    connectionSubTab === 'sent'
+                      ? 'bg-[#F5C542] text-black shadow-sm font-bold'
+                      : 'text-[#C8BDA6] hover:text-[#F4E9CF]'
+                  }`}
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Sent ({connectionRequests.sent?.length || 0})</span>
+                </button>
+              </div>
+            </div>
+
+            {/* View 1: Accepted Connections */}
+            {connectionSubTab === 'accepted' && (
+              <div>
+                {myConnections.length === 0 ? (
+                  <div className="py-12 text-center space-y-2">
+                    <UserCheck className="w-8 h-8 text-[#A69A7D] mx-auto opacity-60" />
+                    <p className="text-xs text-[#A69A7D]">No active connections yet. Explore Discover Alumni to connect!</p>
                   </div>
-                ))}
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {myConnections.map(c => (
+                      <div key={c.id} className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <img src={c.other_user?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'} alt={c.other_user?.full_name} className="w-10 h-10 rounded-xl object-cover border border-[#F5C542]/30" />
+                          <div>
+                            <h4 className="text-xs font-bold text-[#F4E9CF]">{c.other_user?.full_name}</h4>
+                            <p className="text-[10px] text-[#A69A7D]">{c.other_user?.department}</p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => openAlumniDetail(c.other_user?.id)}
+                          className="px-3 py-1 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs text-[#F4E9CF] hover:border-[#F5C542] cursor-pointer"
+                        >
+                          Profile
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
-          </div>
-        </div>
-      )}
 
-      {activeTab === 'requests' && (
-        <div className="space-y-6 animate-in fade-in">
-          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
-            <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#F5C542]" />
-              Received Connection Invitations ({connectionRequests.received?.length || 0})
-            </h3>
-            {(connectionRequests.received || []).length === 0 ? (
-              <p className="text-xs text-[#A69A7D]">No pending connection requests.</p>
-            ) : (
-              <div className="space-y-3">
-                {connectionRequests.received.map(req => (
-                  <div key={req.id} className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <img src={req.requester?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'} alt={req.requester?.full_name} className="w-10 h-10 rounded-xl object-cover border border-[#F5C542]/30" />
-                      <div>
-                        <h4 className="text-xs font-bold text-[#F4E9CF]">{req.requester?.full_name}</h4>
-                        <p className="text-[10px] text-[#A69A7D]">{req.requester?.department}</p>
-                        {req.note && <p className="text-xs text-[#C8BDA6] mt-1 bg-[#16120B] p-2 rounded-xl">"{req.note}"</p>}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleRespond(req.id, 'accept')}
-                        className="px-4 py-1.5 rounded-xl bg-[#F5C542] text-black text-xs font-bold hover:brightness-110"
-                      >
-                        Accept
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleRespond(req.id, 'reject')}
-                        className="px-4 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs text-[#C8BDA6]"
-                      >
-                        Decline
-                      </button>
-                    </div>
+            {/* View 2: Received Requests */}
+            {connectionSubTab === 'received' && (
+              <div>
+                {(connectionRequests.received || []).length === 0 ? (
+                  <div className="py-12 text-center space-y-2">
+                    <Clock className="w-8 h-8 text-[#A69A7D] mx-auto opacity-60" />
+                    <p className="text-xs text-[#A69A7D]">No pending connection requests received.</p>
                   </div>
-                ))}
+                ) : (
+                  <div className="space-y-3">
+                    {connectionRequests.received.map(req => (
+                      <div key={req.id} className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <img src={req.requester?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'} alt={req.requester?.full_name} className="w-10 h-10 rounded-xl object-cover border border-[#F5C542]/30" />
+                          <div>
+                            <h4 className="text-xs font-bold text-[#F4E9CF]">{req.requester?.full_name}</h4>
+                            <p className="text-[10px] text-[#A69A7D]">{req.requester?.department}</p>
+                            {req.note && <p className="text-xs text-[#C8BDA6] mt-1 bg-[#16120B] p-2 rounded-xl">"{req.note}"</p>}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleRespond(req.id, 'accept')}
+                            className="px-4 py-1.5 rounded-xl bg-[#F5C542] text-black text-xs font-bold hover:brightness-110 cursor-pointer shadow-sm"
+                          >
+                            Accept
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRespond(req.id, 'reject')}
+                            className="px-4 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs text-[#C8BDA6] hover:text-[#F4E9CF] cursor-pointer"
+                          >
+                            Decline
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* View 3: Sent Requests */}
+            {connectionSubTab === 'sent' && (
+              <div>
+                {(connectionRequests.sent || []).length === 0 ? (
+                  <div className="py-12 text-center space-y-2">
+                    <Send className="w-8 h-8 text-[#A69A7D] mx-auto opacity-60" />
+                    <p className="text-xs text-[#A69A7D]">No outbound pending connection requests.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {connectionRequests.sent.map(req => (
+                      <div key={req.id} className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <img src={req.recipient?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'} alt={req.recipient?.full_name} className="w-10 h-10 rounded-xl object-cover border border-[#F5C542]/30" />
+                          <div>
+                            <h4 className="text-xs font-bold text-[#F4E9CF]">{req.recipient?.full_name}</h4>
+                            <p className="text-[10px] text-[#A69A7D]">{req.recipient?.department}</p>
+                            {req.note && <p className="text-xs text-[#C8BDA6] mt-1 bg-[#16120B] p-2 rounded-xl">"{req.note}"</p>}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="px-3 py-1 rounded-xl bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30 text-xs font-mono">
+                            Pending Approval
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleWithdraw(req.id)}
+                            className="px-3 py-1 rounded-xl bg-black/50 border border-red-500/30 text-xs text-red-300 hover:bg-red-500/20 cursor-pointer"
+                          >
+                            Withdraw
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>
