@@ -9,7 +9,8 @@ import {
   KeyRound,
   CheckCircle2,
   Menu,
-  Info
+  Info,
+  Power
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AboutMsecModal } from '../common/AboutMsecModal';
@@ -59,12 +60,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
             </button>
           )}
 
-          {/* TNEA Badge */}
-          <div className="border border-[#F5C542]/40 bg-[#16120B]/80 rounded-2xl px-3.5 py-1.5 text-center shadow-[0_0_12px_rgba(245,197,66,0.1)]">
-            <div className="text-[9px] font-mono tracking-wider text-[#A69A7D] font-bold">TNEA CODE</div>
-            <div className="text-base font-bold text-[#F5C542] tracking-wider leading-none mt-0.5 font-mono">1309</div>
-          </div>
-
           {/* MSEC Crest + Title */}
           <Link to="/dashboard" className="flex items-center gap-3.5 group">
             {/* Golden MSEC Crest */}
@@ -87,28 +82,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
           </Link>
         </div>
 
-        {/* Right Actions: Links, About MSEC, Bell, User Profile */}
+        {/* Right Actions: Bell, User Profile, Power Off */}
         <div className="flex items-center gap-3 sm:gap-3.5">
-          {/* Explore msec.edu.in */}
-          <a
-            href="https://msec.edu.in/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-4 py-2 rounded-2xl border border-[#F5C542]/30 bg-[#251D12]/80 hover:bg-[#F5C542]/15 hover:border-[#F5C542]/70 text-xs font-medium text-[#F4E9CF] transition-all hidden sm:inline-flex items-center gap-1.5 shadow-sm"
-          >
-            Explore msec.edu.in
-          </a>
-
-          {/* About MSEC (Interactive In-App Slide-over Drawer) */}
-          <button
-            type="button"
-            onClick={() => setIsAboutOpen(true)}
-            className="px-4 py-2 rounded-2xl border border-[#F5C542]/30 bg-[#251D12]/80 hover:bg-[#F5C542]/15 hover:border-[#F5C542]/70 text-xs font-medium text-[#F4E9CF] hover:text-[#F5C542] transition-all hidden sm:inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
-          >
-            <Info className="w-3.5 h-3.5 text-[#F5C542]" />
-            About MSEC
-          </button>
-
           {/* Notifications Bell */}
           <div className="relative">
             <button
@@ -225,6 +200,19 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
                 </div>
               )}
             </div>
+          )}
+
+          {/* Dedicated Power Off / Log Out Button */}
+          {user && (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="w-10 h-10 rounded-2xl bg-[#251D12]/80 hover:bg-rose-950/60 border border-rose-500/40 hover:border-rose-400 text-rose-400 hover:text-rose-200 flex items-center justify-center transition-all cursor-pointer shadow-sm group active:scale-95"
+              title="Power Off • Sign Out of MSGI NEXUS"
+              aria-label="Power Off • Sign Out"
+            >
+              <Power className="w-4 h-4 text-rose-400 group-hover:scale-110 transition-transform" />
+            </button>
           )}
         </div>
       </div>

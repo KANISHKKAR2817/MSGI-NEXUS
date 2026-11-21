@@ -209,42 +209,6 @@ export const Login: React.FC = () => {
 
           </div>
 
-          {/* Right: "Explore msec.edu.in", "About MSEC", External Link */}
-          <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
-
-            {/* "Explore msec.edu.in" Gold Pill Button */}
-            <button
-              type="button"
-              onClick={() => setIsWebsiteModalOpen(true)}
-              className="px-3 py-1 sm:py-1.5 rounded-lg bg-[#292113]/80 hover:bg-[#3d301b] text-[#F4E9CF] font-semibold text-xs border border-[#785e2f]/70 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
-            >
-              <Globe className="w-3 h-3 text-[#F5C542]" />
-              <span>Explore msec.edu.in</span>
-            </button>
-
-            {/* "About MSEC" Gold Pill Button */}
-            <button
-              type="button"
-              onClick={() => setIsAboutOpen(true)}
-              className="px-3 py-1 sm:py-1.5 rounded-lg bg-[#292113]/80 hover:bg-[#3d301b] text-[#F4E9CF] font-semibold text-xs border border-[#785e2f]/70 transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-sm"
-            >
-              <Info className="w-3 h-3 text-[#F5C542]" />
-              <span>About MSEC</span>
-            </button>
-
-            {/* Direct Browser Link Button */}
-            <a
-              href="https://msec.edu.in/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-1 sm:p-1.5 rounded-lg bg-[#292113]/80 hover:bg-[#3d301b] text-[#F4E9CF] border border-[#785e2f]/70 transition-all cursor-pointer"
-              title="Open msec.edu.in in browser"
-            >
-              <ExternalLink className="w-3 h-3 text-[#C8BDA6]" />
-            </a>
-
-          </div>
-
         </div>
       </header>
 
