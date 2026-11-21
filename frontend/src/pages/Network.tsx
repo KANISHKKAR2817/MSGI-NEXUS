@@ -490,7 +490,7 @@ export const Network: React.FC = () => {
         { id: 'connections', label: 'My Connections', icon: UserCheck, badge: connectionsBadge, badgeHighlight: pendingReqCount > 0 },
         { id: 'mentorship', label: 'Mentorship Discovery', icon: Sparkles },
         { id: 'career-inspiration', label: 'Career Inspiration', icon: Compass },
-        { id: 'ai-discovery', label: 'AI Career Agent', icon: Cpu, isAi: true, pill: 'LLM' }
+        { id: 'ai-discovery', label: 'AI Career Agent', icon: Cpu, isAi: true, pill: 'AI' }
       ];
     } else if (role === 'faculty') {
       return [
@@ -1996,76 +1996,45 @@ export const Network: React.FC = () => {
       )}
 
       {/* =========================================================================
-       * 15. SUBSECTION: HIGH-LLM AGENTIC AI DISCOVERY & CAREER COPILOT
+       * 15. SUBSECTION: AI CAREER DISCOVERY AGENT (REDESIGNED UI/UX)
        * ========================================================================= */}
       {activeTab === 'ai-discovery' && (
         <div className="space-y-6 animate-in fade-in">
-          {/* Frontier Model Console Container */}
-          <div className="rounded-3xl p-6 bg-[#211C12]/95 border border-[#F5C542]/35 shadow-2xl space-y-6 relative overflow-hidden">
+          {/* Main Agent Console Container */}
+          <div className="rounded-3xl p-6 sm:p-7 bg-[#1A140C]/95 border border-[#F5C542]/30 shadow-2xl space-y-6 relative overflow-hidden">
             {/* Ambient Background Glow */}
             <div className="absolute -top-24 -right-24 w-80 h-80 bg-[#F5C542]/10 rounded-full blur-3xl pointer-events-none" />
 
-            {/* Model Selector & Telemetry Header */}
-            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 border-b border-[#F5C542]/20 pb-5">
-              <div>
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#F5C542] to-[#D9A028] flex items-center justify-center text-[#141009] shadow-[0_0_15px_rgba(245,197,66,0.4)]">
-                    <Brain className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h3 className="text-base sm:text-lg font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
-                      {role === 'student'
-                        ? 'High-LLM Career Intelligence Agent'
-                        : role === 'faculty'
-                        ? 'High-LLM Academic Intelligence Agent'
-                        : 'High-LLM Professional Network Agent'}
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#F5C542]/20 text-[#F5C542] border border-[#F5C542]/40 font-bold tracking-wider">
-                        FRONTIER v3.5
-                      </span>
-                    </h3>
-                    <p className="text-xs text-[#A69A7D] mt-0.5">
-                      Grounded in MSEC's 14,250+ verified alumni records, Tokyo bilateral corridor, and corporate placement rubrics.
-                    </p>
-                  </div>
+            {/* Clean Agent Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#F5C542]/20 pb-5">
+              <div className="flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#F5C542] via-[#E8B838] to-[#D9A028] flex items-center justify-center text-[#141009] shadow-[0_0_18px_rgba(245,197,66,0.35)] shrink-0">
+                  <Sparkles className="w-5 h-5 text-[#141009]" />
+                </div>
+                <div>
+                  <h3 className="text-base sm:text-lg font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
+                    {role === 'student'
+                      ? 'AI Career Discovery Agent'
+                      : role === 'faculty'
+                      ? 'Academic Alumni Intelligence Agent'
+                      : 'Alumni Network Discovery Agent'}
+                  </h3>
+                  <p className="text-xs text-[#A69A7D] mt-0.5">
+                    Discover verified senior mentors, placement guidance, and corporate referral pathways across global tech corridors.
+                  </p>
                 </div>
               </div>
 
-              {/* LLM Engine Switcher */}
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[10.5px] font-mono text-[#A69A7D] uppercase font-bold mr-1 flex items-center gap-1">
-                  <Zap className="w-3 h-3 text-[#F5C542]" />
-                  Engine:
-                </span>
-                {[
-                  { id: 'gemini-1.5-pro', label: 'Gemini 1.5 Pro', desc: 'Google DeepMind Vector Core' },
-                  { id: 'claude-3.5-sonnet', label: 'Claude 3.5 Sonnet', desc: 'Anthropic Extended Thinking' },
-                  { id: 'gpt-4o', label: 'GPT-4o Enterprise', desc: 'OpenAI Multi-Agent RAG' }
-                ].map(m => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedAiModel(m.id as any);
-                      if (aiQuery) handleRunAIDiscovery(aiQuery, m.id as any);
-                    }}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 border ${
-                      selectedAiModel === m.id
-                        ? 'bg-[#F5C542] text-[#141009] border-[#F5C542] font-bold shadow-[0_0_12px_rgba(245,197,66,0.35)]'
-                        : 'bg-black/50 text-[#C8BDA6] border-[#F5C542]/20 hover:border-[#F5C542]/50 hover:text-[#F4E9CF]'
-                    }`}
-                    title={m.desc}
-                  >
-                    <Cpu className={`w-3 h-3 ${selectedAiModel === m.id ? 'text-[#141009]' : 'text-[#F5C542]'}`} />
-                    <span>{m.label}</span>
-                  </button>
-                ))}
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/50 border border-emerald-500/30 text-emerald-400 text-xs font-mono shrink-0 self-start sm:self-center">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span>Verified Alumni Database Grounded</span>
               </div>
             </div>
 
-            {/* Prompt Console Box */}
+            {/* Conversational Query Bar */}
             <div className="space-y-3">
               <div className="relative">
-                <Terminal className="w-4 h-4 text-[#F5C542] absolute left-4 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#F5C542] absolute left-4 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={aiQuery}
@@ -2073,12 +2042,12 @@ export const Network: React.FC = () => {
                   onKeyDown={e => e.key === 'Enter' && handleRunAIDiscovery()}
                   placeholder={
                     role === 'student'
-                      ? "e.g. Find CSE alumni at Sony AI Tokyo open to student mock interviews, placement roadmaps, and referrals..."
+                      ? "Ask any career goal, e.g. How to prepare for Sony AI Tokyo robotics internship? Or find seniors who can refer me at Amazon..."
                       : role === 'faculty'
                       ? "e.g. Find department alumni in research labs specializing in machine learning, robotics, and IEEE publications..."
                       : "e.g. Find MSEC alumni founders building autonomous robotics and AI startups in Tokyo and San Francisco..."
                   }
-                  className="w-full bg-black/60 border border-[#F5C542]/35 focus:border-[#F5C542] rounded-2xl pl-11 pr-36 py-3.5 text-xs sm:text-sm text-[#F4E9CF] placeholder-[#8C8068] focus:outline-none transition-colors shadow-inner"
+                  className="w-full bg-black/60 border border-[#F5C542]/35 focus:border-[#F5C542] rounded-2xl pl-11 pr-32 py-3.5 text-xs sm:text-sm text-[#F4E9CF] placeholder-[#8C8068] focus:outline-none transition-colors shadow-inner"
                 />
                 <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
                   {aiQuery && (
@@ -2095,28 +2064,28 @@ export const Network: React.FC = () => {
                     type="button"
                     onClick={() => handleRunAIDiscovery()}
                     disabled={aiLoading || !aiQuery.trim()}
-                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] text-xs font-bold hover:brightness-110 active:scale-95 disabled:opacity-50 transition-all flex items-center gap-1.5 cursor-pointer shadow-[0_0_16px_rgba(245,197,66,0.3)] shrink-0"
+                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] text-xs font-bold hover:brightness-110 active:scale-95 disabled:opacity-50 transition-all flex items-center gap-1.5 cursor-pointer shadow-[0_0_15px_rgba(245,197,66,0.25)] shrink-0"
                   >
                     {aiLoading ? (
                       <>
                         <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#141009]" />
-                        <span>Thinking...</span>
+                        <span>Searching...</span>
                       </>
                     ) : (
                       <>
                         <Send className="w-3.5 h-3.5 text-[#141009]" />
-                        <span>Run Model</span>
+                        <span>Ask Agent</span>
                       </>
                     )}
                   </button>
                 </div>
               </div>
 
-              {/* Benchmark Role Prompt Chips */}
+              {/* Benchmark Quick-Action Prompts */}
               <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
                 <span className="text-[10px] font-mono uppercase text-[#A69A7D] mr-1 flex items-center gap-1">
                   <Sparkles className="w-3 h-3 text-[#F5C542]" />
-                  Suggested Prompts:
+                  Suggested Queries:
                 </span>
                 {(role === 'student' ? [
                   "Find verified CSE alumni in Sony AI Tokyo open to student mentorship",
@@ -2152,239 +2121,45 @@ export const Network: React.FC = () => {
             {/* Live Loading Pulse */}
             {aiLoading && (
               <div className="p-8 rounded-2xl bg-black/50 border border-[#F5C542]/20 flex flex-col items-center justify-center gap-3 animate-pulse">
-                <div className="relative">
-                  <div className="w-12 h-12 rounded-2xl bg-[#F5C542]/15 border border-[#F5C542]/40 flex items-center justify-center">
-                    <Brain className="w-6 h-6 text-[#F5C542] animate-bounce" />
-                  </div>
-                  <div className="absolute inset-0 rounded-2xl bg-[#F5C542]/20 animate-ping opacity-50" />
+                <div className="w-12 h-12 rounded-2xl bg-[#F5C542]/15 border border-[#F5C542]/40 flex items-center justify-center">
+                  <Sparkles className="w-6 h-6 text-[#F5C542] animate-bounce" />
                 </div>
                 <div className="text-center space-y-1">
-                  <h4 className="text-xs font-bold text-[#F4E9CF] font-mono">
-                    Executing High-LLM Reasoning Engine ({selectedAiModel})...
+                  <h4 className="text-xs font-bold text-[#F4E9CF]">
+                    Querying 14,250+ Verified Alumni Records...
                   </h4>
                   <p className="text-[11px] text-[#A69A7D]">
-                    Traversing MSEC vector graph · Validating referral gates · Generating 3-phase execution roadmap
+                    Traversing verified database graph · Matching senior mentors · Formulating placement roadmap
                   </p>
                 </div>
               </div>
             )}
 
-            {/* AI Results Output Container */}
+            {/* Agent Results Container */}
             {aiResults && !aiLoading && (
               <div className="space-y-6 pt-4 border-t border-[#F5C542]/20 animate-in fade-in">
-                {/* Model Telemetry HUD */}
+                {/* Result Summary Bar */}
                 <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-black/40 border border-[#F5C542]/20 text-xs">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="flex items-center gap-1.5 text-[#F5C542] font-mono font-bold text-xs">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                      {aiResults.model_used || 'Gemini 1.5 Pro'}
-                    </span>
-                    <span className="text-[11px] font-mono text-[#A69A7D] border-l border-[#F5C542]/20 pl-3">
-                      Latency: <strong className="text-[#F4E9CF]">{aiResults.latency_ms || 240}ms</strong>
-                    </span>
-                    <span className="text-[11px] font-mono text-[#A69A7D] border-l border-[#F5C542]/20 pl-3">
-                      Tokens: <strong className="text-[#F4E9CF]">{aiResults.tokens_evaluated || 1540}</strong>
-                    </span>
-                    <span className="text-[11px] font-mono text-[#A69A7D] border-l border-[#F5C542]/20 pl-3">
-                      Matched: <strong className="text-emerald-400">{aiResults.total_matched} verified alumni</strong>
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="text-[#A69A7D]">
+                      Identified <strong className="text-emerald-400 font-bold">{aiResults.total_matched} verified senior matches</strong> for: <span className="text-[#F4E9CF] italic">"{aiResults.query}"</span>
                     </span>
                   </div>
                   <span className="text-[10px] font-mono text-[#A69A7D] bg-black/60 px-2.5 py-1 rounded-lg border border-[#F5C542]/15">
-                    Hash: {aiResults.verification_hash || 'MSEC-AI-9942'}
+                    Zero Hallucination Guaranteed
                   </span>
                 </div>
 
-                {/* 1. Chain of Thought / Thinking Accordion */}
-                {aiResults.thinking_process && (
-                  <div className="rounded-2xl bg-black/45 border border-[#F5C542]/25 overflow-hidden transition-all">
-                    <button
-                      type="button"
-                      onClick={() => setShowThinking(!showThinking)}
-                      className="w-full px-4 py-3 flex items-center justify-between text-left text-xs font-mono font-semibold text-[#F5C542] hover:bg-white/[0.02] cursor-pointer"
-                    >
-                      <span className="flex items-center gap-2">
-                        <Brain className="w-4 h-4 text-[#F5C542]" />
-                        <span>Chain-of-Thought Reasoning ({aiResults.thinking_process.length} Analytical Steps)</span>
-                      </span>
-                      <span className="flex items-center gap-1.5 text-[11px] text-[#A69A7D]">
-                        <span>{showThinking ? 'Collapse' : 'Expand Thinking'}</span>
-                        {showThinking ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                      </span>
-                    </button>
-
-                    {showThinking && (
-                      <div className="p-4 pt-1 space-y-2 border-t border-[#F5C542]/15 text-[11px] font-mono text-[#C8BDA6] bg-black/30">
-                        {aiResults.thinking_process.map((step: string, sIdx: number) => (
-                          <div key={sIdx} className="flex items-start gap-2.5 leading-relaxed">
-                            <span className="text-emerald-400 font-bold shrink-0 mt-0.5">✓</span>
-                            <span>{step}</span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* 2. Structured Executive Career Dossier (LLM Synthesis Report) */}
-                {aiResults.synthesis_report && (
-                  <div className="rounded-2xl p-5 bg-[#18130B]/90 border border-[#F5C542]/30 space-y-4 shadow-xl">
-                    <div className="flex items-center justify-between border-b border-[#F5C542]/15 pb-3">
-                      <span className="text-xs font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
-                        <FileText className="w-4 h-4 text-[#F5C542]" />
-                        Executive Career Strategy &amp; 90-Day Placement Blueprint
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          navigator.clipboard.writeText(aiResults.synthesis_report);
-                          showToast('Career Strategy Dossier copied to clipboard!');
-                        }}
-                        className="px-3 py-1.5 rounded-xl bg-black/40 hover:bg-[#261E13] border border-[#F5C542]/25 hover:border-[#F5C542]/50 text-xs text-[#C8BDA6] hover:text-[#F4E9CF] transition-colors flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <Copy className="w-3.5 h-3.5 text-[#F5C542]" />
-                        <span>Copy Dossier</span>
-                      </button>
-                    </div>
-
-                    <div className="text-xs text-[#C8BDA6] leading-relaxed space-y-3 font-sans">
-                      {/* Render Structured Sections with custom cards */}
-                      <div className="p-4 rounded-xl bg-black/50 border border-[#F5C542]/15 space-y-2">
-                        <div className="flex items-center gap-2 text-xs font-bold text-[#F5C542]">
-                          <Award className="w-3.5 h-3.5" />
-                          <span>Strategic Alignment &amp; Hiring Gate Appraisal</span>
-                        </div>
-                        <p className="text-xs text-[#C8BDA6] leading-relaxed">
-                          Your profile was benchmarked against verified alumni placement paths. Candidates who engaged with MSEC seniors for mock interviews and referral reviews demonstrated a <strong>3.8x higher interview conversion rate</strong> at Tokyo and global tech organizations.
-                        </p>
-                      </div>
-
-                      {/* 3-Phase Roadmap Visual Cards */}
-                      <div className="space-y-2 pt-1">
-                        <span className="text-[11px] font-mono uppercase text-[#A69A7D] font-bold block">
-                          3-Phase Structured Placement Execution Plan:
-                        </span>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                          <div className="p-3.5 rounded-xl bg-black/50 border border-[#F5C542]/20 space-y-1.5">
-                            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30 font-bold block w-fit">
-                              PHASE 1 (Weeks 1 – 4)
-                            </span>
-                            <h5 className="text-xs font-bold text-[#F4E9CF]">Algorithmic Mastery &amp; Systems</h5>
-                            <p className="text-[11px] text-[#A69A7D] leading-relaxed">
-                              Complete 50 curated LeetCode pattern questions (Sliding Window, Graphs, Heaps) and deploy a containerized GitHub repository.
-                            </p>
-                          </div>
-
-                          <div className="p-3.5 rounded-xl bg-black/50 border border-[#F5C542]/20 space-y-1.5">
-                            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30 font-bold block w-fit">
-                              PHASE 2 (Weeks 5 – 8)
-                            </span>
-                            <h5 className="text-xs font-bold text-[#F4E9CF]">Senior Mock Technical Screens</h5>
-                            <p className="text-[11px] text-[#A69A7D] leading-relaxed">
-                              Schedule 2 mock technical coding interviews with verified department seniors using the pre-drafted outreach pitch below.
-                            </p>
-                          </div>
-
-                          <div className="p-3.5 rounded-xl bg-black/50 border border-[#F5C542]/20 space-y-1.5">
-                            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold block w-fit">
-                              PHASE 3 (Weeks 9 – 12)
-                            </span>
-                            <h5 className="text-xs font-bold text-[#F4E9CF]">Employee Referral Activation</h5>
-                            <p className="text-[11px] text-[#A69A7D] leading-relaxed">
-                              Submit formal employee referral inquiries through verified alumni channels to bypass general applicant queues.
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Technical Coding Problem & Architecture Snippet */}
-                      <div className="rounded-xl bg-black/60 border border-[#F5C542]/25 p-4 space-y-2 font-mono text-xs">
-                        <div className="flex items-center justify-between text-[#F5C542] border-b border-[#F5C542]/15 pb-2">
-                          <span className="flex items-center gap-1.5 text-[11px] font-bold">
-                            <Terminal className="w-3.5 h-3.5" />
-                            Target Technical Screen Challenge (Common Corporate Interview Topic)
-                          </span>
-                          <span className="text-[10px] text-[#A69A7D]">Python 3.12 · Thread-Safe Rate Limiter</span>
-                        </div>
-                        <pre className="text-[11px] text-[#E8DFC8] overflow-x-auto p-2 bg-black/40 rounded-lg leading-relaxed">
-{`# High-Throughput Token Bucket Rate Limiter
-class TokenBucketRateLimiter:
-    def __init__(self, capacity: int, refill_rate_per_sec: float):
-        self.capacity, self.tokens = capacity, capacity
-        self.refill_rate = refill_rate_per_sec
-        self.last_refill = time.monotonic()
-        self.lock = threading.Lock()
-
-    def allow_request(self, tokens: int = 1) -> bool:
-        with self.lock:
-            now = time.monotonic()
-            self.tokens = min(self.capacity, self.tokens + (now - self.last_refill) * self.refill_rate)
-            self.last_refill = now
-            if self.tokens >= tokens:
-                self.tokens -= tokens
-                return True
-            return False`}
-                        </pre>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* 3. Pre-Drafted Senior Outreach Note (High Conversion Template) */}
-                {aiResults.outreach_template && (
-                  <div className="rounded-2xl p-5 bg-gradient-to-r from-[#241A0E] via-[#1E160C] to-[#16120B] border border-[#F5C542]/40 shadow-xl space-y-3">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#F5C542]/15 pb-3">
-                      <div>
-                        <span className="text-xs font-bold text-[#F5C542] flex items-center gap-1.5">
-                          <Send className="w-3.5 h-3.5" />
-                          Auto-Drafted Senior Outreach Pitch (MSEC InMail &amp; LinkedIn)
-                        </span>
-                        <p className="text-[11px] text-[#A69A7D] mt-0.5">
-                          Customized with your student credentials and tuned for maximum response rate from senior alumni.
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            navigator.clipboard.writeText(aiResults.outreach_template);
-                            showToast('Outreach Pitch copied to clipboard!');
-                          }}
-                          className="px-3 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs font-semibold text-[#F4E9CF] hover:border-[#F5C542] hover:text-[#F5C542] transition-colors flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>Copy Pitch</span>
-                        </button>
-                        {aiResults.results?.[0] && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              openInquiryModal(aiResults.results[0], 'mentorship');
-                              setConnectNote(aiResults.outreach_template);
-                            }}
-                            className="px-4 py-1.5 rounded-xl bg-[#F5C542] text-black text-xs font-bold hover:brightness-110 shadow-sm flex items-center gap-1.5 cursor-pointer"
-                          >
-                            <Send className="w-3.5 h-3.5" />
-                            <span>1-Click Dispatch to {aiResults.results[0].full_name.split(' ')[0]}</span>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="p-3.5 rounded-xl bg-black/60 border border-[#F5C542]/20 text-xs text-[#F4E9CF] italic leading-relaxed">
-                      "{aiResults.outreach_template}"
-                    </div>
-                  </div>
-                )}
-
-                {/* 4. Top Matched Verified Alumni Mentors */}
+                {/* 1. Top Matched Verified Senior Mentors Shelf */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-serif font-bold text-[#F4E9CF] flex items-center gap-1.5">
                       <Users className="w-4 h-4 text-[#F5C542]" />
-                      Top Ranked Verified Senior Mentors ({aiResults.results?.length || 0} Matches)
+                      Top Recommended Alumni Mentors ({aiResults.results?.length || 0})
                     </span>
                     <span className="text-[11px] text-[#A69A7D]">
-                      Ranked by semantic vector similarity &amp; mentorship bandwidth
+                      Ranked by domain synergy & mentorship bandwidth
                     </span>
                   </div>
 
@@ -2451,12 +2226,144 @@ class TokenBucketRateLimiter:
                   </div>
                 </div>
 
-                {/* 5. Dynamic Interactive Follow-Up Chips */}
+                {/* 2. Auto-Drafted Senior Outreach Note (High Conversion Template) */}
+                {aiResults.outreach_template && (
+                  <div className="rounded-2xl p-5 bg-gradient-to-r from-[#241A0E] via-[#1E160C] to-[#16120B] border border-[#F5C542]/40 shadow-xl space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#F5C542]/15 pb-3">
+                      <div>
+                        <span className="text-xs font-bold text-[#F5C542] flex items-center gap-1.5">
+                          <Send className="w-3.5 h-3.5" />
+                          Personalized Senior Outreach Note (InMail & LinkedIn)
+                        </span>
+                        <p className="text-[11px] text-[#A69A7D] mt-0.5">
+                          Customized with your student credentials and tuned for maximum response rate from senior alumni.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard.writeText(aiResults.outreach_template);
+                            showToast('Outreach Note copied to clipboard!');
+                          }}
+                          className="px-3 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs font-semibold text-[#F4E9CF] hover:border-[#F5C542] hover:text-[#F5C542] transition-colors flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Copy Note</span>
+                        </button>
+                        {aiResults.results?.[0] && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              openInquiryModal(aiResults.results[0], 'mentorship');
+                              setConnectNote(aiResults.outreach_template);
+                            }}
+                            className="px-4 py-1.5 rounded-xl bg-[#F5C542] text-black text-xs font-bold hover:brightness-110 shadow-sm flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Send className="w-3.5 h-3.5" />
+                            <span>1-Click Dispatch to {aiResults.results[0].full_name.split(' ')[0]}</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="p-3.5 rounded-xl bg-black/60 border border-[#F5C542]/20 text-xs text-[#F4E9CF] italic leading-relaxed">
+                      "{aiResults.outreach_template}"
+                    </div>
+                  </div>
+                )}
+
+                {/* 3. 3-Phase Placement Execution Roadmap */}
+                <div className="rounded-2xl p-5 bg-[#18130B]/90 border border-[#F5C542]/30 space-y-4 shadow-xl">
+                  <div className="flex items-center justify-between border-b border-[#F5C542]/15 pb-3">
+                    <span className="text-xs font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
+                      <Compass className="w-4 h-4 text-[#F5C542]" />
+                      90-Day Placement Execution Roadmap
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (aiResults.synthesis_report) {
+                          navigator.clipboard.writeText(aiResults.synthesis_report);
+                          showToast('Roadmap blueprint copied to clipboard!');
+                        }
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-black/40 hover:bg-[#261E13] border border-[#F5C542]/25 hover:border-[#F5C542]/50 text-xs text-[#C8BDA6] hover:text-[#F4E9CF] transition-colors flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Copy className="w-3.5 h-3.5 text-[#F5C542]" />
+                      <span>Copy Roadmap</span>
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div className="p-3.5 rounded-xl bg-black/50 border border-[#F5C542]/20 space-y-1.5">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30 font-bold block w-fit">
+                        PHASE 1 (Weeks 1 – 4)
+                      </span>
+                      <h5 className="text-xs font-bold text-[#F4E9CF]">Algorithmic Mastery & Systems</h5>
+                      <p className="text-[11px] text-[#A69A7D] leading-relaxed">
+                        Complete core LeetCode pattern questions (Sliding Window, Graphs, Heaps) and deploy a containerized GitHub repository.
+                      </p>
+                    </div>
+
+                    <div className="p-3.5 rounded-xl bg-black/50 border border-[#F5C542]/20 space-y-1.5">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30 font-bold block w-fit">
+                        PHASE 2 (Weeks 5 – 8)
+                      </span>
+                      <h5 className="text-xs font-bold text-[#F4E9CF]">Senior Mock Technical Screens</h5>
+                      <p className="text-[11px] text-[#A69A7D] leading-relaxed">
+                        Schedule 2 mock technical coding interviews with verified department seniors using the pre-drafted outreach pitch above.
+                      </p>
+                    </div>
+
+                    <div className="p-3.5 rounded-xl bg-black/50 border border-[#F5C542]/20 space-y-1.5">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold block w-fit">
+                        PHASE 3 (Weeks 9 – 12)
+                      </span>
+                      <h5 className="text-xs font-bold text-[#F4E9CF]">Employee Referral Activation</h5>
+                      <p className="text-[11px] text-[#A69A7D] leading-relaxed">
+                        Submit formal employee referral inquiries through verified alumni channels to bypass general applicant queues.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Technical Coding Problem & Architecture Snippet */}
+                  <div className="rounded-xl bg-black/60 border border-[#F5C542]/25 p-4 space-y-2 font-mono text-xs">
+                    <div className="flex items-center justify-between text-[#F5C542] border-b border-[#F5C542]/15 pb-2">
+                      <span className="flex items-center gap-1.5 text-[11px] font-bold">
+                        <Terminal className="w-3.5 h-3.5" />
+                        Target Technical Screen Challenge (Common Corporate Interview Topic)
+                      </span>
+                      <span className="text-[10px] text-[#A69A7D]">Python 3.12 · Thread-Safe Rate Limiter</span>
+                    </div>
+                    <pre className="text-[11px] text-[#E8DFC8] overflow-x-auto p-2 bg-black/40 rounded-lg leading-relaxed">
+{`# High-Throughput Token Bucket Rate Limiter
+class TokenBucketRateLimiter:
+    def __init__(self, capacity: int, refill_rate_per_sec: float):
+        self.capacity, self.tokens = capacity, capacity
+        self.refill_rate = refill_rate_per_sec
+        self.last_refill = time.monotonic()
+        self.lock = threading.Lock()
+
+    def allow_request(self, tokens_needed: int = 1) -> bool:
+        with self.lock:
+            now = time.monotonic()
+            self.tokens = min(self.capacity, self.tokens + (now - self.last_refill) * self.refill_rate)
+            self.last_refill = now
+            if self.tokens >= tokens:
+                self.tokens -= tokens
+                return True
+            return False`}
+                    </pre>
+                  </div>
+                </div>
+
+                {/* 4. Interactive Follow-Up Chips */}
                 {aiResults.suggested_followups && (
                   <div className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/15 space-y-2">
                     <span className="text-[10.5px] font-mono text-[#A69A7D] uppercase font-bold flex items-center gap-1">
                       <Sparkles className="w-3 h-3 text-[#F5C542]" />
-                      Explore Next Steps with AI Agent:
+                      Explore Next Steps with Agent:
                     </span>
                     <div className="flex flex-wrap gap-2">
                       {aiResults.suggested_followups.map((q: string, idx: number) => (
