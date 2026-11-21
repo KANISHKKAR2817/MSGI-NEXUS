@@ -333,14 +333,21 @@ export const Dashboard: React.FC = () => {
           ]
         },
         {
-          label: 'Mock Technical Screens',
-          val: '4 Ready',
-          delta: 'SCHEDULED',
-          sub: 'LeetCode patterns & systems architecture',
-          bar: 85,
-          icon: Sparkles,
+          label: 'MSGI Intelligence',
+          val: 'AI Copilot',
+          delta: 'GEMINI 2.5',
+          sub: 'Agentic Student Career & Reasoning Fleet',
+          bar: 98,
+          icon: Cpu,
           color: '#F5C542',
           path: '/intelligence',
+          telemetryHeader: 'Multi-Agent Fleet Active',
+          telemetryStatus: 'Grounding Live',
+          skills: [
+            { name: 'Tokyo Career Diagnostics', pct: 96, val: '96% Match', color: 'from-emerald-500 to-teal-400' },
+            { name: 'Mock Technical Screens', pct: 85, val: '4 Sessions', color: 'from-[#F5C542] to-amber-400' },
+            { name: 'MSEC Syllabus Grounding', pct: 100, val: '100% Verified', color: 'from-cyan-400 to-blue-500' }
+          ]
         },
       ];
     }
