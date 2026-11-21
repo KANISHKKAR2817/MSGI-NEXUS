@@ -304,12 +304,10 @@ export const Dashboard: React.FC = () => {
           icon: GraduationCap,
           color: '#F5C542',
           path: '/network',
-          telemetryHeader: '32 Global Tech Chapters',
-          telemetryStatus: 'Active Mentors',
           skills: [
-            { name: 'Tokyo Corridor (Sony AI / Rakuten)', pct: 95, val: '38 Seniors', color: 'from-emerald-500 to-teal-400' },
+            { name: 'Tokyo Corridor', pct: 92, val: '38 Seniors', color: 'from-emerald-500 to-teal-400' },
             { name: 'Bengaluru Product Hubs', pct: 85, val: '64 Seniors', color: 'from-[#F5C542] to-amber-400' },
-            { name: 'US & European Research Labs', pct: 75, val: '40 Seniors', color: 'from-cyan-400 to-blue-500' }
+            { name: 'US & European Research Labs', pct: 75, val: '40 Seniors', color: 'from-[#F5C542] to-amber-400' }
           ]
         },
         {
@@ -321,12 +319,12 @@ export const Dashboard: React.FC = () => {
           icon: Briefcase,
           color: '#10B981',
           path: '/career',
-          telemetryHeader: 'Direct Referral Pipeline',
-          telemetryStatus: '94.6% Conversion',
+          telemetryHeader: 'Direct Referral',
+          telemetryStatus: '94.6%',
           skills: [
             { name: 'Software & Cloud Engineering', pct: 92, val: '42 Openings', color: 'from-emerald-500 to-teal-400' },
-            { name: 'AI, ML & Robotics Tracks', pct: 88, val: '28 Openings', color: 'from-[#F5C542] to-amber-400' },
-            { name: 'Full-Stack & Systems Core', pct: 78, val: '19 Openings', color: 'from-cyan-400 to-blue-500' }
+            { name: 'AI, ML & Robotics Tracks', pct: 70, val: '28 Openings', color: 'from-[#F5C542] to-amber-400' },
+            { name: 'Full-Stack & Systems Core', pct: 45, val: '19 Openings', color: 'from-emerald-500 to-teal-400' }
           ]
         },
         {
@@ -343,7 +341,7 @@ export const Dashboard: React.FC = () => {
           skills: [
             { name: 'Semester 6 SGPA', pct: 91, val: '9.12 SGPA', color: 'from-emerald-500 to-teal-400' },
             { name: 'Core CS & Systems Electives', pct: 88, val: '8.85 GPA', color: 'from-[#F5C542] to-amber-400' },
-            { name: 'Lab Practical & Capstone', pct: 95, val: '9.50 GPA', color: 'from-cyan-400 to-blue-500' }
+            { name: 'Lab Practical & Capstone', pct: 95, val: '9.50 GPA', color: 'from-emerald-500 to-teal-400' }
           ]
         },
         {
@@ -359,8 +357,8 @@ export const Dashboard: React.FC = () => {
           telemetryStatus: 'Grounding Live',
           skills: [
             { name: 'Tokyo Career Diagnostics', pct: 96, val: '96% Match', color: 'from-emerald-500 to-teal-400' },
-            { name: 'Mock Technical Screens', pct: 85, val: '4 Sessions', color: 'from-[#F5C542] to-amber-400' },
-            { name: 'MSEC Syllabus Grounding', pct: 100, val: '100% Verified', color: 'from-cyan-400 to-blue-500' }
+            { name: 'Mock Technical Screens', pct: 65, val: '4 Sessions', color: 'from-[#F5C542] to-amber-400' },
+            { name: 'MSEC Syllabus Grounding', pct: 100, val: '100% Verified', color: 'from-emerald-500 to-teal-400' }
           ]
         },
       ];
@@ -732,19 +730,28 @@ export const Dashboard: React.FC = () => {
               {/* Progress Bar & Interactive Action Footnote */}
               {(kpi as any).skills ? (
                 <div className="mt-3 pt-2 border-t border-[#F5C542]/15 space-y-1.5">
-                  <div className="flex items-center justify-between text-[10px] font-mono">
-                    <span className="text-[#A69A7D] flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      {(kpi as any).telemetryHeader || '164 / 180 Credits (91%)'}
-                    </span>
-                    <span className="text-emerald-400 font-semibold text-[9.5px]">{(kpi as any).telemetryStatus || 'Distinction'}</span>
-                  </div>
+                  {(kpi as any).telemetryHeader && (
+                    <div className="flex items-center justify-between text-[10px] font-mono">
+                      <span className="text-[#A69A7D] flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        {(kpi as any).telemetryHeader}
+                      </span>
+                      <span className="text-emerald-400 font-semibold text-[9.5px]">
+                        {(kpi as any).telemetryStatus}
+                      </span>
+                    </div>
+                  )}
                   {/* Micro-breakdown bars */}
                   <div className="space-y-1">
                     {(kpi as any).skills.map((sk: any, sIdx: number) => (
                       <div key={sIdx} className="space-y-0.5">
                         <div className="flex justify-between text-[9px] font-mono text-[#C8BDA6]">
-                          <span className="truncate">{sk.name}</span>
+                          <span className="truncate flex items-center gap-1">
+                            {!((kpi as any).telemetryHeader) && sIdx === 0 && (
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                            )}
+                            {sk.name}
+                          </span>
                           <span className="text-[#F5C542] font-semibold">{sk.val || `${sk.pct}%`}</span>
                         </div>
                         <div className="w-full h-1 rounded-full bg-black/60 overflow-hidden border border-[#F5C542]/10">
