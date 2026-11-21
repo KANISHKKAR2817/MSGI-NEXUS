@@ -331,3 +331,95 @@ export interface NotificationItem {
   is_read: boolean;
   created_at: string;
 }
+
+export interface AgentDirectoryItem {
+  id: string;
+  name: string;
+  category: string;
+  purpose: string;
+  supported_tasks: string[];
+  data_sources: string[];
+  tools: string[];
+  status: 'idle' | 'running' | 'planning' | 'awaiting_approval' | 'completed' | 'failed';
+  latency_ms: number;
+  success_rate: number;
+  permission_level: string;
+}
+
+export interface MissionItem {
+  id: string;
+  title: string;
+  status: 'planning' | 'running' | 'awaiting_approval' | 'completed' | 'failed' | 'paused' | 'cancelled_by_user';
+  progress_pct: number;
+  total_steps: number;
+  completed_steps: number;
+  requires_approval: boolean;
+  approval_details?: string;
+  agents_assigned: string[];
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface KnowledgeGraphNode {
+  id: string;
+  label: string;
+  type: 'institution' | 'department' | 'alumni' | 'company' | 'startup' | 'chapter' | 'skill' | 'opportunity' | 'research';
+  val: number;
+}
+
+export interface KnowledgeGraphLink {
+  source: string;
+  target: string;
+  relationship: string;
+}
+
+export interface KnowledgeGraphData {
+  nodes: KnowledgeGraphNode[];
+  links: KnowledgeGraphLink[];
+}
+
+export interface StudioWorkflowItem {
+  id: string;
+  name: string;
+  description: string;
+  trigger: string;
+  condition: string;
+  agent: string;
+  action: string;
+  requires_approval: boolean;
+  status: 'active' | 'disabled';
+  last_run: string;
+  runs_count: number;
+}
+
+export interface SavedInsightItem {
+  id: string;
+  title: string;
+  category: string;
+  summary: string;
+  timestamp: string;
+}
+
+export interface AgentTelemetry {
+  status: string;
+  system_identity: string;
+  tagline: string;
+  active_orchestrator: string;
+  agents_online: number;
+  agents_total: number;
+  active_models: Array<{
+    id: string;
+    name: string;
+    latency_ms: number;
+    status: string;
+  }>;
+  latency_avg_ms: number;
+  token_throughput_per_sec: number;
+  vector_nodes_indexed: number;
+  total_missions_executed: number;
+  mission_success_rate: number;
+  safety_verification_pass_rate: number;
+  human_approval_gates_enforced: boolean;
+  role_context: string;
+  authorized_clearance: string;
+}

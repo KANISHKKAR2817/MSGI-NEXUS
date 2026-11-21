@@ -953,6 +953,91 @@ export const api = {
     return res.json();
   },
 
+  // Module 05: MSGI Intelligence — Autonomous Multi-Agent Command Centre
+  async getIntelligenceTelemetry(): Promise<any> {
+    const res = await fetch(`${API_BASE}/agents/telemetry`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async getAgentDirectory(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/agents/directory`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async dispatchAgent(payload: { agent_id: string; task_prompt: string; parameters?: any }): Promise<any> {
+    const res = await fetch(`${API_BASE}/agents/dispatch`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
+    return res.json();
+  },
+
+  async getMissions(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/agents/missions`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async createMission(goal: string): Promise<any> {
+    const res = await fetch(`${API_BASE}/agents/missions`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ goal }),
+    });
+    return res.json();
+  },
+
+  async getMission(id: string): Promise<any> {
+    const res = await fetch(`${API_BASE}/agents/missions/${id}`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async performMissionAction(id: string, action: string): Promise<any> {
+    const res = await fetch(`${API_BASE}/agents/missions/${id}/action`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ action }),
+    });
+    return res.json();
+  },
+
+  async approveMission(id: string, approved: boolean): Promise<any> {
+    const res = await fetch(`${API_BASE}/agents/missions/${id}/approve`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ approved }),
+    });
+    return res.json();
+  },
+
+  async getKnowledgeGraph(): Promise<any> {
+    const res = await fetch(`${API_BASE}/agents/knowledge/graph`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async getStudioWorkflows(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/agents/studio/workflows`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async runStudioWorkflow(workflow_id: string): Promise<any> {
+    const res = await fetch(`${API_BASE}/agents/studio/workflows/${workflow_id}/run`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+    });
+    return res.json();
+  },
+
+  async getAiHistory(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/agents/history`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async getSavedIntelligence(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/agents/saved`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
   // Notifications
   async getNotifications(): Promise<NotificationItem[]> {
     const res = await fetch(`${API_BASE}/notifications`, { headers: getAuthHeaders() });
