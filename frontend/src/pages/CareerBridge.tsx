@@ -570,223 +570,306 @@ export const CareerBridge: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Recruitment Telemetry Flight Deck */}
-          <div className="shrink-0 w-full lg:w-[380px] p-5 rounded-2xl bg-gradient-to-b from-[#1C160E]/95 via-[#161009]/95 to-[#100C07]/95 border border-[#F5C542]/35 shadow-2xl backdrop-blur-2xl space-y-4">
-            {/* Telemetry Header */}
+          {/* Right Autonomous Career Copilot & Quick Dispatch Hub */}
+          <div className="shrink-0 w-full lg:w-[410px] p-5 rounded-2xl bg-gradient-to-b from-[#1C160E]/95 via-[#161009]/95 to-[#100C07]/95 border border-[#F5C542]/35 shadow-2xl backdrop-blur-2xl flex flex-col justify-between space-y-4">
+            {/* Header: Title & Live Pulse Status */}
             <div className="flex items-center justify-between border-b border-[#F5C542]/20 pb-3">
               <span className="text-[11px] font-mono uppercase tracking-wider font-bold text-[#F5C542] flex items-center gap-1.5">
-                <Radio className="w-3.5 h-3.5 text-[#F5C542] animate-pulse" />
-                Recruitment Telemetry HUD
+                <Sparkles className="w-3.5 h-3.5 text-[#F5C542] animate-pulse" />
+                {activeRole === 'student' && 'Autonomous Career Copilot'}
+                {activeRole === 'alumni' && 'Alumni Talent Dispatch'}
+                {activeRole === 'faculty' && 'Placement Cell Live Command'}
+                {activeRole === 'recruiter' && 'Talent Sourcing Radar'}
               </span>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[9.5px] font-mono text-emerald-400 font-bold">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                ONLINE
+                LIVE SYNC
               </span>
             </div>
 
-            {/* Sleek Row-Based Telemetry Display per Active Role */}
-            <div className="space-y-2.5 text-xs">
+            {/* Middle Section: Radial Progress & Micro KPIs */}
+            <div className="p-3.5 rounded-xl bg-black/40 border border-[#F5C542]/20 flex items-center gap-4">
+              {/* Circular Gauge */}
+              <div className="relative w-16 h-16 shrink-0 flex items-center justify-center">
+                <svg className="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r="26"
+                    stroke="rgba(245, 197, 66, 0.15)"
+                    strokeWidth="5"
+                    fill="transparent"
+                  />
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r="26"
+                    stroke="url(#copilotGradient)"
+                    strokeWidth="5"
+                    fill="transparent"
+                    strokeDasharray={163.36}
+                    strokeDashoffset={163.36 * (1 - 0.94)}
+                    strokeLinecap="round"
+                    className="transition-all duration-1000 ease-out"
+                  />
+                  <defs>
+                    <linearGradient id="copilotGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#F5C542" />
+                      <stop offset="100%" stopColor="#10B981" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="text-xs font-bold font-serif text-[#F4E9CF] leading-none">94%</span>
+                  <span className="text-[7.5px] font-mono text-[#A69A7D] uppercase mt-0.5 tracking-tighter">Ready</span>
+                </div>
+              </div>
+
+              {/* Micro KPI Columns */}
+              <div className="flex-1 space-y-1.5 text-xs">
+                {activeRole === 'student' && (
+                  <>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] text-[#A69A7D]">ATS Resume Score</span>
+                      <span className="font-mono font-bold text-emerald-400">92 / 100</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] text-[#A69A7D]">Tokyo Track Sync</span>
+                      <span className="font-mono font-bold text-[#F5C542]">82% Correlated</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] text-[#A69A7D]">Applications</span>
+                      <span className="font-mono font-bold text-[#F4E9CF]">{applications.length} In Review</span>
+                    </div>
+                  </>
+                )}
+                {activeRole === 'alumni' && (
+                  <>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] text-[#A69A7D]">Candidates Referred</span>
+                      <span className="font-mono font-bold text-emerald-400">14 (4 Placed)</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] text-[#A69A7D]">Live Requisitions</span>
+                      <span className="font-mono font-bold text-[#F5C542]">5 Open Drives</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] text-[#A69A7D]">Talent Match</span>
+                      <span className="font-mono font-bold text-[#F4E9CF]">94.6% Direct</span>
+                    </div>
+                  </>
+                )}
+                {activeRole === 'faculty' && (
+                  <>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] text-[#A69A7D]">Cohort Placement</span>
+                      <span className="font-mono font-bold text-emerald-400">94.6% Placed</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] text-[#A69A7D]">Verified Companies</span>
+                      <span className="font-mono font-bold text-[#F5C542]">18 Active Drives</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] text-[#A69A7D]">NBA Criterion 5.2</span>
+                      <span className="font-mono font-bold text-emerald-400">100% Compliant</span>
+                    </div>
+                  </>
+                )}
+                {activeRole === 'recruiter' && (
+                  <>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] text-[#A69A7D]">Applicant Pool</span>
+                      <span className="font-mono font-bold text-[#F4E9CF]">{recruiterApplicants.length || 34} Candidates</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] text-[#A69A7D]">Shortlisted</span>
+                      <span className="font-mono font-bold text-emerald-400">12 Verified</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] text-[#A69A7D]">Conversion Benchmark</span>
+                      <span className="font-mono font-bold text-[#F5C542]">24.5% ATS</span>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Next Action Priority Card */}
+            <div className="p-3 rounded-xl bg-gradient-to-r from-[#261A0C] to-[#1A1208] border border-[#F5C542]/25 space-y-1.5 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-mono uppercase font-bold text-[#F5C542] flex items-center gap-1">
+                  <Clock className="w-3 h-3 text-[#F5C542]" />
+                  Priority Next Action
+                </span>
+                <span className="text-[9.5px] font-mono text-emerald-400 font-semibold">ACTIONABLE</span>
+              </div>
+              {activeRole === 'student' && (
+                interviews.length > 0 ? (
+                  <div className="flex items-center justify-between gap-2 pt-0.5">
+                    <div className="min-w-0">
+                      <div className="font-bold text-[#F4E9CF] truncate">{interviews[0].title}</div>
+                      <div className="text-[10.5px] text-[#A69A7D]">{interviews[0].company} · {new Date(interviews[0].scheduled_at).toLocaleDateString()}</div>
+                    </div>
+                    <a
+                      href={interviews[0].meeting_link}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-2.5 py-1 rounded-lg bg-[#F5C542] text-[#141009] text-[10.5px] font-bold flex items-center gap-1 shrink-0 hover:brightness-110 cursor-pointer"
+                    >
+                      <span>Join Meet</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between gap-2 pt-0.5">
+                    <div>
+                      <div className="font-bold text-[#F4E9CF]">Sony AI Referral Voucher</div>
+                      <div className="text-[10.5px] text-[#A69A7D]">Endorsed by Kenji Sato (MSEC Alumni)</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveTab('explore');
+                        setExploreSubView('tracker');
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-[#F5C542] text-[#141009] text-[10.5px] font-bold flex items-center gap-1 shrink-0 hover:brightness-110 cursor-pointer"
+                    >
+                      <span>View</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </button>
+                  </div>
+                )
+              )}
+              {activeRole === 'alumni' && (
+                <div className="flex items-center justify-between gap-2 pt-0.5">
+                  <div>
+                    <div className="font-bold text-[#F4E9CF]">Refer Eligible Students</div>
+                    <div className="text-[10.5px] text-[#A69A7D]">3 MSEC seniors match Sony AI requisitions</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowReferralModal(true)}
+                    className="px-2.5 py-1 rounded-lg bg-[#F5C542] text-[#141009] text-[10.5px] font-bold shrink-0 hover:brightness-110 cursor-pointer"
+                  >
+                    Refer
+                  </button>
+                </div>
+              )}
+              {activeRole === 'faculty' && (
+                <div className="flex items-center justify-between gap-2 pt-0.5">
+                  <div>
+                    <div className="font-bold text-[#F4E9CF]">Autumn Placement Drive Active</div>
+                    <div className="text-[10.5px] text-[#A69A7D]">18 companies verified for Tokyo Corridor</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleExportFacultyReport}
+                    className="px-2.5 py-1 rounded-lg bg-emerald-500 text-[#141009] text-[10.5px] font-bold shrink-0 hover:brightness-110 cursor-pointer"
+                  >
+                    Export
+                  </button>
+                </div>
+              )}
+              {activeRole === 'recruiter' && (
+                <div className="flex items-center justify-between gap-2 pt-0.5">
+                  <div>
+                    <div className="font-bold text-[#F4E9CF]">12 Candidates Shortlisted</div>
+                    <div className="text-[10.5px] text-[#A69A7D]">Ready for technical screen scheduling</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowCreateJob(true)}
+                    className="px-2.5 py-1 rounded-lg bg-[#F5C542] text-[#141009] text-[10.5px] font-bold shrink-0 hover:brightness-110 cursor-pointer"
+                  >
+                    + Job
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Quick 1-Click Launch Bar */}
+            <div className="grid grid-cols-3 gap-1.5 pt-1">
               {activeRole === 'student' && (
                 <>
-                  <div className="flex items-center justify-between py-1 border-b border-[#594522]/25">
-                    <span className="text-[#A69A7D] text-[11px] flex items-center gap-2">
-                      <Award className="w-3.5 h-3.5 text-[#F5C542]" />
-                      Academic &amp; CGPA Standing
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-[#F4E9CF] font-mono text-[11.5px]">8.94 CGPA</span>
-                      <span className="text-emerald-400 font-bold text-[9px] font-mono bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 rounded">
-                        TOP 5%
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between py-1 border-b border-[#594522]/25">
-                    <span className="text-[#A69A7D] text-[11px] flex items-center gap-2">
-                      <Target className="w-3.5 h-3.5 text-emerald-400" />
-                      Tokyo Pathway Sync
-                    </span>
-                    <span className="font-bold text-emerald-400 font-mono text-[11.5px]">82% Ready</span>
-                  </div>
-
-                  <div className="flex items-center justify-between py-1 border-b border-[#594522]/25">
-                    <span className="text-[#A69A7D] text-[11px] flex items-center gap-2">
-                      <Briefcase className="w-3.5 h-3.5 text-[#F5C542]" />
-                      Active Applications
-                    </span>
-                    <span className="font-medium text-[#F4E9CF] font-mono text-[11px]">
-                      {applications.length || 3} Submitted <span className="text-emerald-400">(In Review)</span>
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between py-1">
-                    <span className="text-[#A69A7D] text-[11px] flex items-center gap-2">
-                      <Cpu className="w-3.5 h-3.5 text-emerald-400" />
-                      AI Resume Score
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#F5C542] font-semibold">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                        92 / 100
-                      </span>
-                      <span className="text-[#F5C542] font-bold text-[9px] font-mono bg-[#F5C542]/15 border border-[#F5C542]/30 px-1.5 py-0.5 rounded">
-                        TIER-1 READY
-                      </span>
-                    </div>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('resume_suite');
+                      setResumeSuiteMode('analyzer');
+                    }}
+                    className="p-2 rounded-xl bg-black/50 hover:bg-[#251B0E] border border-[#F5C542]/20 hover:border-[#F5C542]/50 text-center transition-all cursor-pointer group"
+                  >
+                    <Cpu className="w-3.5 h-3.5 text-[#F5C542] mx-auto mb-1 group-hover:scale-110 transition-transform" />
+                    <span className="text-[10px] font-semibold text-[#C8BDA6] group-hover:text-[#F4E9CF] block leading-tight">ATS Audit</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('skill_gap')}
+                    className="p-2 rounded-xl bg-black/50 hover:bg-[#251B0E] border border-[#F5C542]/20 hover:border-[#F5C542]/50 text-center transition-all cursor-pointer group"
+                  >
+                    <Target className="w-3.5 h-3.5 text-emerald-400 mx-auto mb-1 group-hover:scale-110 transition-transform" />
+                    <span className="text-[10px] font-semibold text-[#C8BDA6] group-hover:text-[#F4E9CF] block leading-tight">Skill Gap</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('explore');
+                      setExploreSubView('all');
+                    }}
+                    className="p-2 rounded-xl bg-black/50 hover:bg-[#251B0E] border border-[#F5C542]/20 hover:border-[#F5C542]/50 text-center transition-all cursor-pointer group"
+                  >
+                    <Search className="w-3.5 h-3.5 text-[#F5C542] mx-auto mb-1 group-hover:scale-110 transition-transform" />
+                    <span className="text-[10px] font-semibold text-[#C8BDA6] group-hover:text-[#F4E9CF] block leading-tight">Jobs Hub</span>
+                  </button>
                 </>
               )}
-
-              {activeRole === 'alumni' && (
+              {activeRole !== 'student' && (
                 <>
-                  <div className="flex items-center justify-between py-1 border-b border-[#594522]/25">
-                    <span className="text-[#A69A7D] text-[11px] flex items-center gap-2">
-                      <Briefcase className="w-3.5 h-3.5 text-[#F5C542]" />
-                      Active Requisitions
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-[#F4E9CF] font-mono text-[11.5px]">5 Live Drives</span>
-                      <span className="text-emerald-400 font-bold text-[9px] font-mono bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 rounded">
-                        ACTIVE
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between py-1 border-b border-[#594522]/25">
-                    <span className="text-[#A69A7D] text-[11px] flex items-center gap-2">
-                      <Users className="w-3.5 h-3.5 text-emerald-400" />
-                      Candidates Referred
-                    </span>
-                    <span className="font-bold text-emerald-400 font-mono text-[11.5px]">14 Students (4 Final)</span>
-                  </div>
-
-                  <div className="flex items-center justify-between py-1 border-b border-[#594522]/25">
-                    <span className="text-[#A69A7D] text-[11px] flex items-center gap-2">
-                      <Award className="w-3.5 h-3.5 text-[#F5C542]" />
-                      Global Corridor
-                    </span>
-                    <span className="font-medium text-[#F4E9CF] font-mono text-[11px]">
-                      Tokyo &amp; Bay Area <span className="text-[#A69A7D]">(32 Nations)</span>
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between py-1">
-                    <span className="text-[#A69A7D] text-[11px] flex items-center gap-2">
-                      <Cpu className="w-3.5 h-3.5 text-emerald-400" />
-                      Talent Match Index
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#F5C542] font-semibold">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      94.6% Direct Sync
-                    </span>
-                  </div>
-                </>
-              )}
-
-              {activeRole === 'faculty' && (
-                <>
-                  <div className="flex items-center justify-between py-1 border-b border-[#594522]/25">
-                    <span className="text-[#A69A7D] text-[11px] flex items-center gap-2">
-                      <Award className="w-3.5 h-3.5 text-[#F5C542]" />
-                      Cohort Placement Rate
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-[#F4E9CF] font-mono text-[11.5px]">94.6%</span>
-                      <span className="text-emerald-400 font-bold text-[9px] font-mono bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 rounded">
-                        398 / 420
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between py-1 border-b border-[#594522]/25">
-                    <span className="text-[#A69A7D] text-[11px] flex items-center gap-2">
-                      <Briefcase className="w-3.5 h-3.5 text-emerald-400" />
-                      Active Campus Drives
-                    </span>
-                    <span className="font-bold text-emerald-400 font-mono text-[11.5px]">18 Companies Verified</span>
-                  </div>
-
-                  <div className="flex items-center justify-between py-1 border-b border-[#594522]/25">
-                    <span className="text-[#A69A7D] text-[11px] flex items-center gap-2">
-                      <TrendingUp className="w-3.5 h-3.5 text-[#F5C542]" />
-                      Highest Placement
-                    </span>
-                    <span className="font-medium text-[#F4E9CF] font-mono text-[11px]">
-                      ₹44 LPA <span className="text-[#A69A7D]">(DeepMind London)</span>
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between py-1">
-                    <span className="text-[#A69A7D] text-[11px] flex items-center gap-2">
-                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                      NBA Criterion 5.2
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-emerald-400 font-semibold">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      100% Compliant
-                    </span>
-                  </div>
-                </>
-              )}
-
-              {activeRole === 'recruiter' && (
-                <>
-                  <div className="flex items-center justify-between py-1 border-b border-[#594522]/25">
-                    <span className="text-[#A69A7D] text-[11px] flex items-center gap-2">
-                      <Briefcase className="w-3.5 h-3.5 text-[#F5C542]" />
-                      Active Job Listings
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-[#F4E9CF] font-mono text-[11.5px]">{jobs.length || 6} Open</span>
-                      <span className="text-emerald-400 font-bold text-[9px] font-mono bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 rounded">
-                        28 ROLES
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between py-1 border-b border-[#594522]/25">
-                    <span className="text-[#A69A7D] text-[11px] flex items-center gap-2">
-                      <Users className="w-3.5 h-3.5 text-emerald-400" />
-                      Applicant Pipeline
-                    </span>
-                    <span className="font-bold text-emerald-400 font-mono text-[11.5px]">
-                      {recruiterApplicants.length || 34} Total ({recruiterApplicants.filter(a => a.status === 'shortlisted').length || 12} Shortlisted)
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between py-1 border-b border-[#594522]/25">
-                    <span className="text-[#A69A7D] text-[11px] flex items-center gap-2">
-                      <Calendar className="w-3.5 h-3.5 text-[#F5C542]" />
-                      Upcoming Interviews
-                    </span>
-                    <span className="font-medium text-[#F4E9CF] font-mono text-[11px]">
-                      {interviews.length || 4} Screens <span className="text-[#A69A7D]">(Tokyo Time)</span>
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between py-1">
-                    <span className="text-[#A69A7D] text-[11px] flex items-center gap-2">
-                      <Cpu className="w-3.5 h-3.5 text-emerald-400" />
-                      Conversion Rate
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#F5C542] font-semibold">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      24.5% ATS Benchmark
-                    </span>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('explore');
+                      setExploreSubView('all');
+                    }}
+                    className="p-2 rounded-xl bg-black/50 hover:bg-[#251B0E] border border-[#F5C542]/20 hover:border-[#F5C542]/50 text-center transition-all cursor-pointer group"
+                  >
+                    <Search className="w-3.5 h-3.5 text-[#F5C542] mx-auto mb-1 group-hover:scale-110 transition-transform" />
+                    <span className="text-[10px] font-semibold text-[#C8BDA6] group-hover:text-[#F4E9CF] block leading-tight">Explore</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (activeRole === 'alumni') setShowReferralModal(true);
+                      else if (activeRole === 'faculty') handleExportFacultyReport();
+                      else setShowCreateJob(true);
+                    }}
+                    className="p-2 rounded-xl bg-black/50 hover:bg-[#251B0E] border border-[#F5C542]/20 hover:border-[#F5C542]/50 text-center transition-all cursor-pointer group"
+                  >
+                    <Plus className="w-3.5 h-3.5 text-emerald-400 mx-auto mb-1 group-hover:scale-110 transition-transform" />
+                    <span className="text-[10px] font-semibold text-[#C8BDA6] group-hover:text-[#F4E9CF] block leading-tight">Action</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('overview')}
+                    className="p-2 rounded-xl bg-black/50 hover:bg-[#251B0E] border border-[#F5C542]/20 hover:border-[#F5C542]/50 text-center transition-all cursor-pointer group"
+                  >
+                    <TrendingUp className="w-3.5 h-3.5 text-[#F5C542] mx-auto mb-1 group-hover:scale-110 transition-transform" />
+                    <span className="text-[10px] font-semibold text-[#C8BDA6] group-hover:text-[#F4E9CF] block leading-tight">Analytics</span>
+                  </button>
                 </>
               )}
             </div>
 
-            {/* Bottom Security / RBAC Pill */}
-            <div className="pt-1 border-t border-[#F5C542]/15">
-              <div className="p-2 rounded-xl bg-black/40 border border-[#F5C542]/15 flex items-center justify-between text-[10px] font-mono text-[#A69A7D]">
-                <span>RBAC Module 03 Ecosystem</span>
-                <span className="text-emerald-400 font-semibold flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3 text-emerald-400" />
-                  Verified
-                </span>
-              </div>
+            {/* Bottom Security / Autonomous Engine Footer */}
+            <div className="pt-2 border-t border-[#F5C542]/15 flex items-center justify-between text-[10px] font-mono text-[#A69A7D]">
+              <span className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                Gemini 2.5 Placement Agent
+              </span>
+              <span className="text-emerald-400 font-semibold flex items-center gap-1">
+                <ShieldCheck className="w-3 h-3 text-emerald-400" />
+                Autonomous Sync
+              </span>
             </div>
           </div>
         </div>
