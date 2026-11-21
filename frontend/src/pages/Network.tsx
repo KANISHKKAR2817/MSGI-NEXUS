@@ -1461,6 +1461,143 @@ export const Network: React.FC = () => {
       )}
 
       {/* =========================================================================
+       * 4. SUBSECTION: MENTORSHIP DISCOVERY (STUDENT EXCLUSIVE)
+       * ========================================================================= */}
+      {activeTab === 'mentorship' && (
+        <div className="space-y-6 animate-in fade-in">
+          {/* Header Card */}
+          <div className="rounded-3xl p-6 bg-[#1A140C]/95 border border-[#F5C542]/30 shadow-2xl space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#F5C542]/15 pb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#F5C542] to-[#D9A028] flex items-center justify-center text-[#141009] shadow-[0_0_15px_rgba(245,197,66,0.25)] shrink-0">
+                  <Sparkles className="w-5 h-5 text-[#141009]" />
+                </div>
+                <div>
+                  <h3 className="text-base sm:text-lg font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
+                    Verified Senior Mentorship Desk
+                  </h3>
+                  <p className="text-xs text-[#A69A7D] mt-0.5">
+                    Connect directly with verified MSEC seniors open to 1-on-1 mentorship, resume reviews, and mock technical screens.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 text-xs font-mono">
+                <span className="px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  142 Active Mentors
+                </span>
+              </div>
+            </div>
+
+            {/* Quick Mentorship Corridor Filters */}
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="text-[10px] font-mono uppercase text-[#A69A7D] mr-1">Focus Area:</span>
+              {[
+                { label: 'All Open Mentors', override: { willing_to_mentor: true, willing_to_refer: undefined, country: undefined, department: undefined } },
+                { label: '★ With Referral Gateways', override: { willing_to_mentor: true, willing_to_refer: true, country: undefined, department: undefined } },
+                { label: 'Tokyo Corridor (Sony AI / Rakuten)', override: { willing_to_mentor: true, country: 'Japan', department: undefined } },
+                { label: 'Bengaluru Tech Corridor', override: { willing_to_mentor: true, country: 'India', department: undefined } },
+                { label: 'CSE Department Seniors', override: { willing_to_mentor: true, department: 'Computer Science', country: undefined } },
+              ].map((f, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => fetchAlumni(f.override)}
+                  className="px-3 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/25 hover:border-[#F5C542] text-xs text-[#C8BDA6] hover:text-[#F4E9CF] transition-colors cursor-pointer"
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Mentors Grid */}
+          {isLoadingAlumni ? (
+            <div className="p-16 text-center space-y-3 rounded-3xl bg-[#1A140C]/60 border border-[#F5C542]/20">
+              <RefreshCw className="w-7 h-7 text-[#F5C542] animate-spin mx-auto" />
+              <p className="text-xs text-[#A69A7D]">Loading verified senior mentors...</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {alumniList.filter(a => a.willing_to_mentor).map(a => (
+                <div
+                  key={a.id}
+                  className="rounded-2xl p-5 bg-[#18130B]/90 border border-[#F5C542]/30 hover:border-[#F5C542]/70 transition-all flex flex-col justify-between gap-3 shadow-xl group"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={a.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'}
+                          alt={a.full_name}
+                          className="w-12 h-12 rounded-xl object-cover border border-[#F5C542]/40 shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <h4 className="text-xs font-bold text-[#F4E9CF] truncate">{a.full_name}</h4>
+                          <p className="text-[11px] text-[#A69A7D] truncate">{a.current_designation || 'Software Engineer'}</p>
+                          <p className="text-[10px] text-[#F5C542] font-semibold truncate">{a.current_company || 'Tech Leader'}</p>
+                        </div>
+                      </div>
+                      <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[10.5px] font-bold shrink-0">
+                        Class of {a.graduation_year}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5 text-[10px]">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-medium flex items-center gap-1">
+                        <Check className="w-2.5 h-2.5" /> 1-on-1 Mentorship
+                      </span>
+                      {a.willing_to_refer && (
+                        <span className="px-2 py-0.5 rounded-full bg-[#F5C542]/10 border border-[#F5C542]/30 text-[#F5C542] font-medium flex items-center gap-1">
+                          <Star className="w-2.5 h-2.5" /> Referrals Open
+                        </span>
+                      )}
+                      <span className="px-2 py-0.5 rounded-full bg-black/60 border border-[#F5C542]/15 text-[#A69A7D]">
+                        {a.location_city ? `${a.location_city}, ${a.location_country}` : a.location_country}
+                      </span>
+                    </div>
+
+                    {a.headline && (
+                      <p className="text-[11px] text-[#C8BDA6] bg-black/40 p-2.5 rounded-xl border border-[#F5C542]/10 leading-snug line-clamp-2">
+                        "{a.headline}"
+                      </p>
+                    )}
+
+                    <div className="flex flex-wrap gap-1 pt-1">
+                      {a.skills?.slice(0, 4).map((s: string, sIdx: number) => (
+                        <span key={sIdx} className="text-[9px] px-2 py-0.5 rounded bg-black/60 border border-[#F5C542]/15 text-[#A69A7D]">
+                          {s}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-3 border-t border-[#F5C542]/15">
+                    <button
+                      type="button"
+                      onClick={() => openInquiryModal(a, 'mentorship')}
+                      className="flex-1 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] text-xs font-bold hover:brightness-110 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm transition-all"
+                    >
+                      <UserPlus className="w-3.5 h-3.5 text-[#141009]" />
+                      <span>Request Mentorship</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openAlumniDetail(a.id)}
+                      className="px-3.5 py-2 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs text-[#F4E9CF] hover:border-[#F5C542] cursor-pointer transition-colors"
+                    >
+                      Profile
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* =========================================================================
        * 5. SUBSECTION: RESEARCH CONNECTIONS (FACULTY & STUDENT)
        * ========================================================================= */}
       {activeTab === 'research' && (
