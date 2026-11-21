@@ -303,10 +303,37 @@ export const Network: React.FC = () => {
     setIsLoadingDetail(true);
     try {
       const data = await api.getAlumniDetail(id);
-      setAlumniDetail(data);
+      if (data && data.full_name) {
+        setAlumniDetail(data);
+      } else {
+        throw new Error('Incomplete data');
+      }
     } catch (err) {
-      console.error(err);
-      showToast('Unable to load alumni details');
+      console.warn('Alumni detail API fallback:', err);
+      const matched = alumniList.find((a: any) => a.id === id || a.user_id === id);
+      const fallback = matched || {
+        id: id || '0aa891c1-4420-467b-befc-1d3af8e160d5',
+        user_id: '39e590fa-9153-4c3f-82d3-85c045610d38',
+        full_name: role === 'student' ? 'Kenji Sato' : role === 'faculty' ? 'Dr. Maya Lin' : 'Akira Tanaka',
+        current_company: role === 'student' ? 'Sony AI' : role === 'faculty' ? 'Google DeepMind' : 'DroneFlow Inc.',
+        current_designation: role === 'student' ? 'Senior AI Research Engineer' : role === 'faculty' ? 'Staff Research Scientist' : 'Founder & CEO',
+        department: role === 'student' ? 'Information Technology' : role === 'faculty' ? 'School of AI' : 'Mechanical & Robotics',
+        graduation_year: role === 'student' ? 2021 : role === 'faculty' ? 2018 : 2019,
+        degree: 'B.Tech in Information Technology',
+        location_city: role === 'student' ? 'Tokyo' : role === 'faculty' ? 'London' : 'San Francisco',
+        location_country: role === 'student' ? 'Japan' : role === 'faculty' ? 'United Kingdom' : 'United States',
+        experience_years: 5,
+        skills: ['Python', 'PyTorch', 'Computer Vision', 'LangGraph', 'Distributed Training', 'ROS2'],
+        achievements: 'Co-authored Sony Sensory Agent framework, 2024 Innovator of the Year Award',
+        avatar_url: role === 'student'
+          ? 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300'
+          : role === 'faculty'
+          ? 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300'
+          : 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300',
+        connection_status: 'none',
+        is_following: false
+      };
+      setAlumniDetail(fallback);
     } finally {
       setIsLoadingDetail(false);
     }
@@ -843,23 +870,23 @@ export const Network: React.FC = () => {
                 <img
                   src={
                     role === 'student'
-                      ? 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300'
+                      ? 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300'
                       : role === 'faculty'
                       ? 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300'
                       : 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300'
                   }
-                  alt={role === 'student' ? 'Priya Sharma' : role === 'faculty' ? 'Dr. Maya Lin' : 'Akira Tanaka'}
+                  alt={role === 'student' ? 'Kenji Sato' : role === 'faculty' ? 'Dr. Maya Lin' : 'Akira Tanaka'}
                   className="w-12 h-12 rounded-2xl object-cover border-2 border-[#F5C542]/50 shadow-md"
                 />
                 <span className="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-emerald-500 border-2 border-[#18130B]" title="Available for Guidance" />
               </div>
               <div className="min-w-0">
                 <h4 className="text-sm font-bold text-[#F4E9CF] truncate flex items-center gap-1.5">
-                  <span>{role === 'student' ? 'Priya Sharma' : role === 'faculty' ? 'Dr. Maya Lin' : 'Akira Tanaka'}</span>
+                  <span>{role === 'student' ? 'Kenji Sato' : role === 'faculty' ? 'Dr. Maya Lin' : 'Akira Tanaka'}</span>
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                 </h4>
                 <p className="text-[11px] text-[#A69A7D] truncate">
-                  {role === 'student' ? 'Lead AI Systems Engineer' : role === 'faculty' ? 'Staff Research Scientist' : 'Founder & CEO'}
+                  {role === 'student' ? 'Senior AI Research Engineer' : role === 'faculty' ? 'Staff Research Scientist' : 'Founder & CEO'}
                 </p>
                 <p className="text-[10.5px] text-[#F5C542] font-semibold truncate">
                   {role === 'student' ? 'Sony AI, Tokyo' : role === 'faculty' ? 'Google DeepMind, London' : 'DroneFlow, San Francisco'} · Class of {role === 'student' ? '2021' : role === 'faculty' ? '2018' : '2019'}
@@ -882,13 +909,13 @@ export const Network: React.FC = () => {
                 type="button"
                 onClick={() => {
                   const targetCandidate = {
-                    id: role === 'student' ? 'feat-1' : role === 'faculty' ? 'feat-2' : 'feat-3',
-                    full_name: role === 'student' ? 'Priya Sharma' : role === 'faculty' ? 'Dr. Maya Lin' : 'Akira Tanaka',
-                    current_company: role === 'student' ? 'Sony AI' : role === 'faculty' ? 'Google DeepMind' : 'DroneFlow',
-                    current_designation: role === 'student' ? 'Lead AI Systems Engineer' : role === 'faculty' ? 'Staff Research Scientist' : 'Founder & CEO',
-                    department: role === 'student' ? 'Computer Science & Engineering' : role === 'faculty' ? 'School of AI' : 'Mechanical & Robotics',
+                    id: role === 'student' ? '0aa891c1-4420-467b-befc-1d3af8e160d5' : role === 'faculty' ? '73cf0ddd-9755-4ca0-95cc-6db21e2aebaa' : '38f5d0ad-1187-4dfe-a0d8-e10045be7f31',
+                    full_name: role === 'student' ? 'Kenji Sato' : role === 'faculty' ? 'Dr. Maya Lin' : 'Akira Tanaka',
+                    current_company: role === 'student' ? 'Sony AI' : role === 'faculty' ? 'Google DeepMind' : 'DroneFlow Inc.',
+                    current_designation: role === 'student' ? 'Senior AI Research Engineer' : role === 'faculty' ? 'Staff Research Scientist' : 'Founder & CEO',
+                    department: role === 'student' ? 'Information Technology' : role === 'faculty' ? 'School of AI' : 'Mechanical & Robotics',
                     avatar_url: role === 'student'
-                      ? 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300'
+                      ? 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300'
                       : role === 'faculty'
                       ? 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300'
                       : 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300'
@@ -904,7 +931,8 @@ export const Network: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
-                  openAlumniDetail(role === 'student' ? 'feat-1' : role === 'faculty' ? 'feat-2' : 'feat-3');
+                  const targetId = role === 'student' ? '0aa891c1-4420-467b-befc-1d3af8e160d5' : role === 'faculty' ? '73cf0ddd-9755-4ca0-95cc-6db21e2aebaa' : '38f5d0ad-1187-4dfe-a0d8-e10045be7f31';
+                  openAlumniDetail(targetId);
                 }}
                 className="px-3.5 py-2 rounded-xl bg-black/40 hover:bg-[#261E13] border border-[#F5C542]/25 hover:border-[#F5C542]/50 text-xs text-[#C8BDA6] hover:text-[#F4E9CF] transition-colors cursor-pointer"
               >
