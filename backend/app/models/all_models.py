@@ -124,6 +124,29 @@ class Connection(Base):
     note = Column(String(500), default="")
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
 
+class AlumniFollow(Base):
+    __tablename__ = "alumni_follows"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    follower_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    followed_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+class AlumniActivity(Base):
+    __tablename__ = "alumni_activities"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    author_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    activity_type = Column(String(50), default="Career Milestone")  # Career Milestone, Project Launch, Research Publication, Startup Announcement, Industry Insight
+    title = Column(String(200), nullable=False)
+    content = Column(Text, nullable=False)
+    tags = Column(String(255), default="Career, AI, Innovation")
+    likes_count = Column(Integer, default=0)
+    comments_json = Column(Text, default="[]")
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+    author = relationship("User")
+
 class GlobalChapter(Base):
     __tablename__ = "global_chapters"
     

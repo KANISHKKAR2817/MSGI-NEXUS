@@ -120,13 +120,46 @@ export const api = {
     return res.json();
   },
 
-  // Module 01: Alumni Network
-  async getAlumni(filters?: { q?: string; country?: string; willing_to_mentor?: boolean }): Promise<{ total: number; items: AlumniItem[] }> {
+  // Module 01: Global Alumni Network
+  async getAlumniOverview(): Promise<any> {
+    const res = await fetch(`${API_BASE}/network/overview`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async getAlumni(filters?: {
+    q?: string;
+    department?: string;
+    graduation_year?: number;
+    country?: string;
+    city?: string;
+    industry?: string;
+    skills?: string;
+    willing_to_mentor?: boolean;
+    willing_to_refer?: boolean;
+    sort_by?: string;
+    skip?: number;
+    limit?: number;
+  }): Promise<{ total: number; items: AlumniItem[]; skip?: number; limit?: number }> {
     const params = new URLSearchParams();
     if (filters?.q) params.append('q', filters.q);
+    if (filters?.department) params.append('department', filters.department);
+    if (filters?.graduation_year) params.append('graduation_year', String(filters.graduation_year));
     if (filters?.country) params.append('country', filters.country);
+    if (filters?.city) params.append('city', filters.city);
+    if (filters?.industry) params.append('industry', filters.industry);
+    if (filters?.skills) params.append('skills', filters.skills);
     if (filters?.willing_to_mentor !== undefined) params.append('willing_to_mentor', String(filters.willing_to_mentor));
-    const res = await fetch(`${API_BASE}/network/alumni?${params.toString()}`);
+    if (filters?.willing_to_refer !== undefined) params.append('willing_to_refer', String(filters.willing_to_refer));
+    if (filters?.sort_by) params.append('sort_by', filters.sort_by);
+    if (filters?.skip !== undefined) params.append('skip', String(filters.skip));
+    if (filters?.limit !== undefined) params.append('limit', String(filters.limit));
+    const res = await fetch(`${API_BASE}/network/alumni?${params.toString()}`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async getAlumniDetail(alumni_id: string): Promise<any> {
+    const res = await fetch(`${API_BASE}/network/alumni/${alumni_id}`, { headers: getAuthHeaders() });
+    if (!res.ok) throw new Error('Alumni profile not found');
     return res.json();
   },
 
@@ -144,8 +177,126 @@ export const api = {
     return res.json();
   },
 
-  async getMyConnections(): Promise<any[]> {
+  async getMyConnections(): Promise<any> {
     const res = await fetch(`${API_BASE}/network/connections`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async getConnectionRequests(): Promise<{ received: any[]; sent: any[] }> {
+    const res = await fetch(`${API_BASE}/network/requests`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async respondConnection(connection_id: string, action: 'accept' | 'reject') {
+    const res = await fetch(`${API_BASE}/network/respond`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ connection_id, action }),
+    });
+    return res.json();
+  },
+
+  async withdrawConnection(connection_id: string) {
+    const res = await fetch(`${API_BASE}/network/withdraw`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ connection_id }),
+    });
+    return res.json();
+  },
+
+  async removeConnection(connection_id: string) {
+    const res = await fetch(`${API_BASE}/network/remove/${connection_id}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders(),
+    });
+    return res.json();
+  },
+
+  async getFollowingList(): Promise<{ following: any[]; followers: any[] }> {
+    const res = await fetch(`${API_BASE}/network/following`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async toggleFollow(target_user_id: string) {
+    const res = await fetch(`${API_BASE}/network/follow/${target_user_id}`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+    });
+    return res.json();
+  },
+
+  async getBatchNetworks(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/network/batches`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async getDepartmentNetworks(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/network/departments`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async getFeaturedAlumni(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/network/featured`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async getAlumniStories(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/network/stories`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async getAlumniActivities(limit?: number): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/network/activities${limit ? `?limit=${limit}` : ''}`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async createAlumniActivity(payload: { activity_type: string; title: string; content: string; tags?: string }) {
+    const res = await fetch(`${API_BASE}/network/activities`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
+    return res.json();
+  },
+
+  async likeAlumniActivity(activity_id: string) {
+    const res = await fetch(`${API_BASE}/network/activities/${activity_id}/like`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+    });
+    return res.json();
+  },
+
+  async commentAlumniActivity(activity_id: string, comment: string) {
+    const res = await fetch(`${API_BASE}/network/activities/${activity_id}/comment`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ comment }),
+    });
+    return res.json();
+  },
+
+  async getMyNetworkProfile(): Promise<any> {
+    const res = await fetch(`${API_BASE}/network/my-profile`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async updateMyNetworkProfile(payload: any): Promise<any> {
+    const res = await fetch(`${API_BASE}/network/my-profile`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
+    return res.json();
+  },
+
+  async runAIAlumniDiscovery(query: string): Promise<any> {
+    const res = await fetch(`${API_BASE}/network/ai-discovery`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ query }),
+    });
     return res.json();
   },
 
