@@ -1,52 +1,79 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
-import { Link } from 'react-router-dom';
-import { motion, Variants } from 'framer-motion';
+import { Link, useNavigate } from 'react-router-dom';
+import { motion, Variants, AnimatePresence } from 'framer-motion';
 import {
-  Compass,
-  Radar,
   Users,
-  TrendingUp,
-  CheckCircle2,
-  ArrowRight,
-  Cpu,
-  MapPin,
-  Check,
-  Award,
-  BookOpen,
-  Building2,
-  Calendar,
-  Sparkles,
-  Briefcase,
-  GraduationCap,
   Globe,
+  Briefcase,
+  UserCheck,
+  Cpu,
+  Calendar,
   Lightbulb,
   Rocket,
+  GraduationCap,
   MessageSquare,
   Heart,
   BarChart3,
   ShieldCheck,
+  Sparkles,
   ChevronRight,
-  ExternalLink,
-  Target
+  ArrowRight,
+  TrendingUp,
+  Award,
+  CheckCircle2,
+  Radar,
+  Target,
+  Check,
+  MapPin,
+  Building2,
+  Layers,
+  ArrowUpRight,
+  BookOpen,
+  Filter,
+  CheckCircle
 } from 'lucide-react';
+
+interface ModuleDef {
+  id: string;
+  num: string;
+  name: string;
+  path: string;
+  icon: React.ElementType;
+  category: 'Discover' | 'Engage' | 'Intelligence' | 'Learning' | 'Governance';
+  desc: string;
+  stat: string;
+  permissions: {
+    student: string;
+    alumni: string;
+    faculty: string;
+  };
+}
 
 export const Dashboard: React.FC = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [stats, setStats] = useState<any>(null);
   const [careerTwin, setCareerTwin] = useState<any>(null);
-  const [alumniRecs, setAlumniRecs] = useState<any[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const role = (user?.role || 'student').toLowerCase();
+  const role = (user?.role || 'student').toLowerCase() as 'student' | 'alumni' | 'faculty';
 
   useEffect(() => {
     api.getInstitutionalAnalytics().then(setStats).catch(() => {});
     api.getCareerTwin().then(setCareerTwin).catch(() => {});
-    api.getAlumniRecommendations().then(setAlumniRecs).catch(() => {});
   }, [user]);
 
-  // Framer Motion Animation Variants
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage(null);
+    }, 3200);
+  };
+
+  // Animation variants
   const containerVariants: Variants = {
     hidden: { opacity: 0 },
     show: {
@@ -58,15 +85,15 @@ export const Dashboard: React.FC = () => {
   };
 
   const itemVariants: Variants = {
-    hidden: { opacity: 0, y: 10 },
+    hidden: { opacity: 0, y: 12 },
     show: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.25, ease: [0.16, 1, 0.3, 1] },
+      transition: { duration: 0.3, ease: [0.16, 1, 0.3, 1] },
     },
   };
 
-  // Sparkline Wave SVG Helper
+  // SVG Sparkline Helper
   const SparklineWave = ({ color = '#F5C542' }: { color?: string }) => (
     <svg className="w-20 h-6 shrink-0" viewBox="0 0 100 30" fill="none" stroke={color}>
       <path
@@ -79,41 +106,357 @@ export const Dashboard: React.FC = () => {
     </svg>
   );
 
-  // 12 Core Institutional Modules Quick Launcher Items
-  const modulesList = [
-    { id: '1', name: 'Alumni Network', path: '/alumni', icon: Users, desc: 'Verified 14.2k graph' },
-    { id: '2', name: 'Global Connect', path: '/global-map', icon: Globe, desc: 'Tokyo, SF & London chapters' },
-    { id: '3', name: 'CareerBridge', path: '/radar', icon: Briefcase, desc: 'High-impact career corridor' },
-    { id: '4', name: 'MentorMatch', path: '/mentorship', icon: Compass, desc: 'Direct 1-on-1 alumni pairing' },
-    { id: '5', name: 'MSGI Intelligence', path: '/intelligence', icon: Cpu, desc: 'Gemini / Claude / GPT Copilot' },
-    { id: '6', name: 'Events & Reunions', path: '/events', icon: Calendar, desc: 'Annual MSEC global summit' },
-    { id: '7', name: 'Innovation Hub', path: '/hackathons', icon: Lightbulb, desc: 'Patents & student prototypes' },
-    { id: '8', name: 'Startup Ecosystem', path: '/startups', icon: Rocket, desc: 'Incubation & angel syndicates' },
-    { id: '9', name: 'Learning Academy', path: '/learning', icon: BookOpen, desc: 'Curriculum & certifications' },
-    { id: '10', name: 'Communities', path: '/communities', icon: MessageSquare, desc: 'Tech & regional circles' },
-    { id: '11', name: 'Social Impact', path: '/giving', icon: Heart, desc: 'Endowments & student grants' },
-    { id: '12', name: 'Institutional Intelligence', path: '/institutional-intelligence', icon: BarChart3, desc: 'Executive academic metrics' },
+  // The 12 Canonical Ecosystem Modules (RBAC Matrix Architecture)
+  const ECOSYSTEM_MODULES: ModuleDef[] = [
+    {
+      id: 'alumni-network',
+      num: '01',
+      name: 'Alumni Network',
+      path: '/network',
+      icon: Users,
+      category: 'Discover',
+      desc: 'Verified directory of 14,250+ MSEC graduates with consent-gated contact, batch directories & department filters.',
+      stat: '14,250+ Alumni',
+      permissions: {
+        student: 'Full Directory Access',
+        alumni: 'Full Directory Access',
+        faculty: 'Institutional Access',
+      },
+    },
+    {
+      id: 'global-connect',
+      num: '02',
+      name: 'Global Connect',
+      path: '/global-connect',
+      icon: Globe,
+      category: 'Discover',
+      desc: 'Worldwide chapter network across 32 nations with geospatial Chennai epicenter beacon & relocation support.',
+      stat: '32 Nations',
+      permissions: {
+        student: 'Global Directory',
+        alumni: 'Chapter Network',
+        faculty: 'Global Relations',
+      },
+    },
+    {
+      id: 'career-bridge',
+      num: '03',
+      name: 'CareerBridge',
+      path: '/career',
+      icon: Briefcase,
+      category: 'Discover',
+      desc: 'Unified recruitment corridor: students apply via Career Twin, alumni post referrals, faculty approve institutional drives.',
+      stat: '42+ Active Drives',
+      permissions: {
+        student: 'Apply & Track',
+        alumni: 'Post Referrals',
+        faculty: 'Approve Drives',
+      },
+    },
+    {
+      id: 'mentor-match',
+      num: '04',
+      name: 'MentorMatch',
+      path: '/mentorship',
+      icon: UserCheck,
+      category: 'Discover',
+      desc: 'Direct 1-on-1 alumni pairing for mock technical interviews, portfolio critiques, and capstone guidance.',
+      stat: '380+ Mentors',
+      permissions: {
+        student: 'Book Mentors',
+        alumni: 'Guide Students',
+        faculty: 'Coordinate Program',
+      },
+    },
+    {
+      id: 'msgi-intelligence',
+      num: '05',
+      name: 'MSGI Intelligence',
+      path: '/intelligence',
+      icon: Cpu,
+      category: 'Intelligence',
+      desc: 'Central Agentic AI command center orchestrating Gemini 2.0, Claude 3.5, and GPT-4o for autonomous insights.',
+      stat: '12 AI Agents',
+      permissions: {
+        student: 'Career Copilot',
+        alumni: 'Alumni Copilot',
+        faculty: 'Academic Copilot',
+      },
+    },
+    {
+      id: 'events-reunions',
+      num: '06',
+      name: 'Events & Reunions',
+      path: '/events',
+      icon: Calendar,
+      category: 'Engage',
+      desc: 'Campus technical symposia, global alumni reunions, cultural galas, and department workshops with live registration.',
+      stat: '8 Upcoming',
+      permissions: {
+        student: 'RSVP & Attend',
+        alumni: 'Host & Attend',
+        faculty: 'Manage Symposia',
+      },
+    },
+    {
+      id: 'innovation-hub',
+      num: '07',
+      name: 'Innovation Hub',
+      path: '/collaboration',
+      icon: Lightbulb,
+      category: 'Engage',
+      desc: 'Cross-disciplinary R&D labs, student patent filings, IEEE/ACM publications, hackathons, and faculty grant oversight.',
+      stat: '28 Patents Filed',
+      permissions: {
+        student: 'Submit Projects',
+        alumni: 'Sponsor & Review',
+        faculty: 'Patent Evaluation',
+      },
+    },
+    {
+      id: 'startup-ecosystem',
+      num: '08',
+      name: 'Startup Ecosystem',
+      path: '/startups',
+      icon: Rocket,
+      category: 'Engage',
+      desc: 'MSEC Incubation Center connecting student founders with alumni seed funds, angel networks, and government grants.',
+      stat: '16 Ventures',
+      permissions: {
+        student: 'Incubate Ventures',
+        alumni: 'Angel Syndicate',
+        faculty: 'Spin-off Review',
+      },
+    },
+    {
+      id: 'learning-academy',
+      num: '09',
+      name: 'Learning Academy',
+      path: '/learning',
+      icon: GraduationCap,
+      category: 'Learning',
+      desc: 'Regulation-2023 autonomous syllabus, industry micro-credentials, alumni guest lectures, and AI certification tracks.',
+      stat: '64 Courses',
+      permissions: {
+        student: 'Course Syllabi',
+        alumni: 'Masterclasses',
+        faculty: 'Curriculum Mgmt',
+      },
+    },
+    {
+      id: 'communities',
+      num: '10',
+      name: 'Communities',
+      path: '/communities',
+      icon: MessageSquare,
+      category: 'Engage',
+      desc: 'Specialized interest guilds: AI Research, Robotics, Higher Studies (GRE/TOEFL), Civil Services, and Regional Hubs.',
+      stat: '24 Guilds',
+      permissions: {
+        student: 'Join Circles',
+        alumni: 'Alumni Chapters',
+        faculty: 'Moderate Forums',
+      },
+    },
+    {
+      id: 'social-impact',
+      num: '11',
+      name: 'Social Impact',
+      path: '/social-impact',
+      icon: Heart,
+      category: 'Engage',
+      desc: 'NSS rural STEM outreach, student scholarship endowment funds, sustainability programs, and alumni giving campaigns.',
+      stat: '₹1.85 Cr Fund',
+      permissions: {
+        student: 'Volunteer NSS',
+        alumni: 'Endowment Funds',
+        faculty: 'Outreach Lead',
+      },
+    },
+    {
+      id: 'institutional-intelligence',
+      num: '12',
+      name: 'Institutional Intelligence',
+      path: '/institution',
+      icon: BarChart3,
+      category: 'Governance',
+      desc: 'Executive institutional dashboard: NBA Tier-1 accreditation metrics, NAAC Criteria 1-7, and NIRF departmental rankings.',
+      stat: 'NBA Tier-1',
+      permissions: {
+        student: 'View Metrics',
+        alumni: 'Impact Reports',
+        faculty: 'Governance Admin',
+      },
+    },
   ];
+
+  // Role-Specific KPI Cards
+  const getRoleKPIs = () => {
+    if (role === 'student') {
+      return [
+        {
+          label: 'Verified Alumni Network',
+          val: stats?.metrics?.verified_alumni_network?.toLocaleString() || '14,250',
+          delta: '+4.2%',
+          sub: 'Across 32 global countries',
+          bar: 88,
+          icon: Users,
+          color: '#F5C542',
+        },
+        {
+          label: 'Placement Conversion',
+          val: `${stats?.metrics?.placement_rate_percent || '94.6'}%`,
+          delta: '+1.8%',
+          sub: '₹42.5 LPA Highest CTC (Tokyo)',
+          bar: 95,
+          icon: TrendingUp,
+          color: '#10B981',
+        },
+        {
+          label: 'Career Twin Readiness',
+          val: '82%',
+          delta: '+6.0%',
+          sub: 'Target: AI Engineer (Tokyo)',
+          bar: 82,
+          icon: Target,
+          color: '#38BDF8',
+        },
+        {
+          label: 'AI Copilot Orchestrator',
+          val: '12 Agents',
+          delta: 'LIVE',
+          sub: 'Gemini • Claude • GPT-4o',
+          bar: 100,
+          icon: Cpu,
+          color: '#F5C542',
+        },
+      ];
+    }
+
+    if (role === 'alumni') {
+      return [
+        {
+          label: 'Students Mentored',
+          val: '14',
+          delta: '+3',
+          sub: '4 Final-Year Capstone Mentees',
+          bar: 85,
+          icon: UserCheck,
+          color: '#F5C542',
+        },
+        {
+          label: 'Referrals Shared',
+          val: '5',
+          delta: 'ACTIVE',
+          sub: 'CareerBridge Active Pipeline',
+          bar: 78,
+          icon: Briefcase,
+          color: '#10B981',
+        },
+        {
+          label: 'Global Chapter Network',
+          val: '32 Nations',
+          delta: 'GLOBAL',
+          sub: 'Tokyo & Bay Area Chapters',
+          bar: 92,
+          icon: Globe,
+          color: '#38BDF8',
+        },
+        {
+          label: 'Institutional Impact',
+          val: '960 pts',
+          delta: 'TOP 5%',
+          sub: 'Gold Alumni Fellow Award',
+          bar: 96,
+          icon: Award,
+          color: '#F5C542',
+        },
+      ];
+    }
+
+    // Faculty
+    return [
+      {
+        label: 'Department Cohort',
+        val: '420',
+        delta: 'AY 26-27',
+        sub: user?.department || 'Computer Science & Engineering',
+        bar: 90,
+        icon: Users,
+        color: '#F5C542',
+      },
+      {
+        label: 'Curriculum & NBA Audit',
+        val: '94.2%',
+        delta: 'NBA TIER-1',
+        sub: '782 / 1000 SAR Compliant',
+        bar: 94,
+        icon: Award,
+        color: '#10B981',
+      },
+      {
+        label: 'CareerBridge Drives',
+        val: '18',
+        delta: 'VERIFIED',
+        sub: 'Placement & Referral Drives',
+        bar: 84,
+        icon: Briefcase,
+        color: '#38BDF8',
+      },
+      {
+        label: 'Research & Grants',
+        val: '₹3.4 Cr',
+        delta: '+5 Grants',
+        sub: '28 Active Patent Filings',
+        bar: 88,
+        icon: Lightbulb,
+        color: '#F5C542',
+      },
+    ];
+  };
+
+  const kpis = getRoleKPIs();
+
+  // Filter categories
+  const categories = ['All', 'Discover', 'Engage', 'Intelligence', 'Learning', 'Governance'];
+  const filteredModules = selectedCategory === 'All'
+    ? ECOSYSTEM_MODULES
+    : ECOSYSTEM_MODULES.filter(m => m.category === selectedCategory);
 
   return (
     <motion.div
       variants={containerVariants}
       initial="hidden"
       animate="show"
-      className="space-y-6 max-w-[1600px] mx-auto pb-8"
+      className="space-y-6 max-w-[1600px] mx-auto pb-10"
     >
-      {/* 1. Institutional Identity & Executive Banner */}
+      {/* Toast Notification */}
+      <AnimatePresence>
+        {toastMessage && (
+          <motion.div
+            initial={{ opacity: 0, y: -20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -20, scale: 0.95 }}
+            className="fixed top-24 right-6 z-50 px-4 py-3 rounded-2xl bg-[#1C160E]/95 border border-[#F5C542]/60 text-[#F4E9CF] shadow-[0_10px_35px_rgba(0,0,0,0.8)] backdrop-blur-2xl flex items-center gap-3 text-xs font-semibold"
+          >
+            <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span>{toastMessage}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* 1. Institutional Executive Identity Hero Banner */}
       <motion.div
         variants={itemVariants}
         className="rounded-3xl p-6 sm:p-8 relative overflow-hidden bg-gradient-to-r from-[#211C12] via-[#2A2317] to-[#1E1910] border border-[#F5C542]/35 shadow-2xl backdrop-blur-2xl"
       >
-        {/* Golden Mesh Background Overlay */}
-        <div className="absolute right-0 top-0 bottom-0 w-96 gold-grid-bg opacity-30 pointer-events-none" />
+        {/* Subtle Golden Pattern Overlay */}
+        <div className="absolute right-0 top-0 bottom-0 w-96 gold-grid-bg opacity-25 pointer-events-none" />
         <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[#F5C542]/10 blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3 max-w-3xl">
-            {/* Accreditation & Institutional Badges */}
+            {/* Accreditation Badges */}
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[10px] uppercase tracking-widest font-bold px-3 py-1 rounded-full bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/35 shadow-[0_0_12px_rgba(245,197,66,0.15)] flex items-center gap-1.5">
                 <Sparkles className="w-3 h-3 text-[#F5C542]" />
@@ -126,43 +469,53 @@ export const Dashboard: React.FC = () => {
                 <ShieldCheck className="w-3 h-3" />
                 AUTONOMOUS • NBA TIER-1
               </span>
+              <span className="text-[10px] font-mono uppercase px-2.5 py-1 rounded-full bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/20">
+                {role} portal active
+              </span>
             </div>
 
-            {/* Greeting */}
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-[#F4E9CF] tracking-tight">
+            {/* Personalized Greeting */}
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#F4E9CF] tracking-tight">
               Welcome back, <span className="text-[#F5C542]">{user?.full_name || 'Aryan Sen'}</span>
             </h1>
 
-            {/* Role Context Prose */}
+            {/* Context Prose per Role */}
             <p className="text-xs sm:text-sm text-[#C8BDA6] leading-relaxed">
               {role === 'student' &&
-                "Your Career Twin is actively synced for the Tokyo AI Engineering Corridor. 3 verified alumni mentors at Sony AI & Google DeepMind are ready for technical review."}
+                'Your Career Twin is synchronized for your goal of becoming an AI Research Engineer in Tokyo. 3 verified alumni mentors are currently active and ready for portfolio review.'}
               {role === 'alumni' &&
-                "Welcome to the Alumni Command Hub. You are connected with 342 members of the Tokyo Chapter. 2 student mentees are awaiting your portfolio feedback."}
+                'Welcome to the Alumni Command Hub. Reconnect, mentor students, contribute to institutional initiatives and expand your professional network across 32 nations.'}
               {role === 'faculty' &&
-                "Welcome, Professor. Department Academic Governance and autonomous syllabus alignment are tracking at 94.2%. 42 active student capstone projects are undergoing accreditation audit."}
+                'Department Academic Governance and autonomous syllabus alignment are tracking at 94.2%. 42 active student capstone projects are undergoing accreditation audit.'}
             </p>
 
-            {/* Quick Action CTAs */}
+            {/* Primary Action CTAs */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
                 to="/intelligence"
                 className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#F5C542] via-[#e6b633] to-[#d4a017] text-[#141009] font-bold text-xs shadow-[0_0_24px_rgba(245,197,66,0.35)] hover:brightness-110 active:scale-[0.98] transition-all flex items-center gap-2 cursor-pointer"
               >
                 <Cpu className="w-4 h-4 text-[#141009]" />
-                Launch MSGI High-LLM Intelligence
+                Launch Agentic AI Command Centre
               </Link>
               <Link
-                to="/radar"
+                to={role === 'student' ? '/radar' : '/career'}
                 className="px-5 py-2.5 rounded-2xl bg-black/50 border border-[#F5C542]/40 text-[#F5C542] hover:bg-[#F5C542]/10 hover:border-[#F5C542]/70 active:scale-[0.98] text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer"
               >
                 <Radar className="w-4 h-4 text-[#F5C542]" />
-                Explore Career Opportunities
+                {role === 'student' ? 'View Opportunity Radar' : 'Open CareerBridge'}
+              </Link>
+              <Link
+                to="/career-twin"
+                className="px-4 py-2.5 rounded-2xl bg-black/40 border border-[#594522]/50 text-[#C8BDA6] hover:text-[#F4E9CF] hover:border-[#F5C542]/40 text-xs font-medium transition-all hidden sm:inline-flex items-center gap-1.5"
+              >
+                <span>Career Twin Studio</span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#F5C542]" />
               </Link>
             </div>
           </div>
 
-          {/* Right Institutional Telemetry Badge */}
+          {/* Right Campus Telemetry HUD */}
           <div className="shrink-0 p-4.5 rounded-2xl bg-black/45 border border-[#F5C542]/25 backdrop-blur-xl space-y-2.5 min-w-[240px]">
             <div className="text-[10px] font-mono uppercase text-[#A69A7D] tracking-wider flex items-center justify-between">
               <span>Campus Telemetry</span>
@@ -177,100 +530,65 @@ export const Dashboard: React.FC = () => {
                 <span className="text-[#A69A7D]">Logged Persona</span>
                 <span className="font-bold capitalize">{role}</span>
               </div>
+              <div className="flex justify-between border-b border-[#594522]/30 pb-1">
+                <span className="text-[#A69A7D]">System Modules</span>
+                <span className="text-[#F5C542] font-mono text-[11px] font-bold">12 Active (RBAC)</span>
+              </div>
               <div className="flex justify-between">
                 <span className="text-[#A69A7D]">Security Protocol</span>
-                <span className="text-emerald-400 font-mono text-[11px]">RBAC Active</span>
+                <span className="text-emerald-400 font-mono text-[11px]">Sync Verified</span>
               </div>
             </div>
           </div>
         </div>
       </motion.div>
 
-      {/* 2. 4 Primary Institutional Metric Pillars */}
+      {/* 2. Primary Institutional Metric Pillars (Tailored by Role) */}
       <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Metric 1: Verified Alumni Network */}
-        <div className="rounded-2xl p-5 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl flex flex-col justify-between hover:border-[#F5C542]/55 transition-all">
-          <div className="flex items-center justify-between text-[#A69A7D] text-xs mb-3">
-            <span className="font-semibold text-[#F4E9CF]">Verified Alumni Network</span>
-            <div className="p-2 rounded-xl bg-black/40 border border-[#F5C542]/25 text-[#F5C542]">
-              <Users className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="flex items-baseline justify-between gap-2">
-            <div>
-              <div className="text-3xl font-display font-bold text-[#F4E9CF] tracking-tight">
-                {stats?.metrics?.verified_alumni_network?.toLocaleString() || '14,250'}
+        {kpis.map((kpi, idx) => {
+          const Icon = kpi.icon;
+          return (
+            <div
+              key={idx}
+              className="rounded-2xl p-5 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl flex flex-col justify-between hover:border-[#F5C542]/55 transition-all group"
+            >
+              <div>
+                <div className="flex items-center justify-between text-[#A69A7D] text-xs mb-3">
+                  <span className="font-semibold text-[#F4E9CF]">{kpi.label}</span>
+                  <div className="p-2 rounded-xl bg-black/40 border border-[#F5C542]/25 text-[#F5C542] group-hover:scale-105 transition-transform">
+                    <Icon className="w-4 h-4" />
+                  </div>
+                </div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <div>
+                    <div className="text-3xl font-serif font-bold text-[#F4E9CF] tracking-tight">
+                      {kpi.val}
+                    </div>
+                    <div className="text-[11px] text-[#A69A7D] mt-1 font-medium">
+                      {kpi.sub}
+                    </div>
+                  </div>
+                  <span className="px-2 py-0.5 rounded bg-black/50 border border-[#F5C542]/30 text-[10.5px] font-mono text-[#F5C542] font-bold">
+                    {kpi.delta}
+                  </span>
+                </div>
               </div>
-              <div className="text-[11px] text-[#F5C542] font-medium mt-1.5 flex items-center gap-1">
-                <Globe className="w-3 h-3 text-[#F5C542]" /> Across 32 global countries
-              </div>
-            </div>
-            <SparklineWave color="#F5C542" />
-          </div>
-        </div>
 
-        {/* Metric 2: Placement & Career Conversion */}
-        <div className="rounded-2xl p-5 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl flex flex-col justify-between hover:border-[#F5C542]/55 transition-all">
-          <div className="flex items-center justify-between text-[#A69A7D] text-xs mb-3">
-            <span className="font-semibold text-[#F4E9CF]">Placement Conversion</span>
-            <div className="p-2 rounded-xl bg-black/40 border border-[#F5C542]/25 text-[#F5C542]">
-              <TrendingUp className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="flex items-baseline justify-between gap-2">
-            <div>
-              <div className="text-3xl font-display font-bold text-[#F4E9CF] tracking-tight">
-                {stats?.metrics?.placement_rate_percent || 94.6}%
-              </div>
-              <div className="text-[11px] text-[#A69A7D] mt-1.5 flex items-center gap-1">
-                <Target className="w-3 h-3 text-emerald-400" /> ₹42.5 LPA Highest CTC (Tokyo)
+              {/* Progress Bar */}
+              <div className="mt-4 pt-2 border-t border-[#F5C542]/10">
+                <div className="w-full h-1.5 rounded-full bg-[#16120B] overflow-hidden border border-[#F5C542]/10">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#D9AA35] to-[#F5C542] transition-all duration-700"
+                    style={{ width: `${kpi.bar}%` }}
+                  />
+                </div>
               </div>
             </div>
-            <SparklineWave color="#10B981" />
-          </div>
-        </div>
-
-        {/* Metric 3: Academic Excellence & Autonomous Credits */}
-        <div className="rounded-2xl p-5 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl flex flex-col justify-between hover:border-[#F5C542]/55 transition-all">
-          <div className="flex items-center justify-between text-[#A69A7D] text-xs mb-3">
-            <span className="font-semibold text-[#F4E9CF]">Academic GPA & Credits</span>
-            <div className="p-2 rounded-xl bg-black/40 border border-[#F5C542]/25 text-[#F5C542]">
-              <Award className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="flex items-baseline justify-between gap-2">
-            <div>
-              <div className="text-3xl font-display font-bold text-[#F4E9CF] tracking-tight">
-                3.85 <span className="text-xs text-[#A69A7D] font-mono">/ 4.00</span>
-              </div>
-              <div className="text-[11px] text-[#F5C542] font-medium mt-1.5 flex items-center gap-1">
-                <CheckCircle2 className="w-3 h-3 text-[#F5C542]" /> 180 Autonomous Credits
-              </div>
-            </div>
-            <SparklineWave color="#F5C542" />
-          </div>
-        </div>
-
-        {/* Metric 4: Multi-Model AI Orchestrator */}
-        <div className="rounded-2xl p-5 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl flex flex-col justify-between hover:border-[#F5C542]/55 transition-all">
-          <div className="flex items-center justify-between text-[#A69A7D] text-xs mb-3">
-            <span className="font-semibold text-[#F4E9CF]">AI Copilot Fleet</span>
-            <div className="p-2 rounded-xl bg-black/40 border border-emerald-500/30 text-emerald-400">
-              <Cpu className="w-4 h-4" />
-            </div>
-          </div>
-          <div>
-            <div className="text-2xl sm:text-3xl font-display font-bold text-[#F4E9CF] tracking-tight">
-              12 Agents Active
-            </div>
-            <div className="text-[11px] text-emerald-400 font-medium mt-1.5 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" /> Gemini • Claude • GPT-4o
-            </div>
-          </div>
-        </div>
+          );
+        })}
       </motion.div>
 
-      {/* 3. Role-Tailored Central Command Suites */}
+      {/* 3. Role-Tailored Interactive Deep-Dive Suite */}
       {role === 'student' && (
         <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left: Career Twin Pathway */}
@@ -278,51 +596,65 @@ export const Dashboard: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-[#F4E9CF] flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#F5C542]" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#F5C542] animate-pulse" />
                   Career Twin: Tokyo AI Engineering Pathway
                 </h3>
-                <p className="text-xs text-[#A69A7D] mt-0.5">Autonomous Roadmap & Skill Gap Progress</p>
+                <p className="text-xs text-[#A69A7D] mt-0.5">
+                  Autonomous Roadmap &amp; Skill Gap Progress · Click milestone to inspect details
+                </p>
               </div>
-              <Link to="/career-twin" className="text-xs text-[#F5C542] hover:underline font-semibold flex items-center gap-1 transition-colors">
+              <Link
+                to="/career-twin"
+                className="text-xs text-[#F5C542] hover:underline font-semibold flex items-center gap-1 transition-colors shrink-0"
+              >
                 Open Twin Studio →
               </Link>
             </div>
 
             <div className="space-y-3 pt-1">
-              <div className="rounded-2xl p-4 bg-black/35 border border-[#F5C542]/15 space-y-2">
+              <div
+                onClick={() => showToast('Milestone: Embedded CUDA & TensorRT Model Acceleration is 60% complete.')}
+                className="rounded-2xl p-4 bg-black/35 border border-[#F5C542]/15 hover:border-[#F5C542]/45 space-y-2 cursor-pointer transition-colors"
+              >
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#F4E9CF]">Embedded CUDA & TensorRT Model Acceleration</span>
-                  <span className="text-[11px] font-mono font-bold text-teal-400">60%</span>
+                  <span className="font-medium text-[#F4E9CF]">Embedded CUDA &amp; TensorRT Model Acceleration</span>
+                  <span className="text-[11px] font-mono font-bold text-[#F5C542] bg-[#382D19] px-2 py-0.5 rounded">60%</span>
                 </div>
                 <div className="w-full bg-[#1B160E] rounded-full h-2 overflow-hidden border border-[#F5C542]/10">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-teal-400 to-cyan-400 shadow-[0_0_10px_rgba(45,212,191,0.5)] transition-all duration-700"
+                    className="h-full rounded-full bg-gradient-to-r from-[#D9AA35] to-[#F5C542] transition-all duration-700"
                     style={{ width: '60%' }}
                   />
                 </div>
               </div>
 
-              <div className="rounded-2xl p-4 bg-black/35 border border-[#F5C542]/15 space-y-2">
+              <div
+                onClick={() => showToast('Milestone: ROS2 Navigation & Physical Sensor Pipeline is 20% complete.')}
+                className="rounded-2xl p-4 bg-black/35 border border-[#F5C542]/15 hover:border-[#F5C542]/45 space-y-2 cursor-pointer transition-colors"
+              >
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#F4E9CF]">ROS2 Navigation & Physical Sensor Pipeline</span>
-                  <span className="text-[11px] font-mono font-bold text-teal-400">20%</span>
+                  <span className="font-medium text-[#F4E9CF]">ROS2 Navigation &amp; Physical Sensor Pipeline</span>
+                  <span className="text-[11px] font-mono font-bold text-teal-400 bg-[#382D19] px-2 py-0.5 rounded">20%</span>
                 </div>
                 <div className="w-full bg-[#1B160E] rounded-full h-2 overflow-hidden border border-[#F5C542]/10">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-teal-400 to-cyan-400 shadow-[0_0_10px_rgba(45,212,191,0.5)] transition-all duration-700"
+                    className="h-full rounded-full bg-gradient-to-r from-teal-500 to-cyan-400 transition-all duration-700"
                     style={{ width: '20%' }}
                   />
                 </div>
               </div>
 
-              <div className="rounded-2xl p-4 bg-black/35 border border-[#F5C542]/15 space-y-2">
+              <div
+                onClick={() => showToast('Milestone: Business Japanese JLPT N2 Technical Vocabulary is 75% complete.')}
+                className="rounded-2xl p-4 bg-black/35 border border-[#F5C542]/15 hover:border-[#F5C542]/45 space-y-2 cursor-pointer transition-colors"
+              >
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-medium text-[#F4E9CF]">Business Japanese JLPT N2 Technical Vocabulary</span>
-                  <span className="text-[11px] font-mono font-bold text-[#F5C542]">75%</span>
+                  <span className="text-[11px] font-mono font-bold text-[#F5C542] bg-[#382D19] px-2 py-0.5 rounded">75%</span>
                 </div>
                 <div className="w-full bg-[#1B160E] rounded-full h-2 overflow-hidden border border-[#F5C542]/10">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#F5C542] to-amber-500 shadow-[0_0_10px_rgba(245,197,66,0.5)] transition-all duration-700"
+                    className="h-full rounded-full bg-gradient-to-r from-[#D9AA35] to-[#F5C542] transition-all duration-700"
                     style={{ width: '75%' }}
                   />
                 </div>
@@ -330,78 +662,79 @@ export const Dashboard: React.FC = () => {
             </div>
           </div>
 
-          {/* Right: Verified Alumni Mentors */}
-          <div className="lg:col-span-5 rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/30 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#F4E9CF] flex items-center gap-2">
-                <Users className="w-4 h-4 text-[#F5C542]" />
-                Recommended Mentors (Japan Corridor)
-              </h3>
-              <Link to="/mentorship" className="text-xs text-[#F5C542] hover:underline font-semibold transition-colors">
-                Explore All
-              </Link>
+          {/* Right: Recommended Mentors + Opportunity Radar Preview */}
+          <div className="lg:col-span-5 rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/30 shadow-2xl flex flex-col justify-between gap-4">
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-bold text-[#F4E9CF] flex items-center gap-2">
+                  <Users className="w-4 h-4 text-[#F5C542]" />
+                  Recommended Mentors
+                </h3>
+                <Link to="/mentorship" className="text-xs text-[#F5C542] hover:underline font-semibold transition-colors">
+                  Explore All →
+                </Link>
+              </div>
+
+              <div className="space-y-2.5">
+                {[
+                  {
+                    name: 'Kenji Sato',
+                    role: 'Senior AI Research Engineer · Tokyo, Japan',
+                    initials: 'KS',
+                  },
+                  {
+                    name: 'Dr. Maya Lin',
+                    role: 'Staff Research Scientist · London, UK',
+                    initials: 'ML',
+                  },
+                  {
+                    name: 'Akira Tanaka',
+                    role: 'Founder & Chief Executive · San Francisco, US',
+                    initials: 'AT',
+                  },
+                ].map((m, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3 rounded-2xl bg-black/35 border border-[#F5C542]/15 hover:border-[#F5C542]/40 transition-colors flex items-center justify-between gap-2.5"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-full bg-[#382D19] border border-[#F5C542]/35 flex items-center justify-center text-[11px] font-bold text-[#F5C542] shrink-0">
+                        {m.initials}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-[#F4E9CF] truncate">{m.name}</div>
+                        <div className="text-[10.5px] text-[#C8BDA6] truncate">{m.role}</div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => showToast(`Mentorship connection request sent to ${m.name}.`)}
+                      className="px-2.5 py-1 rounded-xl bg-[#382D19] border border-[#F5C542]/25 text-[10.5px] font-semibold text-[#F5C542] hover:bg-[#44351F] cursor-pointer shrink-0 transition-colors"
+                    >
+                      Connect
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <div className="space-y-3 pt-1">
-              <div className="rounded-2xl p-3.5 bg-black/35 border border-[#F5C542]/15 flex items-center gap-3.5 hover:border-[#F5C542]/40 transition-all">
-                <img
-                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"
-                  alt="Priya Sharma"
-                  className="w-11 h-11 rounded-full object-cover ring-2 ring-[#F5C542]/60"
-                />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold text-[#F4E9CF] truncate">Priya Sharma</span>
-                    <span className="w-3.5 h-3.5 rounded-full bg-[#F5C542] text-[#16120B] flex items-center justify-center shrink-0">
-                      <Check className="w-2.5 h-2.5 stroke-[3]" />
-                    </span>
-                  </div>
-                  <div className="text-[11px] text-[#C8BDA6] truncate">Lead AI Systems Engineer at Sony AI</div>
-                  <div className="text-[10px] text-[#A69A7D] font-mono mt-0.5 flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-[#F5C542]" /> Tokyo, Japan • Alumni 2021
-                  </div>
+            {/* Live Opportunity Radar Strip */}
+            <div className="p-3.5 rounded-2xl bg-black/50 border border-[#F5C542]/30 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="text-[9.5px] font-bold uppercase tracking-wider text-[#F5C542] flex items-center gap-1">
+                  <Radar className="w-3 h-3 text-[#F5C542]" />
+                  Opportunity Radar · 96% Match
+                </div>
+                <div className="text-xs font-semibold text-[#F4E9CF] truncate mt-0.5">
+                  Sony AI Tokyo · AI Systems Engineering Intern
                 </div>
               </div>
-
-              <div className="rounded-2xl p-3.5 bg-black/35 border border-[#F5C542]/15 flex items-center gap-3.5 hover:border-[#F5C542]/40 transition-all">
-                <img
-                  src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100"
-                  alt="Dr. Maya Lin"
-                  className="w-11 h-11 rounded-full object-cover ring-2 ring-[#F5C542]/60"
-                />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold text-[#F4E9CF] truncate">Dr. Maya Lin</span>
-                    <span className="w-3.5 h-3.5 rounded-full bg-[#F5C542] text-[#16120B] flex items-center justify-center shrink-0">
-                      <Check className="w-2.5 h-2.5 stroke-[3]" />
-                    </span>
-                  </div>
-                  <div className="text-[11px] text-[#C8BDA6] truncate">Staff Research Scientist at Google DeepMind</div>
-                  <div className="text-[10px] text-[#A69A7D] font-mono mt-0.5 flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-[#F5C542]" /> London, UK • Alumni 2018
-                  </div>
-                </div>
-              </div>
-
-              <div className="rounded-2xl p-3.5 bg-black/35 border border-[#F5C542]/15 flex items-center gap-3.5 hover:border-[#F5C542]/40 transition-all">
-                <img
-                  src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100"
-                  alt="Akira Tanaka"
-                  className="w-11 h-11 rounded-full object-cover ring-2 ring-[#F5C542]/60"
-                />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold text-[#F4E9CF] truncate">Akira Tanaka</span>
-                    <span className="w-3.5 h-3.5 rounded-full bg-[#F5C542] text-[#16120B] flex items-center justify-center shrink-0">
-                      <Check className="w-2.5 h-2.5 stroke-[3]" />
-                    </span>
-                  </div>
-                  <div className="text-[11px] text-[#C8BDA6] truncate">Founder & Chief Scientist at Genesis AI</div>
-                  <div className="text-[10px] text-[#A69A7D] font-mono mt-0.5 flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-[#F5C542]" /> San Francisco, US • Alumni 2017
-                  </div>
-                </div>
-              </div>
+              <Link
+                to="/career"
+                className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold shrink-0 hover:brightness-110 transition-all"
+              >
+                Review
+              </Link>
             </div>
           </div>
         </motion.div>
@@ -415,11 +748,11 @@ export const Dashboard: React.FC = () => {
               <div>
                 <h3 className="text-sm font-bold text-[#F4E9CF] flex items-center gap-2">
                   <Globe className="w-4 h-4 text-[#F5C542]" />
-                  Alumni Chapter Hub: Tokyo Innovation Circle
+                  Alumni Chapter Hub: Global Innovation Network
                 </h3>
                 <p className="text-xs text-[#A69A7D] mt-0.5">Global alumni syndication and institutional initiatives</p>
               </div>
-              <Link to="/global-map" className="text-xs text-[#F5C542] hover:underline font-semibold flex items-center gap-1 transition-colors">
+              <Link to="/global-connect" className="text-xs text-[#F5C542] hover:underline font-semibold flex items-center gap-1 transition-colors">
                 View Global Map →
               </Link>
             </div>
@@ -447,9 +780,9 @@ export const Dashboard: React.FC = () => {
               <div>
                 <span className="text-[10px] uppercase font-mono text-emerald-400 font-bold">Alumni Endowment Impact</span>
                 <div className="text-lg font-bold text-[#F4E9CF] mt-0.5">₹1.85 Cr Innovation Fund</div>
-                <p className="text-xs text-[#A69A7D]">Supporting 12 undergraduate hardware & AI research grants</p>
+                <p className="text-xs text-[#A69A7D]">Supporting 12 undergraduate hardware &amp; AI research grants</p>
               </div>
-              <Link to="/giving" className="px-3.5 py-1.5 rounded-xl bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/35 text-xs font-semibold hover:bg-[#F5C542]/25 transition-all shrink-0">
+              <Link to="/social-impact" className="px-3.5 py-1.5 rounded-xl bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/35 text-xs font-semibold hover:bg-[#F5C542]/25 transition-all shrink-0">
                 Endowment Details
               </Link>
             </div>
@@ -463,7 +796,7 @@ export const Dashboard: React.FC = () => {
                 Student Mentee Inquiries
               </h3>
               <Link to="/mentorship" className="text-xs text-[#F5C542] hover:underline font-semibold transition-colors">
-                Manage All
+                Manage All →
               </Link>
             </div>
 
@@ -474,7 +807,11 @@ export const Dashboard: React.FC = () => {
                   <div className="text-[11px] text-[#A69A7D]">Final Year CSE • Tokyo AI Career Roadmap</div>
                   <span className="text-[10px] font-mono text-amber-400">Awaiting Portfolio Feedback</span>
                 </div>
-                <button className="px-3 py-1.5 rounded-xl bg-[#F5C542] text-[#141009] text-xs font-bold hover:brightness-110">
+                <button
+                  type="button"
+                  onClick={() => showToast('Opening portfolio review workspace for Aryan Sen.')}
+                  className="px-3 py-1.5 rounded-xl bg-[#F5C542] text-[#141009] text-xs font-bold hover:brightness-110 cursor-pointer"
+                >
                   Review
                 </button>
               </div>
@@ -485,7 +822,11 @@ export const Dashboard: React.FC = () => {
                   <div className="text-[11px] text-[#A69A7D]">Pre-final ECE • Edge Computing in Robotics</div>
                   <span className="text-[10px] font-mono text-emerald-400">Mock Interview Scheduled</span>
                 </div>
-                <button className="px-3 py-1.5 rounded-xl bg-black/40 border border-[#F5C542]/30 text-[#F5C542] text-xs font-semibold hover:bg-[#F5C542]/10">
+                <button
+                  type="button"
+                  onClick={() => showToast('Viewing session details for Meera Rao.')}
+                  className="px-3 py-1.5 rounded-xl bg-black/40 border border-[#F5C542]/30 text-[#F5C542] text-xs font-semibold hover:bg-[#F5C542]/10 cursor-pointer"
+                >
                   Details
                 </button>
               </div>
@@ -502,11 +843,11 @@ export const Dashboard: React.FC = () => {
               <div>
                 <h3 className="text-sm font-bold text-[#F4E9CF] flex items-center gap-2">
                   <BarChart3 className="w-4 h-4 text-[#F5C542]" />
-                  Department Governance & NBA Tier-1 Readiness
+                  Department Governance &amp; NBA Tier-1 Readiness
                 </h3>
                 <p className="text-xs text-[#A69A7D] mt-0.5">Autonomous credit audit and industry syllabus alignment</p>
               </div>
-              <Link to="/institutional-intelligence" className="text-xs text-[#F5C542] hover:underline font-semibold flex items-center gap-1 transition-colors">
+              <Link to="/institution" className="text-xs text-[#F5C542] hover:underline font-semibold flex items-center gap-1 transition-colors">
                 Full Analytics →
               </Link>
             </div>
@@ -525,7 +866,7 @@ export const Dashboard: React.FC = () => {
               <div className="rounded-2xl p-4 bg-black/40 border border-[#F5C542]/20 space-y-1">
                 <span className="text-[10px] uppercase font-mono text-[#A69A7D]">Sponsored Grants</span>
                 <div className="text-2xl font-bold text-[#F4E9CF]">₹3.4 Cr</div>
-                <div className="text-[10.5px] text-[#A69A7D]">DST & Industry Partners</div>
+                <div className="text-[10.5px] text-[#A69A7D]">DST &amp; Industry Partners</div>
               </div>
             </div>
 
@@ -535,7 +876,7 @@ export const Dashboard: React.FC = () => {
                 <span className="text-xs font-bold text-[#F4E9CF]">42 Active Student Capstone Projects</span>
                 <div className="text-[11px] text-[#A69A7D] mt-0.5">18 Patent filings under examination • 100% Industry Mentor Assigned</div>
               </div>
-              <Link to="/hackathons" className="text-xs text-[#F5C542] hover:underline font-semibold">
+              <Link to="/collaboration" className="text-xs text-[#F5C542] hover:underline font-semibold">
                 Manage Projects →
               </Link>
             </div>
@@ -548,7 +889,7 @@ export const Dashboard: React.FC = () => {
                 <Building2 className="w-4 h-4 text-[#F5C542]" />
                 Faculty Action Queue
               </h3>
-              <span className="text-xs text-[#A69A7D]">CSE & AI Robotics</span>
+              <span className="text-xs text-[#A69A7D]">CSE &amp; AI Robotics</span>
             </div>
 
             <div className="space-y-3 pt-1">
@@ -572,47 +913,154 @@ export const Dashboard: React.FC = () => {
         </motion.div>
       )}
 
-      {/* 4. Executive 12-Module Quick Access Matrix */}
-      <motion.div variants={itemVariants} className="space-y-3.5">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-sm font-bold text-[#F4E9CF] flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#F5C542]" />
-              MSGI NEXUS Unified Ecosystem Modules
-            </h3>
-            <p className="text-xs text-[#A69A7D] mt-0.5">
-              12 integrated autonomous institutional modules with role-aware privileges
-            </p>
+      {/* 4. Complete 12 Integrated Ecosystem Modules Matrix */}
+      <motion.div variants={itemVariants} className="space-y-4">
+        {/* Section Header & Category Filter */}
+        <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#F5C542]" />
+                <h2 className="text-lg sm:text-xl font-serif font-bold text-[#F4E9CF]">
+                  All Twelve Integrated Modules
+                </h2>
+              </div>
+              <p className="text-xs text-[#A69A7D] mt-1">
+                Role-based access permissions (RBAC) enforced automatically for{' '}
+                <span className="text-[#F5C542] font-semibold capitalize">{role} Portal</span>.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="px-3 py-1 rounded-full bg-[#2B2418] border border-[#F5C542]/25 text-[11px] font-mono text-[#F5C542] flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5" />
+                Shared Institutional Database
+              </span>
+            </div>
+          </div>
+
+          {/* Category Tabs */}
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#F5C542]/15">
+            <span className="text-xs font-mono text-[#A69A7D] mr-1 flex items-center gap-1">
+              <Filter className="w-3 h-3 text-[#F5C542]" /> Filter:
+            </span>
+            {categories.map((cat) => {
+              const isSelected = selectedCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#F5C542] text-[#16120B] shadow-[0_0_12px_rgba(245,197,66,0.35)]'
+                      : 'bg-black/40 text-[#C8BDA6] border border-[#F5C542]/20 hover:text-[#F4E9CF] hover:border-[#F5C542]/50'
+                  }`}
+                >
+                  {cat} {cat === 'All' ? `(${ECOSYSTEM_MODULES.length})` : ''}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-          {modulesList.map((mod) => {
+        {/* 12 Module Cards Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {filteredModules.map((mod) => {
             const Icon = mod.icon;
+            const userPermission = mod.permissions[role] || 'Full Access';
+
             return (
               <Link
                 key={mod.id}
                 to={mod.path}
-                className="group p-4 rounded-2xl bg-[#211C12]/80 hover:bg-[#2A2317] border border-[#F5C542]/20 hover:border-[#F5C542]/60 shadow-lg hover:shadow-[0_4px_20px_rgba(245,197,66,0.15)] transition-all flex flex-col justify-between cursor-pointer"
+                className="group rounded-2xl p-5 bg-[#211C12]/90 hover:bg-[#2A2317] border border-[#F5C542]/20 hover:border-[#F5C542]/65 shadow-xl hover:shadow-[0_8px_30px_rgba(245,197,66,0.18)] transition-all flex flex-col justify-between cursor-pointer"
               >
                 <div>
-                  <div className="w-8 h-8 rounded-xl bg-black/40 border border-[#F5C542]/25 flex items-center justify-center text-[#F5C542] mb-2.5 group-hover:scale-110 transition-transform">
-                    <Icon className="w-4 h-4" />
+                  {/* Card Header: Module Number & Role Permission Chip */}
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="px-2 py-0.5 rounded-lg bg-black/60 border border-[#F5C542]/30 text-[10px] font-mono font-bold text-[#F5C542]">
+                      MOD {mod.num}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-[#382D19] border border-[#F5C542]/20 text-[#C8BDA6] truncate max-w-[130px]">
+                      {userPermission}
+                    </span>
                   </div>
-                  <div className="text-xs font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors truncate">
-                    {mod.name}
+
+                  {/* Icon & Title */}
+                  <div className="flex items-start gap-3 my-2">
+                    <div className="w-10 h-10 rounded-2xl bg-black/50 border border-[#F5C542]/30 flex items-center justify-center text-[#F5C542] group-hover:scale-110 group-hover:border-[#F5C542] transition-all shrink-0">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="text-sm font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors leading-tight">
+                        {mod.name}
+                      </h4>
+                      <div className="text-[10px] font-mono text-emerald-400 mt-1">
+                        {mod.stat}
+                      </div>
+                    </div>
                   </div>
-                  <div className="text-[10px] text-[#A69A7D] truncate mt-0.5 leading-snug">
+
+                  {/* Description */}
+                  <p className="text-[11px] text-[#A69A7D] mt-2.5 leading-relaxed line-clamp-3">
                     {mod.desc}
-                  </div>
+                  </p>
                 </div>
-                <div className="mt-3 text-[10px] font-mono text-[#F5C542] flex items-center gap-1 opacity-80 group-hover:opacity-100">
-                  <span>Enter</span>
-                  <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+
+                {/* Footer Action */}
+                <div className="mt-4 pt-3 border-t border-[#F5C542]/10 flex items-center justify-between text-xs font-semibold text-[#F5C542]">
+                  <span>Launch Module</span>
+                  <div className="flex items-center gap-0.5 transform group-hover:translate-x-1.5 transition-transform">
+                    <ArrowRight className="w-3.5 h-3.5 text-[#F5C542]" />
+                  </div>
                 </div>
               </Link>
             );
           })}
+        </div>
+      </motion.div>
+
+      {/* 5. Auxiliary Sub-Workspaces Quick Strip */}
+      <motion.div
+        variants={itemVariants}
+        className="rounded-3xl p-5 bg-black/40 border border-[#F5C542]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-[#F5C542]/10 border border-[#F5C542]/30 flex items-center justify-center text-[#F5C542]">
+            <Radar className="w-4 h-4" />
+          </div>
+          <div>
+            <div className="text-xs font-bold text-[#F4E9CF]">Auxiliary Autonomous Workspaces</div>
+            <div className="text-[11px] text-[#A69A7D]">Direct shortcuts to specialized student &amp; institutional tools</div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/career-twin"
+            className="px-3 py-1.5 rounded-xl bg-[#211C12] border border-[#F5C542]/25 text-xs text-[#C8BDA6] hover:text-[#F5C542] hover:border-[#F5C542]/50 transition-colors"
+          >
+            My Career Twin
+          </Link>
+          <Link
+            to="/radar"
+            className="px-3 py-1.5 rounded-xl bg-[#211C12] border border-[#F5C542]/25 text-xs text-[#C8BDA6] hover:text-[#F5C542] hover:border-[#F5C542]/50 transition-colors"
+          >
+            Opportunity Radar
+          </Link>
+          <Link
+            to="/relationship-graph"
+            className="px-3 py-1.5 rounded-xl bg-[#211C12] border border-[#F5C542]/25 text-xs text-[#C8BDA6] hover:text-[#F5C542] hover:border-[#F5C542]/50 transition-colors"
+          >
+            Relationship Graph
+          </Link>
+          <Link
+            to="/memory-rag"
+            className="px-3 py-1.5 rounded-xl bg-[#211C12] border border-[#F5C542]/25 text-xs text-[#C8BDA6] hover:text-[#F5C542] hover:border-[#F5C542]/50 transition-colors"
+          >
+            Memory RAG
+          </Link>
         </div>
       </motion.div>
     </motion.div>
