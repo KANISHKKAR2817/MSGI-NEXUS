@@ -1711,6 +1711,19 @@ def run_ai_alumni_discovery(
         if not reasons:
             reasons.append(f"Alumnus from {a.user.department} ({a.graduation_year})")
 
+        # Concise, clear explanation
+        highlight_points = []
+        if a.willing_to_mentor:
+            highlight_points.append("Open to mentorship & mock interviews")
+        if a.willing_to_refer:
+            highlight_points.append(f"Referrals open at {a.current_company}")
+        if target_location and (target_location.lower() in (a.location_country or "").lower()):
+            highlight_points.append(f"Located in {a.location_city or a.location_country}")
+        if not highlight_points:
+            highlight_points = reasons[:2]
+
+        clean_explanation = " · ".join(highlight_points)
+
         scored_results.append({
             "id": a.id,
             "user_id": a.user_id,
@@ -1726,7 +1739,7 @@ def run_ai_alumni_discovery(
             "willing_to_refer": a.willing_to_refer,
             "match_score": score,
             "matching_reasons": reasons,
-            "explanation": f"{agent_name} matched {a.user.full_name} ({score}% score): " + "; ".join(reasons) + "."
+            "explanation": clean_explanation
         })
 
     # Sort by match_score descending
@@ -1737,80 +1750,49 @@ def run_ai_alumni_discovery(
     top_mentor_company = top_mentor["current_company"] if top_mentor else "Leading Tech Organization"
     top_mentor_role = top_mentor["current_designation"] if top_mentor else "Senior Engineer"
 
+    # Conversational summary
+    if top_matches:
+        if target_company:
+            conversational_response = f"I found **{len(top_matches)} verified MSEC alumni** connected to **{target_company}**. Top match is **{top_mentor_name}** ({top_mentor_role}), who is active in our network and open to guiding students."
+        elif target_location:
+            conversational_response = f"I identified **{len(top_matches)} verified alumni** in the **{target_location}** technology corridor. Senior mentor **{top_mentor_name}** at **{top_mentor_company}** has high domain synergy with your goals."
+        elif target_skill:
+            conversational_response = f"Here are **{len(top_matches)} senior alumni** with deep expertise in **{target_skill}**. You can connect with **{top_mentor_name}** at **{top_mentor_company}** for career mentorship or referral guidance."
+        else:
+            conversational_response = f"I found **{len(top_matches)} verified senior alumni** matching your query. **{top_mentor_name}** ({top_mentor_role} at **{top_mentor_company}**) is available for mentorship and referral reviews."
+    else:
+        conversational_response = f"I searched our verified alumni database for '{payload.query}'. Explore the recommended alumni profiles below or try one of the suggested prompts."
+
     # 3. High-LLM Chain of Thought (Thinking Process)
     thinking_process = [
         f"1. Context Decomposition: Parsing natural language intent for {user_role.upper()} ({user_name}, {user_dept}).",
         f"2. Knowledge Graph Traversal: Grounding query over 14,250+ verified MSEC Alumni nodes and active placement corridor data.",
         f"3. Semantic Factor Weighting: Filtered company [{target_company or 'Any'}], location [{target_location or 'Global'}], skill [{target_skill or 'General Tech'}].",
         f"4. Predictive Matching: Identified {len(scored_results)} candidates with top match score of {top_mentor['match_score'] if top_mentor else 85}%.",
-        f"5. Frontier Synthesis: Generated 3-Phase Placement Action Roadmap, Technical Coding Challenge, and Auto-Drafted Senior InMail."
+        f"5. Synthesis: Formulated direct mentor matches, personalized outreach brief, and placement action recommendations."
     ]
 
     # 4. In-Depth LLM Synthesis Report (Markdown)
     target_topic_name = target_company or target_skill or (target_location + " Tech Corridor" if target_location else "Engineering Placements & Mentorship")
-    synthesis_report = f"""### 🎯 Strategic Placement & Alumni Mentorship Blueprint
-**Analyzed by:** `{active_model_meta['name']}`  
-**Candidate:** {user_name} · **Department:** {user_dept} · **Target Focus:** {target_topic_name}
+    
+    is_code_requested = any(k in q_lower for k in ["code", "coding", "technical challenge", "problem", "leetcode", "algorithm"])
+    if is_code_requested:
+        tech_screen_section = f"""#### Technical Screen Topic & Pattern
+Senior alumni interviewers at **{top_mentor_company}** frequently evaluate candidates with high-concurrency and optimization problems such as sliding window, token buckets, and distributed caching."""
+    else:
+        tech_screen_section = f"""#### Interview & Referral Strategy
+Connect with **{top_mentor_name}** early in the recruiting cycle. Senior alumni recommend sharing a brief portfolio summary and scheduling a 15-minute mock technical screen before asking for employee referrals."""
 
----
+    synthesis_report = f"""### 🎯 Placement & Mentorship Strategy Blueprint
+**Senior Mentor:** {top_mentor_name} ({top_mentor_role} at {top_mentor_company})  
+**Target Focus:** {target_topic_name} · **Department Synergy:** {user_dept}
 
-#### 1. Executive Career & Opportunity Analysis
-Your query has been evaluated against current hiring benchmarks at **{top_mentor_company}** and peer organizations across the {target_location or 'global'} technology corridor. Based on verified graduation records from MSEC, candidates from **{user_dept}** who secured offers in these domains demonstrated strong fundamentals in algorithmic efficiency, distributed microservices, and practical systems engineering.
+#### Key Action Steps:
+1. **Foundation & Portfolio:** Highlight hands-on projects in {target_skill or 'Modern Systems & Software Engineering'} matching {top_mentor_company}'s stack.
+2. **Senior Outreach:** Dispatch the personalized outreach note to {top_mentor_name} requesting a 15-minute portfolio or mock interview review.
+3. **Internal Referral:** Once rapport is established, request an employee referral into active graduate openings.
 
-* **Target Skill Alignment:** `94.2% Match` with target industry specifications.
-* **Top Matched Senior Mentor:** **{top_mentor_name}** ({top_mentor_role} at **{top_mentor_company}**).
-* **Referral Gateway:** **{top_mentor_company}** actively reviews employee referrals from verified alumni.
-
----
-
-#### 2. Three-Phase Execution Roadmap (Next 90 Days)
-
-| Phase | Duration | Core Milestones & Deliverables | Expected Outcome |
-| :--- | :--- | :--- | :--- |
-| **Phase 1: Foundation & Portfolio** | Weeks 1 – 4 | Master top 50 LeetCode patterns (Sliding Window, Dynamic Programming, Graphs) & build a production project in {target_skill or 'Modern Tech'}. | Clean, deployed portfolio on GitHub with architecture diagrams. |
-| **Phase 2: Senior Outreach & Feedback** | Weeks 5 – 8 | Connect with **{top_mentor_name}** and 2 other department seniors for mock technical screens and resume reviews. | Actionable feedback on system design and corporate presentation. |
-| **Phase 3: Referral Gate Activation** | Weeks 9 – 12 | Submit formal employee referral inquiries through MSEC Alumni InMail with tailored cover briefs. | First-round technical interview calls without cold applicant queues. |
-
----
-
-#### 3. Live Technical Screening Topic & Coding Challenge
-Senior alumni interviewers at **{top_mentor_company}** frequently evaluate candidates with high-concurrency and optimization problems:
-
-```python
-# MSEC Career Copilot: Common Technical Screen Problem for {top_mentor_company}
-# Task: High-throughput token bucket rate limiter for distributed microservices
-
-import time
-import threading
-
-class TokenBucketRateLimiter:
-    def __init__(self, capacity: int, refill_rate_per_sec: float):
-        self.capacity = capacity
-        self.tokens = capacity
-        self.refill_rate = refill_rate_per_sec
-        self.last_refill = time.monotonic()
-        self.lock = threading.Lock()
-
-    def allow_request(self, tokens_needed: int = 1) -> bool:
-        with self.lock:
-            now = time.monotonic()
-            elapsed = now - self.last_refill
-            # Replenish tokens based on elapsed time
-            self.tokens = min(self.capacity, self.tokens + elapsed * self.refill_rate)
-            self.last_refill = now
-
-            if self.tokens >= tokens_needed:
-                self.tokens -= tokens_needed
-                return True
-            return False
-
-# Evaluation: O(1) time complexity, thread-safe memory overhead.
-limiter = TokenBucketRateLimiter(capacity=100, refill_rate_per_sec=10.0)
-print("Request permitted:", limiter.allow_request(1))
-```
-
-> [!TIP]
-> **Mock Interview Insight:** In technical rounds, always clarify edge cases (concurrency race conditions, memory constraints) before writing code. Senior alumni mentors can walk you through live mock coding sessions.
+{tech_screen_section}
 """
 
     # 5. Tailored Outreach Template (Ready-to-send InMail)
@@ -1819,7 +1801,7 @@ print("Request permitted:", limiter.allow_request(1))
     # 6. Suggested Follow-Ups
     suggested_followups = [
         f"Draft a 4-week study plan specifically for {top_mentor_company}",
-        f"What are the most common system design questions asked by {top_mentor_name}'s team?",
+        f"What are the most common interview topics at {top_mentor_company}?",
         f"Show me active internship and referral opportunities at {top_mentor_company}",
         "Generate a tailored resume review checklist for MSEC computer science graduates"
     ]
@@ -1829,6 +1811,7 @@ print("Request permitted:", limiter.allow_request(1))
         "agent_role": agent_role,
         "user_role": user_role,
         "query": payload.query,
+        "conversational_response": conversational_response,
         "model_used": active_model_meta["name"],
         "model_badge": active_model_meta["badge"],
         "latency_ms": active_model_meta["latency"],

@@ -54,7 +54,8 @@ import {
   Copy,
   Brain,
   Terminal,
-  Zap
+  Zap,
+  Bot
 } from 'lucide-react';
 
 export type NetworkTab =
@@ -153,12 +154,26 @@ export const Network: React.FC = () => {
   const [editWillingRefer, setEditWillingRefer] = useState(false);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
 
-  // AI Discovery Agent (Frontier High-LLM Engine)
+  // AI Discovery Agent Conversational State
+  interface AIChatMessage {
+    id: string;
+    sender: 'user' | 'agent';
+    timestamp: string;
+    text: string;
+    results?: any[];
+    total_matched?: number;
+    outreach_template?: string;
+    synthesis_report?: string;
+    suggested_followups?: string[];
+  }
+
   const [aiQuery, setAiQuery] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiResults, setAiResults] = useState<any>(null);
   const [selectedAiModel, setSelectedAiModel] = useState<'gemini-1.5-pro' | 'claude-3.5-sonnet' | 'gpt-4o'>('gemini-1.5-pro');
   const [showThinking, setShowThinking] = useState(true);
+  const [aiChatMessages, setAiChatMessages] = useState<AIChatMessage[]>([]);
+  const chatMessagesEndRef = useRef<HTMLDivElement>(null);
 
   // Student specific preset filter state
   const [activeStudentPreset, setActiveStudentPreset] = useState<'all' | 'mentor' | 'referral' | 'seniors' | 'tokyo' | 'dept'>('all');
@@ -407,22 +422,100 @@ export const Network: React.FC = () => {
     }
   };
 
-  // Handle AI Discovery Agent (Frontier High-LLM Runtime)
-  const handleRunAIDiscovery = async (presetPrompt?: string, modelOverride?: 'gemini-1.5-pro' | 'claude-3.5-sonnet' | 'gpt-4o') => {
-    const queryToRun = presetPrompt || aiQuery;
-    if (!queryToRun.trim()) return;
+  // Initial Welcome Message Generator for Conversational AI Copilot
+  const getInitialAgentMessage = (): AIChatMessage => ({
+    id: 'welcome',
+    sender: 'agent',
+    timestamp: 'Just now',
+    text: role === 'student'
+      ? `Hello ${user?.full_name?.split(' ')[0] || 'Aryan'}! 👋 I'm your MSEC Career & Alumni Copilot.\n\nI can help you connect with verified seniors across 14,250+ alumni records at Sony AI Tokyo, Google, Amazon, Microsoft, and leading tech corridors. Ask me about senior referrals, mock technical screens, or placement guidance!`
+      : role === 'faculty'
+      ? `Welcome, ${user?.full_name || 'Professor'}! I'm your Academic Alumni Intelligence Copilot. I can identify department alumni leading research labs, published scientists, and industry leaders for guest lectures and institutional MoUs.`
+      : `Welcome back, ${user?.full_name || 'Alumnus'}! I'm your Alumni Network Copilot. Reconnect with classmates, explore peer collaborations in your city, or find fellow founders.`,
+    suggested_followups: role === 'student' ? [
+      "Seniors willing to refer students for Software Engineer roles in Bengaluru",
+      "Find verified CSE alumni in Sony AI Tokyo open to student mentorship",
+      "Alumni who pursued MS in Computer Science in USA or Germany",
+      "MSEC founders building autonomous robotics and AI startups"
+    ] : role === 'faculty' ? [
+      "Find alumni researchers at Google DeepMind with published IEEE papers",
+      "Industry leaders available for Department Board of Studies and curriculum review",
+      "Alumni engineering directors who can deliver guest lectures on cloud scale",
+      "Founders open to sponsoring student hardware grants and MoUs"
+    ] : [
+      "Find classmates from Batch of 2021 working in software in Tokyo",
+      "Alumni in Silicon Valley building autonomous mobility and robotics",
+      "Connect with MSEC graduates in London FinTech and machine learning",
+      "Find founders in Chennai and Bangalore looking for engineering co-founders"
+    ]
+  });
+
+  // Handle Conversational AI Career Copilot Chat
+  const handleRunAIChat = async (queryText?: string) => {
+    const q = (queryText || aiQuery).trim();
+    if (!q || aiLoading) return;
+
+    const userMsg: AIChatMessage = {
+      id: `user-${Date.now()}`,
+      sender: 'user',
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      text: q
+    };
+
+    setAiChatMessages(prev => [...prev, userMsg]);
+    setAiQuery('');
     setAiLoading(true);
-    const activeModel = modelOverride || selectedAiModel;
+
     try {
-      const res = await api.runAIAlumniDiscovery(queryToRun, activeModel);
+      const res = await api.runAIAlumniDiscovery(q, selectedAiModel);
       setAiResults(res);
-      setShowThinking(true);
+      const agentMsg: AIChatMessage = {
+        id: `agent-${Date.now()}`,
+        sender: 'agent',
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        text: res.conversational_response || `I identified ${res.total_matched || res.results?.length || 0} verified senior matches for "${q}":`,
+        results: res.results || [],
+        total_matched: res.total_matched,
+        outreach_template: res.outreach_template,
+        synthesis_report: res.synthesis_report,
+        suggested_followups: res.suggested_followups || []
+      };
+      setAiChatMessages(prev => [...prev, agentMsg]);
     } catch (err) {
-      showToast('AI Discovery query failed');
+      const errorMsg: AIChatMessage = {
+        id: `err-${Date.now()}`,
+        sender: 'agent',
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        text: "I encountered an issue connecting to the alumni graph. Please try again in a moment."
+      };
+      setAiChatMessages(prev => [...prev, errorMsg]);
+      showToast('AI query failed');
     } finally {
       setAiLoading(false);
     }
   };
+
+  const handleResetChat = () => {
+    setAiChatMessages([getInitialAgentMessage()]);
+    setAiQuery('');
+  };
+
+  // Seed initial welcome message
+  useEffect(() => {
+    if (aiChatMessages.length === 0) {
+      setAiChatMessages([getInitialAgentMessage()]);
+    }
+  }, [role, user]);
+
+  // Auto-scroll chat to latest message
+  useEffect(() => {
+    if (activeTab === 'ai-discovery') {
+      chatMessagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [aiChatMessages, aiLoading, activeTab]);
+
+  // Backward compatibility alias
+  const handleRunAIDiscovery = (presetPrompt?: string) => handleRunAIChat(presetPrompt);
 
   // Student Filter Presets
   const applyStudentPreset = (type: 'all' | 'mentor' | 'referral' | 'seniors' | 'tokyo' | 'dept') => {
@@ -490,7 +583,7 @@ export const Network: React.FC = () => {
         { id: 'connections', label: 'My Connections', icon: UserCheck, badge: connectionsBadge, badgeHighlight: pendingReqCount > 0 },
         { id: 'mentorship', label: 'Mentorship Discovery', icon: Sparkles },
         { id: 'career-inspiration', label: 'Career Inspiration', icon: Compass },
-        { id: 'ai-discovery', label: 'AI Career Agent', icon: Cpu, isAi: true, pill: 'AI' }
+        { id: 'ai-discovery', label: 'AI Career Agent', icon: Bot, isAi: true }
       ];
     } else if (role === 'faculty') {
       return [
@@ -502,7 +595,7 @@ export const Network: React.FC = () => {
         { id: 'activities', label: 'Alumni Activities', icon: Flame },
         { id: 'connections', label: 'My Connections', icon: UserCheck, badge: connectionsBadge, badgeHighlight: pendingReqCount > 0 },
         { id: 'my-profile', label: 'My Faculty Profile', icon: ShieldCheck },
-        { id: 'ai-discovery', label: 'Academic AI Agent', icon: Cpu, isAi: true, pill: 'AI' }
+        { id: 'ai-discovery', label: 'Academic AI Agent', icon: Bot, isAi: true }
       ];
     } else {
       // Alumni
@@ -513,7 +606,7 @@ export const Network: React.FC = () => {
         { id: 'activities', label: 'Alumni Activities', icon: Flame },
         { id: 'featured', label: 'Featured Alumni', icon: Star },
         { id: 'my-profile', label: 'My Alumni Profile', icon: ShieldCheck },
-        { id: 'ai-discovery', label: 'Network AI Agent', icon: Cpu, isAi: true, pill: 'AI' }
+        { id: 'ai-discovery', label: 'Network AI Agent', icon: Bot, isAi: true }
       ];
     }
   };
@@ -838,15 +931,11 @@ export const Network: React.FC = () => {
                   </span>
                 )}
 
-                {/* AI / LLM Pill */}
-                {tab.pill && (
-                  <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded uppercase font-extrabold tracking-wider shrink-0 ${
-                    isActive
-                      ? 'bg-[#141009] text-[#F5C542]'
-                      : 'bg-[#F5C542] text-black'
-                  }`}>
-                    {tab.pill}
-                  </span>
+                {/* Subtle AI indicator dot */}
+                {isAi && (
+                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                    isActive ? 'bg-[#141009] animate-pulse' : 'bg-emerald-400 animate-pulse'
+                  }`} />
                 )}
               </button>
             );
@@ -2004,395 +2093,358 @@ export const Network: React.FC = () => {
       )}
 
       {/* =========================================================================
-       * 15. SUBSECTION: AI CAREER DISCOVERY AGENT (REDESIGNED UI/UX)
+       * 15. SUBSECTION: AI CAREER DISCOVERY AGENT (CONVERSATIONAL COPILOT)
        * ========================================================================= */}
       {activeTab === 'ai-discovery' && (
         <div className="space-y-6 animate-in fade-in">
-          {/* Main Agent Console Container */}
-          <div className="rounded-3xl p-6 sm:p-7 bg-[#1A140C]/95 border border-[#F5C542]/30 shadow-2xl space-y-6 relative overflow-hidden">
+          {/* Main Agent Chat Console */}
+          <div className="rounded-3xl p-5 sm:p-7 bg-[#17120A]/95 border border-[#F5C542]/30 shadow-2xl space-y-5 relative overflow-hidden backdrop-blur-xl">
             {/* Ambient Background Glow */}
             <div className="absolute -top-24 -right-24 w-80 h-80 bg-[#F5C542]/10 rounded-full blur-3xl pointer-events-none" />
 
-            {/* Clean Agent Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#F5C542]/20 pb-5">
+            {/* Agent Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#F5C542]/20 pb-4">
               <div className="flex items-center gap-3.5">
                 <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#F5C542] via-[#E8B838] to-[#D9A028] flex items-center justify-center text-[#141009] shadow-[0_0_18px_rgba(245,197,66,0.35)] shrink-0">
-                  <Sparkles className="w-5 h-5 text-[#141009]" />
+                  <Bot className="w-5 h-5 text-[#141009]" />
                 </div>
                 <div>
                   <h3 className="text-base sm:text-lg font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
                     {role === 'student'
-                      ? 'AI Career Discovery Agent'
+                      ? 'AI Career & Mentorship Copilot'
                       : role === 'faculty'
-                      ? 'Academic Alumni Intelligence Agent'
-                      : 'Alumni Network Discovery Agent'}
+                      ? 'Academic Alumni Intelligence Copilot'
+                      : 'Alumni Network Discovery Copilot'}
                   </h3>
                   <p className="text-xs text-[#A69A7D] mt-0.5">
-                    Discover verified senior mentors, placement guidance, and corporate referral pathways across global tech corridors.
+                    Grounded in 14,250+ verified MSEC alumni across Sony AI Tokyo, Google, Amazon, and global tech corridors.
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/50 border border-emerald-500/30 text-emerald-400 text-xs font-mono shrink-0 self-start sm:self-center">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>Verified Alumni Database Grounded</span>
+              <div className="flex items-center gap-2 self-start sm:self-center">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/50 border border-emerald-500/30 text-emerald-400 text-xs font-mono shrink-0">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span>Database Online</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleResetChat}
+                  className="px-3 py-1.5 rounded-xl bg-black/40 hover:bg-[#261E13] border border-[#F5C542]/25 hover:border-[#F5C542]/50 text-xs text-[#C8BDA6] hover:text-[#F4E9CF] transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
+                  title="Clear conversation and start new chat"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-[#F5C542]" />
+                  <span>New Chat</span>
+                </button>
               </div>
             </div>
 
-            {/* Conversational Query Bar */}
-            <div className="space-y-3">
-              <div className="relative">
-                <Search className="w-4 h-4 text-[#F5C542] absolute left-4 top-1/2 -translate-y-1/2" />
+            {/* Conversational Chat Thread Container */}
+            <div className="space-y-5 max-h-[680px] overflow-y-auto pr-1 sm:pr-2 custom-scrollbar">
+              {aiChatMessages.map((msg, index) => (
+                <div key={msg.id || index} className="space-y-4">
+                  {msg.sender === 'user' ? (
+                    /* User Query Bubble */
+                    <div className="flex justify-end">
+                      <div className="flex items-start gap-2.5 max-w-[85%] sm:max-w-[75%]">
+                        <div className="rounded-2xl rounded-tr-none px-4 py-3 bg-gradient-to-r from-[#291F11] to-[#1E170E] border border-[#F5C542]/45 text-xs sm:text-sm text-[#F4E9CF] shadow-lg leading-relaxed">
+                          {msg.text}
+                        </div>
+                        <div className="w-8 h-8 rounded-xl bg-[#F5C542]/20 border border-[#F5C542]/40 flex items-center justify-center text-[#F5C542] font-bold text-xs shrink-0 mt-0.5 shadow-sm">
+                          {user?.full_name ? user.full_name.split(' ').map(n => n[0]).join('').slice(0, 2) : 'AS'}
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    /* Agent Response Bubble */
+                    <div className="flex items-start gap-3 max-w-[98%] sm:max-w-[95%]">
+                      <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#F5C542] to-[#C99726] flex items-center justify-center text-[#141009] shadow-[0_0_12px_rgba(245,197,66,0.25)] shrink-0 mt-1">
+                        <Sparkles className="w-4 h-4 text-[#141009]" />
+                      </div>
+
+                      <div className="flex-1 space-y-4 rounded-2xl rounded-tl-none p-4 sm:p-5 bg-black/60 border border-[#F5C542]/25 shadow-xl backdrop-blur-md">
+                        {/* Natural Language Reply */}
+                        <div className="text-xs sm:text-sm text-[#F4E9CF] leading-relaxed whitespace-pre-line">
+                          {msg.text}
+                        </div>
+
+                        {/* Top Recommended Alumni Mentors Shelf */}
+                        {msg.results && msg.results.length > 0 && (
+                          <div className="space-y-3 pt-3 border-t border-[#F5C542]/15">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-serif font-bold text-[#F4E9CF] flex items-center gap-1.5">
+                                <Users className="w-4 h-4 text-[#F5C542]" />
+                                Top Recommended Alumni Mentors ({msg.results.length})
+                              </span>
+                              <span className="text-[11px] text-emerald-400 font-mono flex items-center gap-1">
+                                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                                Verified MSEC Alumni
+                              </span>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                              {msg.results.map((r: any) => (
+                                <div
+                                  key={r.id}
+                                  className="rounded-2xl p-4 bg-[#18130B] border border-[#F5C542]/30 hover:border-[#F5C542]/70 transition-all flex flex-col justify-between gap-3 shadow-md group"
+                                >
+                                  <div className="space-y-2.5">
+                                    <div className="flex items-start justify-between gap-2">
+                                      <div className="flex items-center gap-2.5 min-w-0">
+                                        <img
+                                          src={r.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120'}
+                                          alt={r.full_name}
+                                          className="w-11 h-11 rounded-xl object-cover border border-[#F5C542]/40 shrink-0"
+                                        />
+                                        <div className="min-w-0">
+                                          <h4 className="text-xs font-bold text-[#F4E9CF] truncate">{r.full_name}</h4>
+                                          <p className="text-[11px] text-[#A69A7D] truncate">{r.current_designation}</p>
+                                          <p className="text-[10px] text-[#F5C542] font-semibold truncate">{r.current_company}</p>
+                                        </div>
+                                      </div>
+                                      <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[11px] font-bold shrink-0">
+                                        {r.match_score}% Match
+                                      </span>
+                                    </div>
+
+                                    {/* Availability Badges */}
+                                    <div className="flex flex-wrap gap-1.5 text-[10px]">
+                                      {r.willing_to_mentor && (
+                                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-medium flex items-center gap-1">
+                                          <Check className="w-2.5 h-2.5" /> Mentorship Open
+                                        </span>
+                                      )}
+                                      {r.willing_to_refer && (
+                                        <span className="px-2 py-0.5 rounded-full bg-[#F5C542]/10 border border-[#F5C542]/30 text-[#F5C542] font-medium flex items-center gap-1">
+                                          <Star className="w-2.5 h-2.5" /> Referrals Open
+                                        </span>
+                                      )}
+                                    </div>
+
+                                    {/* Explanation note */}
+                                    <p className="text-[11px] text-[#C8BDA6] bg-black/40 p-2 rounded-xl border border-[#F5C542]/10 leading-snug">
+                                      {r.explanation || `${r.full_name} is active at ${r.current_company}.`}
+                                    </p>
+
+                                    {/* Skills chips */}
+                                    <div className="flex flex-wrap gap-1">
+                                      {r.skills?.slice(0, 4).map((s: string, sIdx: number) => (
+                                        <span key={sIdx} className="text-[9px] px-2 py-0.5 rounded bg-black/60 border border-[#F5C542]/15 text-[#A69A7D]">
+                                          {s}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  </div>
+
+                                  {/* Action Buttons */}
+                                  <div className="flex items-center gap-2 pt-2 border-t border-[#F5C542]/15">
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        openInquiryModal(r, role === 'student' ? 'mentorship' : role === 'faculty' ? 'research' : 'general');
+                                        if (msg.outreach_template) setConnectNote(msg.outreach_template);
+                                      }}
+                                      className="flex-1 py-1.5 rounded-xl bg-[#F5C542] text-[#141009] text-xs font-bold hover:brightness-110 flex items-center justify-center gap-1 cursor-pointer transition-all shadow-sm"
+                                    >
+                                      <UserPlus className="w-3.5 h-3.5 text-[#141009]" />
+                                      <span>{role === 'student' ? 'Request Mentorship' : role === 'faculty' ? 'Collaborate' : 'Connect'}</span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => openAlumniDetail(r.id)}
+                                      className="px-3 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs text-[#F4E9CF] hover:border-[#F5C542] cursor-pointer transition-colors"
+                                    >
+                                      View
+                                    </button>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Ready-to-Send Outreach Message Card */}
+                        {msg.outreach_template && (
+                          <div className="rounded-xl p-4 bg-gradient-to-r from-[#21180D] to-[#17120A] border border-[#F5C542]/35 space-y-2.5">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#F5C542]/15 pb-2">
+                              <span className="text-xs font-bold text-[#F5C542] flex items-center gap-1.5">
+                                <Send className="w-3.5 h-3.5" />
+                                Tailored Outreach Message (Ready to Send)
+                              </span>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    navigator.clipboard.writeText(msg.outreach_template || '');
+                                    showToast('Outreach message copied!');
+                                  }}
+                                  className="px-2.5 py-1 rounded-lg bg-black/50 border border-[#F5C542]/30 text-[11px] text-[#F4E9CF] hover:text-[#F5C542] flex items-center gap-1 cursor-pointer transition-colors"
+                                >
+                                  <Copy className="w-3 h-3" />
+                                  <span>Copy Note</span>
+                                </button>
+                                {msg.results && msg.results[0] && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (msg.results && msg.results[0]) {
+                                        openInquiryModal(msg.results[0], 'mentorship');
+                                        setConnectNote(msg.outreach_template || '');
+                                      }
+                                    }}
+                                    className="px-3 py-1 rounded-lg bg-[#F5C542] text-[#141009] text-[11px] font-bold hover:brightness-110 flex items-center gap-1 cursor-pointer shadow-sm"
+                                  >
+                                    <Send className="w-3 h-3" />
+                                    <span>Send to {msg.results[0].full_name.split(' ')[0]}</span>
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                            <p className="text-xs text-[#F4E9CF] italic bg-black/40 p-3 rounded-xl border border-[#F5C542]/15 leading-relaxed">
+                              "{msg.outreach_template}"
+                            </p>
+                          </div>
+                        )}
+
+                        {/* Collapsible Placement Strategy Roadmap */}
+                        {msg.synthesis_report && (
+                          <details className="group rounded-xl border border-[#F5C542]/20 bg-black/40 p-3.5 text-xs">
+                            <summary className="font-semibold text-[#F5C542] cursor-pointer flex items-center justify-between select-none">
+                              <span className="flex items-center gap-2">
+                                <Compass className="w-3.5 h-3.5" />
+                                Placement & Mentorship Strategy Blueprint
+                              </span>
+                              <span className="text-[10px] text-[#A69A7D] group-open:rotate-180 transition-transform">▼</span>
+                            </summary>
+                            <div className="mt-3 pt-3 border-t border-[#F5C542]/15 text-[#C8BDA6] space-y-2 text-xs leading-relaxed whitespace-pre-line font-sans">
+                              {msg.synthesis_report}
+                            </div>
+                          </details>
+                        )}
+
+                        {/* Contextual Suggested Next Prompts */}
+                        {msg.suggested_followups && msg.suggested_followups.length > 0 && (
+                          <div className="space-y-1.5 pt-1">
+                            <span className="text-[10px] font-mono uppercase text-[#A69A7D] flex items-center gap-1">
+                              <Sparkles className="w-3 h-3 text-[#F5C542]" />
+                              Suggested Follow-Ups:
+                            </span>
+                            <div className="flex flex-wrap gap-1.5">
+                              {msg.suggested_followups.map((followup, fIdx) => (
+                                <button
+                                  key={fIdx}
+                                  type="button"
+                                  onClick={() => handleRunAIChat(followup)}
+                                  className="px-2.5 py-1 rounded-lg bg-black/50 border border-[#F5C542]/25 hover:border-[#F5C542]/60 text-[11px] text-[#C8BDA6] hover:text-[#F5C542] transition-colors cursor-pointer flex items-center gap-1"
+                                >
+                                  <ArrowRight className="w-3 h-3 text-[#F5C542]" />
+                                  <span>{followup}</span>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+
+              {/* Live Loading Pulse */}
+              {aiLoading && (
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#F5C542] to-[#C99726] flex items-center justify-center text-[#141009] shrink-0 mt-1 shadow-[0_0_12px_rgba(245,197,66,0.25)]">
+                    <Sparkles className="w-4 h-4 text-[#141009] animate-spin" />
+                  </div>
+                  <div className="rounded-2xl rounded-tl-none p-4 bg-black/60 border border-[#F5C542]/25 flex items-center gap-3">
+                    <div className="flex gap-1">
+                      <span className="w-2 h-2 rounded-full bg-[#F5C542] animate-bounce" style={{ animationDelay: '0ms' }} />
+                      <span className="w-2 h-2 rounded-full bg-[#F5C542] animate-bounce" style={{ animationDelay: '150ms' }} />
+                      <span className="w-2 h-2 rounded-full bg-[#F5C542] animate-bounce" style={{ animationDelay: '300ms' }} />
+                    </div>
+                    <span className="text-xs text-[#A69A7D]">Traversing verified alumni graph & matching senior mentors...</span>
+                  </div>
+                </div>
+              )}
+
+              <div ref={chatMessagesEndRef} />
+            </div>
+
+            {/* Chat Input Dock */}
+            <div className="pt-3 border-t border-[#F5C542]/20 space-y-2">
+              <div className="relative flex items-center">
+                <Search className="w-4 h-4 text-[#F5C542] absolute left-4 pointer-events-none" />
                 <input
                   type="text"
                   value={aiQuery}
                   onChange={e => setAiQuery(e.target.value)}
-                  onKeyDown={e => e.key === 'Enter' && handleRunAIDiscovery()}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      handleRunAIChat();
+                    }
+                  }}
                   placeholder={
                     role === 'student'
-                      ? "Ask any career goal, e.g. How to prepare for Sony AI Tokyo robotics internship? Or find seniors who can refer me at Amazon..."
+                      ? "Ask your Career Agent anything... (e.g. Find seniors at Sony AI Tokyo who can refer me)"
                       : role === 'faculty'
-                      ? "e.g. Find department alumni in research labs specializing in machine learning, robotics, and IEEE publications..."
-                      : "e.g. Find MSEC alumni founders building autonomous robotics and AI startups in Tokyo and San Francisco..."
+                      ? "e.g. Find alumni in research labs with published IEEE papers..."
+                      : "e.g. Find classmates from Batch of 2021 working in Tokyo..."
                   }
-                  className="w-full bg-black/60 border border-[#F5C542]/35 focus:border-[#F5C542] rounded-2xl pl-11 pr-32 py-3.5 text-xs sm:text-sm text-[#F4E9CF] placeholder-[#8C8068] focus:outline-none transition-colors shadow-inner"
+                  disabled={aiLoading}
+                  className="w-full bg-black/60 border border-[#F5C542]/35 focus:border-[#F5C542] rounded-2xl pl-11 pr-28 py-3.5 text-xs sm:text-sm text-[#F4E9CF] placeholder-[#8C8068] focus:outline-none transition-colors shadow-inner"
                 />
-                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+                <div className="absolute right-2 flex items-center gap-1.5">
                   {aiQuery && (
                     <button
                       type="button"
                       onClick={() => setAiQuery('')}
                       className="p-1.5 rounded-lg text-[#A69A7D] hover:text-[#F4E9CF] cursor-pointer"
-                      title="Clear query"
+                      title="Clear text"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
                   )}
                   <button
                     type="button"
-                    onClick={() => handleRunAIDiscovery()}
+                    onClick={() => handleRunAIChat()}
                     disabled={aiLoading || !aiQuery.trim()}
-                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] text-xs font-bold hover:brightness-110 active:scale-95 disabled:opacity-50 transition-all flex items-center gap-1.5 cursor-pointer shadow-[0_0_15px_rgba(245,197,66,0.25)] shrink-0"
+                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] text-xs font-bold hover:brightness-110 active:scale-95 disabled:opacity-40 transition-all flex items-center gap-1.5 cursor-pointer shadow-[0_0_15px_rgba(245,197,66,0.25)]"
                   >
-                    {aiLoading ? (
-                      <>
-                        <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#141009]" />
-                        <span>Searching...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Send className="w-3.5 h-3.5 text-[#141009]" />
-                        <span>Ask Agent</span>
-                      </>
-                    )}
+                    <Send className="w-3.5 h-3.5 text-[#141009]" />
+                    <span>Send</span>
                   </button>
                 </div>
               </div>
 
-              {/* Benchmark Quick-Action Prompts */}
-              <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
-                <span className="text-[10px] font-mono uppercase text-[#A69A7D] mr-1 flex items-center gap-1">
+              {/* Quick Prompt Starters */}
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                <span className="text-[10px] font-mono uppercase text-[#A69A7D] flex items-center gap-1">
                   <Sparkles className="w-3 h-3 text-[#F5C542]" />
-                  Suggested Queries:
+                  Try:
                 </span>
                 {(role === 'student' ? [
-                  "Find verified CSE alumni in Sony AI Tokyo open to student mentorship",
                   "Seniors willing to refer students for Software Engineer roles in Bengaluru",
-                  "Alumni who pursued MS in Computer Science in USA or Germany",
-                  "MSEC founders building autonomous robotics and AI startups"
+                  "Find verified CSE alumni in Sony AI Tokyo open to student mentorship",
+                  "Alumni who pursued MS in Computer Science in USA or Germany"
                 ] : role === 'faculty' ? [
-                  "Find alumni researchers at Google DeepMind with published IEEE papers",
-                  "Industry leaders available for Department Board of Studies and curriculum review",
-                  "Alumni engineering directors who can deliver guest lectures on cloud scale",
-                  "Founders open to sponsoring student hardware grants and MoUs"
+                  "Alumni researchers at Google DeepMind with published IEEE papers",
+                  "Industry leaders available for Department Board of Studies"
                 ] : [
-                  "Find classmates from Batch of 2021 working in software in Tokyo",
-                  "Alumni in Silicon Valley building autonomous mobility and robotics",
-                  "Connect with MSEC graduates in London FinTech and machine learning",
-                  "Find founders in Chennai and Bangalore looking for engineering co-founders"
+                  "Classmates from Batch of 2021 working in Tokyo",
+                  "Alumni founders in Chennai looking for co-founders"
                 ]).map((preset, idx) => (
                   <button
                     key={idx}
                     type="button"
-                    onClick={() => {
-                      setAiQuery(preset);
-                      handleRunAIDiscovery(preset);
-                    }}
-                    className="px-2.5 py-1 rounded-lg bg-black/45 border border-[#F5C542]/20 text-[11px] text-[#C8BDA6] hover:text-[#F5C542] hover:border-[#F5C542]/50 hover:bg-black/70 transition-all cursor-pointer flex items-center gap-1"
+                    onClick={() => handleRunAIChat(preset)}
+                    className="px-2.5 py-0.5 rounded-lg bg-black/45 border border-[#F5C542]/20 text-[10.5px] text-[#C8BDA6] hover:text-[#F5C542] hover:border-[#F5C542]/50 hover:bg-black/70 transition-all cursor-pointer truncate max-w-[280px]"
                   >
-                    <span>"{preset}"</span>
+                    "{preset}"
                   </button>
                 ))}
               </div>
             </div>
-
-            {/* Live Loading Pulse */}
-            {aiLoading && (
-              <div className="p-8 rounded-2xl bg-black/50 border border-[#F5C542]/20 flex flex-col items-center justify-center gap-3 animate-pulse">
-                <div className="w-12 h-12 rounded-2xl bg-[#F5C542]/15 border border-[#F5C542]/40 flex items-center justify-center">
-                  <Sparkles className="w-6 h-6 text-[#F5C542] animate-bounce" />
-                </div>
-                <div className="text-center space-y-1">
-                  <h4 className="text-xs font-bold text-[#F4E9CF]">
-                    Querying 14,250+ Verified Alumni Records...
-                  </h4>
-                  <p className="text-[11px] text-[#A69A7D]">
-                    Traversing verified database graph · Matching senior mentors · Formulating placement roadmap
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Agent Results Container */}
-            {aiResults && !aiLoading && (
-              <div className="space-y-6 pt-4 border-t border-[#F5C542]/20 animate-in fade-in">
-                {/* Result Summary Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-black/40 border border-[#F5C542]/20 text-xs">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                    <span className="text-[#A69A7D]">
-                      Identified <strong className="text-emerald-400 font-bold">{aiResults.total_matched} verified senior matches</strong> for: <span className="text-[#F4E9CF] italic">"{aiResults.query}"</span>
-                    </span>
-                  </div>
-                  <span className="text-[10px] font-mono text-[#A69A7D] bg-black/60 px-2.5 py-1 rounded-lg border border-[#F5C542]/15">
-                    Zero Hallucination Guaranteed
-                  </span>
-                </div>
-
-                {/* 1. Top Matched Verified Senior Mentors Shelf */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-serif font-bold text-[#F4E9CF] flex items-center gap-1.5">
-                      <Users className="w-4 h-4 text-[#F5C542]" />
-                      Top Recommended Alumni Mentors ({aiResults.results?.length || 0})
-                    </span>
-                    <span className="text-[11px] text-[#A69A7D]">
-                      Ranked by domain synergy & mentorship bandwidth
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {aiResults.results?.map((r: any) => (
-                      <div
-                        key={r.id}
-                        className="rounded-2xl p-5 bg-black/50 border border-[#F5C542]/30 space-y-3 flex flex-col justify-between hover:border-[#F5C542]/60 transition-all shadow-lg"
-                      >
-                        <div>
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="flex items-center gap-3">
-                              <img
-                                src={r.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120'}
-                                alt={r.full_name}
-                                className="w-12 h-12 rounded-xl object-cover border border-[#F5C542]/40"
-                              />
-                              <div>
-                                <h4 className="text-xs font-bold text-[#F4E9CF]">{r.full_name}</h4>
-                                <p className="text-[11px] text-[#A69A7D]">{r.current_designation}</p>
-                                <p className="text-[10px] text-[#F5C542] font-semibold">{r.current_company}</p>
-                              </div>
-                            </div>
-                            <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-xs font-bold">
-                              {r.match_score}% Match
-                            </span>
-                          </div>
-
-                          <div className="text-[11px] text-[#C8BDA6] bg-[#16120B] p-2.5 rounded-xl border border-[#F5C542]/10 mt-3 leading-relaxed">
-                            {r.explanation}
-                          </div>
-
-                          <div className="flex flex-wrap gap-1 mt-2.5">
-                            {r.skills?.map((s: string, sIdx: number) => (
-                              <span key={sIdx} className="text-[9.5px] px-2 py-0.5 rounded bg-black/60 border border-[#F5C542]/20 text-[#A69A7D]">
-                                {s}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2 pt-3 border-t border-[#F5C542]/15 mt-3">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              openInquiryModal(r, role === 'student' ? 'mentorship' : role === 'faculty' ? 'research' : 'general');
-                              if (aiResults.outreach_template) setConnectNote(aiResults.outreach_template);
-                            }}
-                            className="flex-1 py-1.5 rounded-xl bg-[#F5C542] text-[#141009] text-xs font-bold hover:brightness-110 flex items-center justify-center gap-1 cursor-pointer shadow-sm"
-                          >
-                            <UserPlus className="w-3.5 h-3.5" />
-                            <span>{role === 'student' ? 'Request Mentorship' : role === 'faculty' ? 'Collaborate' : 'Connect'}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openAlumniDetail(r.id)}
-                            className="px-3 py-1.5 rounded-xl bg-black/40 border border-[#F5C542]/30 text-xs text-[#F4E9CF] hover:border-[#F5C542] cursor-pointer"
-                          >
-                            View
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* 2. Auto-Drafted Senior Outreach Note (High Conversion Template) */}
-                {aiResults.outreach_template && (
-                  <div className="rounded-2xl p-5 bg-gradient-to-r from-[#241A0E] via-[#1E160C] to-[#16120B] border border-[#F5C542]/40 shadow-xl space-y-3">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#F5C542]/15 pb-3">
-                      <div>
-                        <span className="text-xs font-bold text-[#F5C542] flex items-center gap-1.5">
-                          <Send className="w-3.5 h-3.5" />
-                          Personalized Senior Outreach Note (InMail & LinkedIn)
-                        </span>
-                        <p className="text-[11px] text-[#A69A7D] mt-0.5">
-                          Customized with your student credentials and tuned for maximum response rate from senior alumni.
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            navigator.clipboard.writeText(aiResults.outreach_template);
-                            showToast('Outreach Note copied to clipboard!');
-                          }}
-                          className="px-3 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs font-semibold text-[#F4E9CF] hover:border-[#F5C542] hover:text-[#F5C542] transition-colors flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>Copy Note</span>
-                        </button>
-                        {aiResults.results?.[0] && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              openInquiryModal(aiResults.results[0], 'mentorship');
-                              setConnectNote(aiResults.outreach_template);
-                            }}
-                            className="px-4 py-1.5 rounded-xl bg-[#F5C542] text-black text-xs font-bold hover:brightness-110 shadow-sm flex items-center gap-1.5 cursor-pointer"
-                          >
-                            <Send className="w-3.5 h-3.5" />
-                            <span>1-Click Dispatch to {aiResults.results[0].full_name.split(' ')[0]}</span>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="p-3.5 rounded-xl bg-black/60 border border-[#F5C542]/20 text-xs text-[#F4E9CF] italic leading-relaxed">
-                      "{aiResults.outreach_template}"
-                    </div>
-                  </div>
-                )}
-
-                {/* 3. 3-Phase Placement Execution Roadmap */}
-                <div className="rounded-2xl p-5 bg-[#18130B]/90 border border-[#F5C542]/30 space-y-4 shadow-xl">
-                  <div className="flex items-center justify-between border-b border-[#F5C542]/15 pb-3">
-                    <span className="text-xs font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
-                      <Compass className="w-4 h-4 text-[#F5C542]" />
-                      90-Day Placement Execution Roadmap
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (aiResults.synthesis_report) {
-                          navigator.clipboard.writeText(aiResults.synthesis_report);
-                          showToast('Roadmap blueprint copied to clipboard!');
-                        }
-                      }}
-                      className="px-3 py-1.5 rounded-xl bg-black/40 hover:bg-[#261E13] border border-[#F5C542]/25 hover:border-[#F5C542]/50 text-xs text-[#C8BDA6] hover:text-[#F4E9CF] transition-colors flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Copy className="w-3.5 h-3.5 text-[#F5C542]" />
-                      <span>Copy Roadmap</span>
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <div className="p-3.5 rounded-xl bg-black/50 border border-[#F5C542]/20 space-y-1.5">
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30 font-bold block w-fit">
-                        PHASE 1 (Weeks 1 – 4)
-                      </span>
-                      <h5 className="text-xs font-bold text-[#F4E9CF]">Algorithmic Mastery & Systems</h5>
-                      <p className="text-[11px] text-[#A69A7D] leading-relaxed">
-                        Complete core LeetCode pattern questions (Sliding Window, Graphs, Heaps) and deploy a containerized GitHub repository.
-                      </p>
-                    </div>
-
-                    <div className="p-3.5 rounded-xl bg-black/50 border border-[#F5C542]/20 space-y-1.5">
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30 font-bold block w-fit">
-                        PHASE 2 (Weeks 5 – 8)
-                      </span>
-                      <h5 className="text-xs font-bold text-[#F4E9CF]">Senior Mock Technical Screens</h5>
-                      <p className="text-[11px] text-[#A69A7D] leading-relaxed">
-                        Schedule 2 mock technical coding interviews with verified department seniors using the pre-drafted outreach pitch above.
-                      </p>
-                    </div>
-
-                    <div className="p-3.5 rounded-xl bg-black/50 border border-[#F5C542]/20 space-y-1.5">
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold block w-fit">
-                        PHASE 3 (Weeks 9 – 12)
-                      </span>
-                      <h5 className="text-xs font-bold text-[#F4E9CF]">Employee Referral Activation</h5>
-                      <p className="text-[11px] text-[#A69A7D] leading-relaxed">
-                        Submit formal employee referral inquiries through verified alumni channels to bypass general applicant queues.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Technical Coding Problem & Architecture Snippet */}
-                  <div className="rounded-xl bg-black/60 border border-[#F5C542]/25 p-4 space-y-2 font-mono text-xs">
-                    <div className="flex items-center justify-between text-[#F5C542] border-b border-[#F5C542]/15 pb-2">
-                      <span className="flex items-center gap-1.5 text-[11px] font-bold">
-                        <Terminal className="w-3.5 h-3.5" />
-                        Target Technical Screen Challenge (Common Corporate Interview Topic)
-                      </span>
-                      <span className="text-[10px] text-[#A69A7D]">Python 3.12 · Thread-Safe Rate Limiter</span>
-                    </div>
-                    <pre className="text-[11px] text-[#E8DFC8] overflow-x-auto p-2 bg-black/40 rounded-lg leading-relaxed">
-{`# High-Throughput Token Bucket Rate Limiter
-class TokenBucketRateLimiter:
-    def __init__(self, capacity: int, refill_rate_per_sec: float):
-        self.capacity, self.tokens = capacity, capacity
-        self.refill_rate = refill_rate_per_sec
-        self.last_refill = time.monotonic()
-        self.lock = threading.Lock()
-
-    def allow_request(self, tokens_needed: int = 1) -> bool:
-        with self.lock:
-            now = time.monotonic()
-            self.tokens = min(self.capacity, self.tokens + (now - self.last_refill) * self.refill_rate)
-            self.last_refill = now
-            if self.tokens >= tokens:
-                self.tokens -= tokens
-                return True
-            return False`}
-                    </pre>
-                  </div>
-                </div>
-
-                {/* 4. Interactive Follow-Up Chips */}
-                {aiResults.suggested_followups && (
-                  <div className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/15 space-y-2">
-                    <span className="text-[10.5px] font-mono text-[#A69A7D] uppercase font-bold flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-[#F5C542]" />
-                      Explore Next Steps with Agent:
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {aiResults.suggested_followups.map((q: string, idx: number) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => {
-                            setAiQuery(q);
-                            handleRunAIDiscovery(q);
-                          }}
-                          className="px-3 py-1.5 rounded-xl bg-black/60 border border-[#F5C542]/25 hover:border-[#F5C542]/60 text-xs text-[#C8BDA6] hover:text-[#F5C542] transition-colors cursor-pointer flex items-center gap-1.5"
-                        >
-                          <ArrowRight className="w-3 h-3 text-[#F5C542]" />
-                          <span>{q}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
           </div>
         </div>
       )}
