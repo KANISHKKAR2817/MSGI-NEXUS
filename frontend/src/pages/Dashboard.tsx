@@ -647,126 +647,75 @@ export const Dashboard: React.FC = () => {
 
       {/* 3. Role-Tailored Interactive Deep-Dive Suite */}
       {role === 'student' && (
-        <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Left: Career Twin Pathway */}
-          <div className="lg:col-span-7 rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/30 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-bold text-[#F4E9CF] flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#F5C542] animate-pulse" />
-                  Career Twin: Tokyo AI Engineering Pathway
-                </h3>
-                <p className="text-xs text-[#A69A7D] mt-0.5">
-                  Autonomous Roadmap &amp; Skill Gap Progress · Click milestone to inspect details
-                </p>
-              </div>
-              <Link
-                to="/career-twin"
-                className="text-xs text-[#F5C542] hover:underline font-semibold flex items-center gap-1 transition-colors shrink-0"
-              >
-                Open Twin Studio →
-              </Link>
-            </div>
-
-            <div className="space-y-3 pt-1">
-              <div
-                onClick={() => showToast('Milestone: Embedded CUDA & TensorRT Model Acceleration is 60% complete.')}
-                className="rounded-2xl p-4 bg-black/35 border border-[#F5C542]/15 hover:border-[#F5C542]/45 space-y-2 cursor-pointer transition-colors"
-              >
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#F4E9CF]">Embedded CUDA &amp; TensorRT Model Acceleration</span>
-                  <span className="text-[11px] font-mono font-bold text-[#F5C542] bg-[#382D19] px-2 py-0.5 rounded">60%</span>
-                </div>
-                <div className="w-full bg-[#1B160E] rounded-full h-2 overflow-hidden border border-[#F5C542]/10">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#D9AA35] to-[#F5C542] transition-all duration-700"
-                    style={{ width: '60%' }}
-                  />
-                </div>
-              </div>
-
-              <div
-                onClick={() => showToast('Milestone: ROS2 Navigation & Physical Sensor Pipeline is 20% complete.')}
-                className="rounded-2xl p-4 bg-black/35 border border-[#F5C542]/15 hover:border-[#F5C542]/45 space-y-2 cursor-pointer transition-colors"
-              >
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#F4E9CF]">ROS2 Navigation &amp; Physical Sensor Pipeline</span>
-                  <span className="text-[11px] font-mono font-bold text-teal-400 bg-[#382D19] px-2 py-0.5 rounded">20%</span>
-                </div>
-                <div className="w-full bg-[#1B160E] rounded-full h-2 overflow-hidden border border-[#F5C542]/10">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-teal-500 to-cyan-400 transition-all duration-700"
-                    style={{ width: '20%' }}
-                  />
-                </div>
-              </div>
-
-              <div
-                onClick={() => showToast('Milestone: Business Japanese JLPT N2 Technical Vocabulary is 75% complete.')}
-                className="rounded-2xl p-4 bg-black/35 border border-[#F5C542]/15 hover:border-[#F5C542]/45 space-y-2 cursor-pointer transition-colors"
-              >
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#F4E9CF]">Business Japanese JLPT N2 Technical Vocabulary</span>
-                  <span className="text-[11px] font-mono font-bold text-[#F5C542] bg-[#382D19] px-2 py-0.5 rounded">75%</span>
-                </div>
-                <div className="w-full bg-[#1B160E] rounded-full h-2 overflow-hidden border border-[#F5C542]/10">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#D9AA35] to-[#F5C542] transition-all duration-700"
-                    style={{ width: '75%' }}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Recommended Mentors + Opportunity Radar Preview */}
-          <div className="lg:col-span-5 rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/30 shadow-2xl flex flex-col justify-between gap-4">
+        <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Left: Recommended Alumni Mentors */}
+          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/30 shadow-2xl flex flex-col justify-between gap-4">
             <div>
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-bold text-[#F4E9CF] flex items-center gap-2">
-                  <Users className="w-4 h-4 text-[#F5C542]" />
-                  Recommended Mentors
-                </h3>
-                <Link to="/mentorship" className="text-xs text-[#F5C542] hover:underline font-semibold transition-colors">
+              <div className="flex items-center justify-between mb-4 border-b border-[#F5C542]/15 pb-3">
+                <div>
+                  <h3 className="text-sm font-bold text-[#F4E9CF] flex items-center gap-2">
+                    <GraduationCap className="w-4 h-4 text-[#F5C542]" />
+                    Recommended Alumni Mentors
+                  </h3>
+                  <p className="text-[11px] text-[#A69A7D] mt-0.5">Verified MSEC seniors open for student guidance &amp; mock screens</p>
+                </div>
+                <Link to="/network" className="text-xs text-[#F5C542] hover:underline font-semibold transition-colors shrink-0">
                   Explore All →
                 </Link>
               </div>
 
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {[
                   {
                     name: 'Kenji Sato',
-                    role: 'Senior AI Research Engineer · Tokyo, Japan',
-                    initials: 'KS',
+                    role: 'Senior AI Research Engineer',
+                    company: 'Sony AI · Tokyo Corridor',
+                    dept: 'Class of 2021',
+                    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120',
+                    match: '96% Match',
                   },
                   {
                     name: 'Dr. Maya Lin',
-                    role: 'Staff Research Scientist · London, UK',
-                    initials: 'ML',
+                    role: 'Staff Research Scientist',
+                    company: 'Google DeepMind · London Lab',
+                    dept: 'Class of 2018',
+                    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=120',
+                    match: '92% Match',
                   },
                   {
                     name: 'Akira Tanaka',
-                    role: 'Founder & Chief Executive · San Francisco, US',
-                    initials: 'AT',
+                    role: 'Founder & Chief Executive Officer',
+                    company: 'DroneFlow Inc. · San Francisco',
+                    dept: 'Class of 2019',
+                    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120',
+                    match: '88% Match',
                   },
                 ].map((m, idx) => (
                   <div
                     key={idx}
-                    className="p-3 rounded-2xl bg-black/35 border border-[#F5C542]/15 hover:border-[#F5C542]/40 transition-colors flex items-center justify-between gap-2.5"
+                    className="p-3.5 rounded-2xl bg-black/40 border border-[#F5C542]/20 hover:border-[#F5C542]/50 transition-all flex items-center justify-between gap-3 group"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-full bg-[#382D19] border border-[#F5C542]/35 flex items-center justify-center text-[11px] font-bold text-[#F5C542] shrink-0">
-                        {m.initials}
-                      </div>
+                    <div className="flex items-center gap-3 min-w-0">
+                      <img
+                        src={m.avatar}
+                        alt={m.name}
+                        className="w-10 h-10 rounded-xl object-cover border border-[#F5C542]/40 shrink-0"
+                      />
                       <div className="min-w-0">
-                        <div className="text-xs font-bold text-[#F4E9CF] truncate">{m.name}</div>
-                        <div className="text-[10.5px] text-[#C8BDA6] truncate">{m.role}</div>
+                        <div className="text-xs font-bold text-[#F4E9CF] truncate flex items-center gap-1.5">
+                          <span>{m.name}</span>
+                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-mono text-[9px] font-bold">
+                            {m.match}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-[#A69A7D] truncate">{m.role}</div>
+                        <div className="text-[10px] text-[#F5C542] font-medium truncate">{m.company} · {m.dept}</div>
                       </div>
                     </div>
                     <button
                       type="button"
-                      onClick={() => showToast(`Mentorship connection request sent to ${m.name}.`)}
-                      className="px-2.5 py-1 rounded-xl bg-[#382D19] border border-[#F5C542]/25 text-[10.5px] font-semibold text-[#F5C542] hover:bg-[#44351F] cursor-pointer shrink-0 transition-colors"
+                      onClick={() => showToast(`Mentorship request initiated for ${m.name}. Check your Connections.`)}
+                      className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] text-xs font-bold hover:brightness-110 active:scale-95 cursor-pointer shrink-0 transition-all shadow-sm"
                     >
                       Connect
                     </button>
@@ -775,22 +724,87 @@ export const Dashboard: React.FC = () => {
               </div>
             </div>
 
-            {/* Live Opportunity Radar Strip */}
-            <div className="p-3.5 rounded-2xl bg-black/50 border border-[#F5C542]/30 flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <div className="text-[9.5px] font-bold uppercase tracking-wider text-[#F5C542] flex items-center gap-1">
-                  <Radar className="w-3 h-3 text-[#F5C542]" />
-                  Opportunity Radar · 96% Match
+            <div className="pt-2 border-t border-[#F5C542]/10 flex items-center justify-between text-xs text-[#A69A7D]">
+              <span>Tokyo Corridor Active: <strong className="text-[#F4E9CF]">38 Seniors</strong></span>
+              <Link to="/network" className="text-[#F5C542] hover:underline font-medium">View Senior Directory →</Link>
+            </div>
+          </div>
+
+          {/* Right: Opportunity Radar & Placement Desk */}
+          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/30 shadow-2xl flex flex-col justify-between gap-4">
+            <div>
+              <div className="flex items-center justify-between mb-4 border-b border-[#F5C542]/15 pb-3">
+                <div>
+                  <h3 className="text-sm font-bold text-[#F4E9CF] flex items-center gap-2">
+                    <Radar className="w-4 h-4 text-[#F5C542]" />
+                    Opportunity Radar &amp; Referral Drives
+                  </h3>
+                  <p className="text-[11px] text-[#A69A7D] mt-0.5">Curated placement drives matching your CSE profile</p>
                 </div>
-                <div className="text-xs font-semibold text-[#F4E9CF] truncate mt-0.5">
-                  Sony AI Tokyo · AI Systems Engineering Intern
-                </div>
+                <Link to="/career" className="text-xs text-[#F5C542] hover:underline font-semibold transition-colors shrink-0">
+                  CareerBridge →
+                </Link>
               </div>
+
+              <div className="space-y-3">
+                {[
+                  {
+                    company: 'Sony AI Tokyo',
+                    role: 'AI Systems Engineering Intern',
+                    pkg: '¥4.2M JPY / ₹38 LPA Equiv.',
+                    loc: 'Tokyo, Japan (Relocation)',
+                    match: '96% Match',
+                    badge: 'REFERRAL READY',
+                  },
+                  {
+                    company: 'Google DeepMind',
+                    role: 'Undergraduate Research Fellow',
+                    pkg: 'GBP £42K / ₹44 LPA Equiv.',
+                    loc: 'London / Hybrid',
+                    match: '91% Match',
+                    badge: 'ALUMNI SPONSORED',
+                  },
+                  {
+                    company: 'Rakuten Symphony',
+                    role: 'Autonomous Cloud Perception Engineer',
+                    pkg: '₹24.0 LPA CTC',
+                    loc: 'Bengaluru Corridor',
+                    match: '87% Match',
+                    badge: 'VERIFIED DRIVE',
+                  },
+                ].map((opp, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3.5 rounded-2xl bg-black/40 border border-[#F5C542]/20 hover:border-[#F5C542]/50 transition-all flex items-center justify-between gap-3 group"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-[#F4E9CF] truncate">{opp.role}</span>
+                        <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30">
+                          {opp.badge}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-[#A69A7D] mt-0.5 truncate">{opp.company} · {opp.loc}</div>
+                      <div className="text-[10px] font-mono text-emerald-400 font-semibold mt-0.5">{opp.pkg} · {opp.match}</div>
+                    </div>
+                    <Link
+                      to="/career"
+                      className="px-3 py-1.5 rounded-xl bg-black/60 hover:bg-[#F5C542] text-[#F5C542] hover:text-[#141009] border border-[#F5C542]/35 text-xs font-bold shrink-0 transition-all"
+                    >
+                      Apply
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="p-3 rounded-2xl bg-gradient-to-r from-[#2A2317] to-black/60 border border-[#F5C542]/25 flex items-center justify-between gap-2">
+              <span className="text-[11px] text-[#C8BDA6]">Need referral guidance for these drives?</span>
               <Link
-                to="/career"
-                className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold shrink-0 hover:brightness-110 transition-all"
+                to="/network"
+                className="text-xs font-bold text-[#F5C542] hover:underline shrink-0"
               >
-                Review
+                Ask AI Career Agent →
               </Link>
             </div>
           </div>
