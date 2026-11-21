@@ -412,50 +412,6 @@ export const Intelligence: React.FC = () => {
       </AnimatePresence>
 
       {/* =========================================================================
-          MODULE 05 HEADER: MSGI INTELLIGENCE & ROLE SWITCHER
-      ========================================================================= */}
-      <div className="bg-[#1C160E]/90 border border-[#594522]/60 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
-        <div className="space-y-2 max-w-3xl">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#141009] border border-[#594522] text-[#F5C542] text-[11px] font-mono tracking-wider uppercase">
-            <Sparkles className="w-3.5 h-3.5 text-[#F5C542]" />
-            <span>MSGI NEXUS &bull; MODULE 05</span>
-          </div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#F4E9CF] tracking-tight">
-            MSGI Intelligence
-          </h1>
-          <p className="text-xs sm:text-sm text-[#C8BDA6] leading-relaxed">
-            Institutional agentic AI operating system. Powered by a common foundation model coordinating 13 specialised agentic AI copilots across all institutional modules.
-          </p>
-        </div>
-
-        {/* Institutional Role View Switcher */}
-        <div className="shrink-0 flex flex-col items-start md:items-end space-y-2">
-          <span className="text-[10px] font-mono uppercase text-[#A89D88] tracking-wider">
-            Simulate Persona:
-          </span>
-          <div className="inline-flex p-1 rounded-xl bg-[#141009] border border-[#594522]">
-            {(['student', 'alumni', 'faculty', 'recruiter', 'admin'] as RoleType[]).map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => {
-                  setActiveRole(r);
-                  showToast(`Switched persona context to ${r.toUpperCase()}`);
-                }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all cursor-pointer ${
-                  activeRole === r
-                    ? 'bg-[#F5C542] text-[#120D05] font-bold shadow-md'
-                    : 'text-[#A89D88] hover:text-[#F4E9CF]'
-                }`}
-              >
-                {r}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* =========================================================================
           THE STREAMLINED 2-ITEM NAVIGATION DOCK (Equally Spaced Single Line)
       ========================================================================= */}
       <motion.div
