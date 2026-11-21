@@ -272,11 +272,120 @@ class MentorshipMatch(Base):
     mentee_id = Column(String(36), ForeignKey("users.id"), nullable=False)
     topic = Column(String(200), default="Global AI Career Pathway & Technical Interview Preparation")
     goals = Column(Text, default="Prepare for Tokyo AI roles, review GitHub portfolio, resume alignment.")
-    status = Column(String(50), default="active")  # requested, active, completed, cancelled
-    sessions_completed = Column(Integer, default=2)
-    next_session = Column(String(100), default="Next Tuesday, 7:00 PM JST")
-    mentor_rating = Column(Float, default=4.9)
+    category = Column(String(100), default="career_guidance")  # career_guidance, technical_architecture, academic_guidance, research_guidance, final_year_project, interview_prep
+    expected_duration = Column(String(50), default="3 months")
+    preferred_frequency = Column(String(50), default="Bi-weekly")
+    status = Column(String(50), default="requested")  # requested, active, declined, cancelled, completed
+    decline_reason = Column(Text, nullable=True)
+    sessions_completed = Column(Integer, default=0)
+    next_session = Column(String(100), nullable=True)
+    mentor_rating = Column(Float, default=5.0)
+    shared_notes = Column(Text, default="")
+    private_mentor_notes = Column(Text, default="")
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
+
+    # Relationships
+    mentor = relationship("User", foreign_keys=[mentor_id])
+    mentee = relationship("User", foreign_keys=[mentee_id])
+    learning_goals = relationship("MentorshipGoal", back_populates="match", cascade="all, delete-orphan")
+    sessions = relationship("MentorshipSession", back_populates="match", cascade="all, delete-orphan")
+    feedbacks = relationship("MentorshipFeedback", back_populates="match", cascade="all, delete-orphan")
+
+
+class MentorshipGoal(Base):
+    __tablename__ = "mentorship_goals"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    match_id = Column(String(36), ForeignKey("mentorship_matches.id"), nullable=False)
+    created_by_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    title = Column(String(200), nullable=False)
+    description = Column(Text, default="")
+    category = Column(String(100), default="Technical Mastery")
+    deadline = Column(String(100), default="End of Month")
+    status = Column(String(50), default="in_progress")  # in_progress, completed, delayed
+    progress_pct = Column(Integer, default=0)
+    mentor_feedback = Column(Text, default="")
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+    match = relationship("MentorshipMatch", back_populates="learning_goals")
+    milestones = relationship("MentorshipMilestone", back_populates="goal", cascade="all, delete-orphan")
+
+
+class MentorshipMilestone(Base):
+    __tablename__ = "mentorship_milestones"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    goal_id = Column(String(36), ForeignKey("mentorship_goals.id"), nullable=False)
+    title = Column(String(200), nullable=False)
+    description = Column(Text, default="")
+    due_date = Column(String(100), default="")
+    is_completed = Column(Boolean, default=False)
+    completed_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+    goal = relationship("MentorshipGoal", back_populates="milestones")
+
+
+class MentorshipSession(Base):
+    __tablename__ = "mentorship_sessions"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    match_id = Column(String(36), ForeignKey("mentorship_matches.id"), nullable=False)
+    mentor_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    mentee_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    title = Column(String(200), nullable=False)
+    agenda = Column(Text, default="")
+    session_date = Column(String(50), nullable=False)  # YYYY-MM-DD
+    start_time = Column(String(50), nullable=False)  # HH:MM
+    end_time = Column(String(50), nullable=False)  # HH:MM
+    timezone = Column(String(50), default="Asia/Tokyo")
+    mode = Column(String(50), default="online")  # online, in_person
+    meeting_link = Column(String(255), default="https://meet.msgi.nexus/session-room")
+    location = Column(String(150), default="")
+    status = Column(String(50), default="scheduled")  # scheduled, rescheduled, completed, cancelled, no_show
+    notes = Column(Text, default="")
+    private_mentor_notes = Column(Text, default="")
+    follow_up_tasks = Column(Text, default="")
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+    match = relationship("MentorshipMatch", back_populates="sessions")
+    mentor = relationship("User", foreign_keys=[mentor_id])
+    mentee = relationship("User", foreign_keys=[mentee_id])
+
+
+class MentorshipFeedback(Base):
+    __tablename__ = "mentorship_feedbacks"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    match_id = Column(String(36), ForeignKey("mentorship_matches.id"), nullable=False)
+    session_id = Column(String(36), ForeignKey("mentorship_sessions.id"), nullable=True)
+    from_user_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    to_user_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    rating = Column(Float, default=5.0)
+    feedback_text = Column(Text, default="")
+    areas_of_improvement = Column(Text, default="")
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+    match = relationship("MentorshipMatch", back_populates="feedbacks")
+    from_user = relationship("User", foreign_keys=[from_user_id])
+    to_user = relationship("User", foreign_keys=[to_user_id])
+
+
+class MentorAvailabilitySlot(Base):
+    __tablename__ = "mentor_availability_slots"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    mentor_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    day_of_week = Column(String(50), default="Tuesday")  # Monday, Tuesday, ...
+    start_time = Column(String(50), default="18:00")
+    end_time = Column(String(50), default="19:00")
+    timezone = Column(String(50), default="Asia/Tokyo")
+    mode = Column(String(50), default="online")  # online, in_person
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+    mentor = relationship("User", foreign_keys=[mentor_id])
 
 # ==========================================
 # MODULE 06: EVENTS & REUNIONS

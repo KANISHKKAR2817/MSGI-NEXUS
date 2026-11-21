@@ -601,23 +601,165 @@ export const api = {
   },
 
   // Module 04: MentorMatch
-  async getMentors(topic?: string): Promise<Mentor[]> {
-    const params = topic ? `?topic=${encodeURIComponent(topic)}` : '';
-    const res = await fetch(`${API_BASE}/mentorship/mentors${params}`);
+  async getMentorshipOverview(): Promise<any> {
+    const res = await fetch(`${API_BASE}/mentorship/overview`, { headers: getAuthHeaders() });
     return res.json();
   },
 
-  async requestMentorship(mentor_id: string, topic: string, goals: string) {
+  async getMentors(params?: Record<string, string>): Promise<any[]> {
+    const query = params ? `?${new URLSearchParams(params).toString()}` : '';
+    const res = await fetch(`${API_BASE}/mentorship/mentors${query}`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async aiMatchMentors(goals: string, department?: string, preferred_category?: string): Promise<any> {
+    const res = await fetch(`${API_BASE}/mentorship/ai/match`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ goals, department, preferred_category }),
+    });
+    return res.json();
+  },
+
+  async invokeMentorshipAI(agent_name: string, context: Record<string, any> = {}): Promise<any> {
+    const res = await fetch(`${API_BASE}/mentorship/ai/orchestrator`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ agent_name, context }),
+    });
+    return res.json();
+  },
+
+  async applyAIRoadmap(payload: { match_id: string; goal_title: string; description: string; category?: string; deadline?: string; milestones: any[] }): Promise<any> {
+    const res = await fetch(`${API_BASE}/mentorship/ai/apply-roadmap`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
+    return res.json();
+  },
+
+  async requestMentorship(mentor_id: string, topic: string, goals: string, category: string = 'career_guidance', expected_duration: string = '3 months', preferred_frequency: string = 'Bi-weekly') {
     const res = await fetch(`${API_BASE}/mentorship/request`, {
       method: 'POST',
       headers: getAuthHeaders(),
-      body: JSON.stringify({ mentor_id, topic, goals }),
+      body: JSON.stringify({ mentor_id, topic, goals, category, expected_duration, preferred_frequency }),
+    });
+    return res.json();
+  },
+
+  async getMentorshipRequests(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/mentorship/requests`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async updateRequestStatus(match_id: string, status: string, decline_reason?: string): Promise<any> {
+    const res = await fetch(`${API_BASE}/mentorship/requests/${match_id}/status`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ status, decline_reason }),
     });
     return res.json();
   },
 
   async getMyMentorships(): Promise<any[]> {
     const res = await fetch(`${API_BASE}/mentorship/my-mentorships`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async getMentorshipWorkspace(match_id: string): Promise<any> {
+    const res = await fetch(`${API_BASE}/mentorship/workspace/${match_id}`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async updateWorkspaceNotes(match_id: string, shared_notes?: string, private_mentor_notes?: string): Promise<any> {
+    const res = await fetch(`${API_BASE}/mentorship/workspace/${match_id}/notes`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ shared_notes, private_mentor_notes }),
+    });
+    return res.json();
+  },
+
+  async createGoal(payload: { match_id: string; title: string; description?: string; category?: string; deadline?: string }): Promise<any> {
+    const res = await fetch(`${API_BASE}/mentorship/goals`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
+    return res.json();
+  },
+
+  async updateGoal(goal_id: string, payload: any): Promise<any> {
+    const res = await fetch(`${API_BASE}/mentorship/goals/${goal_id}`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
+    return res.json();
+  },
+
+  async addMilestone(goal_id: string, payload: { title: string; description?: string; due_date?: string }): Promise<any> {
+    const res = await fetch(`${API_BASE}/mentorship/goals/${goal_id}/milestones`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
+    return res.json();
+  },
+
+  async toggleMilestone(milestone_id: string): Promise<any> {
+    const res = await fetch(`${API_BASE}/mentorship/milestones/${milestone_id}/toggle`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+    });
+    return res.json();
+  },
+
+  async getMentorshipSessions(status_filter?: string): Promise<any[]> {
+    const query = status_filter ? `?status_filter=${encodeURIComponent(status_filter)}` : '';
+    const res = await fetch(`${API_BASE}/mentorship/sessions${query}`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async scheduleSession(payload: any): Promise<any> {
+    const res = await fetch(`${API_BASE}/mentorship/sessions`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
+    return res.json();
+  },
+
+  async updateSession(session_id: string, payload: any): Promise<any> {
+    const res = await fetch(`${API_BASE}/mentorship/sessions/${session_id}`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
+    return res.json();
+  },
+
+  async getMentorAvailability(mentor_id: string): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/mentorship/availability/${mentor_id}`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async addAvailabilitySlot(payload: any): Promise<any> {
+    const res = await fetch(`${API_BASE}/mentorship/availability`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
+    return res.json();
+  },
+
+  async submitMentorshipFeedback(payload: { match_id: string; session_id?: string; rating: number; feedback_text: string; areas_of_improvement?: string }): Promise<any> {
+    const res = await fetch(`${API_BASE}/mentorship/feedback`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
     return res.json();
   },
 

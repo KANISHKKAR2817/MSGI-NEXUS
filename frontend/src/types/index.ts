@@ -99,15 +99,99 @@ export interface Mentor {
   user_id: string;
   full_name: string;
   avatar_url: string;
+  headline?: string;
+  role_type?: string;
   company: string;
   designation: string;
+  department?: string;
   location: string;
-  graduation_year: number;
+  graduation_year?: number;
   experience_years: number;
   skills: string[];
+  categories?: string[];
   rating: number;
   total_mentees: number;
+  capacity?: number;
+  slots_count?: number;
   availability: string;
+  is_verified?: boolean;
+}
+
+export interface MentorshipMilestoneItem {
+  id: string;
+  title: string;
+  description?: string;
+  due_date?: string;
+  is_completed: boolean;
+  completed_at?: string;
+}
+
+export interface MentorshipGoalItem {
+  id: string;
+  title: string;
+  description?: string;
+  category: string;
+  deadline?: string;
+  status: string;
+  progress_pct: number;
+  mentor_feedback?: string;
+  milestones: MentorshipMilestoneItem[];
+}
+
+export interface MentorshipSessionItem {
+  id: string;
+  match_id: string;
+  title: string;
+  agenda?: string;
+  session_date: string;
+  start_time: string;
+  end_time: string;
+  timezone: string;
+  mode: string;
+  meeting_link?: string;
+  location?: string;
+  status: string;
+  notes?: string;
+  follow_up_tasks?: string;
+  is_mentor?: boolean;
+  counterpart?: {
+    id: string;
+    name: string;
+    avatar_url: string;
+    headline: string;
+    role: string;
+  };
+}
+
+export interface MentorshipWorkspaceData {
+  id: string;
+  topic: string;
+  goals: string;
+  category: string;
+  status: string;
+  expected_duration: string;
+  preferred_frequency: string;
+  sessions_completed: number;
+  mentor_rating: number;
+  shared_notes: string;
+  private_mentor_notes?: string;
+  is_mentor: boolean;
+  mentor: {
+    id: string;
+    full_name: string;
+    avatar_url: string;
+    headline: string;
+    role: string;
+  };
+  mentee: {
+    id: string;
+    full_name: string;
+    avatar_url: string;
+    headline: string;
+    role: string;
+  };
+  learning_goals: MentorshipGoalItem[];
+  sessions: MentorshipSessionItem[];
 }
 
 export interface EventItem {
