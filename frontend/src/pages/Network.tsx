@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../services/api';
-import { AlumniItem } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -42,28 +41,43 @@ import {
   Star,
   Compass,
   ArrowUpRight,
+  BookOpen,
+  LayoutDashboard,
   Lightbulb,
   FileText,
-  ChevronDown,
-  ChevronUp
+  Handshake,
+  CheckCircle,
+  Eye,
+  ChevronDown
 } from 'lucide-react';
 
-type NetworkTab =
+export type NetworkTab =
   | 'overview'
   | 'discover'
   | 'connections'
   | 'requests'
   | 'following'
   | 'batches'
-  | 'departments'
+  | 'department-alumni'
   | 'featured'
   | 'stories'
   | 'activities'
   | 'my-profile'
-  | 'ai-discovery';
+  | 'ai-discovery'
+  | 'mentorship'
+  | 'career-inspiration'
+  | 'communities'
+  | 'research'
+  | 'industry'
+  | 'collaboration'
+  | 'achievements';
 
 export const Network: React.FC = () => {
   const { user } = useAuth();
+  const rawRole = user?.role || 'student';
+  const role: 'student' | 'alumni' | 'faculty' =
+    rawRole === 'faculty' ? 'faculty' : rawRole === 'alumni' ? 'alumni' : 'student';
+
   const [activeTab, setActiveTab] = useState<NetworkTab>('overview');
 
   // Overview data
@@ -89,17 +103,12 @@ export const Network: React.FC = () => {
   const [alumniDetail, setAlumniDetail] = useState<any>(null);
   const [isLoadingDetail, setIsLoadingDetail] = useState(false);
 
-  // Connection Request Modal
+  // Connection & Inquiry Modals
   const [connectTarget, setConnectTarget] = useState<any>(null);
   const [connectNote, setConnectNote] = useState('');
   const [isSubmittingConnect, setIsSubmittingConnect] = useState(false);
-
-  // Student Login Experience States
-  const isStudent = (user?.role || 'student') === 'student';
-  const [activeStudentPreset, setActiveStudentPreset] = useState<'all' | 'mentor' | 'referral' | 'seniors' | 'tokyo' | 'dept'>('all');
-  const [mentorshipTopic, setMentorshipTopic] = useState('Technical Interview Prep & Mock Coding');
-  const [requestType, setRequestType] = useState<'mentorship' | 'referral' | 'general'>('mentorship');
-  const [showEtiquetteGuide, setShowEtiquetteGuide] = useState(true);
+  const [requestType, setRequestType] = useState<'mentorship' | 'referral' | 'general' | 'research' | 'speaker'>('mentorship');
+  const [inquiryTopic, setInquiryTopic] = useState('Technical Interview Prep & Mock Coding');
 
   // Connections & Requests
   const [myConnections, setMyConnections] = useState<any[]>([]);
@@ -107,11 +116,17 @@ export const Network: React.FC = () => {
   const [followingData, setFollowingData] = useState<{ following: any[]; followers: any[] }>({ following: [], followers: [] });
   const [followingSubTab, setFollowingSubTab] = useState<'following' | 'followers'>('following');
 
-  // Batch & Department networks
+  // Datasets for role subsections
   const [batches, setBatches] = useState<any[]>([]);
   const [departments, setDepartments] = useState<any[]>([]);
   const [featuredData, setFeaturedData] = useState<any[]>([]);
   const [successStories, setSuccessStories] = useState<any[]>([]);
+  const [communities, setCommunities] = useState<any[]>([]);
+  const [researchConnections, setResearchConnections] = useState<any[]>([]);
+  const [industryConnections, setIndustryConnections] = useState<any[]>([]);
+  const [collaborationOps, setCollaborationOps] = useState<any[]>([]);
+  const [careerInspiration, setCareerInspiration] = useState<any>(null);
+  const [achievements, setAchievements] = useState<any[]>([]);
 
   // Activity Feed
   const [activities, setActivities] = useState<any[]>([]);
@@ -119,8 +134,7 @@ export const Network: React.FC = () => {
   const [newPostType, setNewPostType] = useState('Career Milestone');
   const [newPostTitle, setNewPostTitle] = useState('');
   const [newPostContent, setNewPostContent] = useState('');
-  const [newPostTags, setNewPostTags] = useState('Career, MSEC');
-  const [commentInputs, setCommentInputs] = useState<{ [actId: string]: string }>({});
+  const [newPostTags, setNewPostTags] = useState('Career, Innovation');
 
   // My Network Profile
   const [myProfile, setMyProfile] = useState<any>(null);
@@ -138,6 +152,10 @@ export const Network: React.FC = () => {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiResults, setAiResults] = useState<any>(null);
 
+  // Student specific preset filter state
+  const [activeStudentPreset, setActiveStudentPreset] = useState<'all' | 'mentor' | 'referral' | 'seniors' | 'tokyo' | 'dept'>('all');
+  const [showEtiquetteGuide, setShowEtiquetteGuide] = useState(true);
+
   // Toast message
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -148,13 +166,13 @@ export const Network: React.FC = () => {
     }, 3200);
   };
 
-  // Initial Load: Overview, Connections, Batches
+  // Initial Load: Overview, Alumni
   useEffect(() => {
     fetchOverview();
     fetchAlumni();
-  }, []);
+  }, [role]);
 
-  // Lazy tab loader
+  // Tab change data loading
   useEffect(() => {
     if (activeTab === 'connections') {
       api.getMyConnections().then(res => setMyConnections(res.items || [])).catch(() => {});
@@ -164,7 +182,7 @@ export const Network: React.FC = () => {
       api.getFollowingList().then(setFollowingData).catch(() => {});
     } else if (activeTab === 'batches') {
       api.getBatchNetworks().then(setBatches).catch(() => {});
-    } else if (activeTab === 'departments') {
+    } else if (activeTab === 'department-alumni') {
       api.getDepartmentNetworks().then(setDepartments).catch(() => {});
     } else if (activeTab === 'featured') {
       api.getFeaturedAlumni().then(setFeaturedData).catch(() => {});
@@ -174,6 +192,21 @@ export const Network: React.FC = () => {
       fetchActivities();
     } else if (activeTab === 'my-profile') {
       fetchMyProfile();
+    } else if (activeTab === 'communities') {
+      api.getAlumniCommunities().then(setCommunities).catch(() => {});
+    } else if (activeTab === 'research') {
+      api.getResearchConnections().then(setResearchConnections).catch(() => {});
+    } else if (activeTab === 'industry') {
+      api.getIndustryConnections().then(setIndustryConnections).catch(() => {});
+    } else if (activeTab === 'collaboration') {
+      api.getCollaborationOpportunities().then(setCollaborationOps).catch(() => {});
+    } else if (activeTab === 'career-inspiration') {
+      api.getCareerInspiration().then(setCareerInspiration).catch(() => {});
+    } else if (activeTab === 'achievements') {
+      api.getAlumniAchievements().then(setAchievements).catch(() => {});
+    } else if (activeTab === 'mentorship') {
+      setMentorFilter(true);
+      fetchAlumni({ willing_to_mentor: true });
     }
   }, [activeTab]);
 
@@ -206,7 +239,166 @@ export const Network: React.FC = () => {
     }).catch(() => setIsLoadingAlumni(false));
   };
 
-  // Student Preset Applicator
+  const fetchActivities = () => {
+    api.getAlumniActivities().then(setActivities).catch(() => {});
+  };
+
+  const fetchMyProfile = () => {
+    api.getMyNetworkProfile().then(prof => {
+      setMyProfile(prof);
+      setEditHeadline(prof.headline || '');
+      setEditBio(prof.bio || '');
+      setEditCompany(prof.current_company || '');
+      setEditRole(prof.current_designation || '');
+      setEditSkills(prof.skills?.join(', ') || '');
+      setEditWillingMentor(prof.willing_to_mentor || false);
+      setEditWillingRefer(prof.willing_to_refer || false);
+    }).catch(() => {});
+  };
+
+  // Open Detailed Profile
+  const openAlumniDetail = async (id: string) => {
+    setSelectedAlumniId(id);
+    setIsLoadingDetail(true);
+    try {
+      const data = await api.getAlumniDetail(id);
+      setAlumniDetail(data);
+    } catch (err) {
+      console.error(err);
+      showToast('Unable to load alumni details');
+    } finally {
+      setIsLoadingDetail(false);
+    }
+  };
+
+  // Open Role-Tailored Connection / Mentorship / Collaboration Modal
+  const openInquiryModal = (target: any, type: 'mentorship' | 'referral' | 'general' | 'research' | 'speaker' = 'general') => {
+    setConnectTarget(target);
+    setRequestType(type);
+    const myName = user?.full_name || (role === 'student' ? 'Aryan Sen' : role === 'faculty' ? 'Prof. Elena Vance' : 'Kenji Sato');
+    const myDept = user?.department || 'Computer Science & Engineering';
+    const targetName = target.full_name;
+    const company = target.current_company || target.company || 'your organization';
+
+    if (type === 'mentorship') {
+      setInquiryTopic('Technical Mock Interview & Career Roadmap');
+      setConnectNote(
+        `Dear ${targetName}, I am ${myName}, a final-year ${myDept} student at MSEC. I am actively preparing for technical roles in AI and systems, and would deeply value 15-20 minutes of your mentorship and career guidance given your experience at ${company}.`
+      );
+    } else if (type === 'referral') {
+      setInquiryTopic('Job / Internship Referral Request');
+      setConnectNote(
+        `Dear ${targetName}, I am ${myName}, an undergraduate in ${myDept} at MSEC. Having followed ${company}'s engineering work, I would be deeply grateful if you could review my portfolio for potential referral opportunities.`
+      );
+    } else if (type === 'research') {
+      setInquiryTopic('Joint Academic Research Collaboration');
+      setConnectNote(
+        `Dear ${targetName}, I am ${myName} from the ${myDept} faculty at MSEC. We are establishing an advanced research lab in autonomous systems and would welcome exploring joint paper publications or grant proposals with your team at ${company}.`
+      );
+    } else if (type === 'speaker') {
+      setInquiryTopic('Department Guest Lecture & Curriculum Advisory');
+      setConnectNote(
+        `Dear ${targetName}, on behalf of MSEC's ${myDept}, I would be honored to invite you as an industry guest speaker to share your leadership insights at ${company} with our students and faculty.`
+      );
+    } else {
+      setInquiryTopic('Professional Network Connection');
+      setConnectNote(
+        `Hi ${targetName}, I am ${myName} from MSEC ${myDept}. I would love to connect with you and follow your professional milestones!`
+      );
+    }
+  };
+
+  // Handle Send Connection
+  const handleSendConnection = async () => {
+    if (!connectTarget) return;
+    setIsSubmittingConnect(true);
+    try {
+      const res = await api.sendConnection(connectTarget.user_id || connectTarget.id, connectNote);
+      showToast(res.message || 'Connection request transmitted successfully!');
+      setConnectTarget(null);
+      setConnectNote('');
+      fetchAlumni();
+      if (selectedAlumniId) openAlumniDetail(selectedAlumniId);
+    } catch (err: any) {
+      showToast(err.message || 'Failed to send request');
+    } finally {
+      setIsSubmittingConnect(false);
+    }
+  };
+
+  // Handle Respond Connection
+  const handleRespond = async (connectionId: string, action: 'accept' | 'reject') => {
+    try {
+      const res = await api.respondConnection(connectionId, action);
+      showToast(res.message || `Request ${action}ed`);
+      api.getConnectionRequests().then(setConnectionRequests).catch(() => {});
+      api.getMyConnections().then(res => setMyConnections(res.items || [])).catch(() => {});
+    } catch (err: any) {
+      showToast(err.message || 'Failed to update request');
+    }
+  };
+
+  // Handle Withdraw
+  const handleWithdraw = async (connectionId: string) => {
+    try {
+      const res = await api.withdrawConnection(connectionId);
+      showToast(res.message || 'Request withdrawn');
+      api.getConnectionRequests().then(setConnectionRequests).catch(() => {});
+    } catch (err: any) {
+      showToast(err.message || 'Failed to withdraw');
+    }
+  };
+
+  // Handle Follow
+  const handleToggleFollow = async (targetId: string, name: string) => {
+    try {
+      const res = await api.toggleFollowAlumni(targetId);
+      showToast(res.is_following ? `Now following ${name}` : `Unfollowed ${name}`);
+      if (selectedAlumniId) openAlumniDetail(selectedAlumniId);
+      if (activeTab === 'following') api.getFollowingList().then(setFollowingData).catch(() => {});
+    } catch (err) {
+      showToast('Failed to update follow status');
+    }
+  };
+
+  // Handle Save Profile
+  const handleSaveProfile = async () => {
+    setIsSavingProfile(true);
+    try {
+      await api.updateMyNetworkProfile({
+        headline: editHeadline,
+        bio: editBio,
+        current_company: editCompany,
+        current_designation: editRole,
+        skills: editSkills,
+        willing_to_mentor: editWillingMentor,
+        willing_to_refer: editWillingRefer
+      });
+      showToast('Networking profile updated successfully!');
+      fetchMyProfile();
+    } catch (err) {
+      showToast('Failed to update profile');
+    } finally {
+      setIsSavingProfile(false);
+    }
+  };
+
+  // Handle AI Discovery Agent
+  const handleRunAIDiscovery = async (presetPrompt?: string) => {
+    const queryToRun = presetPrompt || aiQuery;
+    if (!queryToRun.trim()) return;
+    setAiLoading(true);
+    try {
+      const res = await api.runAIAlumniDiscovery(queryToRun);
+      setAiResults(res);
+    } catch (err) {
+      showToast('AI Discovery query failed');
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  // Student Filter Presets
   const applyStudentPreset = (type: 'all' | 'mentor' | 'referral' | 'seniors' | 'tokyo' | 'dept') => {
     setActiveStudentPreset(type);
     let overrides: any = {};
@@ -259,232 +451,60 @@ export const Network: React.FC = () => {
     fetchAlumni(overrides);
   };
 
-  // Open Student Connect / Mentorship Inquiry
-  const openStudentConnect = (target: any, type: 'mentorship' | 'referral' | 'general' = 'mentorship') => {
-    setConnectTarget(target);
-    setRequestType(type);
-    const studentName = user?.full_name || 'Aryan Sen';
-    const dept = user?.department || 'Computer Science & Engineering';
-    const targetName = target.full_name;
-    const company = target.current_company || target.company || 'your organization';
-
-    if (type === 'mentorship') {
-      setMentorshipTopic('Technical Interview Prep & Mock Coding');
-      setConnectNote(
-        `Dear ${targetName}, I am ${studentName}, a final-year ${dept} student at MSEC. I am actively preparing for technical AI roles and would deeply value 15-20 minutes of your mentorship and career guidance.`
-      );
-    } else if (type === 'referral') {
-      setMentorshipTopic('Job / Internship Referral Request');
-      setConnectNote(
-        `Dear ${targetName}, I am ${studentName}, an undergraduate in ${dept} at MSEC. Having followed ${company}'s work, I would be grateful if you could consider reviewing my profile for potential software engineering referral opportunities.`
-      );
+  // =========================================================================
+  // ROLE-BASED NAVIGATION CONFIGURATION (EXACT 11 SUBSECTIONS FOR EACH ROLE)
+  // =========================================================================
+  const getRoleTabs = () => {
+    if (role === 'student') {
+      return [
+        { id: 'overview', label: '1. Alumni Overview', icon: LayoutDashboard },
+        { id: 'discover', label: '2. Discover Alumni', icon: Search },
+        { id: 'connections', label: '3. My Connections', icon: UserCheck, badge: overviewData?.kpis?.my_connections },
+        { id: 'requests', label: '4. Requests', icon: Clock, badge: overviewData?.kpis?.pending_requests, badgeHighlight: true },
+        { id: 'mentorship', label: '5. Mentorship Discovery', icon: Sparkles },
+        { id: 'career-inspiration', label: '6. Career Inspiration', icon: Compass },
+        { id: 'stories', label: '7. Success Stories', icon: Award },
+        { id: 'department-alumni', label: '8. Department Alumni', icon: Building },
+        { id: 'batches', label: '9. Batch Network', icon: GraduationCap },
+        { id: 'communities', label: '10. Communities', icon: Globe },
+        { id: 'my-profile', label: '11. My Network Profile', icon: ShieldCheck },
+        { id: 'ai-discovery', label: 'AI Career Agent', icon: Cpu, pill: 'AI' }
+      ];
+    } else if (role === 'faculty') {
+      return [
+        { id: 'overview', label: '1. Alumni Overview', icon: LayoutDashboard },
+        { id: 'discover', label: '2. Discover Alumni', icon: Search },
+        { id: 'department-alumni', label: '3. Department Alumni', icon: Building },
+        { id: 'batches', label: '4. Batch Networks', icon: GraduationCap },
+        { id: 'research', label: '5. Research Connections', icon: BookOpen },
+        { id: 'achievements', label: '6. Alumni Achievements', icon: Award },
+        { id: 'industry', label: '7. Industry Connections', icon: Briefcase },
+        { id: 'collaboration', label: '8. Collaboration Hub', icon: Handshake },
+        { id: 'activities', label: '9. Alumni Activities', icon: Flame },
+        { id: 'connections', label: '10. My Connections', icon: UserCheck, badge: overviewData?.kpis?.my_connections },
+        { id: 'my-profile', label: '11. My Faculty Profile', icon: ShieldCheck },
+        { id: 'ai-discovery', label: 'Academic AI Agent', icon: Cpu, pill: 'AI' }
+      ];
     } else {
-      setMentorshipTopic('Professional Network Connection');
-      setConnectNote(
-        `Hi ${targetName}, I am ${studentName}, studying ${dept} at MSEC. I would love to connect with you and follow your professional journey!`
-      );
+      // Alumni
+      return [
+        { id: 'overview', label: '1. Alumni Overview', icon: LayoutDashboard },
+        { id: 'discover', label: '2. Discover Alumni', icon: Search },
+        { id: 'connections', label: '3. My Connections', icon: UserCheck, badge: overviewData?.kpis?.my_connections },
+        { id: 'requests', label: '4. Requests', icon: Clock, badge: overviewData?.kpis?.pending_requests, badgeHighlight: true },
+        { id: 'following', label: '5. Following & Followers', icon: Heart },
+        { id: 'batches', label: '6. Batch Network', icon: GraduationCap },
+        { id: 'department-alumni', label: '7. Department Network', icon: Building },
+        { id: 'communities', label: '8. Communities', icon: Globe },
+        { id: 'activities', label: '9. Alumni Activities', icon: Flame },
+        { id: 'featured', label: '10. Featured Alumni', icon: Star },
+        { id: 'my-profile', label: '11. My Alumni Profile', icon: ShieldCheck },
+        { id: 'ai-discovery', label: 'Network AI Agent', icon: Cpu, pill: 'AI' }
+      ];
     }
   };
 
-  // Change mentorship topic dynamically
-  const handleTopicChange = (newTopic: string) => {
-    setMentorshipTopic(newTopic);
-    const studentName = user?.full_name || 'Aryan Sen';
-    const dept = user?.department || 'Computer Science & Engineering';
-    const targetName = connectTarget?.full_name || 'Senior Alumnus';
-    const company = connectTarget?.current_company || connectTarget?.company || 'your organization';
-
-    setConnectNote(
-      `Dear ${targetName}, I am ${studentName}, a final-year ${dept} student at MSEC. I am actively focusing on ${newTopic} and would deeply appreciate your mentorship and guidance given your experience at ${company}.`
-    );
-  };
-
-  const fetchActivities = () => {
-    api.getAlumniActivities().then(setActivities).catch(() => {});
-  };
-
-  const fetchMyProfile = () => {
-    api.getMyNetworkProfile().then(prof => {
-      setMyProfile(prof);
-      setEditHeadline(prof.headline || '');
-      setEditBio(prof.bio || '');
-      setEditCompany(prof.current_company || '');
-      setEditRole(prof.current_designation || '');
-      setEditSkills(prof.skills?.join(', ') || '');
-      setEditWillingMentor(prof.willing_to_mentor || false);
-      setEditWillingRefer(prof.willing_to_refer || false);
-    }).catch(() => {});
-  };
-
-  // Open Detailed Profile
-  const openAlumniDetail = async (id: string) => {
-    setSelectedAlumniId(id);
-    setIsLoadingDetail(true);
-    try {
-      const data = await api.getAlumniDetail(id);
-      setAlumniDetail(data);
-    } catch (err) {
-      console.error(err);
-      showToast('Unable to load alumni details');
-    } finally {
-      setIsLoadingDetail(false);
-    }
-  };
-
-  // Handle Send Connection
-  const handleSendConnection = async () => {
-    if (!connectTarget) return;
-    setIsSubmittingConnect(true);
-    try {
-      const res = await api.sendConnection(connectTarget.user_id || connectTarget.id, connectNote);
-      showToast(res.message || 'Connection request sent successfully!');
-      setConnectTarget(null);
-      setConnectNote('');
-      // refresh directory to update status chip
-      fetchAlumni();
-      if (selectedAlumniId) openAlumniDetail(selectedAlumniId);
-    } catch (err: any) {
-      showToast(err.message || 'Failed to send request');
-    } finally {
-      setIsSubmittingConnect(false);
-    }
-  };
-
-  // Handle Respond Connection
-  const handleRespond = async (connectionId: string, action: 'accept' | 'reject') => {
-    try {
-      const res = await api.respondConnection(connectionId, action);
-      showToast(res.message || `Connection ${action}ed`);
-      api.getConnectionRequests().then(setConnectionRequests).catch(() => {});
-      api.getMyConnections().then(res => setMyConnections(res.items || [])).catch(() => {});
-      fetchOverview();
-    } catch (err: any) {
-      showToast('Error processing request');
-    }
-  };
-
-  // Handle Withdraw
-  const handleWithdraw = async (connectionId: string) => {
-    try {
-      await api.withdrawConnection(connectionId);
-      showToast('Connection request withdrawn');
-      api.getConnectionRequests().then(setConnectionRequests).catch(() => {});
-    } catch (err) {
-      showToast('Failed to withdraw request');
-    }
-  };
-
-  // Handle Remove Connection
-  const handleRemove = async (connectionId: string) => {
-    if (!window.confirm('Are you sure you want to remove this connection?')) return;
-    try {
-      await api.removeConnection(connectionId);
-      showToast('Connection removed');
-      api.getMyConnections().then(res => setMyConnections(res.items || [])).catch(() => {});
-      fetchOverview();
-    } catch (err) {
-      showToast('Failed to remove connection');
-    }
-  };
-
-  // Handle Toggle Follow
-  const handleToggleFollow = async (userId: string, userName?: string) => {
-    try {
-      const res = await api.toggleFollow(userId);
-      showToast(res.message || (res.following ? `Following ${userName || 'alumnus'}` : 'Unfollowed'));
-      if (activeTab === 'following') {
-        api.getFollowingList().then(setFollowingData).catch(() => {});
-      }
-      if (selectedAlumniId) openAlumniDetail(selectedAlumniId);
-      fetchAlumni();
-    } catch (err) {
-      showToast('Failed to toggle follow status');
-    }
-  };
-
-  // Handle Like Activity
-  const handleLikeActivity = async (actId: string) => {
-    try {
-      const res = await api.likeAlumniActivity(actId);
-      setActivities(prev => prev.map(a => a.id === actId ? { ...a, likes_count: res.likes_count } : a));
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  // Handle Comment Activity
-  const handleCommentActivity = async (actId: string) => {
-    const comment = commentInputs[actId];
-    if (!comment || !comment.trim()) return;
-    try {
-      await api.commentAlumniActivity(actId, comment);
-      setCommentInputs(prev => ({ ...prev, [actId]: '' }));
-      showToast('Comment posted!');
-      fetchActivities();
-    } catch (err) {
-      showToast('Failed to post comment');
-    }
-  };
-
-  // Handle Create Activity Post
-  const handleCreatePost = async () => {
-    if (!newPostTitle.trim() || !newPostContent.trim()) {
-      showToast('Please provide both title and content');
-      return;
-    }
-    try {
-      await api.createAlumniActivity({
-        activity_type: newPostType,
-        title: newPostTitle,
-        content: newPostContent,
-        tags: newPostTags
-      });
-      showToast('Professional activity published to alumni network!');
-      setIsPostModalOpen(false);
-      setNewPostTitle('');
-      setNewPostContent('');
-      fetchActivities();
-    } catch (err) {
-      showToast('Failed to post activity');
-    }
-  };
-
-  // Handle Save My Network Profile
-  const handleSaveProfile = async () => {
-    setIsSavingProfile(true);
-    try {
-      await api.updateMyNetworkProfile({
-        headline: editHeadline,
-        bio: editBio,
-        current_company: editCompany,
-        current_designation: editRole,
-        skills: editSkills,
-        willing_to_mentor: editWillingMentor,
-        willing_to_refer: editWillingRefer
-      });
-      showToast('Networking profile updated successfully!');
-      fetchMyProfile();
-    } catch (err) {
-      showToast('Failed to update profile');
-    } finally {
-      setIsSavingProfile(false);
-    }
-  };
-
-  // Handle AI Discovery Agent
-  const handleRunAIDiscovery = async (presetPrompt?: string) => {
-    const queryToRun = presetPrompt || aiQuery;
-    if (!queryToRun.trim()) return;
-    setAiLoading(true);
-    try {
-      const res = await api.runAIAlumniDiscovery(queryToRun);
-      setAiResults(res);
-    } catch (err) {
-      showToast('AI Discovery query failed');
-    } finally {
-      setAiLoading(false);
-    }
-  };
+  const roleTabs = getRoleTabs();
 
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto pb-12">
@@ -503,7 +523,9 @@ export const Network: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* 1. Institutional Module Header (Student-Aware Command Experience) */}
+      {/* =========================================================================
+       * 1. ROLE-BASED INSTITUTIONAL COMMAND HEADER
+       * ========================================================================= */}
       <div className="rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-[#211C12] via-[#2A2317] to-[#1E1910] border border-[#F5C542]/40 shadow-2xl relative overflow-hidden">
         <div className="absolute right-0 top-0 bottom-0 w-96 gold-grid-bg opacity-25 pointer-events-none" />
         <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[#F5C542]/10 blur-3xl pointer-events-none" />
@@ -511,121 +533,230 @@ export const Network: React.FC = () => {
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3 max-w-3xl">
             <div className="flex flex-wrap items-center gap-2">
-              {isStudent ? (
+              {role === 'student' ? (
                 <>
                   <span className="text-[10px] uppercase font-bold tracking-widest text-emerald-400 bg-emerald-500/15 px-3 py-1 rounded-full border border-emerald-500/35 flex items-center gap-1.5 font-mono shadow-[0_0_12px_rgba(16,185,129,0.2)]">
                     <GraduationCap className="w-3.5 h-3.5 text-emerald-400" />
-                    STUDENT CAREER ACCELERATOR · CSE 2025
+                    STUDENT CAREER &amp; MENTORSHIP DESK
                   </span>
                   <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/35 flex items-center gap-1 font-bold">
                     <Sparkles className="w-3 h-3 text-[#F5C542]" />
-                    MSEC ALUMNI MENTORSHIP DESK
+                    MSEC SENIOR NETWORK
+                  </span>
+                </>
+              ) : role === 'faculty' ? (
+                <>
+                  <span className="text-[10px] uppercase font-bold tracking-widest text-blue-400 bg-blue-500/15 px-3 py-1 rounded-full border border-blue-500/35 flex items-center gap-1.5 font-mono shadow-[0_0_12px_rgba(59,130,246,0.2)]">
+                    <Building className="w-3.5 h-3.5 text-blue-400" />
+                    FACULTY ACADEMIC &amp; INDUSTRY DESK
+                  </span>
+                  <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/35 flex items-center gap-1 font-bold">
+                    <Handshake className="w-3 h-3 text-[#F5C542]" />
+                    INSTITUTIONAL PARTNERSHIPS
                   </span>
                 </>
               ) : (
-                <span className="text-[10px] uppercase font-bold tracking-widest text-[#F5C542] bg-[#F5C542]/15 px-3 py-1 rounded-full border border-[#F5C542]/35 shadow-[0_0_12px_rgba(245,197,66,0.15)] flex items-center gap-1.5 font-mono">
-                  <Sparkles className="w-3 h-3 text-[#F5C542]" />
-                  MODULE 01 · GLOBAL ALUMNI NETWORK
-                </span>
+                <>
+                  <span className="text-[10px] uppercase font-bold tracking-widest text-[#F5C542] bg-[#F5C542]/15 px-3 py-1 rounded-full border border-[#F5C542]/35 flex items-center gap-1.5 font-mono shadow-[0_0_12px_rgba(245,197,66,0.2)]">
+                    <Globe className="w-3.5 h-3.5 text-[#F5C542]" />
+                    ALUMNI PROFESSIONAL NETWORK
+                  </span>
+                  <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/35 flex items-center gap-1 font-bold">
+                    <ShieldCheck className="w-3 h-3 text-emerald-400" />
+                    VERIFIED GRADUATE CHAPTER
+                  </span>
+                </>
               )}
               <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-black/40 text-[#C8BDA6] border border-[#594522]/60">
-                14,250+ VERIFIED GRADUATES
-              </span>
-              <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3" />
-                NBA TIER-1 ACCREDITED
+                14,250+ GLOBAL ALUMNI
               </span>
             </div>
 
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#F4E9CF] tracking-tight">
-              {isStudent
-                ? 'Connect with Senior Alumni Mentors & Career Leaders'
+              {role === 'student'
+                ? 'Discover Senior Alumni Mentors & Placement Gateways'
+                : role === 'faculty'
+                ? 'Department Alumni Intelligence & Research Collaborations'
                 : 'Global Alumni Network & Professional Exchange'}
             </h1>
 
             <p className="text-xs sm:text-sm text-[#C8BDA6] leading-relaxed">
-              {isStudent ? (
+              {role === 'student' ? (
                 <>
-                  Welcome, <span className="text-[#F5C542] font-semibold">{user?.full_name || 'Aryan Sen'}</span> (Final Year CSE • Tokyo Corridor Aspirant). Directly explore MSEC alumni across Sony AI Tokyo, Google, Amazon, and 32 nations. Request 1-on-1 mock interviews, technical portfolio reviews, and job referrals from experienced seniors.
+                  Welcome, <span className="text-[#F5C542] font-semibold">{user?.full_name || 'Aryan Sen'}</span> ({user?.department || 'Computer Science & Engineering'} · Class of 2025). Directly connect with verified MSEC seniors across Sony AI Tokyo, Google, Amazon, and 32 nations for mock interviews, career roadmaps, and referrals.
+                </>
+              ) : role === 'faculty' ? (
+                <>
+                  Welcome, <span className="text-[#F5C542] font-semibold">{user?.full_name || 'Prof. Elena Vance'}</span> ({user?.department || 'School of AI & Advanced Computing'}). Discover department alumni in research institutions, invite industry leaders for guest lectures, and initiate collaborative MoUs.
                 </>
               ) : (
-                'Connect with Meenakshi Sundararajan Engineering College graduates worldwide. Explore batch cohorts, discover verified mentors, engage in professional activity, and bridge career pathways across 32 nations.'
+                <>
+                  Welcome back, <span className="text-[#F5C542] font-semibold">{user?.full_name || 'Kenji Sato'}</span> ({user?.headline || 'Senior AI Research Engineer at Sony AI'}). Reconnect with classmates, collaborate on venture initiatives, and mentor the next generation of MSEC engineers.
+                </>
               )}
             </p>
 
-            {/* Student Fast-Action Buttons */}
-            {isStudent && (
-              <div className="flex flex-wrap items-center gap-2.5 pt-2">
-                <button
-                  type="button"
-                  onClick={() => applyStudentPreset('mentor')}
-                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-black text-xs font-bold hover:brightness-110 transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(16,185,129,0.35)] cursor-pointer"
-                >
-                  <GraduationCap className="w-3.5 h-3.5 text-black" />
-                  Find Alumni Mentors
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyStudentPreset('referral')}
-                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(245,197,66,0.3)] cursor-pointer"
-                >
-                  <Briefcase className="w-3.5 h-3.5 text-[#141009]" />
-                  Job &amp; Internship Referrals
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyStudentPreset('seniors')}
-                  className="px-3.5 py-2 rounded-xl bg-black/50 border border-[#F5C542]/40 text-[#F4E9CF] text-xs font-semibold hover:border-[#F5C542] transition-colors flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Users className="w-3.5 h-3.5 text-[#F5C542]" />
-                  CSE Immediate Seniors (2024)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('ai-discovery')}
-                  className="px-3.5 py-2 rounded-xl bg-black/50 border border-[#F5C542]/40 text-[#F5C542] text-xs font-semibold hover:border-[#F5C542] transition-colors flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Cpu className="w-3.5 h-3.5" />
-                  AI Senior Discovery Copilot
-                </button>
-              </div>
-            )}
+            {/* Role-Specific Fast Actions */}
+            <div className="flex flex-wrap items-center gap-2.5 pt-2">
+              {role === 'student' ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => applyStudentPreset('mentor')}
+                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-black text-xs font-bold hover:brightness-110 transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(16,185,129,0.35)] cursor-pointer"
+                  >
+                    <GraduationCap className="w-3.5 h-3.5 text-black" />
+                    Find Alumni Mentors
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applyStudentPreset('referral')}
+                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(245,197,66,0.3)] cursor-pointer"
+                  >
+                    <Briefcase className="w-3.5 h-3.5 text-[#141009]" />
+                    Job Referrals (85+)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applyStudentPreset('seniors')}
+                    className="px-3.5 py-2 rounded-xl bg-black/50 border border-[#F5C542]/40 text-[#F4E9CF] text-xs font-semibold hover:border-[#F5C542] transition-colors flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Users className="w-3.5 h-3.5 text-[#F5C542]" />
+                    Immediate Seniors (2024)
+                  </button>
+                </>
+              ) : role === 'faculty' ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('research')}
+                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 text-white text-xs font-bold hover:brightness-110 transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(59,130,246,0.35)] cursor-pointer"
+                  >
+                    <BookOpen className="w-3.5 h-3.5 text-white" />
+                    Research Collaborators (185)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('industry')}
+                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(245,197,66,0.3)] cursor-pointer"
+                  >
+                    <Briefcase className="w-3.5 h-3.5 text-[#141009]" />
+                    Industry Speakers &amp; Advisory
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('collaboration')}
+                    className="px-3.5 py-2 rounded-xl bg-black/50 border border-[#F5C542]/40 text-[#F4E9CF] text-xs font-semibold hover:border-[#F5C542] transition-colors flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Handshake className="w-3.5 h-3.5 text-[#F5C542]" />
+                    Institutional MoUs (3 Active)
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('discover')}
+                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(245,197,66,0.3)] cursor-pointer"
+                  >
+                    <Search className="w-3.5 h-3.5 text-[#141009]" />
+                    Discover Classmates &amp; Peers
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsPostModalOpen(true)}
+                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-black text-xs font-bold hover:brightness-110 transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-pointer"
+                  >
+                    <Flame className="w-3.5 h-3.5 text-black" />
+                    Share Milestone / Promotion
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('batches')}
+                    className="px-3.5 py-2 rounded-xl bg-black/50 border border-[#F5C542]/40 text-[#F4E9CF] text-xs font-semibold hover:border-[#F5C542] transition-colors flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <GraduationCap className="w-3.5 h-3.5 text-[#F5C542]" />
+                    Class of 2021 Network (320)
+                  </button>
+                </>
+              )}
+            </div>
           </div>
 
-          {/* Quick AI Discovery CTA Box / Student Telemetry Box */}
+          {/* Role Telemetry HUD */}
           <div className="shrink-0 p-4.5 rounded-2xl bg-black/55 border border-[#F5C542]/30 backdrop-blur-xl space-y-3 min-w-[280px]">
             <div className="text-[10px] font-mono uppercase text-[#A69A7D] tracking-wider flex items-center justify-between border-b border-[#F5C542]/15 pb-2">
               <span className="flex items-center gap-1.5 text-[#F5C542] font-bold">
                 <Sparkles className="w-3 h-3 text-[#F5C542]" />
-                {isStudent ? 'Student Outreach Telemetry' : 'Alumni Discovery Agent'}
+                {role === 'student'
+                  ? 'Student Outreach Telemetry'
+                  : role === 'faculty'
+                  ? 'Department R&D Telemetry'
+                  : 'Professional Network Telemetry'}
               </span>
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             </div>
 
-            {isStudent ? (
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
-                  <span className="text-[10px] text-[#A69A7D] block">Active Mentors</span>
-                  <span className="text-sm font-bold text-emerald-400 font-mono">142 Open</span>
-                </div>
-                <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
-                  <span className="text-[10px] text-[#A69A7D] block">Referrals Desk</span>
-                  <span className="text-sm font-bold text-[#F5C542] font-mono">89 Open</span>
-                </div>
-                <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
-                  <span className="text-[10px] text-[#A69A7D] block">Tokyo Corridor</span>
-                  <span className="text-sm font-bold text-[#F4E9CF] font-mono">38 Seniors</span>
-                </div>
-                <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
-                  <span className="text-[10px] text-[#A69A7D] block">My Senior Peers</span>
-                  <span className="text-sm font-bold text-[#F5C542] font-mono">{overviewData?.kpis?.my_connections || 3}</span>
-                </div>
-              </div>
-            ) : (
-              <p className="text-xs text-[#F4E9CF] leading-snug">
-                Natural-language search powered by Agentic AI.
-              </p>
-            )}
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              {role === 'student' ? (
+                <>
+                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
+                    <span className="text-[10px] text-[#A69A7D] block">Active Mentors</span>
+                    <span className="text-sm font-bold text-emerald-400 font-mono">142 Open</span>
+                  </div>
+                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
+                    <span className="text-[10px] text-[#A69A7D] block">Referrals Desk</span>
+                    <span className="text-sm font-bold text-[#F5C542] font-mono">89 Open</span>
+                  </div>
+                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
+                    <span className="text-[10px] text-[#A69A7D] block">Tokyo Corridor</span>
+                    <span className="text-sm font-bold text-[#F4E9CF] font-mono">38 Seniors</span>
+                  </div>
+                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
+                    <span className="text-[10px] text-[#A69A7D] block">My Senior Peers</span>
+                    <span className="text-sm font-bold text-[#F5C542] font-mono">{overviewData?.kpis?.my_connections || 3}</span>
+                  </div>
+                </>
+              ) : role === 'faculty' ? (
+                <>
+                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
+                    <span className="text-[10px] text-[#A69A7D] block">Dept Graduates</span>
+                    <span className="text-sm font-bold text-blue-400 font-mono">3,420 Alumni</span>
+                  </div>
+                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
+                    <span className="text-[10px] text-[#A69A7D] block">Research Labs</span>
+                    <span className="text-sm font-bold text-emerald-400 font-mono">185 Scholars</span>
+                  </div>
+                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
+                    <span className="text-[10px] text-[#A69A7D] block">Industry Leads</span>
+                    <span className="text-sm font-bold text-[#F5C542] font-mono">340 Staff/Dirs</span>
+                  </div>
+                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
+                    <span className="text-[10px] text-[#A69A7D] block">Active MoUs</span>
+                    <span className="text-sm font-bold text-[#F4E9CF] font-mono">3 Active</span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
+                    <span className="text-[10px] text-[#A69A7D] block">Connections</span>
+                    <span className="text-sm font-bold text-[#F5C542] font-mono">{overviewData?.kpis?.my_connections || 24}</span>
+                  </div>
+                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
+                    <span className="text-[10px] text-[#A69A7D] block">Pending Reqs</span>
+                    <span className="text-sm font-bold text-emerald-400 font-mono">{overviewData?.kpis?.pending_requests || 2}</span>
+                  </div>
+                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
+                    <span className="text-[10px] text-[#A69A7D] block">Profile Views</span>
+                    <span className="text-sm font-bold text-[#F4E9CF] font-mono">142 /mo</span>
+                  </div>
+                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
+                    <span className="text-[10px] text-[#A69A7D] block">Class of 2021</span>
+                    <span className="text-sm font-bold text-[#F5C542] font-mono">320 Peers</span>
+                  </div>
+                </>
+              )}
+            </div>
 
             <button
               type="button"
@@ -633,14 +764,14 @@ export const Network: React.FC = () => {
               className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_0_15px_rgba(245,197,66,0.25)]"
             >
               <Cpu className="w-3.5 h-3.5 text-[#141009]" />
-              {isStudent ? 'Ask AI Senior Copilot' : 'Launch Discovery Agent'}
+              {role === 'student' ? 'Launch Career AI Agent' : role === 'faculty' ? 'Launch Academic AI Agent' : 'Launch Network AI Agent'}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Student Fast-Track Presets Ribbon (Only when Student Login) */}
-      {isStudent && (
+      {/* Student Fast-Track Presets Ribbon (Student Role Only) */}
+      {role === 'student' && (
         <div className="space-y-3">
           <div className="rounded-2xl p-3 bg-[#211C12]/95 border border-[#F5C542]/30 shadow-xl backdrop-blur-md flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
@@ -683,7 +814,6 @@ export const Network: React.FC = () => {
             </button>
           </div>
 
-          {/* Student Outreach & Etiquette Playbook */}
           <AnimatePresence>
             {showEtiquetteGuide && (
               <motion.div
@@ -729,23 +859,12 @@ export const Network: React.FC = () => {
         </div>
       )}
 
-      {/* 2. Subsections Navigation Tabs (All 12 Modules / Subsections) */}
+      {/* =========================================================================
+       * 2. ROLE-BASED DEDICATED SUBSECTIONS NAVIGATION BAR
+       * ========================================================================= */}
       <div className="rounded-2xl p-2 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl backdrop-blur-md overflow-x-auto scrollbar-none">
         <div className="flex items-center gap-1.5 min-w-max">
-          {[
-            { id: 'overview', label: '1. Overview', icon: Users },
-            { id: 'discover', label: '2. Discover Alumni', icon: Search },
-            { id: 'connections', label: '3. My Connections', icon: UserCheck, badge: overviewData?.kpis?.my_connections },
-            { id: 'requests', label: '4. Requests', icon: Clock, badge: overviewData?.kpis?.pending_requests, badgeHighlight: true },
-            { id: 'following', label: '5. Following', icon: Heart },
-            { id: 'batches', label: '6. Batch Networks', icon: GraduationCap },
-            { id: 'departments', label: '7. Departments', icon: Building },
-            { id: 'featured', label: '8. Featured Alumni', icon: Star },
-            { id: 'stories', label: '9. Success Stories', icon: Award },
-            { id: 'activities', label: '10. Activity Feed', icon: Flame },
-            { id: 'my-profile', label: '11. My Network Profile', icon: ShieldCheck },
-            { id: 'ai-discovery', label: '12. AI Discovery Agent', icon: Cpu, pill: 'AI' }
-          ].map(tab => {
+          {roleTabs.map(tab => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             return (
@@ -781,265 +900,517 @@ export const Network: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. SUBSECTION 1: ALUMNI OVERVIEW */}
+      {/* =========================================================================
+       * 3. SUBSECTION: ALUMNI OVERVIEW (ROLE-SPECIFIC DASHBOARD)
+       * ========================================================================= */}
       {activeTab === 'overview' && (
         <div className="space-y-6 animate-in fade-in">
-          {/* KPI Cards Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {[
-              { label: 'Total Registered Alumni', val: overviewData?.kpis?.total_registered?.toLocaleString() || '14,250', delta: '+4.2%', sub: 'Across 32 Countries', icon: Users },
-              { label: 'Verified MSEC Graduates', val: overviewData?.kpis?.total_verified?.toLocaleString() || '13,890', delta: 'VERIFIED', sub: 'NBA Tier-1 Cohorts', icon: ShieldCheck },
-              { label: 'My Direct Connections', val: overviewData?.kpis?.my_connections || 0, delta: 'ACTIVE', sub: 'Verified Peers & Mentors', icon: UserCheck },
-              { label: 'Pending Invitations', val: overviewData?.kpis?.pending_requests || 0, delta: 'QUEUE', sub: 'Action Required', icon: Clock }
-            ].map((k, idx) => {
-              const Icon = k.icon;
-              return (
-                <div key={idx} className="rounded-2xl p-4.5 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl flex flex-col justify-between hover:border-[#F5C542]/55 transition-all">
-                  <div className="flex items-center justify-between text-[#A69A7D] text-xs mb-2">
-                    <span className="font-semibold text-[#F4E9CF] truncate">{k.label}</span>
-                    <Icon className="w-4 h-4 text-[#F5C542] shrink-0" />
-                  </div>
-                  <div>
-                    <div className="text-2xl sm:text-3xl font-serif font-bold text-[#F4E9CF]">
-                      {k.val}
-                    </div>
-                    <div className="flex items-center justify-between text-[11px] mt-1">
-                      <span className="text-[#A69A7D]">{k.sub}</span>
-                      <span className="px-1.5 py-0.2 rounded bg-black/40 border border-[#F5C542]/20 font-mono text-[10px] text-[#F5C542]">
-                        {k.delta}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+          {/* Quick Search & Filter Header Strip */}
+          <div className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/25 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-[#A69A7D] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') {
+                    setActiveTab('discover');
+                    fetchAlumni();
+                  }
+                }}
+                placeholder={
+                  role === 'student'
+                    ? "Search verified seniors by name, company (Sony AI, Google), designation, or skills..."
+                    : role === 'faculty'
+                    ? "Search department alumni by research domain, company, publications, or batch..."
+                    : "Search classmates, peers by company, country, or industry..."
+                }
+                className="w-full bg-[#16120B] border border-[#F5C542]/20 rounded-xl pl-10 pr-4 py-2 text-xs text-[#F4E9CF] placeholder-[#A69A7D] focus:outline-none focus:border-[#F5C542]"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('discover');
+                fetchAlumni();
+              }}
+              className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-black text-xs font-bold hover:brightness-110 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
+            >
+              <Search className="w-3.5 h-3.5 text-black" />
+              <span>Discover All 14,250+</span>
+            </button>
           </div>
 
-          {/* Recommended Professionals with AI Matching Reason */}
-          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#F5C542]" />
-                  Recommended Professionals (AI Graph Match)
-                </h3>
-                <p className="text-xs text-[#A69A7D] mt-0.5">
-                  Algorithmically matched based on your engineering discipline, career aspirations, and active mentors.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveTab('discover')}
-                className="text-xs text-[#F5C542] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
-              >
-                Browse All 14,250+ →
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {overviewData?.recommended_professionals?.map((p: any) => (
-                <div
-                  key={p.id}
-                  className="rounded-2xl p-4 bg-black/40 border border-[#F5C542]/20 hover:border-[#F5C542]/60 transition-all flex flex-col justify-between group"
-                >
+          {/* -------------------------------------------------------------
+           * A. STUDENT DASHBOARD OVERVIEW
+           * ------------------------------------------------------------- */}
+          {role === 'student' && (
+            <div className="space-y-6">
+              {/* Recommended Mentors (AI Graph Matched) */}
+              <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
+                <div className="flex items-center justify-between">
                   <div>
-                    <div className="flex items-start gap-3">
-                      <img
-                        src={p.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120'}
-                        alt={p.full_name}
-                        className="w-12 h-12 rounded-xl object-cover border border-[#F5C542]/40 shrink-0"
-                      />
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1">
-                          <h4 className="text-xs font-bold text-[#F4E9CF] truncate group-hover:text-[#F5C542] transition-colors">
-                            {p.full_name}
-                          </h4>
-                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                        </div>
-                        <p className="text-[11px] text-[#A69A7D] truncate mt-0.5">
-                          {p.current_designation}
-                        </p>
-                        <p className="text-[10px] text-[#F5C542] font-semibold truncate">
-                          {p.current_company}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="mt-3 text-[10.5px] text-[#A69A7D] line-clamp-2 leading-relaxed bg-[#16120B] p-2 rounded-xl border border-[#F5C542]/10">
-                      {p.match_reason}
-                    </div>
-
-                    {/* Mentor / Referral micro-badges */}
-                    <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                      {p.willing_to_mentor && (
-                        <span className="text-[9.5px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 font-semibold">
-                          <GraduationCap className="w-2.5 h-2.5" /> Mentor
-                        </span>
-                      )}
-                      {p.willing_to_refer && (
-                        <span className="text-[9.5px] font-mono px-2 py-0.5 rounded-full bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30 flex items-center gap-1 font-semibold">
-                          <Briefcase className="w-2.5 h-2.5" /> Referral
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex flex-wrap gap-1 mt-2">
-                      {p.skills?.map((s: string, idx: number) => (
-                        <span key={idx} className="text-[9.5px] px-2 py-0.5 rounded bg-black/50 border border-[#F5C542]/20 text-[#C8BDA6]">
-                          {s}
-                        </span>
-                      ))}
-                    </div>
+                    <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-[#F5C542]" />
+                      Recommended Senior Mentors (AI Graph Match)
+                    </h3>
+                    <p className="text-xs text-[#A69A7D] mt-0.5">
+                      Matched to your {user?.department || 'Computer Science & Engineering'} degree, Tokyo AI corridor aspirations, and active mentor status.
+                    </p>
                   </div>
-
-                  <div className="flex items-center gap-2 mt-4 pt-3 border-t border-[#F5C542]/15">
-                    {p.willing_to_mentor ? (
-                      <button
-                        type="button"
-                        onClick={() => openStudentConnect(p, 'mentorship')}
-                        className="flex-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-black text-xs font-bold hover:brightness-110 transition-all cursor-pointer flex items-center justify-center gap-1 shadow-sm"
-                      >
-                        <GraduationCap className="w-3.5 h-3.5 text-black" />
-                        Mentorship
-                      </button>
-                    ) : p.willing_to_refer ? (
-                      <button
-                        type="button"
-                        onClick={() => openStudentConnect(p, 'referral')}
-                        className="flex-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 transition-all cursor-pointer flex items-center justify-center gap-1"
-                      >
-                        <Briefcase className="w-3.5 h-3.5 text-[#141009]" />
-                        Referral
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => openStudentConnect(p, 'general')}
-                        className="flex-1 px-3 py-1.5 rounded-xl bg-[#F5C542] text-[#141009] text-xs font-bold hover:brightness-110 transition-all cursor-pointer flex items-center justify-center gap-1"
-                      >
-                        <UserPlus className="w-3.5 h-3.5" />
-                        Connect
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => openAlumniDetail(p.id)}
-                      className="px-2.5 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs text-[#F4E9CF] hover:border-[#F5C542] transition-colors cursor-pointer"
-                      title="View Full Profile"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5 text-[#F5C542]" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Featured Spotlight & Focus Hubs */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Featured Alumni Spotlight */}
-            <div className="lg:col-span-8 rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
-                  <Star className="w-4 h-4 text-[#F5C542]" />
-                  Featured Alumni Spotlight
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('featured')}
-                  className="text-xs text-[#F5C542] hover:underline font-semibold cursor-pointer"
-                >
-                  View All Categories →
-                </button>
-              </div>
-
-              <div className="space-y-3">
-                {overviewData?.featured_spotlight?.map((f: any) => (
-                  <div
-                    key={f.id}
-                    className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 hover:border-[#F5C542]/50 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                  <button
+                    type="button"
+                    onClick={() => applyStudentPreset('mentor')}
+                    className="text-xs text-[#F5C542] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
                   >
-                    <div className="flex items-start gap-3.5">
-                      <img
-                        src={f.avatar_url}
-                        alt={f.name}
-                        className="w-12 h-12 rounded-2xl object-cover border border-[#F5C542]/40 shrink-0"
-                      />
+                    View All Mentors →
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {(overviewData?.recommended_professionals || []).map((p: any) => (
+                    <div
+                      key={p.id}
+                      className="rounded-2xl p-4 bg-black/40 border border-[#F5C542]/20 hover:border-[#F5C542]/60 transition-all flex flex-col justify-between group"
+                    >
                       <div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h4 className="text-sm font-bold text-[#F4E9CF]">{f.name}</h4>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30">
-                            {f.badge}
-                          </span>
-                          <span className="text-[10px] text-[#A69A7D]">{f.batch}</span>
+                        <div className="flex items-start gap-3">
+                          <img
+                            src={p.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120'}
+                            alt={p.full_name}
+                            className="w-12 h-12 rounded-xl object-cover border border-[#F5C542]/40 shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1">
+                              <h4 className="text-xs font-bold text-[#F4E9CF] truncate group-hover:text-[#F5C542] transition-colors">
+                                {p.full_name}
+                              </h4>
+                              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                            </div>
+                            <p className="text-[11px] text-[#A69A7D] truncate mt-0.5">{p.current_designation}</p>
+                            <p className="text-[10px] text-[#F5C542] font-semibold truncate">{p.current_company}</p>
+                          </div>
                         </div>
-                        <p className="text-xs text-[#C8BDA6] font-medium mt-0.5">
-                          {f.designation} · {f.company}
-                        </p>
-                        <p className="text-[11px] text-[#A69A7D] mt-1 line-clamp-2 leading-relaxed">
-                          {f.story}
-                        </p>
+
+                        <div className="mt-2.5 text-[10.5px] text-[#A69A7D] line-clamp-2 leading-relaxed bg-[#16120B] p-2 rounded-xl border border-[#F5C542]/10">
+                          {p.match_reason}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                          {p.willing_to_mentor && (
+                            <span className="text-[9.5px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 font-semibold">
+                              <GraduationCap className="w-2.5 h-2.5" /> Mentor
+                            </span>
+                          )}
+                          {p.willing_to_refer && (
+                            <span className="text-[9.5px] font-mono px-2 py-0.5 rounded-full bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30 flex items-center gap-1 font-semibold">
+                              <Briefcase className="w-2.5 h-2.5" /> Referral
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 mt-4 pt-3 border-t border-[#F5C542]/15">
+                        {p.willing_to_mentor ? (
+                          <button
+                            type="button"
+                            onClick={() => openInquiryModal(p, 'mentorship')}
+                            className="flex-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-black text-xs font-bold hover:brightness-110 transition-all cursor-pointer flex items-center justify-center gap-1 shadow-sm"
+                          >
+                            <GraduationCap className="w-3.5 h-3.5 text-black" />
+                            Mentorship
+                          </button>
+                        ) : p.willing_to_refer ? (
+                          <button
+                            type="button"
+                            onClick={() => openInquiryModal(p, 'referral')}
+                            className="flex-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 transition-all cursor-pointer flex items-center justify-center gap-1"
+                          >
+                            <Briefcase className="w-3.5 h-3.5 text-[#141009]" />
+                            Referral
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => openInquiryModal(p, 'general')}
+                            className="flex-1 px-3 py-1.5 rounded-xl bg-[#F5C542] text-[#141009] text-xs font-bold hover:brightness-110 transition-all cursor-pointer flex items-center justify-center gap-1"
+                          >
+                            <UserPlus className="w-3.5 h-3.5" />
+                            Connect
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => openAlumniDetail(p.id)}
+                          className="px-2.5 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs text-[#F4E9CF] hover:border-[#F5C542] transition-colors cursor-pointer"
+                          title="View Profile"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5 text-[#F5C542]" />
+                        </button>
                       </div>
                     </div>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setConnectTarget({ id: f.id, user_id: f.id, full_name: f.name });
-                      }}
-                      className="px-3.5 py-1.5 rounded-xl bg-[#F5C542]/15 border border-[#F5C542]/40 text-[#F5C542] text-xs font-semibold hover:bg-[#F5C542]/25 transition-all shrink-0 cursor-pointer"
-                    >
-                      Connect
-                    </button>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
 
-            {/* Quick Batch & Department Shortcuts */}
-            <div className="lg:col-span-4 rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4 flex flex-col justify-between">
-              <div>
-                <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2 mb-3">
-                  <Compass className="w-4 h-4 text-[#F5C542]" />
-                  Global Networking Hubs
-                </h3>
-                <div className="space-y-2.5">
-                  {overviewData?.networking_suggestions?.map((n: any, idx: number) => (
-                    <div
-                      key={idx}
-                      className="p-3 rounded-xl bg-black/40 border border-[#F5C542]/15 flex items-center justify-between text-xs"
-                    >
+              {/* Career Inspiration Trajectories */}
+              <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
+                    <Compass className="w-4 h-4 text-[#F5C542]" />
+                    Inspirational Alumni Career Pathways
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('career-inspiration')}
+                    className="text-xs text-[#F5C542] hover:underline font-semibold cursor-pointer"
+                  >
+                    View All Trajectories →
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {(overviewData?.career_journeys || []).map((c: any, idx: number) => (
+                    <div key={idx} className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 space-y-3 flex flex-col justify-between">
                       <div>
-                        <div className="font-semibold text-[#F4E9CF]">{n.topic}</div>
-                        <div className="text-[10.5px] text-[#A69A7D] font-mono">{n.count}</div>
+                        <div className="flex items-center gap-3">
+                          <img src={c.avatar} alt={c.alumnus} className="w-10 h-10 rounded-xl object-cover border border-[#F5C542]/40" />
+                          <div>
+                            <h4 className="text-xs font-bold text-[#F4E9CF]">{c.alumnus}</h4>
+                            <p className="text-[10px] text-[#A69A7D]">{c.role}</p>
+                          </div>
+                        </div>
+                        <div className="mt-2.5 space-y-1">
+                          <span className="text-[10px] font-mono text-[#F5C542] uppercase tracking-wider block">Career Trajectory:</span>
+                          <div className="flex items-center gap-1 flex-wrap text-[10px] text-[#C8BDA6]">
+                            {c.trajectory?.map((t: string, tIdx: number) => (
+                              <React.Fragment key={tIdx}>
+                                <span className="bg-[#18130B] px-1.5 py-0.5 rounded border border-[#F5C542]/15">{t}</span>
+                                {tIdx < c.trajectory.length - 1 && <span className="text-[#F5C542]">→</span>}
+                              </React.Fragment>
+                            ))}
+                          </div>
+                        </div>
+                        <p className="text-[11px] text-[#A69A7D] mt-2 italic bg-[#16120B] p-2 rounded-xl border border-[#F5C542]/10">
+                          "{c.key_advice}"
+                        </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => {
-                          setSearchQuery(n.topic.split(' ')[0]);
-                          setActiveTab('discover');
+                          setActiveTab('career-inspiration');
                         }}
-                        className="text-[#F5C542] font-semibold text-xs hover:underline cursor-pointer"
+                        className="w-full py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs text-[#F4E9CF] hover:border-[#F5C542] transition-colors mt-2"
                       >
-                        {n.action} →
+                        Explore Blueprint
                       </button>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-gradient-to-r from-[#2A2317] to-black border border-[#F5C542]/30 space-y-1.5 mt-4">
-                <span className="text-[9.5px] font-mono uppercase text-[#F5C542] font-bold">Privacy Control Active</span>
-                <p className="text-[11px] text-[#C8BDA6]">
-                  Contact visibility is consent-gated. Direct emails and messaging are only exchanged once mutual connection is established.
-                </p>
+              {/* Popular Professional Skills Among Alumni */}
+              <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-3">
+                <span className="text-[10px] font-mono uppercase text-[#A69A7D] tracking-wider block">
+                  Top In-Demand Skills Across Alumni Employers (Tokyo, US &amp; India)
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {(overviewData?.popular_skills || ['Python', 'PyTorch', 'ROS 2', 'Distributed Systems', 'Cloud & Kubernetes', 'System Design']).map((s: string, idx: number) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery(s);
+                        setActiveTab('discover');
+                        fetchAlumni({ q: s });
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs font-semibold text-[#F4E9CF] hover:border-[#F5C542] hover:text-[#F5C542] transition-colors cursor-pointer"
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
               </div>
+            </div>
+          )}
+
+          {/* -------------------------------------------------------------
+           * B. ALUMNI DASHBOARD OVERVIEW
+           * ------------------------------------------------------------- */}
+          {role === 'alumni' && (
+            <div className="space-y-6">
+              {/* Batchmates & Peers Hub */}
+              <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
+                      <GraduationCap className="w-4 h-4 text-[#F5C542]" />
+                      My Batchmates (Class of 2021)
+                    </h3>
+                    <p className="text-xs text-[#A69A7D] mt-0.5">
+                      320 former classmates actively building careers across engineering and research.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('batches')}
+                    className="text-xs text-[#F5C542] hover:underline font-semibold cursor-pointer"
+                  >
+                    View All Batchmates →
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {(overviewData?.batchmates || overviewData?.recommended_professionals || []).map((p: any) => (
+                    <div key={p.id} className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 hover:border-[#F5C542]/50 transition-all flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-start gap-3">
+                          <img src={p.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120'} alt={p.full_name} className="w-12 h-12 rounded-xl object-cover border border-[#F5C542]/40" />
+                          <div className="min-w-0">
+                            <h4 className="text-xs font-bold text-[#F4E9CF] truncate">{p.full_name}</h4>
+                            <p className="text-[11px] text-[#A69A7D] truncate mt-0.5">{p.current_designation}</p>
+                            <p className="text-[10px] text-[#F5C542] font-semibold truncate">{p.current_company}</p>
+                          </div>
+                        </div>
+                        <p className="text-[10.5px] text-[#A69A7D] mt-2.5 line-clamp-2 bg-[#16120B] p-2 rounded-xl border border-[#F5C542]/10">
+                          {p.location} · {p.department}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 mt-3 pt-3 border-t border-[#F5C542]/15">
+                        <button
+                          type="button"
+                          onClick={() => openInquiryModal(p, 'general')}
+                          className="flex-1 py-1.5 rounded-xl bg-[#F5C542] text-black text-xs font-bold hover:brightness-110 flex items-center justify-center gap-1 cursor-pointer"
+                        >
+                          <UserPlus className="w-3.5 h-3.5" /> Reconnect
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openAlumniDetail(p.id)}
+                          className="px-2.5 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs text-[#F4E9CF]"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5 text-[#F5C542]" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Regional & Professional Chapters */}
+              <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
+                    <Globe className="w-4 h-4 text-[#F5C542]" />
+                    Regional &amp; Professional Chapters
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('communities')}
+                    className="text-xs text-[#F5C542] hover:underline font-semibold cursor-pointer"
+                  >
+                    View All Communities →
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {(overviewData?.regional_chapters || []).map((ch: any, idx: number) => (
+                    <div key={idx} className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-xs font-bold text-[#F4E9CF]">{ch.name}</h4>
+                        <span className="text-[10px] font-mono text-[#F5C542]">{ch.members} Members</span>
+                      </div>
+                      <p className="text-[11px] text-[#A69A7D]">Lead: {ch.lead}</p>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('communities')}
+                        className="w-full py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs text-[#F4E9CF] hover:border-[#F5C542] transition-colors mt-2 cursor-pointer"
+                      >
+                        Join Forum
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* -------------------------------------------------------------
+           * C. FACULTY DASHBOARD OVERVIEW
+           * ------------------------------------------------------------- */}
+          {role === 'faculty' && (
+            <div className="space-y-6">
+              {/* Research Connections & Scholars */}
+              <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
+                      <BookOpen className="w-4 h-4 text-[#F5C542]" />
+                      Department Alumni in Global Research Laboratories
+                    </h3>
+                    <p className="text-xs text-[#A69A7D] mt-0.5">
+                      185 department alumni actively publishing at Google DeepMind, Sony AI, and world universities.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('research')}
+                    className="text-xs text-[#F5C542] hover:underline font-semibold cursor-pointer"
+                  >
+                    View All 185 Researchers →
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {(overviewData?.research_connections || []).map((p: any) => (
+                    <div key={p.id} className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 hover:border-[#F5C542]/50 transition-all flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-start gap-3">
+                          <img src={p.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120'} alt={p.full_name} className="w-12 h-12 rounded-xl object-cover border border-[#F5C542]/40" />
+                          <div className="min-w-0">
+                            <h4 className="text-xs font-bold text-[#F4E9CF] truncate">{p.full_name}</h4>
+                            <p className="text-[11px] text-[#A69A7D] truncate mt-0.5">{p.current_designation}</p>
+                            <p className="text-[10px] text-[#F5C542] font-semibold truncate">{p.current_company}</p>
+                          </div>
+                        </div>
+                        <p className="text-[10.5px] text-[#A69A7D] mt-2.5 line-clamp-2 bg-[#16120B] p-2 rounded-xl border border-[#F5C542]/10">
+                          {p.achievements || p.match_reason}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 mt-3 pt-3 border-t border-[#F5C542]/15">
+                        <button
+                          type="button"
+                          onClick={() => openInquiryModal(p, 'research')}
+                          className="flex-1 py-1.5 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 text-white text-xs font-bold hover:brightness-110 flex items-center justify-center gap-1 cursor-pointer shadow-sm"
+                        >
+                          <BookOpen className="w-3.5 h-3.5" /> Research MoU
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openAlumniDetail(p.id)}
+                          className="px-2.5 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs text-[#F4E9CF]"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5 text-[#F5C542]" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Active Collaboration Opportunities */}
+              <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
+                    <Handshake className="w-4 h-4 text-[#F5C542]" />
+                    Institutional Collaboration &amp; Advisory Proposals
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('collaboration')}
+                    className="text-xs text-[#F5C542] hover:underline font-semibold cursor-pointer"
+                  >
+                    Manage Proposals →
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {(overviewData?.collaboration_opportunities || []).map((col: any) => (
+                    <div key={col.id} className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 space-y-2.5 flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30 font-bold">
+                            {col.type}
+                          </span>
+                          <span className="text-[10px] font-mono text-emerald-400">{col.status}</span>
+                        </div>
+                        <h4 className="text-xs font-bold text-[#F4E9CF] mt-2">{col.title}</h4>
+                        <p className="text-[11px] text-[#F5C542] font-semibold">{col.partner || col.lead_partner}</p>
+                        <p className="text-[11px] text-[#A69A7D] leading-relaxed mt-1">{col.scope || col.description}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          showToast(`Reviewing institutional proposal: ${col.title}`);
+                        }}
+                        className="w-full py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs text-[#F4E9CF] hover:border-[#F5C542] transition-colors cursor-pointer"
+                      >
+                        Review Proposal Document
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Featured Alumni Spotlight (Common across all roles) */}
+          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
+                <Star className="w-4 h-4 text-[#F5C542]" />
+                Featured Alumni Spotlight
+              </h3>
+              <button
+                type="button"
+                onClick={() => setActiveTab('featured')}
+                className="text-xs text-[#F5C542] hover:underline font-semibold cursor-pointer"
+              >
+                View All Categories →
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {(overviewData?.featured_spotlight || []).map((f: any) => (
+                <div
+                  key={f.id}
+                  className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 hover:border-[#F5C542]/50 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                >
+                  <div className="flex items-start gap-3.5">
+                    <img
+                      src={f.avatar_url}
+                      alt={f.name}
+                      className="w-12 h-12 rounded-2xl object-cover border border-[#F5C542]/40 shrink-0"
+                    />
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h4 className="text-sm font-bold text-[#F4E9CF]">{f.name}</h4>
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30">
+                          {f.badge}
+                        </span>
+                        <span className="text-[10px] text-[#A69A7D]">{f.batch}</span>
+                      </div>
+                      <p className="text-xs text-[#C8BDA6] font-medium mt-0.5">
+                        {f.designation} · {f.company}
+                      </p>
+                      <p className="text-[11px] text-[#A69A7D] mt-1 line-clamp-2 leading-relaxed">
+                        {f.story}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (role === 'student') openInquiryModal(f, 'mentorship');
+                      else if (role === 'faculty') openInquiryModal(f, 'speaker');
+                      else openInquiryModal(f, 'general');
+                    }}
+                    className="px-4 py-2 rounded-xl bg-[#F5C542] text-black text-xs font-bold hover:brightness-110 shrink-0 cursor-pointer shadow-sm"
+                  >
+                    {role === 'student' ? 'Request Mentorship' : role === 'faculty' ? 'Invite as Speaker' : 'Connect'}
+                  </button>
+                </div>
+              ))}
             </div>
           </div>
         </div>
       )}
 
-      {/* 4. SUBSECTION 2: DISCOVER ALUMNI (SEARCH & ADVANCED FILTERS) */}
+      {/* =========================================================================
+       * 4. SUBSECTION: DISCOVER ALUMNI (COMMON FACETED SEARCH)
+       * ========================================================================= */}
       {activeTab === 'discover' && (
         <div className="space-y-6 animate-in fade-in">
           {/* Search Bar & Multi-filter Controls */}
@@ -1068,8 +1439,8 @@ export const Network: React.FC = () => {
 
               <button
                 type="button"
-                onClick={fetchAlumni}
-                className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                onClick={() => fetchAlumni()}
+                className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
               >
                 <Search className="w-3.5 h-3.5 text-[#141009]" />
                 Filter Directory
@@ -1078,7 +1449,6 @@ export const Network: React.FC = () => {
 
             {/* Filter Pills Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 border-t border-[#F5C542]/15 text-xs">
-              {/* Department */}
               <select
                 value={selectedDept}
                 onChange={e => setSelectedDept(e.target.value)}
@@ -1094,7 +1464,6 @@ export const Network: React.FC = () => {
                 <option value="Civil">Civil</option>
               </select>
 
-              {/* Graduation Batch */}
               <select
                 value={selectedBatch || ''}
                 onChange={e => setSelectedBatch(e.target.value ? Number(e.target.value) : undefined)}
@@ -1111,7 +1480,6 @@ export const Network: React.FC = () => {
                 <option value="2018">Class of 2018</option>
               </select>
 
-              {/* Country */}
               <select
                 value={selectedCountry}
                 onChange={e => setSelectedCountry(e.target.value)}
@@ -1127,7 +1495,6 @@ export const Network: React.FC = () => {
                 <option value="Canada">Canada</option>
               </select>
 
-              {/* Industry */}
               <select
                 value={selectedIndustry}
                 onChange={e => setSelectedIndustry(e.target.value)}
@@ -1142,7 +1509,6 @@ export const Network: React.FC = () => {
                 <option value="Biotech">Healthcare AI</option>
               </select>
 
-              {/* Willing to Mentor Toggle */}
               <button
                 type="button"
                 onClick={() => setMentorFilter(prev => prev === true ? undefined : true)}
@@ -1152,11 +1518,10 @@ export const Network: React.FC = () => {
                     : 'bg-black/40 text-[#C8BDA6] border-[#F5C542]/20 hover:border-[#F5C542]/50'
                 }`}
               >
-                <Sparkles className="w-3 h-3" />
+                <GraduationCap className="w-3.5 h-3.5" />
                 Mentors Only
               </button>
 
-              {/* Willing to Refer Toggle */}
               <button
                 type="button"
                 onClick={() => setReferFilter(prev => prev === true ? undefined : true)}
@@ -1166,7 +1531,7 @@ export const Network: React.FC = () => {
                     : 'bg-black/40 text-[#C8BDA6] border-[#F5C542]/20 hover:border-[#F5C542]/50'
                 }`}
               >
-                <Briefcase className="w-3 h-3" />
+                <Briefcase className="w-3.5 h-3.5" />
                 Referrals Only
               </button>
             </div>
@@ -1283,6 +1648,7 @@ export const Network: React.FC = () => {
                           <MapPin className="w-3 h-3 text-[#F5C542] shrink-0" />
                           <span className="truncate">{a.location_city}, {a.location_country}</span>
                         </div>
+
                         {/* Mentor & Referral Badges */}
                         <div className="flex flex-wrap items-center gap-1.5 pt-1">
                           {a.willing_to_mentor && (
@@ -1308,7 +1674,7 @@ export const Network: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Actions (Student-Prioritized Mentorship & Referral Buttons) */}
+                  {/* Actions (Role-Personalized Buttons) */}
                   <div className={`flex items-center gap-2 ${viewMode === 'grid' ? 'mt-4 pt-3 border-t border-[#F5C542]/15' : 'shrink-0 mt-3 sm:mt-0'}`}>
                     {a.connection_status === 'connected' ? (
                       <span className="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-semibold flex items-center gap-1">
@@ -1318,26 +1684,34 @@ export const Network: React.FC = () => {
                       <span className="px-3 py-1.5 rounded-xl bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30 text-xs font-semibold flex items-center gap-1">
                         <Clock className="w-3 h-3" /> Pending
                       </span>
-                    ) : a.willing_to_mentor ? (
+                    ) : role === 'student' && a.willing_to_mentor ? (
                       <button
                         type="button"
-                        onClick={() => openStudentConnect(a, 'mentorship')}
+                        onClick={() => openInquiryModal(a, 'mentorship')}
                         className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-black text-xs font-bold hover:brightness-110 transition-all cursor-pointer flex items-center gap-1 shadow-sm"
                       >
                         <GraduationCap className="w-3 h-3 text-black" /> Mentorship
                       </button>
-                    ) : a.willing_to_refer ? (
+                    ) : role === 'student' && a.willing_to_refer ? (
                       <button
                         type="button"
-                        onClick={() => openStudentConnect(a, 'referral')}
+                        onClick={() => openInquiryModal(a, 'referral')}
                         className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 transition-all cursor-pointer flex items-center gap-1"
                       >
                         <Briefcase className="w-3 h-3 text-[#141009]" /> Referral
                       </button>
+                    ) : role === 'faculty' ? (
+                      <button
+                        type="button"
+                        onClick={() => openInquiryModal(a, 'research')}
+                        className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 text-white text-xs font-bold hover:brightness-110 transition-all cursor-pointer flex items-center gap-1 shadow-sm"
+                      >
+                        <BookOpen className="w-3 h-3 text-white" /> Research
+                      </button>
                     ) : (
                       <button
                         type="button"
-                        onClick={() => openStudentConnect(a, 'general')}
+                        onClick={() => openInquiryModal(a, 'general')}
                         className="px-3.5 py-1.5 rounded-xl bg-[#F5C542] text-[#141009] text-xs font-bold hover:brightness-110 transition-all cursor-pointer flex items-center gap-1"
                       >
                         <UserPlus className="w-3 h-3" /> Connect
@@ -1359,74 +1733,420 @@ export const Network: React.FC = () => {
         </div>
       )}
 
-      {/* 5. SUBSECTION 4 & 5: MY CONNECTIONS & CONNECTION REQUESTS */}
-      {activeTab === 'connections' && (
+      {/* =========================================================================
+       * 5. SUBSECTION: RESEARCH CONNECTIONS (FACULTY & STUDENT)
+       * ========================================================================= */}
+      {activeTab === 'research' && (
         <div className="space-y-6 animate-in fade-in">
           <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
-                  <UserCheck className="w-4 h-4 text-[#F5C542]" />
-                  Active Professional Connections ({myConnections.length})
+                  <BookOpen className="w-4 h-4 text-[#F5C542]" />
+                  Verified Research Connections &amp; Scholars
                 </h3>
                 <p className="text-xs text-[#A69A7D] mt-0.5">
-                  Verified bilateral connections with direct messaging and contact permissions.
+                  MSEC alumni conducting advanced scientific and applied computing research in global laboratories.
+                </p>
+              </div>
+              <span className="text-xs font-mono text-blue-400 bg-blue-500/10 px-2.5 py-1 rounded-full border border-blue-500/30">
+                185 Verified Scholars
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {researchConnections.map((r: any) => (
+                <div key={r.id} className="p-5 rounded-2xl bg-black/40 border border-[#F5C542]/20 space-y-3 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center gap-3">
+                      <img src={r.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120'} alt={r.full_name} className="w-12 h-12 rounded-xl object-cover border border-[#F5C542]/40" />
+                      <div className="min-w-0">
+                        <h4 className="text-xs font-bold text-[#F4E9CF] truncate">{r.full_name}</h4>
+                        <p className="text-[11px] text-[#A69A7D] truncate mt-0.5">{r.current_designation}</p>
+                        <p className="text-[10px] text-[#F5C542] font-semibold truncate">{r.current_company}</p>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 p-2.5 rounded-xl bg-[#16120B] border border-[#F5C542]/15 text-xs space-y-1">
+                      <span className="text-[10px] font-mono text-[#F5C542] uppercase block">Specialization:</span>
+                      <p className="text-[11px] text-[#C8BDA6]">{r.research_specialization}</p>
+                    </div>
+
+                    <p className="text-[11px] text-[#A69A7D] mt-2 line-clamp-2">{r.achievements}</p>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-3 border-t border-[#F5C542]/15 mt-3">
+                    <button
+                      type="button"
+                      onClick={() => openInquiryModal(r, 'research')}
+                      className="flex-1 py-1.5 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 text-white text-xs font-bold hover:brightness-110 flex items-center justify-center gap-1 cursor-pointer shadow-sm"
+                    >
+                      <BookOpen className="w-3.5 h-3.5" /> Research Collaboration
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openAlumniDetail(r.id)}
+                      className="px-3 py-1.5 rounded-xl bg-black/40 border border-[#F5C542]/30 text-xs text-[#F4E9CF]"
+                    >
+                      Profile
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
+       * 6. SUBSECTION: INDUSTRY CONNECTIONS (FACULTY GUEST SPEAKERS & ADVISORY)
+       * ========================================================================= */}
+      {activeTab === 'industry' && (
+        <div className="space-y-6 animate-in fade-in">
+          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
+                  <Briefcase className="w-4 h-4 text-[#F5C542]" />
+                  Alumni Industry Leadership &amp; Guest Speaker Directory
+                </h3>
+                <p className="text-xs text-[#A69A7D] mt-0.5">
+                  Senior engineering directors, CTOs, and founders available for Board of Studies and campus guest lectures.
+                </p>
+              </div>
+              <span className="text-xs font-mono text-[#F5C542] bg-[#F5C542]/10 px-2.5 py-1 rounded-full border border-[#F5C542]/30">
+                340 Industry Leaders
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {industryConnections.map((ind: any) => (
+                <div key={ind.id} className="p-5 rounded-2xl bg-black/40 border border-[#F5C542]/20 space-y-3 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center gap-3">
+                      <img src={ind.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120'} alt={ind.full_name} className="w-12 h-12 rounded-xl object-cover border border-[#F5C542]/40" />
+                      <div className="min-w-0">
+                        <h4 className="text-xs font-bold text-[#F4E9CF] truncate">{ind.full_name}</h4>
+                        <p className="text-[11px] text-[#A69A7D] truncate mt-0.5">{ind.current_designation}</p>
+                        <p className="text-[10px] text-[#F5C542] font-semibold truncate">{ind.current_company}</p>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 p-2.5 rounded-xl bg-[#16120B] border border-[#F5C542]/15 text-xs space-y-1">
+                      <span className="text-[10px] font-mono text-[#F5C542] uppercase block">Suggested Lecture Topic:</span>
+                      <p className="text-[11px] text-[#C8BDA6]">{ind.guest_lecture_topics}</p>
+                    </div>
+
+                    <div className="flex items-center gap-2 mt-2">
+                      <span className="text-[9.5px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                        {ind.recruiting_interest}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-3 border-t border-[#F5C542]/15 mt-3">
+                    <button
+                      type="button"
+                      onClick={() => openInquiryModal(ind, 'speaker')}
+                      className="flex-1 py-1.5 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-black text-xs font-bold hover:brightness-110 flex items-center justify-center gap-1 cursor-pointer shadow-sm"
+                    >
+                      <Briefcase className="w-3.5 h-3.5 text-black" /> Invite as Speaker
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openAlumniDetail(ind.id)}
+                      className="px-3 py-1.5 rounded-xl bg-black/40 border border-[#F5C542]/30 text-xs text-[#F4E9CF]"
+                    >
+                      Profile
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
+       * 7. SUBSECTION: COLLABORATION OPPORTUNITIES (FACULTY & ALUMNI)
+       * ========================================================================= */}
+      {activeTab === 'collaboration' && (
+        <div className="space-y-6 animate-in fade-in">
+          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
+                  <Handshake className="w-4 h-4 text-[#F5C542]" />
+                  Institutional Collaboration Opportunities &amp; MoUs
+                </h3>
+                <p className="text-xs text-[#A69A7D] mt-0.5">
+                  Joint research grants, undergraduate co-op pipelines, and lab equipment sponsorships with alumni partners.
                 </p>
               </div>
             </div>
 
-            {myConnections.length === 0 ? (
-              <div className="py-12 text-center space-y-3">
-                <Users className="w-8 h-8 text-[#A69A7D] mx-auto" />
-                <h4 className="text-xs font-bold text-[#F4E9CF]">No accepted connections yet</h4>
-                <p className="text-xs text-[#A69A7D] max-w-sm mx-auto">
-                  Explore the directory or recommended professionals to send your first connection request.
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {collaborationOps.map((col: any) => (
+                <div key={col.id} className="p-5 rounded-2xl bg-black/40 border border-[#F5C542]/20 space-y-3 flex flex-col justify-between">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30 font-bold">
+                        {col.type}
+                      </span>
+                      <span className="text-[10px] font-mono text-emerald-400 font-semibold">{col.status}</span>
+                    </div>
+                    <h4 className="text-sm font-bold text-[#F4E9CF]">{col.title}</h4>
+                    <p className="text-xs text-[#F5C542] font-semibold">{col.lead_partner}</p>
+                    <p className="text-xs text-[#C8BDA6] leading-relaxed">{col.description}</p>
+                    <div className="p-2 rounded-xl bg-[#16120B] border border-[#F5C542]/15 text-[11px] text-[#A69A7D]">
+                      <strong>Target Allocation:</strong> {col.slots}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => showToast(`Initiating proposal coordination for: ${col.title}`)}
+                    className="w-full py-2 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-black text-xs font-bold hover:brightness-110 cursor-pointer shadow-sm"
+                  >
+                    Coordinate Proposal
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
+       * 8. SUBSECTION: PROFESSIONAL COMMUNITIES (STUDENT & ALUMNI)
+       * ========================================================================= */}
+      {activeTab === 'communities' && (
+        <div className="space-y-6 animate-in fade-in">
+          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
+                  <Globe className="w-4 h-4 text-[#F5C542]" />
+                  Professional &amp; Regional Alumni Communities
+                </h3>
+                <p className="text-xs text-[#A69A7D] mt-0.5">
+                  Peer communities organized by technology specializations and global geographic corridors.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('discover')}
-                  className="px-4 py-2 rounded-xl bg-[#F5C542] text-[#141009] text-xs font-bold hover:brightness-110"
-                >
-                  Discover Alumni
-                </button>
               </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {communities.map((c: any) => (
+                <div key={c.id} className="p-5 rounded-2xl bg-black/40 border border-[#F5C542]/20 space-y-3 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30 font-bold">
+                        {c.badge}
+                      </span>
+                      <span className="text-xs font-mono text-[#A69A7D]">{c.members_count} Verified Members</span>
+                    </div>
+                    <h4 className="text-sm font-bold text-[#F4E9CF] mt-2">{c.name}</h4>
+                    <p className="text-xs text-[#F5C542] mt-0.5">Chapter Lead: {c.lead}</p>
+                    <p className="text-xs text-[#C8BDA6] leading-relaxed mt-1.5">{c.description}</p>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-3 border-t border-[#F5C542]/15 mt-2">
+                    <span className="text-xs text-[#A69A7D]">{c.active_discussions} Active Threads</span>
+                    <button
+                      type="button"
+                      onClick={() => showToast(`Joined ${c.name} discussion channel!`)}
+                      className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-black text-xs font-bold hover:brightness-110 cursor-pointer shadow-sm"
+                    >
+                      Join Community
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
+       * 9. SUBSECTION: CAREER INSPIRATION & TRAJECTORIES (STUDENT ROLE)
+       * ========================================================================= */}
+      {activeTab === 'career-inspiration' && (
+        <div className="space-y-6 animate-in fade-in">
+          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
+            <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
+              <Compass className="w-4 h-4 text-[#F5C542]" />
+              Proven Career Blueprints: From MSEC to Global Tech Leadership
+            </h3>
+            <p className="text-xs text-[#A69A7D]">
+              Deconstructed milestone roadmaps illustrating how previous MSEC undergraduates secured global roles.
+            </p>
+
+            <div className="space-y-6 pt-2">
+              {(careerInspiration?.trajectories || []).map((t: any, idx: number) => (
+                <div key={idx} className="p-5 rounded-2xl bg-black/40 border border-[#F5C542]/20 space-y-4">
+                  <div className="flex items-center gap-3">
+                    <img src={t.avatar} alt={t.alumnus} className="w-12 h-12 rounded-xl object-cover border border-[#F5C542]/40" />
+                    <div>
+                      <h4 className="text-sm font-bold text-[#F4E9CF]">{t.title}</h4>
+                      <p className="text-xs text-[#F5C542] font-semibold">{t.alumnus} · {t.role}</p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    {t.milestones?.map((m: any, mIdx: number) => (
+                      <div key={mIdx} className="p-3 rounded-xl bg-[#16120B] border border-[#F5C542]/15 space-y-1">
+                        <span className="text-[10px] font-mono text-[#F5C542] uppercase font-bold">{m.phase}</span>
+                        <p className="text-xs text-[#C8BDA6] leading-snug">{m.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#F5C542]/15">
+                    <span className="text-[10.5px] font-mono text-[#A69A7D]">Key Technical Stack:</span>
+                    {t.skills_to_master?.map((s: string, sIdx: number) => (
+                      <span key={sIdx} className="text-[9.5px] px-2 py-0.5 rounded bg-black/60 border border-[#F5C542]/20 text-[#F4E9CF]">
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
+       * 10. SUBSECTION: ALUMNI ACHIEVEMENTS & PATENTS (FACULTY & ALUMNI)
+       * ========================================================================= */}
+      {activeTab === 'achievements' && (
+        <div className="space-y-6 animate-in fade-in">
+          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
+            <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
+              <Award className="w-4 h-4 text-[#F5C542]" />
+              Verified Publications, Patents &amp; Leadership Milestones
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+              {achievements.map((a: any) => (
+                <div key={a.id} className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 space-y-2">
+                  <div className="flex items-center gap-3">
+                    <img src={a.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'} alt={a.alumnus} className="w-10 h-10 rounded-xl object-cover border border-[#F5C542]/30" />
+                    <div>
+                      <h4 className="text-xs font-bold text-[#F4E9CF]">{a.alumnus}</h4>
+                      <p className="text-[10px] text-[#A69A7D]">{a.designation} · {a.company}</p>
+                    </div>
+                  </div>
+                  <p className="text-xs text-[#C8BDA6] bg-[#16120B] p-2.5 rounded-xl border border-[#F5C542]/15">
+                    {a.achievement}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
+       * 11. SUBSECTIONS: BATCH & DEPARTMENT NETWORKS
+       * ========================================================================= */}
+      {activeTab === 'batches' && (
+        <div className="space-y-6 animate-in fade-in">
+          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
+            <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
+              <GraduationCap className="w-4 h-4 text-[#F5C542]" />
+              Graduating Batch Cohorts (2018 – 2025)
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {batches.map((b: any) => (
+                <div key={b.batch} className="p-5 rounded-2xl bg-black/40 border border-[#F5C542]/20 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-sm font-bold text-[#F4E9CF]">{b.label}</h4>
+                    <span className="text-xs font-mono text-[#F5C542]">{b.count} Alumni</span>
+                  </div>
+                  <p className="text-xs text-[#C8BDA6]">{b.theme}</p>
+                  <p className="text-[10.5px] text-[#A69A7D]">Batch Representative: {b.rep}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedBatch(b.batch);
+                      setActiveTab('discover');
+                      fetchAlumni({ graduation_year: b.batch });
+                    }}
+                    className="w-full py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs text-[#F4E9CF] hover:border-[#F5C542] mt-2 cursor-pointer"
+                  >
+                    Explore Batch Directory
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'department-alumni' && (
+        <div className="space-y-6 animate-in fade-in">
+          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
+            <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
+              <Building className="w-4 h-4 text-[#F5C542]" />
+              Engineering Department Networks
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {departments.map((d: any) => (
+                <div key={d.code} className="p-5 rounded-2xl bg-black/40 border border-[#F5C542]/20 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-sm font-bold text-[#F4E9CF]">{d.name}</h4>
+                    <span className="text-xs font-mono text-[#F5C542]">{d.alumni_count} Alumni</span>
+                  </div>
+                  <p className="text-xs text-[#C8BDA6]">Key Domains: {d.key_domains}</p>
+                  <p className="text-[11px] text-[#A69A7D]">Head of Department: {d.head}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedDept(d.name);
+                      setActiveTab('discover');
+                      fetchAlumni({ department: d.name });
+                    }}
+                    className="w-full py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs text-[#F4E9CF] hover:border-[#F5C542] mt-2 cursor-pointer"
+                  >
+                    View Department Graduates
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
+       * 12. SUBSECTIONS: CONNECTIONS, REQUESTS & FOLLOWING
+       * ========================================================================= */}
+      {activeTab === 'connections' && (
+        <div className="space-y-6 animate-in fade-in">
+          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
+            <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
+              <UserCheck className="w-4 h-4 text-[#F5C542]" />
+              My Accepted Connections ({myConnections.length})
+            </h3>
+            {myConnections.length === 0 ? (
+              <p className="text-xs text-[#A69A7D]">No active connections yet. Explore Discover Alumni to connect!</p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {myConnections.map(c => (
-                  <div
-                    key={c.connection_id}
-                    className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 hover:border-[#F5C542]/50 transition-all flex flex-col justify-between"
-                  >
-                    <div className="flex items-start gap-3">
-                      <img
-                        src={c.other_user.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}
-                        alt={c.other_user.full_name}
-                        className="w-12 h-12 rounded-xl object-cover border border-[#F5C542]/40 shrink-0"
-                      />
-                      <div className="min-w-0">
-                        <h4 className="text-xs font-bold text-[#F4E9CF] truncate">{c.other_user.full_name}</h4>
-                        <p className="text-[11px] text-[#A69A7D] truncate mt-0.5">{c.other_user.headline}</p>
-                        <span className="text-[10px] font-mono text-[#F5C542] mt-1 block">Connected {c.connected_since}</span>
+                  <div key={c.id} className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <img src={c.other_user?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'} alt={c.other_user?.full_name} className="w-10 h-10 rounded-xl object-cover border border-[#F5C542]/30" />
+                      <div>
+                        <h4 className="text-xs font-bold text-[#F4E9CF]">{c.other_user?.full_name}</h4>
+                        <p className="text-[10px] text-[#A69A7D]">{c.other_user?.department}</p>
                       </div>
                     </div>
-
-                    <div className="flex items-center gap-2 mt-4 pt-3 border-t border-[#F5C542]/15">
-                      <button
-                        type="button"
-                        onClick={() => openAlumniDetail(c.other_user.id)}
-                        className="flex-1 px-3 py-1.5 rounded-xl bg-[#F5C542]/15 border border-[#F5C542]/40 text-[#F5C542] text-xs font-semibold hover:bg-[#F5C542]/25 cursor-pointer text-center"
-                      >
-                        View Profile
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleRemove(c.connection_id)}
-                        className="p-2 rounded-xl bg-black/40 border border-rose-500/30 text-rose-400 hover:bg-rose-950/40 cursor-pointer"
-                        title="Remove Connection"
-                      >
-                        <UserX className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openAlumniDetail(c.other_user?.id)}
+                      className="px-3 py-1 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs text-[#F4E9CF]"
+                    >
+                      Profile
+                    </button>
                   </div>
                 ))}
               </div>
@@ -1435,57 +2155,39 @@ export const Network: React.FC = () => {
         </div>
       )}
 
-      {/* 6. SUBSECTION 5: CONNECTION REQUESTS */}
       {activeTab === 'requests' && (
         <div className="space-y-6 animate-in fade-in">
-          {/* Received Requests */}
           <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
             <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
               <Clock className="w-4 h-4 text-[#F5C542]" />
-              Received Invitations ({connectionRequests.received.length})
+              Received Connection Invitations ({connectionRequests.received?.length || 0})
             </h3>
-
-            {connectionRequests.received.length === 0 ? (
-              <p className="text-xs text-[#A69A7D] py-4">No pending incoming connection requests.</p>
+            {(connectionRequests.received || []).length === 0 ? (
+              <p className="text-xs text-[#A69A7D]">No pending connection requests.</p>
             ) : (
               <div className="space-y-3">
-                {connectionRequests.received.map(r => (
-                  <div
-                    key={r.connection_id}
-                    className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                  >
-                    <div className="flex items-start gap-3">
-                      <img
-                        src={r.sender.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}
-                        alt={r.sender.full_name}
-                        className="w-11 h-11 rounded-xl object-cover border border-[#F5C542]/40 shrink-0"
-                      />
+                {connectionRequests.received.map(req => (
+                  <div key={req.id} className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <img src={req.requester?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'} alt={req.requester?.full_name} className="w-10 h-10 rounded-xl object-cover border border-[#F5C542]/30" />
                       <div>
-                        <div className="flex items-center gap-2">
-                          <h4 className="text-xs font-bold text-[#F4E9CF]">{r.sender.full_name}</h4>
-                          <span className="text-[10px] text-[#A69A7D]">{r.sent_at}</span>
-                        </div>
-                        <p className="text-[11px] text-[#C8BDA6] mt-0.5">{r.sender.headline}</p>
-                        {r.note && (
-                          <p className="text-[11px] text-[#F5C542] italic mt-1 bg-[#16120B] p-2 rounded-xl border border-[#F5C542]/10">
-                            "{r.note}"
-                          </p>
-                        )}
+                        <h4 className="text-xs font-bold text-[#F4E9CF]">{req.requester?.full_name}</h4>
+                        <p className="text-[10px] text-[#A69A7D]">{req.requester?.department}</p>
+                        {req.note && <p className="text-xs text-[#C8BDA6] mt-1 bg-[#16120B] p-2 rounded-xl">"{req.note}"</p>}
                       </div>
                     </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => handleRespond(r.connection_id, 'accept')}
-                        className="px-4 py-1.5 rounded-xl bg-emerald-500 text-black font-bold text-xs hover:bg-emerald-400 cursor-pointer"
+                        onClick={() => handleRespond(req.id, 'accept')}
+                        className="px-4 py-1.5 rounded-xl bg-[#F5C542] text-black text-xs font-bold hover:brightness-110"
                       >
                         Accept
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleRespond(r.connection_id, 'reject')}
-                        className="px-3.5 py-1.5 rounded-xl bg-black/40 border border-[#F5C542]/25 text-xs text-[#A69A7D] hover:text-[#F4E9CF] cursor-pointer"
+                        onClick={() => handleRespond(req.id, 'reject')}
+                        className="px-4 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs text-[#C8BDA6]"
                       >
                         Decline
                       </button>
@@ -1495,408 +2197,71 @@ export const Network: React.FC = () => {
               </div>
             )}
           </div>
-
-          {/* Sent Requests */}
-          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
-            <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
-              <Send className="w-4 h-4 text-[#F5C542]" />
-              Sent Requests Awaiting Response ({connectionRequests.sent.length})
-            </h3>
-
-            {connectionRequests.sent.length === 0 ? (
-              <p className="text-xs text-[#A69A7D] py-4">No pending sent connection requests.</p>
-            ) : (
-              <div className="space-y-3">
-                {connectionRequests.sent.map(r => (
-                  <div
-                    key={r.connection_id}
-                    className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 flex items-center justify-between gap-4"
-                  >
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={r.recipient.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}
-                        alt={r.recipient.full_name}
-                        className="w-10 h-10 rounded-xl object-cover border border-[#F5C542]/40"
-                      />
-                      <div>
-                        <h4 className="text-xs font-bold text-[#F4E9CF]">{r.recipient.full_name}</h4>
-                        <p className="text-[11px] text-[#A69A7D]">{r.recipient.headline}</p>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleWithdraw(r.connection_id)}
-                      className="px-3 py-1.5 rounded-xl bg-black/40 border border-[#F5C542]/30 text-xs text-[#C8BDA6] hover:text-[#F5C542] cursor-pointer"
-                    >
-                      Withdraw
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
         </div>
       )}
 
-      {/* 7. SUBSECTION 6: FOLLOWING & FOLLOWERS */}
-      {activeTab === 'following' && (
-        <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4 animate-in fade-in">
-          <div className="flex items-center justify-between border-b border-[#F5C542]/15 pb-3">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setFollowingSubTab('following')}
-                className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  followingSubTab === 'following'
-                    ? 'bg-[#F5C542] text-black shadow-sm'
-                    : 'text-[#A69A7D] hover:text-[#F4E9CF]'
-                }`}
-              >
-                Following ({followingData.following.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setFollowingSubTab('followers')}
-                className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  followingSubTab === 'followers'
-                    ? 'bg-[#F5C542] text-black shadow-sm'
-                    : 'text-[#A69A7D] hover:text-[#F4E9CF]'
-                }`}
-              >
-                Followers ({followingData.followers.length})
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {(followingSubTab === 'following' ? followingData.following : followingData.followers).map(u => (
-              <div
-                key={u.id}
-                className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 flex items-center justify-between gap-3"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <img
-                    src={u.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}
-                    alt={u.full_name}
-                    className="w-11 h-11 rounded-xl object-cover border border-[#F5C542]/40 shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <h4 className="text-xs font-bold text-[#F4E9CF] truncate">{u.full_name}</h4>
-                    <p className="text-[11px] text-[#A69A7D] truncate mt-0.5">{u.headline}</p>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleToggleFollow(u.id, u.full_name)}
-                  className="px-3 py-1.5 rounded-xl bg-[#F5C542]/15 border border-[#F5C542]/35 text-xs text-[#F5C542] font-semibold hover:bg-[#F5C542]/25 shrink-0 cursor-pointer"
-                >
-                  {followingSubTab === 'following' ? 'Unfollow' : 'Follow Back'}
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* 8. SUBSECTION 7: BATCH NETWORKS */}
-      {activeTab === 'batches' && (
-        <div className="space-y-6 animate-in fade-in">
-          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
-            <div>
-              <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
-                <GraduationCap className="w-4 h-4 text-[#F5C542]" />
-                Graduation Batch Cohort Directories
-              </h3>
-              <p className="text-xs text-[#A69A7D] mt-0.5">
-                Connect with batchmates, discover seniors across global companies, and view cohort milestones.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {batches.map((b: any) => (
-                <div
-                  key={b.batch}
-                  className="rounded-2xl p-5 bg-black/40 border border-[#F5C542]/20 hover:border-[#F5C542]/60 shadow-xl transition-all flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30">
-                        {b.label}
-                      </span>
-                      <span className="text-xs font-mono text-[#A69A7D]">{b.count} Graduates</span>
-                    </div>
-
-                    <h4 className="text-sm font-bold text-[#F4E9CF] mt-2">{b.theme}</h4>
-                    <p className="text-[11px] text-[#A69A7D] mt-1">Cohort Lead: <strong className="text-[#C8BDA6]">{b.rep}</strong></p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedBatch(b.batch);
-                      setActiveTab('discover');
-                    }}
-                    className="mt-4 w-full py-2 rounded-xl bg-black/60 border border-[#F5C542]/30 text-xs font-semibold text-[#F5C542] hover:bg-[#F5C542]/15 transition-all cursor-pointer flex items-center justify-center gap-1"
-                  >
-                    <span>Explore {b.label}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 9. SUBSECTION 8: DEPARTMENT NETWORKS */}
-      {activeTab === 'departments' && (
-        <div className="space-y-6 animate-in fade-in">
-          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
-            <div>
-              <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
-                <Building className="w-4 h-4 text-[#F5C542]" />
-                Academic Department Engineering Networks
-              </h3>
-              <p className="text-xs text-[#A69A7D] mt-0.5">
-                Explore alumni distribution, research labs, and top hiring corporations by MSEC engineering department.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {departments.map((d: any) => (
-                <div
-                  key={d.code}
-                  className="rounded-2xl p-5 bg-black/40 border border-[#F5C542]/20 hover:border-[#F5C542]/50 shadow-xl transition-all space-y-3"
-                >
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30">
-                        {d.code} DEPARTMENT
-                      </span>
-                      <h4 className="text-sm font-bold text-[#F4E9CF] mt-1">{d.name}</h4>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-sm font-bold text-[#F5C542] font-mono">{d.alumni_count.toLocaleString()}+</div>
-                      <div className="text-[10px] text-[#A69A7D]">Alumni Worldwide</div>
-                    </div>
-                  </div>
-
-                  <p className="text-[11px] text-[#A69A7D] leading-relaxed">
-                    <strong className="text-[#C8BDA6]">Core Domains:</strong> {d.key_domains}
-                  </p>
-
-                  <div className="pt-2 border-t border-[#F5C542]/10 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap gap-1">
-                      {d.top_companies?.map((c: string, idx: number) => (
-                        <span key={idx} className="text-[9.5px] px-2 py-0.5 rounded bg-black/50 border border-[#F5C542]/15 text-[#C8BDA6]">
-                          {c}
-                        </span>
-                      ))}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedDept(d.name.split(' ')[0]);
-                        setActiveTab('discover');
-                      }}
-                      className="text-xs font-semibold text-[#F5C542] hover:underline cursor-pointer flex items-center gap-1"
-                    >
-                      <span>View Alumni</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 10. SUBSECTION 9: FEATURED ALUMNI & 11. SUBSECTION 10: SUCCESS STORIES */}
-      {activeTab === 'featured' && (
-        <div className="space-y-6 animate-in fade-in">
-          {featuredData.map((cat: any, idx: number) => (
-            <div key={idx} className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
-              <div className="flex items-center gap-2">
-                <Star className="w-4 h-4 text-[#F5C542]" />
-                <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF]">{cat.category}</h3>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {cat.alumni?.map((a: any, aIdx: number) => (
-                  <div
-                    key={aIdx}
-                    className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 flex items-start gap-4"
-                  >
-                    <img
-                      src={a.avatar_url}
-                      alt={a.name}
-                      className="w-14 h-14 rounded-2xl object-cover border border-[#F5C542]/40 shrink-0"
-                    />
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h4 className="text-sm font-bold text-[#F4E9CF]">{a.name}</h4>
-                        <span className="text-[10px] font-mono text-[#F5C542]">{a.batch}</span>
-                      </div>
-                      <p className="text-xs text-[#C8BDA6] font-medium">{a.role} · {a.org}</p>
-                      <p className="text-[11px] text-[#A69A7D] mt-1 leading-relaxed">{a.achievement}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {activeTab === 'stories' && (
-        <div className="space-y-6 animate-in fade-in">
-          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
-            <div>
-              <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
-                <Award className="w-4 h-4 text-[#F5C542]" />
-                Alumni Impact &amp; Global Success Stories
-              </h3>
-              <p className="text-xs text-[#A69A7D] mt-0.5">
-                Authentic journeys of MSEC alumni leading research labs, building startups, and shaping technology.
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              {successStories.map((s: any) => (
-                <div
-                  key={s.id}
-                  className="rounded-2xl p-6 bg-black/40 border border-[#F5C542]/20 hover:border-[#F5C542]/50 transition-all flex flex-col lg:flex-row gap-6 items-start"
-                >
-                  <img
-                    src={s.image}
-                    alt={s.title}
-                    className="w-full lg:w-64 h-44 rounded-2xl object-cover border border-[#F5C542]/30 shrink-0"
-                  />
-                  <div className="space-y-2 flex-1">
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30">
-                      {s.batch}
-                    </span>
-                    <h4 className="text-base font-serif font-bold text-[#F4E9CF]">{s.title}</h4>
-                    <p className="text-xs font-semibold text-[#F5C542]">{s.alumnus} · {s.current_role}</p>
-                    <p className="text-xs text-[#C8BDA6] leading-relaxed">{s.summary}</p>
-                    <blockquote className="text-[11px] text-[#A69A7D] italic border-l-2 border-[#F5C542] pl-3 py-0.5">
-                      "{s.quote}"
-                    </blockquote>
-                    <div className="flex flex-wrap gap-2 pt-2">
-                      {s.metrics?.map((m: string, mIdx: number) => (
-                        <span key={mIdx} className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-xl bg-black/60 border border-[#F5C542]/25 text-[#F4E9CF]">
-                          {m}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 11. SUBSECTION 11: PROFESSIONAL ACTIVITY FEED */}
+      {/* =========================================================================
+       * 13. SUBSECTION: PROFESSIONAL ACTIVITIES (ALUMNI & FACULTY)
+       * ========================================================================= */}
       {activeTab === 'activities' && (
         <div className="space-y-6 animate-in fade-in">
           <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
                   <Flame className="w-4 h-4 text-[#F5C542]" />
-                  Alumni Professional Activity &amp; Milestones
+                  Alumni Professional Milestone Feed
                 </h3>
                 <p className="text-xs text-[#A69A7D] mt-0.5">
-                  Share research publications, startup announcements, and career milestones.
+                  Verified updates: career milestones, promotions, research publications, and institutional contributions.
                 </p>
               </div>
-
-              <button
-                type="button"
-                onClick={() => setIsPostModalOpen(true)}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 cursor-pointer flex items-center gap-1.5 shrink-0"
-              >
-                <PlusCircle className="w-4 h-4 text-[#141009]" />
-                Share Milestone
-              </button>
+              {(role === 'alumni' || role === 'faculty') && (
+                <button
+                  type="button"
+                  onClick={() => setIsPostModalOpen(true)}
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-black text-xs font-bold hover:brightness-110 flex items-center gap-1.5 cursor-pointer shadow-sm"
+                >
+                  <PlusCircle className="w-3.5 h-3.5" />
+                  Share Milestone
+                </button>
+              )}
             </div>
 
-            {/* Posts List */}
             <div className="space-y-4 pt-2">
-              {activities.map((act: any) => (
-                <div
-                  key={act.id}
-                  className="rounded-2xl p-5 bg-black/40 border border-[#F5C542]/20 hover:border-[#F5C542]/45 transition-all space-y-3"
-                >
+              {activities.map(act => (
+                <div key={act.id} className="p-5 rounded-2xl bg-black/40 border border-[#F5C542]/20 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <img
-                        src={act.author.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}
-                        alt={act.author.full_name}
-                        className="w-10 h-10 rounded-xl object-cover border border-[#F5C542]/30"
-                      />
+                      <img src={act.author?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'} alt={act.author?.full_name} className="w-10 h-10 rounded-xl object-cover border border-[#F5C542]/30" />
                       <div>
-                        <div className="text-xs font-bold text-[#F4E9CF]">{act.author.full_name}</div>
-                        <div className="text-[10.5px] text-[#A69A7D]">{act.author.headline}</div>
+                        <h4 className="text-xs font-bold text-[#F4E9CF]">{act.author?.full_name}</h4>
+                        <p className="text-[10px] text-[#A69A7D]">{act.author?.headline || act.author?.department}</p>
                       </div>
                     </div>
-                    <span className="text-[10px] font-mono text-[#F5C542] bg-[#F5C542]/10 px-2 py-0.5 rounded border border-[#F5C542]/20">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30">
                       {act.activity_type}
                     </span>
                   </div>
 
-                  <h4 className="text-sm font-bold text-[#F4E9CF]">{act.title}</h4>
-                  <p className="text-xs text-[#C8BDA6] leading-relaxed">{act.content}</p>
-
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {act.tags?.map((t: string, tIdx: number) => (
-                      <span key={tIdx} className="text-[9.5px] font-mono px-2 py-0.5 rounded bg-black/50 text-[#F5C542] border border-[#F5C542]/20">
-                        #{t}
-                      </span>
-                    ))}
+                  <div>
+                    <h4 className="text-sm font-bold text-[#F4E9CF]">{act.title}</h4>
+                    <p className="text-xs text-[#C8BDA6] leading-relaxed mt-1">{act.content}</p>
                   </div>
 
-                  {/* Likes and Comment Actions */}
-                  <div className="pt-3 border-t border-[#F5C542]/10 flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-4">
-                      <button
-                        type="button"
-                        onClick={() => handleLikeActivity(act.id)}
-                        className="flex items-center gap-1.5 text-[#C8BDA6] hover:text-[#F5C542] transition-colors cursor-pointer"
-                      >
-                        <ThumbsUp className="w-3.5 h-3.5" />
-                        <span>{act.likes_count || 0} Likes</span>
-                      </button>
-                      <span className="text-[#A69A7D] flex items-center gap-1">
-                        <MessageSquare className="w-3.5 h-3.5" />
-                        <span>{act.comments_count || 0} Comments</span>
-                      </span>
-                    </div>
-                    <span className="text-[10px] text-[#A69A7D]">{act.created_at}</span>
-                  </div>
-
-                  {/* Comment Input */}
-                  <div className="flex gap-2 pt-2">
-                    <input
-                      type="text"
-                      value={commentInputs[act.id] || ''}
-                      onChange={e => setCommentInputs({ ...commentInputs, [act.id]: e.target.value })}
-                      onKeyDown={e => e.key === 'Enter' && handleCommentActivity(act.id)}
-                      placeholder="Write a congratulatory note or thought..."
-                      className="flex-1 bg-black/50 border border-[#F5C542]/20 rounded-xl px-3 py-1.5 text-xs text-[#F4E9CF] placeholder-[#A69A7D] focus:outline-none focus:border-[#F5C542]"
-                    />
+                  <div className="flex items-center gap-4 pt-2 border-t border-[#F5C542]/15 text-xs text-[#A69A7D]">
                     <button
                       type="button"
-                      onClick={() => handleCommentActivity(act.id)}
-                      className="px-3 py-1.5 rounded-xl bg-[#F5C542]/20 text-[#F5C542] border border-[#F5C542]/40 text-xs font-semibold hover:bg-[#F5C542]/30 cursor-pointer"
+                      onClick={() => {
+                        api.likeAlumniActivity(act.id).then(() => fetchActivities()).catch(() => {});
+                      }}
+                      className="flex items-center gap-1 text-[#F5C542] hover:underline cursor-pointer"
                     >
-                      Reply
+                      <ThumbsUp className="w-3.5 h-3.5" /> {act.likes_count || 0} Likes
                     </button>
+                    <span className="flex items-center gap-1">
+                      <MessageSquare className="w-3.5 h-3.5" /> {act.comments_count || 0} Comments
+                    </span>
                   </div>
                 </div>
               ))}
@@ -1905,125 +2270,127 @@ export const Network: React.FC = () => {
         </div>
       )}
 
-      {/* 12. SUBSECTION 11: MY NETWORK PROFILE */}
+      {/* =========================================================================
+       * 14. SUBSECTION: MY NETWORK PROFILE (ROLE-AWARE EDIT EXPERIENCE)
+       * ========================================================================= */}
       {activeTab === 'my-profile' && (
         <div className="space-y-6 animate-in fade-in">
-          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-5">
+          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-5 max-w-3xl mx-auto">
             <div className="flex items-center justify-between border-b border-[#F5C542]/15 pb-4">
-              <div>
-                <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#F5C542]" />
-                  My Professional Networking Profile
-                </h3>
-                <p className="text-xs text-[#A69A7D] mt-0.5">
-                  Control how fellow alumni and students discover your career profile across Module 01.
-                </p>
-              </div>
-
-              {/* Completeness Pill */}
-              <div className="text-right">
-                <span className="text-[10px] font-mono text-[#A69A7D]">Profile Strength</span>
-                <div className="text-sm font-bold text-[#F5C542] font-mono">
-                  {myProfile?.completeness_score || 85}% Complete
+              <div className="flex items-center gap-3.5">
+                <img
+                  src={user?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'}
+                  alt={user?.full_name}
+                  className="w-16 h-16 rounded-2xl object-cover border-2 border-[#F5C542]/50"
+                />
+                <div>
+                  <h3 className="text-base font-serif font-bold text-[#F4E9CF]">{user?.full_name}</h3>
+                  <p className="text-xs text-[#A69A7D]">{user?.department} · {user?.role?.toUpperCase()} PROFILE</p>
+                  <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.2 rounded border border-emerald-500/30 inline-block mt-1">
+                    Verified Institutional Identity
+                  </span>
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#F4E9CF]">Professional Headline</label>
+            <div className="space-y-4 text-xs">
+              <div className="space-y-1">
+                <label className="text-[#A69A7D] font-semibold">Professional Headline</label>
                 <input
                   type="text"
                   value={editHeadline}
                   onChange={e => setEditHeadline(e.target.value)}
-                  placeholder="e.g. Senior AI Research Engineer at Sony AI"
+                  placeholder="e.g. Final Year CSE • Autonomous Robotics Researcher"
                   className="w-full bg-black/50 border border-[#F5C542]/25 rounded-xl px-3 py-2 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542]"
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#F4E9CF]">Current Company / Organization</label>
-                <input
-                  type="text"
-                  value={editCompany}
-                  onChange={e => setEditCompany(e.target.value)}
-                  placeholder="e.g. Sony AI Tokyo"
-                  className="w-full bg-black/50 border border-[#F5C542]/25 rounded-xl px-3 py-2 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542]"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#F4E9CF]">Current Designation / Role</label>
-                <input
-                  type="text"
-                  value={editRole}
-                  onChange={e => setEditRole(e.target.value)}
-                  placeholder="e.g. Staff Research Scientist"
-                  className="w-full bg-black/50 border border-[#F5C542]/25 rounded-xl px-3 py-2 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542]"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#F4E9CF]">Key Skills (comma separated)</label>
-                <input
-                  type="text"
-                  value={editSkills}
-                  onChange={e => setEditSkills(e.target.value)}
-                  placeholder="e.g. Machine Learning, ROS2, Python, PyTorch, System Architecture"
-                  className="w-full bg-black/50 border border-[#F5C542]/25 rounded-xl px-3 py-2 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542]"
-                />
-              </div>
-
-              <div className="md:col-span-2 space-y-1.5">
-                <label className="text-xs font-semibold text-[#F4E9CF]">Professional Biography</label>
+              <div className="space-y-1">
+                <label className="text-[#A69A7D] font-semibold">About / Professional Bio</label>
                 <textarea
                   rows={3}
                   value={editBio}
                   onChange={e => setEditBio(e.target.value)}
-                  placeholder="Share your career milestones, research focuses, and collaborative interests..."
+                  placeholder="Summarize your background, interests, and aspirations..."
                   className="w-full bg-black/50 border border-[#F5C542]/25 rounded-xl p-3 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542]"
                 />
               </div>
 
-              {/* Toggles */}
-              <div className="md:col-span-2 flex flex-wrap gap-4 pt-2">
-                <label className="flex items-center gap-2 cursor-pointer text-xs text-[#F4E9CF]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-[#A69A7D] font-semibold">Current Organization / Lab</label>
                   <input
-                    type="checkbox"
-                    checked={editWillingMentor}
-                    onChange={e => setEditWillingMentor(e.target.checked)}
-                    className="rounded border-[#F5C542]/40 text-[#F5C542] focus:ring-0"
+                    type="text"
+                    value={editCompany}
+                    onChange={e => setEditCompany(e.target.value)}
+                    placeholder="e.g. Sony AI / MSEC Robotics Lab"
+                    className="w-full bg-black/50 border border-[#F5C542]/25 rounded-xl px-3 py-2 text-xs text-[#F4E9CF]"
                   />
-                  <span>Open to mentoring students &amp; junior alumni (MentorMatch)</span>
-                </label>
-
-                <label className="flex items-center gap-2 cursor-pointer text-xs text-[#F4E9CF]">
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[#A69A7D] font-semibold">Designation / Focus</label>
                   <input
-                    type="checkbox"
-                    checked={editWillingRefer}
-                    onChange={e => setEditWillingRefer(e.target.checked)}
-                    className="rounded border-[#F5C542]/40 text-[#F5C542] focus:ring-0"
+                    type="text"
+                    value={editRole}
+                    onChange={e => setEditRole(e.target.value)}
+                    placeholder="e.g. Undergraduate Researcher / Lead Engineer"
+                    className="w-full bg-black/50 border border-[#F5C542]/25 rounded-xl px-3 py-2 text-xs text-[#F4E9CF]"
                   />
-                  <span>Open to sharing employee referrals at my organization (CareerBridge)</span>
-                </label>
+                </div>
               </div>
-            </div>
 
-            <div className="pt-4 border-t border-[#F5C542]/15 flex justify-end">
-              <button
-                type="button"
-                onClick={handleSaveProfile}
-                disabled={isSavingProfile}
-                className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 cursor-pointer disabled:opacity-50"
-              >
-                {isSavingProfile ? 'Saving...' : 'Save Networking Profile'}
-              </button>
+              <div className="space-y-1">
+                <label className="text-[#A69A7D] font-semibold">Key Skills (Comma separated)</label>
+                <input
+                  type="text"
+                  value={editSkills}
+                  onChange={e => setEditSkills(e.target.value)}
+                  placeholder="e.g. Python, ROS 2, PyTorch, System Design, FastAPI"
+                  className="w-full bg-black/50 border border-[#F5C542]/25 rounded-xl px-3 py-2 text-xs text-[#F4E9CF]"
+                />
+              </div>
+
+              {role === 'alumni' && (
+                <div className="pt-2 space-y-2 border-t border-[#F5C542]/15">
+                  <label className="flex items-center gap-2 cursor-pointer text-[#F4E9CF]">
+                    <input
+                      type="checkbox"
+                      checked={editWillingMentor}
+                      onChange={e => setEditWillingMentor(e.target.checked)}
+                      className="rounded border-[#F5C542]/40 text-[#F5C542]"
+                    />
+                    <span>Open to mentoring MSEC students and junior alumni</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer text-[#F4E9CF]">
+                    <input
+                      type="checkbox"
+                      checked={editWillingRefer}
+                      onChange={e => setEditWillingRefer(e.target.checked)}
+                      className="rounded border-[#F5C542]/40 text-[#F5C542]"
+                    />
+                    <span>Open to providing employee job referrals at my organization</span>
+                  </label>
+                </div>
+              )}
+
+              <div className="pt-4 border-t border-[#F5C542]/15 flex justify-end">
+                <button
+                  type="button"
+                  onClick={handleSaveProfile}
+                  disabled={isSavingProfile}
+                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-black text-xs font-bold hover:brightness-110 cursor-pointer disabled:opacity-50"
+                >
+                  {isSavingProfile ? 'Saving...' : 'Save Profile Changes'}
+                </button>
+              </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* 13. SUBSECTION 12: ALUMNI DISCOVERY AGENT (NATURAL LANGUAGE AI INTERFACE) */}
+      {/* =========================================================================
+       * 15. SUBSECTION: ROLE-BASED AGENTIC AI DISCOVERY ORCHESTRATOR
+       * ========================================================================= */}
       {activeTab === 'ai-discovery' && (
         <div className="space-y-6 animate-in fade-in">
           <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/35 shadow-2xl space-y-4">
@@ -2031,10 +2398,14 @@ export const Network: React.FC = () => {
               <div>
                 <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
                   <Cpu className="w-4 h-4 text-[#F5C542]" />
-                  Alumni Discovery Agent
+                  {role === 'student'
+                    ? 'Alumni Career Discovery Agent'
+                    : role === 'faculty'
+                    ? 'Department Alumni Intelligence Agent'
+                    : 'Professional Network Discovery Agent'}
                 </h3>
                 <p className="text-xs text-[#A69A7D] mt-0.5">
-                  Natural-language query parser for verified MSEC graduate talent across all batches and countries.
+                  Natural-language Agentic AI parsing verified MSEC database records with semantic factor scoring.
                 </p>
               </div>
               <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
@@ -2050,7 +2421,13 @@ export const Network: React.FC = () => {
                   value={aiQuery}
                   onChange={e => setAiQuery(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && handleRunAIDiscovery()}
-                  placeholder="e.g. Find an MSGI alumnus working in Google in London with expertise in machine learning."
+                  placeholder={
+                    role === 'student'
+                      ? "e.g. Find CSE alumni at Sony AI Tokyo open to student mock interviews and referrals."
+                      : role === 'faculty'
+                      ? "e.g. Find department alumni in research labs specializing in machine learning and robotics."
+                      : "e.g. Find MSEC alumni founders building autonomous robotics in San Francisco."
+                  }
                   className="flex-1 bg-black/50 border border-[#F5C542]/30 rounded-2xl px-4 py-3 text-xs text-[#F4E9CF] placeholder-[#A69A7D] focus:outline-none focus:border-[#F5C542]"
                 />
                 <button
@@ -2064,15 +2441,25 @@ export const Network: React.FC = () => {
                 </button>
               </div>
 
-              {/* Preset benchmark queries (Student-Focused Discovery Prompts) */}
+              {/* Role-Specific Benchmark Prompts */}
               <div className="flex flex-wrap gap-2 pt-1 text-xs">
-                <span className="text-[10.5px] font-mono text-[#A69A7D] self-center">Student Copilot Queries:</span>
-                {[
+                <span className="text-[10.5px] font-mono text-[#A69A7D] self-center">Role Copilot Queries:</span>
+                {(role === 'student' ? [
                   "Find verified CSE alumni in Sony AI Tokyo open to student mentorship",
                   "Seniors willing to refer students for Software Engineer roles in Bengaluru",
                   "Alumni who pursued MS in Computer Science in USA or Germany",
                   "MSEC founders building autonomous robotics and AI startups"
-                ].map((preset, idx) => (
+                ] : role === 'faculty' ? [
+                  "Find alumni researchers at Google DeepMind with published IEEE papers",
+                  "Industry leaders available for Department Board of Studies and curriculum review",
+                  "Alumni engineering directors who can deliver guest lectures on cloud scale",
+                  "Founders open to sponsoring student hardware grants and MoUs"
+                ] : [
+                  "Find classmates from Batch of 2021 working in software in Tokyo",
+                  "Alumni in Silicon Valley building autonomous mobility and robotics",
+                  "Connect with MSEC graduates in London FinTech and machine learning",
+                  "Find founders in Chennai and Bangalore looking for engineering co-founders"
+                ]).map((preset, idx) => (
                   <button
                     key={idx}
                     type="button"
@@ -2093,7 +2480,7 @@ export const Network: React.FC = () => {
               <div className="space-y-4 pt-4 border-t border-[#F5C542]/20 animate-in fade-in">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-[#A69A7D]">
-                    Agent Query Analysis: <strong className="text-[#F4E9CF]">{aiResults.total_matched} verified matches found</strong>
+                    {aiResults.agent_name}: <strong className="text-[#F4E9CF]">{aiResults.total_matched} verified matches found</strong>
                   </span>
                   <div className="flex items-center gap-2 text-[10.5px] font-mono text-[#F5C542]">
                     <span>Criteria: Company [{aiResults.extracted_criteria?.target_company || 'Any'}], Location [{aiResults.extracted_criteria?.target_location || 'Global'}], Skill [{aiResults.extracted_criteria?.target_skill || 'Any'}]</span>
@@ -2141,11 +2528,15 @@ export const Network: React.FC = () => {
                       <div className="flex items-center gap-2 pt-3 border-t border-[#F5C542]/15 mt-3">
                         <button
                           type="button"
-                          onClick={() => setConnectTarget(r)}
+                          onClick={() => {
+                            if (role === 'student') openInquiryModal(r, 'mentorship');
+                            else if (role === 'faculty') openInquiryModal(r, 'research');
+                            else openInquiryModal(r, 'general');
+                          }}
                           className="flex-1 py-1.5 rounded-xl bg-[#F5C542] text-[#141009] text-xs font-bold hover:brightness-110 flex items-center justify-center gap-1 cursor-pointer"
                         >
                           <UserPlus className="w-3.5 h-3.5" />
-                          Initiate Connection
+                          {role === 'student' ? 'Mentorship' : role === 'faculty' ? 'Collaborate' : 'Connect'}
                         </button>
                         <button
                           type="button"
@@ -2164,7 +2555,9 @@ export const Network: React.FC = () => {
         </div>
       )}
 
-      {/* MODAL 1: DETAILED PROFESSIONAL ALUMNI PROFILE DRAWER */}
+      {/* =========================================================================
+       * 16. MODAL: DETAILED PROFESSIONAL ALUMNI PROFILE DRAWER
+       * ========================================================================= */}
       {selectedAlumniId && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-in fade-in">
           <div className="bg-[#1C160E] border border-[#F5C542]/40 rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl space-y-5 p-6 relative">
@@ -2183,7 +2576,6 @@ export const Network: React.FC = () => {
               </div>
             ) : (
               <div className="space-y-5">
-                {/* Profile Header */}
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                   <img
                     src={alumniDetail.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200'}
@@ -2194,71 +2586,41 @@ export const Network: React.FC = () => {
                     <div className="flex items-center gap-2">
                       <h3 className="text-lg font-serif font-bold text-[#F4E9CF]">{alumniDetail.full_name}</h3>
                       <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-mono flex items-center gap-1">
-                        <Check className="w-3 h-3" /> Verified MSEC Graduate
+                        <ShieldCheck className="w-3 h-3" /> Verified MSEC Graduate
                       </span>
                     </div>
                     <p className="text-xs text-[#F5C542] font-semibold mt-0.5">
-                      {alumniDetail.headline}
+                      {alumniDetail.current_designation} at {alumniDetail.current_company}
                     </p>
-                    <p className="text-[11px] text-[#A69A7D] mt-0.5 flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-[#F5C542]" /> {alumniDetail.location_city}, {alumniDetail.location_country}
+                    <p className="text-[11px] text-[#A69A7D] mt-0.5">
+                      Class of {alumniDetail.graduation_year} · {alumniDetail.degree} ({alumniDetail.department})
+                    </p>
+                    <p className="text-[11px] text-[#A69A7D]">
+                      {alumniDetail.location_city}, {alumniDetail.location_country} · {alumniDetail.experience_years} Years Experience
                     </p>
                   </div>
                 </div>
 
-                {/* About Bio */}
-                {alumniDetail.bio && (
-                  <div className="space-y-1">
-                    <span className="text-[10px] font-mono uppercase text-[#A69A7D] font-bold">About</span>
-                    <p className="text-xs text-[#C8BDA6] leading-relaxed bg-black/40 p-3 rounded-2xl border border-[#F5C542]/10">
-                      {alumniDetail.bio}
-                    </p>
-                  </div>
-                )}
-
-                {/* Academic History & MSEC Credentials */}
                 <div className="space-y-1.5">
-                  <span className="text-[10px] font-mono uppercase text-[#A69A7D] font-bold">Academic Background</span>
-                  <div className="p-3.5 rounded-2xl bg-black/40 border border-[#F5C542]/15 space-y-1">
-                    <div className="text-xs font-bold text-[#F4E9CF]">Meenakshi Sundararajan Engineering College (Autonomous)</div>
-                    <div className="text-[11px] text-[#F5C542]">{alumniDetail.degree} · Class of {alumniDetail.graduation_year}</div>
-                    <div className="text-[10px] text-[#A69A7D]">Affiliated to Anna University, Chennai · NBA Tier-1 Accredited</div>
-                  </div>
-                </div>
-
-                {/* Professional Experience */}
-                <div className="space-y-1.5">
-                  <span className="text-[10px] font-mono uppercase text-[#A69A7D] font-bold">Current Professional Role</span>
-                  <div className="p-3.5 rounded-2xl bg-black/40 border border-[#F5C542]/15 space-y-1">
-                    <div className="text-xs font-bold text-[#F4E9CF]">{alumniDetail.current_designation}</div>
-                    <div className="text-[11px] text-[#F5C542]">{alumniDetail.current_company} · {alumniDetail.industry}</div>
-                    <div className="text-[10px] text-[#A69A7D]">{alumniDetail.experience_years} years total experience</div>
-                  </div>
-                </div>
-
-                {/* Skills */}
-                <div className="space-y-1.5">
-                  <span className="text-[10px] font-mono uppercase text-[#A69A7D] font-bold">Skills &amp; Competencies</span>
+                  <span className="text-[10px] font-mono uppercase text-[#A69A7D] font-bold">Verified Skills &amp; Domain Expertise</span>
                   <div className="flex flex-wrap gap-1.5">
-                    {alumniDetail.skills?.map((s: string, sIdx: number) => (
-                      <span key={sIdx} className="text-xs px-2.5 py-1 rounded-xl bg-black/50 border border-[#F5C542]/20 text-[#F4E9CF]">
+                    {alumniDetail.skills?.map((s: string, idx: number) => (
+                      <span key={idx} className="text-xs px-2.5 py-1 rounded-xl bg-black/50 border border-[#F5C542]/20 text-[#F4E9CF]">
                         {s}
                       </span>
                     ))}
                   </div>
                 </div>
 
-                {/* Achievements */}
                 {alumniDetail.achievements && (
                   <div className="space-y-1.5">
-                    <span className="text-[10px] font-mono uppercase text-[#A69A7D] font-bold">Notable Achievements</span>
+                    <span className="text-[10px] font-mono uppercase text-[#A69A7D] font-bold">Notable Milestones</span>
                     <p className="text-xs text-[#C8BDA6] bg-black/40 p-3 rounded-2xl border border-[#F5C542]/15">
                       {alumniDetail.achievements}
                     </p>
                   </div>
                 )}
 
-                {/* Modal Footer Actions */}
                 <div className="pt-4 border-t border-[#F5C542]/15 flex items-center justify-between gap-3">
                   <button
                     type="button"
@@ -2277,13 +2639,16 @@ export const Network: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => {
-                          setConnectTarget(alumniDetail);
+                          const target = alumniDetail;
                           setSelectedAlumniId(null);
+                          if (role === 'student') openInquiryModal(target, 'mentorship');
+                          else if (role === 'faculty') openInquiryModal(target, 'research');
+                          else openInquiryModal(target, 'general');
                         }}
-                        className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 flex items-center gap-1.5 cursor-pointer"
+                        className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 flex items-center gap-1.5 cursor-pointer shadow-sm"
                       >
                         <UserPlus className="w-3.5 h-3.5" />
-                        Send Connection Request
+                        Send Request
                       </button>
                     )}
                   </div>
@@ -2294,7 +2659,9 @@ export const Network: React.FC = () => {
         </div>
       )}
 
-      {/* MODAL 2: STUDENT MENTORSHIP & REFERRAL REQUEST MODAL */}
+      {/* =========================================================================
+       * 17. MODAL: ROLE-TAILORED INQUIRY & CONNECTION DIALOG
+       * ========================================================================= */}
       {connectTarget && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in">
           <div className="bg-[#1C160E] border border-[#F5C542]/40 rounded-3xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
@@ -2305,6 +2672,10 @@ export const Network: React.FC = () => {
                     <GraduationCap className="w-5 h-5 text-[#F5C542]" />
                   ) : requestType === 'referral' ? (
                     <Briefcase className="w-5 h-5 text-[#F5C542]" />
+                  ) : requestType === 'research' ? (
+                    <BookOpen className="w-5 h-5 text-[#F5C542]" />
+                  ) : requestType === 'speaker' ? (
+                    <Building className="w-5 h-5 text-[#F5C542]" />
                   ) : (
                     <UserPlus className="w-5 h-5 text-[#F5C542]" />
                   )}
@@ -2315,10 +2686,14 @@ export const Network: React.FC = () => {
                       ? 'Request 1-on-1 Alumni Mentorship'
                       : requestType === 'referral'
                       ? 'Request Job / Internship Referral'
-                      : 'Connect with Senior Alumnus'}
+                      : requestType === 'research'
+                      ? 'Propose Joint Academic Research Collaboration'
+                      : requestType === 'speaker'
+                      ? 'Invite as Department Industry Guest Speaker'
+                      : 'Connect with MSEC Alumnus'}
                   </h3>
                   <p className="text-[10px] text-[#A69A7D]">
-                    Meenakshi Sundararajan Engineering College · Mentorship Desk
+                    Meenakshi Sundararajan Engineering College · Global Alumni Network
                   </p>
                 </div>
               </div>
@@ -2331,7 +2706,7 @@ export const Network: React.FC = () => {
               </button>
             </div>
 
-            {/* Alumnus Micro Header Card */}
+            {/* Target Micro Card */}
             <div className="p-3 rounded-2xl bg-black/50 border border-[#F5C542]/20 flex items-center gap-3">
               <img
                 src={connectTarget.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120'}
@@ -2348,87 +2723,23 @@ export const Network: React.FC = () => {
                 </p>
                 <div className="flex items-center gap-2 mt-1">
                   {connectTarget.willing_to_mentor && (
-                    <span className="text-[9.5px] font-mono px-2 py-0.2 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
-                      <GraduationCap className="w-2.5 h-2.5" /> Open to Mentor
+                    <span className="text-[9.5px] font-mono px-2 py-0.2 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                      Open to Mentor
                     </span>
                   )}
                   {connectTarget.willing_to_refer && (
-                    <span className="text-[9.5px] font-mono px-2 py-0.2 rounded-full bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30 flex items-center gap-1">
-                      <Briefcase className="w-2.5 h-2.5" /> Offers Referral
+                    <span className="text-[9.5px] font-mono px-2 py-0.2 rounded-full bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30">
+                      Offers Referral
                     </span>
                   )}
                 </div>
               </div>
             </div>
 
-            {/* Request Type Selector */}
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-[#A69A7D]">Select Inquiry Category</label>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: 'mentorship', label: '1-on-1 Mentorship', icon: GraduationCap },
-                  { id: 'referral', label: 'Referral Inquiry', icon: Briefcase },
-                  { id: 'general', label: 'General Connect', icon: UserPlus }
-                ].map(t => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => {
-                      setRequestType(t.id as any);
-                      const studentName = user?.full_name || 'Aryan Sen';
-                      const dept = user?.department || 'Computer Science & Engineering';
-                      const targetName = connectTarget.full_name;
-                      const company = connectTarget.current_company || connectTarget.company || 'your organization';
-                      if (t.id === 'mentorship') {
-                        setConnectNote(
-                          `Dear ${targetName}, I am ${studentName}, a final-year ${dept} student at MSEC. I am actively preparing for technical roles and would deeply value 15-20 minutes of your mentorship and career guidance.`
-                        );
-                      } else if (t.id === 'referral') {
-                        setConnectNote(
-                          `Dear ${targetName}, I am ${studentName}, an undergraduate in ${dept} at MSEC. Having followed ${company}'s work, I would be grateful if you could consider reviewing my profile for potential software engineering referral opportunities.`
-                        );
-                      } else {
-                        setConnectNote(
-                          `Hi ${targetName}, I am ${studentName}, studying ${dept} at MSEC. I would love to connect with you and follow your professional journey!`
-                        );
-                      }
-                    }}
-                    className={`p-2 rounded-xl border text-[11px] font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                      requestType === t.id
-                        ? 'bg-[#F5C542] text-black border-[#F5C542] font-bold shadow-sm'
-                        : 'bg-black/40 text-[#C8BDA6] border-[#F5C542]/20 hover:border-[#F5C542]/50'
-                    }`}
-                  >
-                    <t.icon className="w-3.5 h-3.5" />
-                    <span>{t.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Mentorship Focus Topic */}
-            {requestType === 'mentorship' && (
-              <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#A69A7D]">Guidance Focus Topic</label>
-                <select
-                  value={mentorshipTopic}
-                  onChange={e => handleTopicChange(e.target.value)}
-                  className="w-full bg-black/50 border border-[#F5C542]/30 rounded-xl px-3 py-2 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542]"
-                >
-                  <option value="Technical Interview Prep & Mock Coding">Technical Interview Prep &amp; Mock Coding</option>
-                  <option value="Tokyo AI Career Corridor & Japan Tech Opportunities">Tokyo AI Career Corridor &amp; Japan Tech Opportunities</option>
-                  <option value="Resume Critique & Technical Portfolio Review">Resume Critique &amp; Technical Portfolio Review</option>
-                  <option value="Higher Studies (MS/PhD in USA/Germany/Japan)">Higher Studies (MS/PhD in USA/Germany/Japan)</option>
-                  <option value="System Design & Architecture Guidance">System Design &amp; Architecture Guidance</option>
-                  <option value="Campus to Corporate Transition Advice">Campus to Corporate Transition Advice</option>
-                </select>
-              </div>
-            )}
-
             {/* Personalized Note */}
             <div className="space-y-1">
               <div className="flex items-center justify-between text-xs text-[#A69A7D]">
-                <span>Personalized Student Note</span>
+                <span>Personalized Outreach Note</span>
                 <span className="text-[10px] text-[#F5C542] font-mono">Auto-drafted with your credentials</span>
               </div>
               <textarea
@@ -2461,7 +2772,7 @@ export const Network: React.FC = () => {
                 ) : (
                   <>
                     <Send className="w-3.5 h-3.5" />
-                    <span>Send {requestType === 'mentorship' ? 'Mentorship Request' : requestType === 'referral' ? 'Referral Inquiry' : 'Request'}</span>
+                    <span>Transmit Request</span>
                   </>
                 )}
               </button>
@@ -2470,11 +2781,13 @@ export const Network: React.FC = () => {
         </div>
       )}
 
-      {/* MODAL 3: CREATE ACTIVITY POST */}
+      {/* =========================================================================
+       * 18. MODAL: POST PROFESSIONAL ACTIVITY (ALUMNI & FACULTY PERMITTED)
+       * ========================================================================= */}
       {isPostModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in">
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in">
           <div className="bg-[#1C160E] border border-[#F5C542]/40 rounded-3xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between border-b border-[#F5C542]/15 pb-3">
               <h3 className="text-sm font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
                 <Flame className="w-4 h-4 text-[#F5C542]" />
                 Share Professional Milestone
@@ -2482,7 +2795,7 @@ export const Network: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsPostModalOpen(false)}
-                className="text-[#A69A7D] hover:text-[#F4E9CF]"
+                className="text-[#A69A7D] hover:text-[#F4E9CF] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2490,7 +2803,7 @@ export const Network: React.FC = () => {
 
             <div className="space-y-3">
               <div className="space-y-1">
-                <label className="text-xs text-[#A69A7D]">Milestone Category</label>
+                <label className="text-xs text-[#A69A7D]">Milestone Type</label>
                 <select
                   value={newPostType}
                   onChange={e => setNewPostType(e.target.value)}
@@ -2501,6 +2814,7 @@ export const Network: React.FC = () => {
                   <option value="Project Launch">Project / Open Source Launch</option>
                   <option value="Startup Announcement">Startup &amp; Funding Milestone</option>
                   <option value="Industry Insight">Industry Insight / Thought Leadership</option>
+                  <option value="Institutional Contribution">Institutional Contribution (MSEC)</option>
                 </select>
               </div>
 
@@ -2510,7 +2824,7 @@ export const Network: React.FC = () => {
                   type="text"
                   value={newPostTitle}
                   onChange={e => setNewPostTitle(e.target.value)}
-                  placeholder="e.g. Published research on sensor fusion at IEEE ICRA"
+                  placeholder="e.g. Published research on sensory fusion at IEEE ICRA"
                   className="w-full bg-black/50 border border-[#F5C542]/25 rounded-xl px-3 py-2 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542]"
                 />
               </div>
@@ -2521,35 +2835,55 @@ export const Network: React.FC = () => {
                   rows={4}
                   value={newPostContent}
                   onChange={e => setNewPostContent(e.target.value)}
-                  placeholder="Describe your achievement, team recognition, or message to MSEC peers..."
-                  className="w-full bg-black/50 border border-[#F5C542]/25 rounded-xl p-3 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542]"
+                  placeholder="Share the technical details, lessons learned, and institutional credits..."
+                  className="w-full bg-black/50 border border-[#F5C542]/25 rounded-xl p-3 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542] leading-relaxed"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs text-[#A69A7D]">Hashtags (comma separated)</label>
+                <label className="text-xs text-[#A69A7D]">Tags (Comma separated)</label>
                 <input
                   type="text"
                   value={newPostTags}
                   onChange={e => setNewPostTags(e.target.value)}
-                  placeholder="Robotics, IEEE, MSECAlumni, Career"
-                  className="w-full bg-black/50 border border-[#F5C542]/25 rounded-xl px-3 py-2 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542]"
+                  placeholder="e.g. SonyAI, Robotics, Mentorship"
+                  className="w-full bg-black/50 border border-[#F5C542]/25 rounded-xl px-3 py-2 text-xs text-[#F4E9CF]"
                 />
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex justify-end gap-2 pt-3 border-t border-[#F5C542]/15">
               <button
                 type="button"
                 onClick={() => setIsPostModalOpen(false)}
-                className="px-4 py-2 rounded-xl bg-black/40 border border-[#F5C542]/20 text-xs text-[#C8BDA6] hover:text-[#F4E9CF]"
+                className="px-4 py-2 rounded-xl bg-black/40 border border-[#F5C542]/20 text-xs text-[#C8BDA6]"
               >
                 Cancel
               </button>
               <button
                 type="button"
-                onClick={handleCreatePost}
-                className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 cursor-pointer"
+                onClick={async () => {
+                  if (!newPostTitle.trim() || !newPostContent.trim()) {
+                    showToast('Title and content are required');
+                    return;
+                  }
+                  try {
+                    await api.createAlumniActivity({
+                      activity_type: newPostType,
+                      title: newPostTitle,
+                      content: newPostContent,
+                      tags: newPostTags
+                    });
+                    showToast('Milestone published to global alumni network!');
+                    setIsPostModalOpen(false);
+                    setNewPostTitle('');
+                    setNewPostContent('');
+                    fetchActivities();
+                  } catch (err) {
+                    showToast('Failed to publish milestone');
+                  }
+                }}
+                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-black text-xs font-bold hover:brightness-110 cursor-pointer shadow-sm"
               >
                 Publish Milestone
               </button>

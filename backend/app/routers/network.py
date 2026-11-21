@@ -63,14 +63,14 @@ def get_alumni_overview(
     db: Session = Depends(get_db)
 ):
     """
-    Comprehensive overview data for Module 01: Global Alumni Network.
+    Role-personalized overview data for Module 01: Global Alumni Network.
+    Tailors KPIs, recommendations, and intelligence for Student, Alumni, and Faculty.
     """
     total_alumni_count = db.query(AlumniProfile).count()
-    # Baseline verified statistics (institutional total across all batches)
     total_registered = max(14250, total_alumni_count * 500)
     total_verified = max(13890, int(total_registered * 0.97))
 
-    # Current user's connection stats if authenticated
+    # Connection stats
     connections_count = 0
     pending_received_count = 0
     following_count = 0
@@ -95,28 +95,18 @@ def get_alumni_overview(
             AlumniFollow.followed_id == current_user.id
         ).count()
 
-    # Recommended Professionals (Prioritize Mentors & Referral Gateways for Students)
-    recs_query = db.query(AlumniProfile).join(User).filter(User.is_active == True)
-    if current_user:
-        recs_query = recs_query.filter(User.id != current_user.id)
-        if getattr(current_user, "role", None) == "student":
-            recs_query = recs_query.order_by(
-                desc(AlumniProfile.willing_to_mentor),
-                desc(AlumniProfile.willing_to_refer),
-                desc(AlumniProfile.experience_years)
-            )
-        else:
-            recs_query = recs_query.order_by(desc(AlumniProfile.experience_years))
-    else:
-        recs_query = recs_query.order_by(
-            desc(AlumniProfile.willing_to_mentor),
-            desc(AlumniProfile.experience_years)
-        )
-    recs_items = recs_query.limit(4).all()
+    user_role = getattr(current_user, "role", "student") if current_user else "student"
+    user_dept = getattr(current_user, "department", "Computer Science & Engineering") if current_user else "Computer Science & Engineering"
 
-    recommended = []
-    for a in recs_items:
-        recommended.append({
+    # Base query for all alumni profiles with user relation
+    alumni_query = db.query(AlumniProfile).join(User).filter(User.is_active == True)
+    if current_user:
+        alumni_query = alumni_query.filter(User.id != current_user.id)
+    all_profiles = alumni_query.all()
+
+    # Format helper
+    def format_alumnus(a, reason=None):
+        return {
             "id": a.id,
             "user_id": a.user_id,
             "full_name": a.user.full_name,
@@ -125,14 +115,23 @@ def get_alumni_overview(
             "current_designation": a.current_designation,
             "department": a.user.department,
             "graduation_year": a.graduation_year,
+            "industry": a.industry,
             "location": f"{a.location_city}, {a.location_country}",
-            "skills": [s.strip() for s in a.skills.split(",") if s.strip()][:3],
+            "location_country": a.location_country,
+            "location_city": a.location_city,
+            "skills": [s.strip() for s in a.skills.split(",") if s.strip()][:4],
+            "achievements": a.achievements,
             "willing_to_mentor": a.willing_to_mentor,
             "willing_to_refer": a.willing_to_refer,
-            "match_reason": f"Graduated {a.graduation_year} from {a.user.department} • Leading {a.industry} in {a.location_city}"
-        })
+            "match_reason": reason or f"Class of {a.graduation_year} · {a.user.department} · {a.current_designation} at {a.current_company}"
+        }
 
-    # Featured Alumni Spotlight
+    # Department alumni
+    dept_alumni = [format_alumnus(a, f"Senior from {a.user.department} ({a.graduation_year})") for a in all_profiles if user_dept.lower() in (a.user.department or "").lower() or (a.user.department or "").lower() in user_dept.lower()]
+    if not dept_alumni:
+        dept_alumni = [format_alumnus(a) for a in all_profiles[:4]]
+
+    # Featured Spotlight
     featured = [
         {
             "id": "feat-1",
@@ -141,7 +140,7 @@ def get_alumni_overview(
             "designation": "Lead AI Systems Engineer",
             "company": "Sony AI, Tokyo",
             "batch": "Class of 2021 • CSE",
-            "story": "Spearheaded the autonomous sensory agent architecture for industrial robotics in Tokyo. Active chapter lead mentoring 15+ MSEC undergrads.",
+            "story": "Spearheaded autonomous sensory agent architectures for industrial robotics in Tokyo. Mentoring 15+ MSEC undergrads.",
             "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300",
             "country": "Japan"
         },
@@ -169,7 +168,7 @@ def get_alumni_overview(
         }
     ]
 
-    # Networking Suggestions (Topics / Focus Areas)
+    # Networking Suggestions
     networking_suggestions = [
         {"topic": "Tokyo AI & Robotics Corridor", "count": "342 Alumni", "action": "Explore Hub"},
         {"topic": "Silicon Valley Founders & Cloud", "count": "418 Alumni", "action": "Connect"},
@@ -177,20 +176,194 @@ def get_alumni_overview(
         {"topic": "Bangalore & Chennai Core R&D", "count": "2,400+ Alumni", "action": "Browse"}
     ]
 
-    return {
-        "kpis": {
-            "total_registered": total_registered,
-            "total_verified": total_verified,
-            "active_countries": 32,
-            "my_connections": connections_count,
-            "pending_requests": pending_received_count,
-            "following": following_count,
-            "followers": followers_count
-        },
-        "recommended_professionals": recommended,
-        "featured_spotlight": featured,
-        "networking_suggestions": networking_suggestions
-    }
+    # -------------------------------------------------------------
+    # 1. STUDENT ROLE EXPERIENCE
+    # -------------------------------------------------------------
+    if user_role == "student":
+        # Prioritize mentors, referrals, and same department
+        recs_sorted = sorted(
+            all_profiles,
+            key=lambda x: (
+                1 if (user_dept.lower() in (x.user.department or "").lower()) else 0,
+                1 if x.willing_to_mentor else 0,
+                1 if x.willing_to_refer else 0,
+                x.experience_years or 0
+            ),
+            reverse=True
+        )
+        recommended = [
+            format_alumnus(a, f"Senior from {a.user.department} ({a.graduation_year}) • Open to Mentor Students")
+            for a in recs_sorted[:4]
+        ]
+
+        career_journeys = [
+            {
+                "title": "MSEC Embedded Lab to Sony AI Tokyo",
+                "alumnus": "Priya Sharma",
+                "role": "Lead AI Systems Engineer · Sony AI Tokyo",
+                "trajectory": ["MSEC CSE '21", "Tokyo Institute of Tech Exchange", "Sony AI Lab"],
+                "key_advice": "Focus heavily on C++, ROS, and Linux concurrency during 3rd year projects.",
+                "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120"
+            },
+            {
+                "title": "Undergrad ML Projects to Google DeepMind",
+                "alumnus": "Dr. Maya Lin",
+                "role": "Staff Research Scientist · Google DeepMind",
+                "trajectory": ["MSEC CSE '18", "NeurIPS Student Paper", "London Deep Learning Lab"],
+                "key_advice": "Publishing early in undergraduate years opens international research fellowships.",
+                "avatar": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=120"
+            },
+            {
+                "title": "Campus Project to Y Combinator Founder",
+                "alumnus": "Akira Tanaka",
+                "role": "Founder & CEO · DroneFlow Inc. San Francisco",
+                "trajectory": ["MSEC Mech '19", "IIT Madras Incubation", "YC W22 Batch"],
+                "key_advice": "Validate physical prototypes with real users before seeking angel investment.",
+                "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120"
+            }
+        ]
+
+        return {
+            "role": "student",
+            "kpis": {
+                "available_mentors": 142,
+                "referral_gateways": 89,
+                "tokyo_corridor": 38,
+                "my_connections": connections_count,
+                "pending_requests": pending_received_count,
+                "total_registered": total_registered,
+                "total_verified": total_verified
+            },
+            "recommended_professionals": recommended,
+            "department_alumni": dept_alumni[:4],
+            "career_journeys": career_journeys,
+            "popular_skills": ["Python", "PyTorch", "System Design", "Cloud / DevOps", "FastAPI / React", "ROS Robotics"],
+            "featured_spotlight": featured,
+            "networking_suggestions": networking_suggestions
+        }
+
+    # -------------------------------------------------------------
+    # 2. ALUMNI ROLE EXPERIENCE
+    # -------------------------------------------------------------
+    elif user_role == "alumni":
+        # Alumni's batch year if available
+        alumni_prof = db.query(AlumniProfile).filter(AlumniProfile.user_id == current_user.id).first() if current_user else None
+        batch_year = alumni_prof.graduation_year if alumni_prof else 2021
+        industry = alumni_prof.industry if alumni_prof else "Artificial Intelligence"
+
+        batchmates = [
+            format_alumnus(a, f"Classmate from Batch of {a.graduation_year} · {a.user.department}")
+            for a in all_profiles if a.graduation_year == batch_year
+        ]
+        if not batchmates:
+            batchmates = [format_alumnus(a) for a in all_profiles[:4]]
+
+        recs_sorted = sorted(
+            all_profiles,
+            key=lambda x: (
+                1 if x.graduation_year == batch_year else 0,
+                1 if x.industry == industry else 0,
+                x.experience_years or 0
+            ),
+            reverse=True
+        )
+        recommended = [
+            format_alumnus(a, f"Industry peer in {a.industry} • Potential collaborator in {a.location_city}")
+            for a in recs_sorted[:4]
+        ]
+
+        return {
+            "role": "alumni",
+            "kpis": {
+                "my_connections": connections_count,
+                "pending_requests": pending_received_count,
+                "following": following_count,
+                "followers": followers_count,
+                "profile_views": 142,
+                "batch_members": 320,
+                "total_registered": total_registered,
+                "total_verified": total_verified
+            },
+            "profile_completion": 85,
+            "batchmates": batchmates[:4],
+            "department_peers": dept_alumni[:4],
+            "recommended_professionals": recommended,
+            "featured_spotlight": featured,
+            "regional_chapters": [
+                {"name": "Tokyo AI & Robotics Chapter", "members": 340, "lead": "Priya Sharma"},
+                {"name": "Silicon Valley Founders Hub", "members": 418, "lead": "Akira Tanaka"},
+                {"name": "London FinTech & Deep Learning Desk", "members": 210, "lead": "Dr. Maya Lin"},
+                {"name": "Chennai & Bangalore Core R&D Circle", "members": 2400, "lead": "Karthik Raja"}
+            ],
+            "networking_suggestions": networking_suggestions
+        }
+
+    # -------------------------------------------------------------
+    # 3. FACULTY ROLE EXPERIENCE
+    # -------------------------------------------------------------
+    else:  # faculty
+        # Research alumni
+        research_alumni = [
+            format_alumnus(a, f"Research scholar in {a.industry} • {a.current_company}")
+            for a in all_profiles if any(k in (a.skills or "").lower() or k in (a.current_designation or "").lower() or k in (a.current_company or "").lower() for k in ["research", "scientist", "deepmind", "ai", "doctor", "phd"])
+        ]
+        if not research_alumni:
+            research_alumni = [format_alumnus(a) for a in all_profiles[:4]]
+
+        # Industry leadership
+        industry_leaders = [
+            format_alumnus(a, f"Industry Leader at {a.current_company} • Available for Guest Lectures & MoUs")
+            for a in all_profiles if any(k in (a.current_designation or "").lower() for k in ["lead", "staff", "founder", "ceo", "director", "architect", "senior"])
+        ]
+        if not industry_leaders:
+            industry_leaders = [format_alumnus(a) for a in all_profiles[:4]]
+
+        collaboration_opportunities = [
+            {
+                "id": "collab-1",
+                "title": "Autonomous Sensory Fusion & Robotics Testbed",
+                "partner": "Sony AI Tokyo · Priya Sharma",
+                "type": "Joint Research Lab Grant",
+                "scope": "Joint research paper publication and Tokyo internship pipeline for MSEC students.",
+                "status": "Proposal Open"
+            },
+            {
+                "id": "collab-2",
+                "title": "Annual Curriculum Advisory Board (Board of Studies)",
+                "partner": "Google DeepMind London · Dr. Maya Lin",
+                "type": "Curriculum Advisory",
+                "scope": "Reviewing 2026 AI & Machine Learning autonomous syllabi and evaluation criteria.",
+                "status": "Confirmed"
+            },
+            {
+                "id": "collab-3",
+                "title": "DroneFlow Autonomous Systems Hackathon Sponsorship",
+                "partner": "DroneFlow Inc. San Francisco · Akira Tanaka",
+                "type": "Hackathon & Incubation",
+                "scope": "$15,000 in student hardware grants and direct YC mentorship for top 3 teams.",
+                "status": "Active"
+            }
+        ]
+
+        return {
+            "role": "faculty",
+            "kpis": {
+                "accessible_dept_alumni": 3420,
+                "research_professionals": 185,
+                "industry_leaders": 340,
+                "my_academic_connections": connections_count,
+                "pending_requests": pending_received_count,
+                "total_registered": total_registered,
+                "total_verified": total_verified
+            },
+            "research_connections": research_alumni[:4],
+            "industry_connections": industry_leaders[:4],
+            "collaboration_opportunities": collaboration_opportunities,
+            "department_alumni": dept_alumni[:4],
+            "recommended_professionals": research_alumni[:4],
+            "featured_spotlight": featured,
+            "networking_suggestions": networking_suggestions
+        }
 
 
 # ==========================================
@@ -916,6 +1089,231 @@ def get_alumni_success_stories():
 
 
 # ==========================================
+# 10A. PROFESSIONAL COMMUNITIES
+# ==========================================
+@router.get("/communities")
+def get_professional_communities():
+    return [
+        {
+            "id": "comm-1",
+            "name": "Tokyo AI & Robotics Guild",
+            "category": "Regional & Technology",
+            "members_count": 342,
+            "lead": "Priya Sharma (Sony AI)",
+            "description": "MSEC graduates in Japan specializing in perception systems, ROS 2, autonomous robotics, and AI accelerators.",
+            "active_discussions": 28,
+            "badge": "Active Chapter"
+        },
+        {
+            "id": "comm-2",
+            "name": "Silicon Valley Founders & Venture Circle",
+            "category": "Entrepreneurship",
+            "members_count": 418,
+            "lead": "Akira Tanaka (DroneFlow)",
+            "description": "Alumni founders, CTOs, and seed investors building deep-tech and enterprise SaaS in North America.",
+            "active_discussions": 42,
+            "badge": "Venture Desk"
+        },
+        {
+            "id": "comm-3",
+            "name": "London FinTech & Distributed Systems Desk",
+            "category": "Global Finance & ML",
+            "members_count": 210,
+            "lead": "Dr. Maya Lin (Google DeepMind)",
+            "description": "High-frequency systems, distributed consensus, and machine learning research across the UK and Europe.",
+            "active_discussions": 19,
+            "badge": "Research Desk"
+        },
+        {
+            "id": "comm-4",
+            "name": "Bangalore & Chennai Cloud Architecture Hub",
+            "category": "Core Engineering",
+            "members_count": 2400,
+            "lead": "Karthik Raja (Principal Architect)",
+            "description": "India's core engineering corridor focusing on Kubernetes, high-scale backend microservices, and AI platform engineering.",
+            "active_discussions": 87,
+            "badge": "Regional Hub"
+        }
+    ]
+
+
+# ==========================================
+# 10B. RESEARCH CONNECTIONS (FACULTY & STUDENT)
+# ==========================================
+@router.get("/research-connections")
+def get_research_connections(
+    db: Session = Depends(get_db)
+):
+    all_alumni = db.query(AlumniProfile).join(User).filter(User.is_active == True).all()
+    researchers = []
+    for a in all_alumni:
+        is_research = any(k in (a.skills or "").lower() or k in (a.current_designation or "").lower() or k in (a.current_company or "").lower() for k in ["research", "scientist", "deepmind", "ai", "doctor", "phd", "patent", "papers"])
+        if is_research:
+            researchers.append({
+                "id": a.id,
+                "user_id": a.user_id,
+                "full_name": a.user.full_name,
+                "avatar_url": a.user.avatar_url,
+                "current_company": a.current_company,
+                "current_designation": a.current_designation,
+                "department": a.user.department,
+                "graduation_year": a.graduation_year,
+                "location": f"{a.location_city}, {a.location_country}",
+                "skills": [s.strip() for s in a.skills.split(",") if s.strip()][:4],
+                "achievements": a.achievements or "Published international papers in applied systems and AI architecture.",
+                "research_specialization": a.industry or "Autonomous Systems & Applied AI",
+                "collaboration_readiness": "Available for Joint Research & Grant Review"
+            })
+    return researchers
+
+
+# ==========================================
+# 10C. INDUSTRY CONNECTIONS (FACULTY EXPERTS & SPEAKERS)
+# ==========================================
+@router.get("/industry-connections")
+def get_industry_connections(
+    db: Session = Depends(get_db)
+):
+    all_alumni = db.query(AlumniProfile).join(User).filter(User.is_active == True).all()
+    leaders = []
+    for a in all_alumni:
+        is_leader = any(k in (a.current_designation or "").lower() for k in ["lead", "staff", "founder", "ceo", "director", "architect", "senior"])
+        if is_leader:
+            leaders.append({
+                "id": a.id,
+                "user_id": a.user_id,
+                "full_name": a.user.full_name,
+                "avatar_url": a.user.avatar_url,
+                "current_company": a.current_company,
+                "current_designation": a.current_designation,
+                "department": a.user.department,
+                "graduation_year": a.graduation_year,
+                "location": f"{a.location_city}, {a.location_country}",
+                "expertise": a.industry,
+                "guest_lecture_topics": f"Modern {a.industry} architecture, industry hiring standards, and capstone review.",
+                "recruiting_interest": "Active campus talent recruiter",
+                "willing_to_speak": True
+            })
+    return leaders
+
+
+# ==========================================
+# 10D. COLLABORATION OPPORTUNITIES (FACULTY & ALUMNI)
+# ==========================================
+@router.get("/collaboration-opportunities")
+def get_collaboration_opportunities():
+    return [
+        {
+            "id": "collab-1",
+            "title": "Autonomous Sensory Fusion & Robotics Testbed",
+            "lead_partner": "Sony AI Tokyo · Priya Sharma (Class of 2021)",
+            "department": "Computer Science & Engineering / AI & DS",
+            "type": "Joint Research Lab Grant & Tokyo Co-Op",
+            "description": "Establishment of an experimental perception testbed at MSEC with direct student co-op internships in Tokyo.",
+            "status": "Active MoU Negotiation",
+            "slots": "4 Student Researchers + 2 Faculty PIs"
+        },
+        {
+            "id": "collab-2",
+            "title": "Annual Curriculum Advisory Board (Board of Studies 2026)",
+            "lead_partner": "Google DeepMind London · Dr. Maya Lin (Class of 2018)",
+            "department": "Computer Science & Engineering",
+            "type": "Curriculum Advisory",
+            "description": "Reviewing autonomous Reg-2026 syllabi to align algorithmic rigor with cutting-edge reinforcement learning and LLM industry expectations.",
+            "status": "Convened Annually",
+            "slots": "Confirmed"
+        },
+        {
+            "id": "collab-3",
+            "title": "DroneFlow Autonomous Systems Hackathon Sponsorship",
+            "lead_partner": "DroneFlow Inc. San Francisco · Akira Tanaka (Class of 2019)",
+            "department": "Mechanical Engineering & Robotics",
+            "type": "Hardware Grant & Incubation Pipeline",
+            "description": "$15,000 in physical hardware development grants and guaranteed incubation interview with Silicon Valley advisors for top 3 teams.",
+            "status": "Open for Proposals",
+            "slots": "10 Finalist Student Teams"
+        }
+    ]
+
+
+# ==========================================
+# 10E. CAREER INSPIRATION & TRAJECTORIES (STUDENTS)
+# ==========================================
+@router.get("/career-inspiration")
+def get_career_inspiration():
+    return {
+        "trajectories": [
+            {
+                "title": "From MSEC Embedded Labs to Sony AI Tokyo",
+                "alumnus": "Priya Sharma",
+                "role": "Lead AI Systems Engineer · Sony AI Tokyo",
+                "milestones": [
+                    {"phase": "Year 2", "desc": "Led the autonomous robotics club at MSEC; published first student paper on sensor fusion."},
+                    {"phase": "Year 4", "desc": "Capstone project on edge accelerators was selected for Tokyo Institute of Technology exchange."},
+                    {"phase": "Post-Grad", "desc": "Joined Sony AI Tokyo directly as AI Research Engineer; promoted to Lead Engineer in 2024."}
+                ],
+                "skills_to_master": ["C++20", "ROS 2", "Linux Concurrency", "TensorRT", "CUDA"],
+                "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120"
+            },
+            {
+                "title": "Undergraduate ML to Google DeepMind Staff Scientist",
+                "alumnus": "Dr. Maya Lin",
+                "role": "Staff Research Scientist · Google DeepMind",
+                "milestones": [
+                    {"phase": "Year 3", "desc": "Applied mathematics and optimization research under MSEC faculty supervision."},
+                    {"phase": "Fellowship", "desc": "Awarded European research fellowship for breakthrough reinforcement learning thesis."},
+                    {"phase": "Leadership", "desc": "Staff Scientist leading foundation model safety architectures in London."}
+                ],
+                "skills_to_master": ["PyTorch", "Mathematical Optimization", "Distributed RL", "Research Paper Writing"],
+                "avatar": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=120"
+            },
+            {
+                "title": "Campus Prototype to Y Combinator Venture Founder",
+                "alumnus": "Akira Tanaka",
+                "role": "Founder & CEO · DroneFlow Inc. San Francisco",
+                "milestones": [
+                    {"phase": "Year 3", "desc": "Competed in national drone competitions; built autonomous flight controller in college lab."},
+                    {"phase": "Incubation", "desc": "Secured seed grant and initial enterprise logistics trials in Chennai."},
+                    {"phase": "Scaling", "desc": "Accepted into Y Combinator W22; raised $4.2M from Silicon Valley tier-1 VCs."}
+                ],
+                "skills_to_master": ["Rapid Prototyping", "Flight Dynamics", "Product Strategy", "Venture Pitching"],
+                "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120"
+            }
+        ],
+        "top_recruiting_companies": [
+            {"company": "Sony AI", "hub": "Tokyo", "alumni_count": 38, "open_roles": "Perception Engineer, Robotics AI"},
+            {"company": "Google", "hub": "London & Mountain View", "alumni_count": 92, "open_roles": "Software Engineer, Research Scientist"},
+            {"company": "Amazon AWS", "hub": "Seattle & Bangalore", "alumni_count": 140, "open_roles": "Cloud Architect, SDE II"},
+            {"company": "Zoho Corporation", "hub": "Chennai", "alumni_count": 480, "open_roles": "Full-Stack Dev, Security Analyst"}
+        ]
+    }
+
+
+# ==========================================
+# 10F. ALUMNI ACHIEVEMENTS (FACULTY & ALUMNI)
+# ==========================================
+@router.get("/achievements")
+def get_alumni_achievements(
+    db: Session = Depends(get_db)
+):
+    all_alumni = db.query(AlumniProfile).join(User).filter(User.is_active == True).all()
+    achievements = []
+    for a in all_alumni:
+        if a.achievements:
+            achievements.append({
+                "id": a.id,
+                "alumnus": a.user.full_name,
+                "avatar_url": a.user.avatar_url,
+                "designation": a.current_designation,
+                "company": a.current_company,
+                "batch": f"Class of {a.graduation_year} · {a.user.department}",
+                "achievement": a.achievements,
+                "category": "Publication / Patent / Leadership Milestone"
+            })
+    return achievements
+
+
+# ==========================================
 # 11. PROFESSIONAL ACTIVITY FEED
 # ==========================================
 @router.get("/activities")
@@ -1159,7 +1557,7 @@ def update_my_network_profile(
 
 
 # ==========================================
-# AGENTIC AI: ALUMNI DISCOVERY AGENT
+# AGENTIC AI: SPECIALIZED ROLE-BASED DISCOVERY ORCHESTRATOR
 # ==========================================
 @router.post("/ai-discovery")
 def run_ai_alumni_discovery(
@@ -1168,17 +1566,33 @@ def run_ai_alumni_discovery(
     db: Session = Depends(get_db)
 ):
     """
-    Module 01 Alumni Discovery Agent:
-    Parses natural language prompt, queries verified DB records,
-    explains semantic matching factors, and scores profiles.
+    Module 01 Role-Based Agentic AI Orchestrator:
+    Dispatches to specialised AI agents:
+    - Student: Alumni Career Discovery Agent / Mentorship Matcher
+    - Alumni: Professional Network Discovery Agent / Batchmate Matcher
+    - Faculty: Department Alumni Intelligence Agent / Research Collaborator
     """
+    user_role = getattr(current_user, "role", "student") if current_user else "student"
     q_lower = payload.query.lower()
     
-    # 1. Parse intent & extract criteria
+    # 1. Specialized Agent Identification
+    if user_role == "student":
+        agent_name = "Alumni Career Discovery Agent"
+        agent_role = "Student Mentorship & Placement Pathways Matcher"
+    elif user_role == "alumni":
+        agent_name = "Professional Network Discovery Agent"
+        agent_role = "Batchmate & Global Industry Collaborator"
+    else:  # faculty
+        agent_name = "Department Alumni Intelligence Agent"
+        agent_role = "Academic Research & Industry Expert Collaborator"
+
+    # 2. Parse intent & extract criteria
     target_company = None
     target_location = None
     target_skill = None
     target_dept = None
+    is_research_intent = any(k in q_lower for k in ["research", "paper", "deepmind", "phd", "scientist", "publication"])
+    is_mentor_intent = any(k in q_lower for k in ["mentor", "mentorship", "guidance", "mock interview", "referral"])
 
     if "google" in q_lower:
         target_company = "Google"
@@ -1218,20 +1632,48 @@ def run_ai_alumni_discovery(
         reasons = []
 
         if target_company and (target_company.lower() in (a.current_company or "").lower()):
-            score += 20
+            score += 15
             reasons.append(f"Direct employer match at {a.current_company}")
 
         if target_location and (target_location.lower() in (a.location_country or "").lower() or target_location.lower() in (a.location_city or "").lower()):
-            score += 15
+            score += 12
             reasons.append(f"Geographic presence in {a.location_city}, {a.location_country}")
 
         if target_skill and (target_skill.lower() in (a.skills or "").lower() or target_skill.lower() in (a.industry or "").lower()):
-            score += 15
-            reasons.append(f"Verified skill overlap in {target_skill}")
+            score += 12
+            reasons.append(f"Verified expertise in {target_skill}")
 
-        if a.willing_to_mentor:
-            score += 5
-            reasons.append("Open for student & peer mentorship")
+        # Role-specific scoring boosts
+        if user_role == "student":
+            if a.willing_to_mentor:
+                score += 8
+                reasons.append("Open for student mentorship & mock interview guidance")
+            if a.willing_to_refer:
+                score += 5
+                reasons.append("Offers job and internship referral gateways")
+            if getattr(current_user, "department", None) and (current_user.department.lower() in (a.user.department or "").lower()):
+                score += 6
+                reasons.append(f"Senior from your department ({a.user.department})")
+
+        elif user_role == "alumni":
+            alumni_prof = db.query(AlumniProfile).filter(AlumniProfile.user_id == current_user.id).first() if current_user else None
+            if alumni_prof and a.graduation_year == alumni_prof.graduation_year:
+                score += 15
+                reasons.append(f"Classmate from Batch of {a.graduation_year}")
+            if alumni_prof and (alumni_prof.industry or "").lower() == (a.industry or "").lower():
+                score += 8
+                reasons.append(f"Same industry peer in {a.industry}")
+
+        elif user_role == "faculty":
+            if is_research_intent or any(k in (a.skills or "").lower() or k in (a.current_designation or "").lower() for k in ["research", "scientist", "deepmind"]):
+                score += 15
+                reasons.append("Active researcher with published scientific papers")
+            if any(k in (a.current_designation or "").lower() for k in ["lead", "staff", "founder", "ceo", "director"]):
+                score += 10
+                reasons.append("Senior engineering leader qualified for Board of Studies & Guest Lectures")
+            if getattr(current_user, "department", None) and (current_user.department.lower() in (a.user.department or "").lower()):
+                score += 8
+                reasons.append(f"Department alumnus from {a.user.department}")
 
         score = min(99, score)
 
@@ -1253,13 +1695,16 @@ def run_ai_alumni_discovery(
             "willing_to_refer": a.willing_to_refer,
             "match_score": score,
             "matching_reasons": reasons,
-            "explanation": f"Alumni Discovery Agent matched {a.user.full_name} ({score}% relevance): " + "; ".join(reasons) + "."
+            "explanation": f"{agent_name} matched {a.user.full_name} ({score}% score): " + "; ".join(reasons) + "."
         })
 
     # Sort by match_score descending
     scored_results.sort(key=lambda x: x["match_score"], reverse=True)
 
     return {
+        "agent_name": agent_name,
+        "agent_role": agent_role,
+        "user_role": user_role,
         "query": payload.query,
         "extracted_criteria": {
             "target_company": target_company,

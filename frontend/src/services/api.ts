@@ -226,6 +226,10 @@ export const api = {
     return res.json();
   },
 
+  async toggleFollowAlumni(target_user_id: string) {
+    return this.toggleFollow(target_user_id);
+  },
+
   async getBatchNetworks(): Promise<any[]> {
     const res = await fetch(`${API_BASE}/network/batches`, { headers: getAuthHeaders() });
     return res.json();
@@ -297,6 +301,36 @@ export const api = {
       headers: getAuthHeaders(),
       body: JSON.stringify({ query }),
     });
+    return res.json();
+  },
+
+  async getAlumniCommunities(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/network/communities`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async getResearchConnections(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/network/research-connections`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async getIndustryConnections(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/network/industry-connections`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async getCollaborationOpportunities(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/network/collaboration-opportunities`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async getCareerInspiration(): Promise<any> {
+    const res = await fetch(`${API_BASE}/network/career-inspiration`, { headers: getAuthHeaders() });
+    return res.json();
+  },
+
+  async getAlumniAchievements(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/network/achievements`, { headers: getAuthHeaders() });
     return res.json();
   },
 
