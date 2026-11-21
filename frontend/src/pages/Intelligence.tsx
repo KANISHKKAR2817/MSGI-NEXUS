@@ -57,10 +57,10 @@ import {
 } from 'lucide-react';
 
 // =============================================================================
-// ONLY 6 NAVIGATION ITEMS (STRICTLY REQUIRED)
+// STREAMLINED NAVIGATION ITEMS: AI HOME, CONVERSATIONS, AI AGENTS
 // =============================================================================
 
-type NavItem = 'home' | 'conversations' | 'agents' | 'workflows' | 'knowledge' | 'activity';
+type NavItem = 'home' | 'conversations' | 'agents';
 type RoleType = 'student' | 'alumni' | 'faculty' | 'recruiter' | 'admin';
 
 const ALL_SPECIALISED_AGENTS = [
@@ -433,7 +433,7 @@ export const Intelligence: React.FC = () => {
       </AnimatePresence>
 
       {/* =========================================================================
-          THE STREAMLINED 6-ITEM NAVIGATION DOCK (Equally Spaced Single Line)
+          THE STREAMLINED 3-ITEM NAVIGATION DOCK (Equally Spaced Single Line)
       ========================================================================= */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
@@ -441,14 +441,11 @@ export const Intelligence: React.FC = () => {
         transition={{ duration: 0.35, delay: 0.05 }}
         className="rounded-2xl p-1.5 sm:p-2 bg-[#17120A]/90 border border-[#F5C542]/25 shadow-xl backdrop-blur-2xl relative overflow-hidden"
       >
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-2 w-full">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full">
           {[
             { id: 'home', label: 'AI Home', icon: Sparkles },
             { id: 'conversations', label: 'Conversations', icon: MessageSquare, badge: chatMessages.length > 1 ? `${chatMessages.length}` : undefined },
             { id: 'agents', label: 'AI Agents', icon: Cpu, badge: '11' },
-            { id: 'workflows', label: 'Workflows', icon: GitBranch, badge: pendingApprovals.length > 0 ? `${pendingApprovals.length}` : undefined },
-            { id: 'knowledge', label: 'Knowledge Hub', icon: Database },
-            { id: 'activity', label: 'Activity', icon: Clock },
           ].map((tab) => {
             const Icon = tab.icon;
             const isCurrent = activeNav === tab.id;
@@ -459,7 +456,7 @@ export const Intelligence: React.FC = () => {
                 onClick={() => setActiveNav(tab.id as NavItem)}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.97 }}
-                className={`relative w-full px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer flex items-center justify-center gap-2 text-center select-none overflow-hidden ${
+                className={`relative w-full px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer flex items-center justify-center gap-2 text-center select-none overflow-hidden ${
                   isCurrent
                     ? 'bg-[#F5C542] text-[#120D05] font-bold shadow-md'
                     : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04]'
@@ -599,21 +596,6 @@ export const Intelligence: React.FC = () => {
                 );
               })}
             </div>
-          </div>
-
-          {/* Small Recent Activity Snippet */}
-          <div className="p-4 rounded-2xl bg-[#1C160E]/90 border border-[#594522]/60 flex items-center justify-between text-xs">
-            <div className="flex items-center space-x-2 text-[#C8BDA6]">
-              <Clock className="w-4 h-4 text-[#F5C542]" />
-              <span>Recent Swarm Activity:</span>
-              <span className="text-[#F4E9CF] font-medium">Tokyo AI Placement Funnel synchronized</span>
-            </div>
-            <button
-              onClick={() => setActiveNav('activity')}
-              className="text-xs font-bold text-[#F5C542] hover:underline"
-            >
-              View Full Activity &rarr;
-            </button>
           </div>
         </div>
       )}
@@ -1017,157 +999,6 @@ export const Intelligence: React.FC = () => {
               </div>
             )}
           </AnimatePresence>
-        </div>
-      )}
-
-      {/* =========================================================================
-          ITEM 4: WORKFLOWS — MULTI-AGENT TASK PIPELINES & APPROVALS
-      ========================================================================= */}
-      {activeNav === 'workflows' && (
-        <div className="space-y-6 text-xs">
-          <div className="rounded-2xl p-5 bg-[#17120A]/90 border border-[#594522]/60 flex items-center justify-between">
-            <div>
-              <h2 className="font-serif text-xl font-bold text-[#F4E9CF]">Multi-Agent Workflows</h2>
-              <p className="text-xs text-[#C8BDA6]">
-                Multi-agent task pipelines, execution monitoring, and human authorization checkpoints.
-              </p>
-            </div>
-            <span className="text-xs font-mono font-bold text-[#F5C542] bg-[#F5C542]/10 border border-[#594522] px-3 py-1 rounded-xl">
-              Cross-Module Automation
-            </span>
-          </div>
-
-          {/* Pending Approvals Section if any */}
-          {pendingApprovals.length > 0 && (
-            <div className="p-5 rounded-2xl bg-[#1C160E] border border-amber-500/40 space-y-3">
-              <div className="font-bold text-amber-400 text-sm flex items-center space-x-2">
-                <AlertTriangle className="w-4 h-4" />
-                <span>Pending Consequential Approvals</span>
-              </div>
-              {pendingApprovals.map((appr) => (
-                <div key={appr.id} className="p-4 bg-[#141009] rounded-xl border border-[#594522] flex items-center justify-between">
-                  <div>
-                    <div className="font-bold text-[#F4E9CF]">{appr.mission_title}</div>
-                    <div className="text-[#C8BDA6] text-[11px] mt-0.5">{appr.requested_operation}</div>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <button
-                      onClick={() => handleApproveWorkflow(false)}
-                      className="px-3 py-1.5 rounded-lg border border-rose-500/40 text-rose-400 hover:bg-rose-500/10 font-bold"
-                    >
-                      Reject
-                    </button>
-                    <button
-                      onClick={() => handleApproveWorkflow(true)}
-                      className="px-4 py-1.5 rounded-lg bg-[#F5C542] text-[#120D05] font-bold hover:bg-[#d6ad55]"
-                    >
-                      Authorize
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Workflows List */}
-          <div className="space-y-3">
-            <div className="font-serif font-bold text-[#F4E9CF] text-base">Deployed Multi-Agent Workflows:</div>
-            {studioWorkflows.map((wf) => (
-              <div
-                key={wf.id}
-                className="p-5 bg-[#1C160E]/90 rounded-2xl border border-[#594522]/60 flex items-center justify-between shadow-lg"
-              >
-                <div className="space-y-1">
-                  <div className="font-bold text-[#F4E9CF] text-sm flex items-center space-x-2">
-                    <span>{wf.name}</span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                      {wf.status}
-                    </span>
-                  </div>
-                  <p className="text-[#C8BDA6] text-xs">{wf.description}</p>
-                  <div className="text-[11px] text-[#A89D88] font-mono">
-                    Trigger: {wf.trigger} &bull; Agent: {wf.agent}
-                  </div>
-                </div>
-                <button
-                  onClick={() => handleExecuteTask(wf.description)}
-                  className="px-4 py-2 rounded-xl bg-[#F5C542] text-[#120D05] font-bold text-xs hover:bg-[#d6ad55] flex items-center space-x-1.5 shrink-0 shadow-md"
-                >
-                  <Play className="w-3.5 h-3.5 text-[#120D05]" />
-                  <span>Run Workflow</span>
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* =========================================================================
-          ITEM 5: KNOWLEDGE HUB — INSTITUTIONAL DOCUMENTS & SOURCES
-      ========================================================================= */}
-      {activeNav === 'knowledge' && (
-        <div className="space-y-6 text-xs">
-          <div className="rounded-2xl p-5 bg-[#17120A]/90 border border-[#594522]/60 flex items-center justify-between">
-            <div>
-              <h2 className="font-serif text-xl font-bold text-[#F4E9CF]">Knowledge Hub</h2>
-              <p className="text-xs text-[#C8BDA6]">
-                Institutional knowledge, document search, regulations, and verified grounding sources.
-              </p>
-            </div>
-            <span className="text-xs font-mono font-bold text-[#F5C542] bg-[#F5C542]/10 border border-[#594522] px-3 py-1 rounded-xl">
-              4,820 Vectors Indexed
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {[
-              { title: 'Autonomous CBCS Regulation 2021/2024', category: 'Academic Statutory Rules', chunks: '1,420 Vectors' },
-              { title: 'Corporate MoU Pipeline & Requisitions', category: 'Module 03 Placement Corridors', chunks: '850 Vectors' },
-              { title: 'Anna University R&D & Patent Registry', category: 'Faculty Research Clusters', chunks: '940 Vectors' },
-              { title: 'Global Alumni Chapter Directories', category: 'Geospatial Mobility Records', chunks: '1,610 Vectors' },
-            ].map((doc, i) => (
-              <div key={i} className="p-5 bg-[#1C160E]/90 rounded-2xl border border-[#594522]/60 space-y-2 shadow-lg">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono text-[#F5C542] uppercase">{doc.category}</span>
-                  <span className="font-mono text-emerald-400 text-[10px]">{doc.chunks}</span>
-                </div>
-                <h4 className="font-serif font-bold text-[#F4E9CF] text-sm">{doc.title}</h4>
-                <p className="text-[#A89D88] text-xs">Indexed into VectorStoreEngine with RBAC tenant authorization.</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* =========================================================================
-          ITEM 6: ACTIVITY — RECENT AI ACTIVITY & EXECUTION HISTORY
-      ========================================================================= */}
-      {activeNav === 'activity' && (
-        <div className="space-y-6 text-xs">
-          <div className="rounded-2xl p-5 bg-[#17120A]/90 border border-[#594522]/60 flex items-center justify-between">
-            <div>
-              <h2 className="font-serif text-xl font-bold text-[#F4E9CF]">Activity</h2>
-              <p className="text-xs text-[#C8BDA6]">Recent AI activity, completed tasks, and agent execution history.</p>
-            </div>
-            <span className="text-xs font-mono font-bold text-[#F5C542] bg-[#F5C542]/10 border border-[#594522] px-3 py-1 rounded-xl">
-              Audit Trail Verified
-            </span>
-          </div>
-
-          <div className="space-y-2.5">
-            {aiHistory.map((h, i) => (
-              <div key={i} className="p-4 bg-[#1C160E]/90 rounded-xl border border-[#594522]/60 flex items-center justify-between shadow-md">
-                <div>
-                  <div className="font-bold text-[#F4E9CF]">{h.agent_name || 'Autonomous Agent'}</div>
-                  <div className="text-[11px] text-[#A89D88] font-mono">{h.tool_called || 'Tool Execution'}</div>
-                </div>
-                <div className="text-right">
-                  <span className="text-emerald-400 font-mono text-[11px]">Completed</span>
-                  <div className="text-[10px] text-[#8A7E68]">{h.execution_time_ms}ms</div>
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
       )}
 
