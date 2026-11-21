@@ -63,6 +63,23 @@ import {
 type NavItem = 'home' | 'conversations' | 'agents' | 'workflows' | 'knowledge' | 'activity';
 type RoleType = 'student' | 'alumni' | 'faculty' | 'recruiter' | 'admin';
 
+const ALL_SPECIALISED_AGENTS = [
+  { id: 'all_agents', name: 'All Specialised Agents (Multi-Agent Swarm)' },
+  { id: 'career_intelligence', name: 'Career Agent (Module 03 Requisitions)' },
+  { id: 'resume_intelligence', name: 'Resume Intelligence Agent' },
+  { id: 'mentor_discovery', name: 'Mentor Discovery Agent (Module 04)' },
+  { id: 'academic_intelligence', name: 'Academic Intelligence Agent' },
+  { id: 'research_intelligence', name: 'Research Intelligence Agent' },
+  { id: 'skill_gap', name: 'Skill Gap Agent' },
+  { id: 'interview_intelligence', name: 'Interview Intelligence Agent' },
+  { id: 'project_intelligence', name: 'Project Intelligence Agent' },
+  { id: 'institutional_intelligence', name: 'Institutional Intelligence Agent' },
+  { id: 'workflow_automation', name: 'Workflow Automation Agent' },
+  { id: 'communication_intelligence', name: 'Communication Agent' },
+  { id: 'alumni_intelligence', name: 'Alumni Intelligence Agent (Modules 01 & 02)' },
+  { id: 'trust_verification', name: 'Trust & Safety Verification Agent' }
+];
+
 interface ChatMessage {
   id: string;
   sender: 'user' | 'assistant';
@@ -506,15 +523,19 @@ export const Intelligence: React.FC = () => {
                       <select
                         value={selectedAgent}
                         onChange={(e) => setSelectedAgent(e.target.value)}
-                        className="bg-transparent text-[#F4E9CF] text-xs outline-none cursor-pointer"
+                        className="bg-transparent text-[#F4E9CF] text-xs outline-none cursor-pointer pr-1"
                       >
-                        <option value="all_agents" className="bg-[#1C160E]">All Specialised Agents</option>
-                        <option value="career_intelligence" className="bg-[#1C160E]">Career Agent</option>
-                        <option value="resume_intelligence" className="bg-[#1C160E]">Resume Agent</option>
-                        <option value="mentor_discovery" className="bg-[#1C160E]">Mentor Agent</option>
-                        <option value="academic_intelligence" className="bg-[#1C160E]">Academic Agent</option>
-                        <option value="research_intelligence" className="bg-[#1C160E]">Research Agent</option>
-                        <option value="skill_gap" className="bg-[#1C160E]">Skill Gap Agent</option>
+                        {ALL_SPECIALISED_AGENTS.map((ag) => (
+                          <option
+                            key={ag.id}
+                            value={ag.id}
+                            className={`bg-[#1C160E] ${
+                              ag.id === 'all_agents' ? 'text-[#F5C542] font-bold' : 'text-[#F4E9CF]'
+                            }`}
+                          >
+                            {ag.name}
+                          </option>
+                        ))}
                       </select>
                     </div>
 
@@ -822,8 +843,28 @@ export const Intelligence: React.FC = () => {
           </div>
 
           {/* Input Bar */}
-          <div className="p-4 bg-[#17120A] border-t border-[#594522]">
+          <div className="p-4 bg-[#17120A] border-t border-[#594522] space-y-2">
             <div className="flex items-center space-x-2">
+              <div className="flex items-center bg-[#141009] border border-[#594522] rounded-xl px-2.5 py-2 text-xs">
+                <Cpu className="w-3.5 h-3.5 text-[#F5C542] mr-1.5 shrink-0" />
+                <select
+                  value={selectedAgent}
+                  onChange={(e) => setSelectedAgent(e.target.value)}
+                  className="bg-transparent text-[#F4E9CF] text-xs outline-none cursor-pointer max-w-[160px] truncate"
+                >
+                  {ALL_SPECIALISED_AGENTS.map((ag) => (
+                    <option
+                      key={ag.id}
+                      value={ag.id}
+                      className={`bg-[#1C160E] ${
+                        ag.id === 'all_agents' ? 'text-[#F5C542] font-bold' : 'text-[#F4E9CF]'
+                      }`}
+                    >
+                      {ag.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
               <input
                 type="text"
                 value={chatInput}
@@ -835,7 +876,7 @@ export const Intelligence: React.FC = () => {
               <button
                 disabled={isChatThinking || !chatInput.trim()}
                 onClick={handleSendChatMessage}
-                className="px-5 py-3 rounded-xl bg-[#F5C542] text-[#120D05] font-bold text-xs hover:bg-[#d6ad55] transition-all disabled:opacity-40 flex items-center space-x-1.5 shadow-md"
+                className="px-5 py-3 rounded-xl bg-[#F5C542] text-[#120D05] font-bold text-xs hover:bg-[#d6ad55] transition-all disabled:opacity-40 flex items-center space-x-1.5 shadow-md shrink-0"
               >
                 <Send className="w-3.5 h-3.5 text-[#120D05]" />
                 <span>Send</span>
