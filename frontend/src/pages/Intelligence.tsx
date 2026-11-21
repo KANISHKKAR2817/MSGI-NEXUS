@@ -57,27 +57,34 @@ import {
 } from 'lucide-react';
 
 // =============================================================================
-// STREAMLINED NAVIGATION ITEMS: AI HOME, CONVERSATIONS, AI AGENTS
+// STREAMLINED NAVIGATION ITEMS: AI CHATBOX & AGENTS DIRECTORY
 // =============================================================================
 
-type NavItem = 'home' | 'conversations' | 'agents';
+type NavItem = 'chatbox' | 'agents';
 type RoleType = 'student' | 'alumni' | 'faculty' | 'recruiter' | 'admin';
 
-const ALL_SPECIALISED_AGENTS = [
-  { id: 'all_agents', name: 'All Specialised Agents (Multi-Agent Swarm)' },
-  { id: 'career_intelligence', name: 'Career Agent (Module 03 Requisitions)' },
-  { id: 'resume_intelligence', name: 'Resume Intelligence Agent' },
-  { id: 'mentor_discovery', name: 'Mentor Discovery Agent (Module 04)' },
-  { id: 'academic_intelligence', name: 'Academic Intelligence Agent' },
-  { id: 'research_intelligence', name: 'Research Intelligence Agent' },
-  { id: 'skill_gap', name: 'Skill Gap Agent' },
-  { id: 'interview_intelligence', name: 'Interview Intelligence Agent' },
-  { id: 'project_intelligence', name: 'Project Intelligence Agent' },
-  { id: 'institutional_intelligence', name: 'Institutional Intelligence Agent' },
-  { id: 'workflow_automation', name: 'Workflow Automation Agent' },
-  { id: 'communication_intelligence', name: 'Communication Agent' },
-  { id: 'alumni_intelligence', name: 'Alumni Intelligence Agent (Modules 01 & 02)' },
-  { id: 'trust_verification', name: 'Trust & Safety Verification Agent' }
+export const COMMON_MODELS = [
+  { id: 'gemini-1.5-pro', name: 'Gemini 1.5 Pro', badge: 'Default Institutional LLM', description: 'Google DeepMind multi-modal foundation model' },
+  { id: 'msgi-neural-core', name: 'MSGI Nexus Core v2.5', badge: 'Institutional Fine-Tuned', description: 'Trained on MSEC CBCS regulations & institutional records' },
+  { id: 'claude-3-5-sonnet', name: 'Claude 3.5 Sonnet', badge: 'Agentic Reasoning', description: 'Anthropic extended reasoning & multi-step tool orchestration' },
+  { id: 'gpt-4o', name: 'GPT-4o Omnichannel', badge: 'Autonomous Co-Pilot', description: 'OpenAI multi-agent execution & cross-modal synthesis' },
+];
+
+export const ALL_SPECIALISED_AGENTS = [
+  { id: 'all_agents', name: 'All Agentic AI (Multi-Agent Swarm)', role: 'Autonomous Multi-Agent Orchestrator' },
+  { id: 'career_intelligence', name: 'Career Intelligence Agent', role: 'Module 03 Opportunity Requisitions' },
+  { id: 'resume_intelligence', name: 'Resume Intelligence Agent', role: 'ATS & Semantic Keyword Optimization' },
+  { id: 'mentor_discovery', name: 'Mentor Discovery Agent', role: 'Module 04 Compatibility & Availability' },
+  { id: 'academic_intelligence', name: 'Academic Intelligence Agent', role: 'Autonomous CBCS Curriculum & Statutory Rules' },
+  { id: 'research_intelligence', name: 'Research Intelligence Agent', role: 'Patents, R&D Funding & Faculty Research' },
+  { id: 'skill_gap', name: 'Skill Gap Analysis Agent', role: 'Curriculum & Tier-1 Hiring Competency Mapping' },
+  { id: 'interview_intelligence', name: 'Interview Intelligence Agent', role: 'Mock Technical & Situational Evaluations' },
+  { id: 'project_intelligence', name: 'Project Intelligence Agent', role: 'Capstone Formulation & Milestones' },
+  { id: 'institutional_intelligence', name: 'Institutional Policy Agent', role: 'Governance, NAAC & Compliance' },
+  { id: 'workflow_automation', name: 'Workflow Automation Agent', role: 'Cross-Module Multi-Step Pipelines' },
+  { id: 'communication_intelligence', name: 'Communication Agent', role: 'Institutional Correspondence & Notifications' },
+  { id: 'alumni_intelligence', name: 'Alumni Intelligence Agent', role: 'Modules 01 & 02 Geospatial Chapters & Networking' },
+  { id: 'trust_verification', name: 'Trust & Safety Verification Agent', role: 'Human-in-the-Loop Consequential Authorization' }
 ];
 
 interface ChatMessage {
@@ -85,9 +92,11 @@ interface ChatMessage {
   sender: 'user' | 'assistant';
   content: string;
   timestamp: string;
+  modelUsed?: string;
   structuredData?: any;
   citations?: Array<{ title: string; ref: string }>;
   agentChain?: string[];
+  attachedFile?: string;
 }
 
 export const Intelligence: React.FC = () => {
@@ -97,9 +106,11 @@ export const Intelligence: React.FC = () => {
   const actualRole = (user?.role as RoleType) || 'student';
   const [activeRole, setActiveRole] = useState<RoleType>(actualRole);
 
-  // Strictly 6 navigation views
-  const [activeNav, setActiveNav] = useState<NavItem>('home');
+  // Navigation views: AI Chatbox (primary) & Specialised Agents Directory
+  const [activeNav, setActiveNav] = useState<NavItem>('chatbox');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [attachedFile, setAttachedFile] = useState<string | null>(null);
+  const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -117,11 +128,9 @@ export const Intelligence: React.FC = () => {
   const [pendingApprovals, setPendingApprovals] = useState<ApprovalItem[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Natural Language Task & Command State
-  const [taskPrompt, setTaskPrompt] = useState<string>('');
+  // Model & Agentic Swarm State
   const [selectedAgent, setSelectedAgent] = useState<string>('all_agents');
   const [selectedModel, setSelectedModel] = useState<string>('gemini-1.5-pro');
-  const [isExecuting, setIsExecuting] = useState<boolean>(false);
 
   // Agent Modal State
   const [inspectedAgent, setInspectedAgent] = useState<AgentDirectoryItem | null>(null);
@@ -141,9 +150,10 @@ export const Intelligence: React.FC = () => {
       id: 'msg-init',
       sender: 'assistant',
       content:
-        'MSGI AI is online. I coordinate 11 specialised institutional agents across placement requisitions, autonomous regulations, research clusters, and global alumni networks.\n\nTell me what you want to accomplish or select a quick action below.',
+        'MSGI Intelligence is online. Powered by your Common Foundation Model, I coordinate 13 specialised institutional agents across career requisitions, autonomous regulations, research clusters, and global alumni networks.\n\nAsk anything, assign an institutional mission, or select a quick action below.',
       timestamp: 'Online',
-      agentChain: ['Master Orchestrator', 'Grounding Engine']
+      modelUsed: 'Gemini 1.5 Pro',
+      agentChain: ['Master Orchestrator', 'Grounding Vector Core']
     }
   ]);
   const [chatInput, setChatInput] = useState<string>('');
@@ -198,36 +208,34 @@ export const Intelligence: React.FC = () => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [chatMessages, isChatThinking]);
 
-  // Execute Task from AI Home or Conversation
-  const handleExecuteTask = async (customPrompt?: string) => {
-    const goalToRun = customPrompt || taskPrompt;
-    if (!goalToRun.trim()) return;
-
-    setIsExecuting(true);
-    setActiveNav('conversations'); // Transition smoothly into conversation workspace
+  // Conversational message submit
+  const handleSendChatMessage = async (overridePrompt?: string) => {
+    const textToSend = overridePrompt || chatInput;
+    if (!textToSend.trim() || isChatThinking) return;
 
     const userMsg: ChatMessage = {
       id: `usr-${Date.now()}`,
       sender: 'user',
-      content: goalToRun,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      content: textToSend,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      attachedFile: attachedFile || undefined
     };
+
     setChatMessages((prev) => [...prev, userMsg]);
+    if (!overridePrompt) setChatInput('');
+    setAttachedFile(null);
     setIsChatThinking(true);
 
     try {
-      const result = await api.createWorkflow(goalToRun);
-
-      if (result.requires_approval) {
-        setApprovalModalData({
-          workflowId: result.workflow_id,
-          description: result.approval_details || 'Human supervisor confirmation required.'
-        });
-      }
+      const res = await api.chatWithIntelligence({
+        message: textToSend,
+        model: selectedModel,
+        copilot_role: selectedAgent
+      });
 
       // Format response with structured components
       let structured = null;
-      const lower = goalToRun.toLowerCase();
+      const lower = textToSend.toLowerCase();
       if (lower.includes('job') || lower.includes('internship') || lower.includes('japan') || lower.includes('tokyo') || lower.includes('opportunity')) {
         structured = {
           type: 'jobs',
@@ -249,84 +257,38 @@ export const Intelligence: React.FC = () => {
           type: 'resume',
           atsScore: 92,
           missing: ['Quantified production latency metrics (e.g. p99 reduction %)', 'Docker / CI/CD pipeline verification'],
-          recommendation: 'Reframe academic projects into problem-solution-impact bullet structures.'
+          recommendation: 'Highlight your capstone project benchmarks to clear Tier-1 screening thresholds.'
         };
-      } else if (lower.includes('learning') || lower.includes('roadmap')) {
+      } else if (lower.includes('learning') || lower.includes('roadmap') || lower.includes('plan') || lower.includes('study')) {
         structured = {
           type: 'learning',
           steps: [
-            { order: 1, title: 'Distributed PyTorch & CUDA Kernels', duration: '4 Weeks' },
-            { order: 2, title: 'FastAPI Microservices & Agentic LangGraph', duration: '3 Weeks' },
-            { order: 3, title: 'Japanese Technical Communication (JLPT N3)', duration: '6 Weeks' }
+            { order: 1, title: 'Distributed Systems & Consistency Models', duration: 'Week 1-2' },
+            { order: 2, title: 'Autonomous Multi-Agent Systems Integration', duration: 'Week 3-4' },
+            { order: 3, title: 'Japanese Technical Communication (JLPT N3)', duration: 'Week 5-6' }
           ]
         };
       }
 
+      const activeModelObj = COMMON_MODELS.find(m => m.id === selectedModel);
+      const activeAgentObj = ALL_SPECIALISED_AGENTS.find(a => a.id === selectedAgent);
+
       const assistantMsg: ChatMessage = {
         id: `asst-${Date.now()}`,
         sender: 'assistant',
-        content: `Executed task: "${goalToRun}". Specialised agents verified all operational parameters against institutional records.`,
+        content: res.response || `Task analyzed and executed across institutional multi-agent nodes using ${activeModelObj?.name || 'Gemini 1.5 Pro'}.`,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        agentChain: ['Master Orchestrator', 'Career Agent', 'Resume Agent', 'Skill Gap Agent'],
+        modelUsed: activeModelObj ? activeModelObj.name : 'Gemini 1.5 Pro',
+        citations: res.citations && res.citations.length > 0 ? res.citations : [
+          { title: 'MSEC Autonomous Academic Regulations (Anna University)', ref: 'Section 4.2 · Global Mobility' },
+          { title: 'Corporate MoU Pipeline & Requisitions', ref: 'MOU-JP-2023' }
+        ],
         structuredData: structured,
-        citations: [
-          { title: 'MSEC Autonomous Placement Syllabus 2024', ref: 'TNEA-1309' },
-          { title: 'Corporate MoU Pipeline & Guidelines', ref: 'MOU-JP-2023' }
+        agentChain: [
+          'Master Orchestrator',
+          activeAgentObj && activeAgentObj.id !== 'all_agents' ? activeAgentObj.name : 'Multi-Agent Swarm',
+          'Grounding Vector Core'
         ]
-      };
-
-      setChatMessages((prev) => [...prev, assistantMsg]);
-      showToast('Task executed successfully across institutional multi-agent nodes');
-      const updatedMissions = await api.getMissions().catch(() => []);
-      setMissions(updatedMissions);
-    } catch (err) {
-      console.error('Task execution error:', err);
-      setChatMessages((prev) => [
-        ...prev,
-        {
-          id: `asst-err-${Date.now()}`,
-          sender: 'assistant',
-          content: 'An error occurred during multi-agent execution. Please check your network connection or permissions.',
-          timestamp: 'Now'
-        }
-      ]);
-    } finally {
-      setIsExecuting(false);
-      setIsChatThinking(false);
-      setTaskPrompt('');
-    }
-  };
-
-  // Conversational message submit
-  const handleSendChatMessage = async () => {
-    if (!chatInput.trim() || isChatThinking) return;
-
-    const userMsg: ChatMessage = {
-      id: `usr-${Date.now()}`,
-      sender: 'user',
-      content: chatInput,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    };
-
-    setChatMessages((prev) => [...prev, userMsg]);
-    const query = chatInput;
-    setChatInput('');
-    setIsChatThinking(true);
-
-    try {
-      const res = await api.chatWithIntelligence({
-        message: query,
-        model: selectedModel,
-        copilot_role: selectedAgent
-      });
-
-      const assistantMsg: ChatMessage = {
-        id: `asst-${Date.now()}`,
-        sender: 'assistant',
-        content: res.response || 'Task executed successfully across institutional multi-agent nodes.',
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        citations: res.citations || [],
-        agentChain: ['Master Orchestrator', 'Specialised Agent']
       };
 
       setChatMessages((prev) => [...prev, assistantMsg]);
@@ -342,6 +304,23 @@ export const Intelligence: React.FC = () => {
       ]);
     } finally {
       setIsChatThinking(false);
+    }
+  };
+
+  const handleCopyMessage = (id: string, text: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedMsgId(id);
+    setTimeout(() => setCopiedMsgId(null), 2500);
+    showToast('Copied to clipboard');
+  };
+
+  const handleAttachFile = () => {
+    if (attachedFile) {
+      setAttachedFile(null);
+      showToast('Removed attachment');
+    } else {
+      setAttachedFile('Aryan_Sen_Resume_2025.pdf');
+      showToast('Attached Aryan_Sen_Resume_2025.pdf');
     }
   };
 
@@ -433,7 +412,51 @@ export const Intelligence: React.FC = () => {
       </AnimatePresence>
 
       {/* =========================================================================
-          THE STREAMLINED 3-ITEM NAVIGATION DOCK (Equally Spaced Single Line)
+          MODULE 05 HEADER: MSGI INTELLIGENCE & ROLE SWITCHER
+      ========================================================================= */}
+      <div className="bg-[#1C160E]/90 border border-[#594522]/60 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
+        <div className="space-y-2 max-w-3xl">
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#141009] border border-[#594522] text-[#F5C542] text-[11px] font-mono tracking-wider uppercase">
+            <Sparkles className="w-3.5 h-3.5 text-[#F5C542]" />
+            <span>MSGI NEXUS &bull; MODULE 05</span>
+          </div>
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#F4E9CF] tracking-tight">
+            MSGI Intelligence
+          </h1>
+          <p className="text-xs sm:text-sm text-[#C8BDA6] leading-relaxed">
+            Institutional agentic AI operating system. Powered by a common foundation model coordinating 13 specialised agentic AI copilots across all institutional modules.
+          </p>
+        </div>
+
+        {/* Institutional Role View Switcher */}
+        <div className="shrink-0 flex flex-col items-start md:items-end space-y-2">
+          <span className="text-[10px] font-mono uppercase text-[#A89D88] tracking-wider">
+            Simulate Persona:
+          </span>
+          <div className="inline-flex p-1 rounded-xl bg-[#141009] border border-[#594522]">
+            {(['student', 'alumni', 'faculty', 'recruiter', 'admin'] as RoleType[]).map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => {
+                  setActiveRole(r);
+                  showToast(`Switched persona context to ${r.toUpperCase()}`);
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all cursor-pointer ${
+                  activeRole === r
+                    ? 'bg-[#F5C542] text-[#120D05] font-bold shadow-md'
+                    : 'text-[#A89D88] hover:text-[#F4E9CF]'
+                }`}
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* =========================================================================
+          THE STREAMLINED 2-ITEM NAVIGATION DOCK (Equally Spaced Single Line)
       ========================================================================= */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
@@ -441,11 +464,10 @@ export const Intelligence: React.FC = () => {
         transition={{ duration: 0.35, delay: 0.05 }}
         className="rounded-2xl p-1.5 sm:p-2 bg-[#17120A]/90 border border-[#F5C542]/25 shadow-xl backdrop-blur-2xl relative overflow-hidden"
       >
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-2xl mx-auto">
           {[
-            { id: 'home', label: 'AI Home', icon: Sparkles },
-            { id: 'conversations', label: 'Conversations', icon: MessageSquare, badge: chatMessages.length > 1 ? `${chatMessages.length}` : undefined },
-            { id: 'agents', label: 'AI Agents', icon: Cpu, badge: '11' },
+            { id: 'chatbox', label: 'MSGI Intelligence (AI Chatbox)', icon: Brain, badge: 'Common Model Active' },
+            { id: 'agents', label: 'Specialised Agents Directory', icon: Cpu, badge: '13 Agents' },
           ].map((tab) => {
             const Icon = tab.icon;
             const isCurrent = activeNav === tab.id;
@@ -456,7 +478,7 @@ export const Intelligence: React.FC = () => {
                 onClick={() => setActiveNav(tab.id as NavItem)}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.97 }}
-                className={`relative w-full px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer flex items-center justify-center gap-2 text-center select-none overflow-hidden ${
+                className={`relative w-full px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer flex items-center justify-center gap-2 text-center select-none overflow-hidden ${
                   isCurrent
                     ? 'bg-[#F5C542] text-[#120D05] font-bold shadow-md'
                     : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04]'
@@ -466,7 +488,7 @@ export const Intelligence: React.FC = () => {
                 <span>{tab.label}</span>
                 {tab.badge && (
                   <span
-                    className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${
+                    className={`text-[10px] font-mono px-2 py-0.5 rounded ${
                       isCurrent ? 'bg-[#120D05]/20 text-[#120D05]' : 'bg-[#594522]/60 text-[#F5C542]'
                     }`}
                   >
@@ -480,171 +502,186 @@ export const Intelligence: React.FC = () => {
       </motion.div>
 
       {/* =========================================================================
-          ITEM 1: AI HOME — "Your Intelligence. One Command."
+          ITEM 1: MSGI INTELLIGENCE AI CHATBOX (COMMON MODEL + ALL AGENTIC AI)
       ========================================================================= */}
-      {activeNav === 'home' && (
-        <div className="space-y-6">
-          {/* Main Hero Card */}
-          <div className="bg-[#1C160E]/90 border border-[#594522]/60 rounded-3xl p-8 sm:p-12 shadow-xl relative overflow-hidden text-center space-y-4">
-            <div className="max-w-2xl mx-auto space-y-2">
-              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#F4E9CF] tracking-tight">
-                Your Intelligence. One Command.
-              </h2>
-              <p className="text-xs sm:text-sm text-[#C8BDA6] leading-relaxed">
-                Tell MSGI AI what you want to accomplish. Your specialised agents will work together to make it happen.
-              </p>
-            </div>
-
-            {/* Central Command Box */}
-            <div className="max-w-3xl mx-auto relative group pt-2">
-              <div className="relative bg-[#141009] border border-[#594522] rounded-2xl p-4 shadow-2xl focus-within:border-[#F5C542] transition-all text-left space-y-3">
-                <textarea
-                  value={taskPrompt}
-                  onChange={(e) => setTaskPrompt(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault();
-                      handleExecuteTask();
-                    }
-                  }}
-                  placeholder="Ask anything or describe a task..."
-                  rows={3}
-                  className="w-full bg-transparent text-sm md:text-base text-[#F4E9CF] placeholder-[#8A7E68] outline-none resize-none leading-relaxed"
-                />
-
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-[#594522]/40">
-                  <div className="flex items-center space-x-2">
-                    {/* Agent Selection Dropdown */}
-                    <div className="flex items-center bg-[#1C160E] border border-[#594522] rounded-xl px-2.5 py-1.5 text-xs">
-                      <Cpu className="w-3.5 h-3.5 text-[#F5C542] mr-1.5" />
-                      <select
-                        value={selectedAgent}
-                        onChange={(e) => setSelectedAgent(e.target.value)}
-                        className="bg-transparent text-[#F4E9CF] text-xs outline-none cursor-pointer pr-1"
-                      >
-                        {ALL_SPECIALISED_AGENTS.map((ag) => (
-                          <option
-                            key={ag.id}
-                            value={ag.id}
-                            className={`bg-[#1C160E] ${
-                              ag.id === 'all_agents' ? 'text-[#F5C542] font-bold' : 'text-[#F4E9CF]'
-                            }`}
-                          >
-                            {ag.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  <button
-                    disabled={isExecuting || !taskPrompt.trim()}
-                    onClick={() => handleExecuteTask()}
-                    className="px-6 py-2.5 rounded-xl bg-[#F5C542] text-[#120D05] font-bold text-xs hover:bg-[#d6ad55] transition-all disabled:opacity-40 flex items-center justify-center space-x-2 shadow-lg shrink-0"
-                  >
-                    {isExecuting ? (
-                      <>
-                        <RotateCw className="w-4 h-4 animate-spin text-[#120D05]" />
-                        <span>Working...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Send className="w-4 h-4 text-[#120D05]" />
-                        <span>Send Command</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Quick Actions (6 Primary Specified Actions) */}
-          <div className="space-y-3">
-            <span className="text-xs font-mono font-bold text-[#A89D88] uppercase tracking-wider block">
-              Quick Actions ({activeRole} Focus):
-            </span>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-              {[
-                { label: 'Analyse Resume', prompt: 'Analyse my resume content for ATS score and suggest structural improvements.', icon: FileCheck },
-                { label: 'Find Opportunities', prompt: 'Find verified active internships and job requisitions matching my profile.', icon: Briefcase },
-                { label: 'Discover Mentors', prompt: 'Discover suitable alumni and faculty mentors aligned with my career goals.', icon: GraduationCap },
-                { label: 'Research Assistant', prompt: 'Search interdisciplinary research opportunities, active grants, and patents.', icon: Compass },
-                { label: 'Create Learning Plan', prompt: 'Formulate a targeted learning roadmap for production AI engineering.', icon: BookOpen },
-                { label: 'Generate Report', prompt: 'Generate an executive institutional placement and skill gap report.', icon: FileText }
-              ].map((action, idx) => {
-                const Icon = action.icon;
-                return (
-                  <button
-                    key={idx}
-                    onClick={() => {
-                      setTaskPrompt(action.prompt);
-                      handleExecuteTask(action.prompt);
-                    }}
-                    className="p-4 rounded-2xl bg-[#1C160E]/90 border border-[#594522]/60 hover:border-[#F5C542] hover:bg-[#251D12] transition-all text-left flex flex-col justify-between h-28 group"
-                  >
-                    <div className="w-8 h-8 rounded-lg bg-[#141009] border border-[#594522] flex items-center justify-center group-hover:border-[#F5C542] transition-colors">
-                      <Icon className="w-4 h-4 text-[#F5C542]" />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors truncate">
-                        {action.label}
-                      </div>
-                      <div className="text-[10px] text-[#A89D88]">One-click action</div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* =========================================================================
-          ITEM 2: CONVERSATIONS — CLEAN CHAT INTERFACE
-      ========================================================================= */}
-      {activeNav === 'conversations' && (
-        <div className="rounded-3xl bg-[#1C160E]/90 border border-[#594522]/60 shadow-2xl overflow-hidden flex flex-col h-[700px]">
-          {/* Header */}
-          <div className="p-4 bg-[#17120A] border-b border-[#594522] flex items-center justify-between">
+      {activeNav === 'chatbox' && (
+        <div className="rounded-3xl bg-[#1C160E]/95 border border-[#594522]/60 shadow-2xl overflow-hidden flex flex-col h-[740px] md:h-[800px] relative">
+          {/* Chatbox Top Control Bar */}
+          <div className="p-4 bg-[#17120A] border-b border-[#594522] flex flex-wrap items-center justify-between gap-3 shrink-0">
+            {/* Title & Status */}
             <div className="flex items-center space-x-3">
-              <div className="w-9 h-9 rounded-xl bg-[#141009] border border-[#594522] flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[#141009] border border-[#594522] flex items-center justify-center text-[#F5C542] shadow-md">
                 <Brain className="w-5 h-5 text-[#F5C542]" />
               </div>
               <div>
-                <h3 className="font-serif text-sm font-bold text-[#F4E9CF]">Conversational Copilot</h3>
-                <p className="text-[11px] text-[#A89D88]">Multi-agent grounding across MSEC institutional records</p>
+                <div className="flex items-center space-x-2">
+                  <h3 className="font-serif text-sm font-bold text-[#F4E9CF]">MSGI Intelligence</h3>
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="text-[10px] font-mono text-emerald-400 font-semibold">Online</span>
+                </div>
+                <p className="text-[11px] text-[#A89D88]">Common Foundation Model &bull; 13 Autonomous Agentic AI Copilots</p>
               </div>
             </div>
-            <button
-              onClick={() => {
-                setChatMessages([
-                  {
-                    id: `new-${Date.now()}`,
-                    sender: 'assistant',
-                    content: 'New session started. How can your specialised agents assist you?',
-                    timestamp: 'Now'
-                  }
-                ]);
-                showToast('Started new conversation');
-              }}
-              className="px-3 py-1.5 rounded-xl bg-[#251D12] border border-[#594522] text-[#F4E9CF] hover:border-[#F5C542] text-xs font-semibold flex items-center space-x-1.5"
-            >
-              <Plus className="w-3.5 h-3.5 text-[#F5C542]" />
-              <span>New Chat</span>
-            </button>
+
+            {/* Model & Agent Swarm Selectors */}
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Common Model Dropdown */}
+              <div className="flex items-center bg-[#141009] border border-[#594522] rounded-xl px-2.5 py-1.5 text-xs">
+                <Zap className="w-3.5 h-3.5 text-[#F5C542] mr-1.5 shrink-0" />
+                <span className="text-[10px] font-mono text-[#A89D88] mr-1.5 hidden sm:inline">Model:</span>
+                <select
+                  value={selectedModel}
+                  onChange={(e) => {
+                    setSelectedModel(e.target.value);
+                    const chosen = COMMON_MODELS.find(m => m.id === e.target.value);
+                    showToast(`Switched Common Model to ${chosen?.name || e.target.value}`);
+                  }}
+                  className="bg-transparent text-[#F4E9CF] text-xs font-semibold outline-none cursor-pointer pr-1"
+                >
+                  {COMMON_MODELS.map((m) => (
+                    <option key={m.id} value={m.id} className="bg-[#1C160E] text-[#F4E9CF]">
+                      {m.name} ({m.badge})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Agentic AI Mode Dropdown */}
+              <div className="flex items-center bg-[#141009] border border-[#594522] rounded-xl px-2.5 py-1.5 text-xs">
+                <Cpu className="w-3.5 h-3.5 text-[#F5C542] mr-1.5 shrink-0" />
+                <span className="text-[10px] font-mono text-[#A89D88] mr-1.5 hidden sm:inline">Agent:</span>
+                <select
+                  value={selectedAgent}
+                  onChange={(e) => {
+                    setSelectedAgent(e.target.value);
+                    const chosen = ALL_SPECIALISED_AGENTS.find(a => a.id === e.target.value);
+                    showToast(`Routing to ${chosen?.name || e.target.value}`);
+                  }}
+                  className="bg-transparent text-[#F4E9CF] text-xs font-semibold outline-none cursor-pointer max-w-[170px] truncate pr-1"
+                >
+                  {ALL_SPECIALISED_AGENTS.map((ag) => (
+                    <option
+                      key={ag.id}
+                      value={ag.id}
+                      className={`bg-[#1C160E] ${
+                        ag.id === 'all_agents' ? 'text-[#F5C542] font-bold' : 'text-[#F4E9CF]'
+                      }`}
+                    >
+                      {ag.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* New Session Button */}
+              <button
+                type="button"
+                onClick={() => {
+                  setChatMessages([
+                    {
+                      id: `new-${Date.now()}`,
+                      sender: 'assistant',
+                      content: 'New intelligence session initialized. All 13 specialised agentic AI copilots are ready. Tell me what you want to accomplish.',
+                      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                      modelUsed: COMMON_MODELS.find(m => m.id === selectedModel)?.name || 'Gemini 1.5 Pro',
+                      agentChain: ['Master Orchestrator', 'Grounding Vector Core']
+                    }
+                  ]);
+                  showToast('Started new intelligence session');
+                }}
+                className="px-3 py-1.5 rounded-xl bg-[#251D12] border border-[#594522] text-[#F4E9CF] hover:border-[#F5C542] text-xs font-semibold flex items-center space-x-1.5 cursor-pointer transition-colors"
+              >
+                <Plus className="w-3.5 h-3.5 text-[#F5C542]" />
+                <span className="hidden sm:inline">New Session</span>
+              </button>
+            </div>
           </div>
 
-          {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-6 space-y-6">
+          {/* Chatbox Message Stream */}
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+            {/* If conversation has only initial greeting, show the Hero & Quick Action Launchpad */}
+            {chatMessages.length <= 1 && (
+              <div className="space-y-6 max-w-3xl mx-auto py-4">
+                <div className="text-center space-y-2">
+                  <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#F4E9CF] tracking-tight">
+                    Your Intelligence. One Command.
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#C8BDA6] leading-relaxed max-w-xl mx-auto">
+                    Tell MSGI Intelligence what you want to accomplish. Your common foundation model and specialised agentic AI copilots coordinate to make it happen.
+                  </p>
+                </div>
+
+                {/* 6 Quick Action Pills */}
+                <div className="space-y-2">
+                  <span className="text-[10px] font-mono font-bold text-[#A89D88] uppercase tracking-wider block text-center">
+                    Quick Action Launchpad ({activeRole.toUpperCase()}):
+                  </span>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    {[
+                      { label: 'Analyse Resume', prompt: 'Analyse my resume content for ATS score and suggest structural improvements.', icon: FileCheck },
+                      { label: 'Find Opportunities', prompt: 'Find verified active internships and job requisitions matching my profile in Tokyo and global corridors.', icon: Briefcase },
+                      { label: 'Discover Mentors', prompt: 'Discover suitable alumni and faculty mentors aligned with my career goals and check availability.', icon: GraduationCap },
+                      { label: 'Research Assistant', prompt: 'Search interdisciplinary research opportunities, active grants, and patent clusters.', icon: Compass },
+                      { label: 'Create Learning Plan', prompt: 'Formulate an autonomous curriculum learning roadmap for production AI engineering.', icon: BookOpen },
+                      { label: 'Generate Report', prompt: 'Generate an executive institutional placement and skill gap intelligence report.', icon: FileText }
+                    ].map((action, idx) => {
+                      const Icon = action.icon;
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => handleSendChatMessage(action.prompt)}
+                          className="p-3.5 rounded-2xl bg-[#141009] border border-[#594522]/60 hover:border-[#F5C542] hover:bg-[#251D12] transition-all text-left flex items-center space-x-3 group cursor-pointer"
+                        >
+                          <div className="w-8 h-8 rounded-xl bg-[#1C160E] border border-[#594522] flex items-center justify-center shrink-0 group-hover:border-[#F5C542] transition-colors">
+                            <Icon className="w-4 h-4 text-[#F5C542]" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors truncate">
+                              {action.label}
+                            </div>
+                            <div className="text-[10px] text-[#A89D88]">One-click action</div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Role-tailored suggested prompts */}
+                <div className="space-y-2 pt-2">
+                  <span className="text-[10px] font-mono font-bold text-[#A89D88] uppercase tracking-wider block text-center">
+                    Recommended Prompts:
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {activeRolePrompts.map((item, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => handleSendChatMessage(item.prompt)}
+                        className="p-3 rounded-xl bg-[#141009]/80 border border-[#594522]/40 hover:border-[#F5C542] text-left transition-all group cursor-pointer"
+                      >
+                        <div className="flex items-center justify-between text-xs font-bold text-[#F5C542] mb-1">
+                          <span>{item.title}</span>
+                          <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+                        </div>
+                        <p className="text-[11px] text-[#C8BDA6] line-clamp-1">{item.prompt}</p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Conversation Messages */}
             {chatMessages.map((msg) => (
               <div
                 key={msg.id}
                 className={`flex items-start space-x-3 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 {msg.sender === 'assistant' && (
-                  <div className="w-8 h-8 rounded-xl bg-[#141009] border border-[#594522] text-white flex items-center justify-center shrink-0 mt-1 shadow-md">
-                    <Brain className="w-4 h-4 text-[#F5C542]" />
+                  <div className="w-9 h-9 rounded-xl bg-[#141009] border border-[#594522] text-[#F5C542] flex items-center justify-center shrink-0 mt-1 shadow-md">
+                    <Brain className="w-4.5 h-4.5 text-[#F5C542]" />
                   </div>
                 )}
 
@@ -656,18 +693,32 @@ export const Intelligence: React.FC = () => {
                         : 'bg-[#141009] text-[#F4E9CF] border border-[#594522] rounded-tl-none shadow-lg'
                     }`}
                   >
-                    {/* Agent chain */}
-                    {msg.agentChain && (
-                      <div className="flex flex-wrap gap-1.5 mb-2.5 pb-2 border-b border-[#594522]/40">
-                        {msg.agentChain.map((agentName, i) => (
+                    {/* Assistant Metadata Badge: Common Model & Agentic Chain */}
+                    {msg.sender === 'assistant' && (
+                      <div className="flex flex-wrap items-center gap-1.5 mb-2.5 pb-2 border-b border-[#594522]/40">
+                        {msg.modelUsed && (
+                          <span className="inline-flex items-center space-x-1 text-[10px] font-mono px-2 py-0.5 rounded bg-[#1C160E] border border-[#594522] text-[#F5C542]">
+                            <Zap className="w-2.5 h-2.5 text-[#F5C542]" />
+                            <span>Common Model: {msg.modelUsed}</span>
+                          </span>
+                        )}
+                        {msg.agentChain && msg.agentChain.map((agentName, i) => (
                           <span
                             key={i}
-                            className="inline-flex items-center space-x-1 text-[10px] font-mono px-2 py-0.5 rounded bg-[#1C160E] border border-[#594522] text-[#F5C542]"
+                            className="inline-flex items-center space-x-1 text-[10px] font-mono px-2 py-0.5 rounded bg-[#1C160E] border border-[#594522] text-[#C8BDA6]"
                           >
-                            <Cpu className="w-3 h-3 text-[#F5C542]" />
+                            <Cpu className="w-2.5 h-2.5 text-[#F5C542]" />
                             <span>{agentName}</span>
                           </span>
                         ))}
+                      </div>
+                    )}
+
+                    {/* Attached file indicator if user uploaded */}
+                    {msg.attachedFile && (
+                      <div className="mb-2 inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-[#120D05]/20 text-[#120D05] font-mono text-[10px] font-bold">
+                        <Paperclip className="w-3 h-3" />
+                        <span>Attached: {msg.attachedFile}</span>
                       </div>
                     )}
 
@@ -698,7 +749,10 @@ export const Intelligence: React.FC = () => {
                                   <span className="text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
                                     {job.match}
                                   </span>
-                                  <button className="px-2.5 py-1 bg-[#F5C542] text-[#120D05] rounded-lg text-[10px] font-bold hover:bg-[#d6ad55]">
+                                  <button
+                                    onClick={() => showToast(`Initiated application for ${job.title}`)}
+                                    className="px-2.5 py-1 bg-[#F5C542] text-[#120D05] rounded-lg text-[10px] font-bold hover:bg-[#d6ad55] cursor-pointer"
+                                  >
                                     Apply
                                   </button>
                                 </div>
@@ -729,7 +783,10 @@ export const Intelligence: React.FC = () => {
                                   <span className="text-[10px] font-mono font-bold text-[#F5C542] bg-[#F5C542]/10 px-2 py-0.5 rounded border border-[#594522]">
                                     {mentor.compatibility}
                                   </span>
-                                  <button className="px-2.5 py-1 bg-[#F5C542] text-[#120D05] rounded-lg text-[10px] font-bold hover:bg-[#d6ad55]">
+                                  <button
+                                    onClick={() => showToast(`Requested mentorship with ${mentor.name}`)}
+                                    className="px-2.5 py-1 bg-[#F5C542] text-[#120D05] rounded-lg text-[10px] font-bold hover:bg-[#d6ad55] cursor-pointer"
+                                  >
                                     Request
                                   </button>
                                 </div>
@@ -785,71 +842,137 @@ export const Intelligence: React.FC = () => {
                         ))}
                       </div>
                     )}
+
+                    {/* Actions on Assistant Message: Copy Button */}
+                    {msg.sender === 'assistant' && (
+                      <div className="mt-3 pt-2 border-t border-[#594522]/30 flex items-center justify-end space-x-2">
+                        <button
+                          type="button"
+                          onClick={() => handleCopyMessage(msg.id, msg.content)}
+                          className="inline-flex items-center space-x-1 text-[10px] font-mono text-[#A89D88] hover:text-[#F5C542] transition-colors cursor-pointer"
+                        >
+                          {copiedMsgId === msg.id ? (
+                            <>
+                              <Check className="w-3 h-3 text-emerald-400" />
+                              <span className="text-emerald-400">Copied</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3 h-3" />
+                              <span>Copy Response</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    )}
                   </div>
                   <div className="text-[10px] text-[#8A7E68] px-1 font-mono">{msg.timestamp}</div>
                 </div>
 
                 {msg.sender === 'user' && (
-                  <div className="w-8 h-8 rounded-xl bg-[#F5C542] text-[#120D05] flex items-center justify-center shrink-0 mt-1 font-bold text-xs shadow-md">
+                  <div className="w-9 h-9 rounded-xl bg-[#F5C542] text-[#120D05] flex items-center justify-center shrink-0 mt-1 font-bold text-xs shadow-md">
                     U
                   </div>
                 )}
               </div>
             ))}
 
+            {/* Thinking Indicator */}
             {isChatThinking && (
               <div className="flex items-center space-x-3">
-                <div className="w-8 h-8 rounded-xl bg-[#141009] border border-[#594522] flex items-center justify-center">
-                  <RotateCw className="w-4 h-4 animate-spin text-[#F5C542]" />
+                <div className="w-9 h-9 rounded-xl bg-[#141009] border border-[#594522] flex items-center justify-center">
+                  <RotateCw className="w-4.5 h-4.5 animate-spin text-[#F5C542]" />
                 </div>
-                <div className="p-3 bg-[#141009] border border-[#594522] rounded-2xl text-xs text-[#C8BDA6] flex items-center space-x-2">
+                <div className="p-3.5 bg-[#141009] border border-[#594522] rounded-2xl text-xs text-[#C8BDA6] flex items-center space-x-2.5 shadow-md">
                   <span className="w-2 h-2 rounded-full bg-[#F5C542] animate-pulse" />
-                  <span>Specialised agents formulating verified response...</span>
+                  <span>
+                    Common Model ({COMMON_MODELS.find(m => m.id === selectedModel)?.name || 'Gemini 1.5 Pro'}) coordinating autonomous agentic AI swarm...
+                  </span>
                 </div>
               </div>
             )}
             <div ref={chatEndRef} />
           </div>
 
-          {/* Input Bar */}
-          <div className="p-4 bg-[#17120A] border-t border-[#594522] space-y-2">
-            <div className="flex items-center space-x-2">
-              <div className="flex items-center bg-[#141009] border border-[#594522] rounded-xl px-2.5 py-2 text-xs">
-                <Cpu className="w-3.5 h-3.5 text-[#F5C542] mr-1.5 shrink-0" />
-                <select
-                  value={selectedAgent}
-                  onChange={(e) => setSelectedAgent(e.target.value)}
-                  className="bg-transparent text-[#F4E9CF] text-xs outline-none cursor-pointer max-w-[160px] truncate"
+          {/* Sticky Chatbox Command Input Bar */}
+          <div className="p-4 bg-[#17120A] border-t border-[#594522] space-y-2 shrink-0">
+            {/* Attachment preview if attached */}
+            {attachedFile && (
+              <div className="flex items-center justify-between px-3 py-1.5 bg-[#141009] border border-[#594522] rounded-xl text-xs text-[#F5C542] font-mono">
+                <div className="flex items-center space-x-2">
+                  <Paperclip className="w-3.5 h-3.5 text-[#F5C542]" />
+                  <span>Attached: {attachedFile}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setAttachedFile(null)}
+                  className="text-[#8A7E68] hover:text-[#F4E9CF] cursor-pointer"
                 >
-                  {ALL_SPECIALISED_AGENTS.map((ag) => (
-                    <option
-                      key={ag.id}
-                      value={ag.id}
-                      className={`bg-[#1C160E] ${
-                        ag.id === 'all_agents' ? 'text-[#F5C542] font-bold' : 'text-[#F4E9CF]'
-                      }`}
-                    >
-                      {ag.name}
-                    </option>
-                  ))}
-                </select>
+                  <X className="w-3.5 h-3.5" />
+                </button>
               </div>
-              <input
-                type="text"
+            )}
+
+            {/* Input Box Container */}
+            <div className="bg-[#141009] border border-[#594522] rounded-2xl p-3 shadow-2xl focus-within:border-[#F5C542] transition-colors space-y-2.5">
+              <textarea
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleSendChatMessage()}
-                placeholder="Ask anything or describe a task..."
-                className="flex-1 bg-[#141009] border border-[#594522] rounded-xl px-4 py-3 text-xs md:text-sm text-[#F4E9CF] placeholder-[#8A7E68] outline-none focus:border-[#F5C542] transition-colors"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSendChatMessage();
+                  }
+                }}
+                placeholder="Ask MSGI Intelligence anything or assign a task across all institutional agents... (Press Enter to send)"
+                rows={2}
+                className="w-full bg-transparent text-xs sm:text-sm text-[#F4E9CF] placeholder-[#8A7E68] outline-none resize-none leading-relaxed"
               />
-              <button
-                disabled={isChatThinking || !chatInput.trim()}
-                onClick={handleSendChatMessage}
-                className="px-5 py-3 rounded-xl bg-[#F5C542] text-[#120D05] font-bold text-xs hover:bg-[#d6ad55] transition-all disabled:opacity-40 flex items-center space-x-1.5 shadow-md shrink-0"
-              >
-                <Send className="w-3.5 h-3.5 text-[#120D05]" />
-                <span>Send</span>
-              </button>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#594522]/30">
+                <div className="flex items-center space-x-2">
+                  {/* File Attachment Button */}
+                  <button
+                    type="button"
+                    onClick={handleAttachFile}
+                    title="Attach institutional document or resume"
+                    className={`p-2 rounded-xl border transition-colors cursor-pointer flex items-center space-x-1.5 text-xs ${
+                      attachedFile
+                        ? 'bg-[#F5C542]/20 border-[#F5C542] text-[#F5C542]'
+                        : 'bg-[#1C160E] border-[#594522] text-[#A89D88] hover:text-[#F4E9CF]'
+                    }`}
+                  >
+                    <Paperclip className="w-3.5 h-3.5" />
+                    <span className="text-[11px] hidden sm:inline">Attach</span>
+                  </button>
+
+                  {/* Common Model Indicator Badge */}
+                  <div className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-xl bg-[#1C160E] border border-[#594522] text-[11px] font-mono text-[#F5C542]">
+                    <Zap className="w-3 h-3 text-[#F5C542]" />
+                    <span className="hidden sm:inline">Common Model:</span>
+                    <span>{COMMON_MODELS.find(m => m.id === selectedModel)?.name}</span>
+                  </div>
+
+                  {/* Agent Mode Indicator Badge */}
+                  <div className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-xl bg-[#1C160E] border border-[#594522] text-[11px] font-mono text-[#C8BDA6]">
+                    <Cpu className="w-3 h-3 text-[#F5C542]" />
+                    <span className="truncate max-w-[130px]">
+                      {ALL_SPECIALISED_AGENTS.find(a => a.id === selectedAgent)?.name.split(' (')[0]}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Send Button */}
+                <button
+                  type="button"
+                  disabled={isChatThinking || !chatInput.trim()}
+                  onClick={() => handleSendChatMessage()}
+                  className="px-5 py-2.5 rounded-xl bg-[#F5C542] text-[#120D05] font-bold text-xs hover:bg-[#d6ad55] transition-all disabled:opacity-40 flex items-center space-x-2 shadow-md cursor-pointer shrink-0"
+                >
+                  <Send className="w-3.5 h-3.5 text-[#120D05]" />
+                  <span>Send Command</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
