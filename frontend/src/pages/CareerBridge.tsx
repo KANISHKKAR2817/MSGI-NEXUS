@@ -707,234 +707,146 @@ export const CareerBridge: React.FC = () => {
         </div>
       </motion.div>
 
-      {/* 2. Streamlined Workflow Navigation Dock */}
+      {/* 2. Streamlined Workflow Navigation Dock (Strictly Single Line · Topics Only) */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, delay: 0.05 }}
-        className="rounded-2xl p-2 bg-[#17120A]/90 border border-[#F5C542]/25 shadow-[0_12px_40px_rgba(0,0,0,0.55)] backdrop-blur-2xl relative overflow-hidden"
+        className="rounded-2xl p-1.5 sm:p-2 bg-[#17120A]/90 border border-[#F5C542]/25 shadow-xl backdrop-blur-2xl relative overflow-hidden"
       >
-        <div className="absolute top-0 right-0 w-96 h-full bg-gradient-to-l from-[#F5C542]/5 to-transparent blur-2xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-80 h-full bg-gradient-to-l from-[#F5C542]/5 to-transparent blur-2xl pointer-events-none" />
 
-        {/* The Tabs Container (Full Responsive Grid: 6 Columns on LG for Student) */}
-        <div className="relative z-10 w-full">
-          {/* STUDENT TABS (Exact 6-Column Grid: Never Wraps Awkwardly) */}
-          {activeRole === 'student' && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 w-full">
-              {[
-                { id: 'overview', label: 'Career Overview', icon: TrendingUp, badge: '94% READY', semanticData: 'Tokyo Pathway' },
-                { id: 'explore', label: 'Explore Jobs', icon: Search, badge: jobs.length > 0 ? `${jobs.length} ACTIVE` : '12 ACTIVE', semanticData: '3 AI Matched' },
-                { id: 'resume_suite', label: 'AI Resume Suite', icon: Sparkles, badge: 'ATS 92', semanticData: 'Vector Studio' },
-                { id: 'skill_gap', label: 'Skill Gap Analysis', icon: Target, badge: '88% FIT', semanticData: '2 Priority Gaps' },
-                { id: 'interview_prep', label: 'Interview Preparation', icon: HelpCircle, badge: '4 MOCKS', semanticData: 'Meet Launcher' },
-                { id: 'profile', label: 'Career Profile', icon: GraduationCap, badge: '8.94 CGPA', semanticData: 'STD-2024-042' }
-              ].map(tab => {
-                const Icon = tab.icon;
-                const isCurrent = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`relative p-2.5 rounded-xl text-left transition-all duration-200 cursor-pointer flex flex-col justify-between gap-1.5 group h-full ${
-                      isCurrent
-                        ? 'bg-gradient-to-br from-[#F5C542] via-[#E8B838] to-[#D49E24] text-[#120D05] shadow-[0_4px_16px_rgba(245,197,66,0.28)] ring-1 ring-[#FFF2B2]/60 scale-[1.01]'
-                        : 'bg-black/35 hover:bg-black/60 border border-[#F5C542]/15 hover:border-[#F5C542]/40 text-[#A89D88] hover:text-[#F4E9CF]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-1 w-full">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55] group-hover:text-[#F5C542]'}`} />
-                        <span className="font-bold text-xs truncate">{tab.label}</span>
-                      </div>
-                      {tab.badge && (
-                        <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0 ${
-                          isCurrent ? 'bg-black/20 text-[#120D05]' : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/20'
-                        }`}>
-                          {tab.badge}
-                        </span>
-                      )}
-                    </div>
-                    {tab.semanticData && (
-                      <div className={`text-[10px] font-mono flex items-center gap-1.5 truncate ${
-                        isCurrent ? 'text-[#120D05]/80 font-medium' : 'text-[#A89D88]/70'
-                      }`}>
-                        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isCurrent ? 'bg-[#120D05]' : 'bg-emerald-400'}`} />
-                        <span className="truncate">{tab.semanticData}</span>
-                      </div>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+        {/* The Tabs Container - Strictly Single Line with horizontal scroll if needed */}
+        <div className="relative z-10 flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+          {/* STUDENT TABS (Topics Only) */}
+          {activeRole === 'student' &&
+            [
+              { id: 'overview', label: 'Career Overview', icon: TrendingUp },
+              { id: 'explore', label: 'Explore Jobs', icon: Search },
+              { id: 'resume_suite', label: 'AI Resume Suite', icon: Sparkles },
+              { id: 'skill_gap', label: 'Skill Gap Analysis', icon: Target },
+              { id: 'interview_prep', label: 'Interview Preparation', icon: HelpCircle },
+              { id: 'profile', label: 'Career Profile', icon: GraduationCap }
+            ].map(tab => {
+              const Icon = tab.icon;
+              const isCurrent = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-2 shrink-0 ${
+                    isCurrent
+                      ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] font-bold shadow-md scale-[1.01]'
+                      : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
+                  }`}
+                >
+                  <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55]'}`} />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
 
-          {/* ALUMNI TABS (11 Required Views) */}
-          {activeRole === 'alumni' && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 w-full">
-              {[
-                { id: 'overview', label: 'Career Overview', icon: TrendingUp, badge: 'ALM-2024-012', semanticData: 'Senior AI Lead' },
-                { id: 'explore', label: 'Explore Opportunities', icon: Search, badge: '38 ROLES', semanticData: 'Tokyo / Global' },
-                { id: 'recommended', label: 'Recommended Jobs', icon: Sparkles, badge: '96% FIT', semanticData: 'Staff AI Reqs' },
-                { id: 'applications', label: 'My Applications', icon: FileText, badge: applications.length > 0 ? `${applications.length} APPS` : '2 APPS', semanticData: 'Executive Tier' },
-                { id: 'profile', label: 'My Professional Profile', icon: Award, badge: 'VERIFIED', semanticData: 'Batch 2019' },
-                { id: 'portfolio', label: 'Resume & Portfolio', icon: Layers, badge: 'PORTFOLIO', semanticData: 'Patents & Git' },
-                { id: 'post_job', label: 'Post a Job', icon: Plus, badge: 'FAST TRACK', semanticData: 'MSEC Referral' },
-                { id: 'refer_alumni', label: 'Refer Alumni', icon: UserCheck, badge: 'HOT', semanticData: '12 Vouchers' },
-                { id: 'talent', label: 'Talent Discovery', icon: Users, badge: '250 POOL', semanticData: 'Vector Search' },
-                { id: 'my_listings', label: 'My Job Listings', icon: Briefcase, badge: jobs.length > 0 ? `${jobs.length} LIVE` : '4 LIVE', semanticData: '34 Applicants' },
-                { id: 'hiring_activity', label: 'Hiring Activity', icon: BarChart3, badge: '92% FILL', semanticData: 'Q4 Placement' }
-              ].map(tab => {
-                const Icon = tab.icon;
-                const isCurrent = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`relative p-2.5 rounded-xl text-left transition-all duration-200 cursor-pointer flex flex-col justify-between gap-1.5 group h-full ${
-                      isCurrent
-                        ? 'bg-gradient-to-br from-[#F5C542] via-[#E8B838] to-[#D49E24] text-[#120D05] shadow-[0_4px_16px_rgba(245,197,66,0.28)] ring-1 ring-[#FFF2B2]/60 scale-[1.01]'
-                        : 'bg-black/35 hover:bg-black/60 border border-[#F5C542]/15 hover:border-[#F5C542]/40 text-[#A89D88] hover:text-[#F4E9CF]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-1 w-full">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55] group-hover:text-[#F5C542]'}`} />
-                        <span className="font-bold text-xs truncate">{tab.label}</span>
-                      </div>
-                      {tab.badge && (
-                        <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0 ${
-                          isCurrent ? 'bg-black/20 text-[#120D05]' : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/20'
-                        }`}>
-                          {tab.badge}
-                        </span>
-                      )}
-                    </div>
-                    {tab.semanticData && (
-                      <div className={`text-[10px] font-mono flex items-center gap-1.5 truncate ${
-                        isCurrent ? 'text-[#120D05]/80 font-medium' : 'text-[#A89D88]/70'
-                      }`}>
-                        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isCurrent ? 'bg-[#120D05]' : 'bg-emerald-400'}`} />
-                        <span className="truncate">{tab.semanticData}</span>
-                      </div>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+          {/* ALUMNI TABS (Topics Only) */}
+          {activeRole === 'alumni' &&
+            [
+              { id: 'overview', label: 'Career Overview', icon: TrendingUp },
+              { id: 'explore', label: 'Explore Opportunities', icon: Search },
+              { id: 'recommended', label: 'Recommended Jobs', icon: Sparkles },
+              { id: 'applications', label: 'My Applications', icon: FileText },
+              { id: 'profile', label: 'My Professional Profile', icon: Award },
+              { id: 'portfolio', label: 'Resume & Portfolio', icon: Layers },
+              { id: 'post_job', label: 'Post a Job', icon: Plus },
+              { id: 'refer_alumni', label: 'Refer Alumni', icon: UserCheck },
+              { id: 'talent', label: 'Talent Discovery', icon: Users },
+              { id: 'my_listings', label: 'My Job Listings', icon: Briefcase },
+              { id: 'hiring_activity', label: 'Hiring Activity', icon: BarChart3 }
+            ].map(tab => {
+              const Icon = tab.icon;
+              const isCurrent = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-2 shrink-0 ${
+                    isCurrent
+                      ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] font-bold shadow-md scale-[1.01]'
+                      : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
+                  }`}
+                >
+                  <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55]'}`} />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
 
-          {/* FACULTY TABS (10 Required Views) */}
-          {activeRole === 'faculty' && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 w-full">
-              {[
-                { id: 'overview', label: 'Career Overview', icon: TrendingUp, badge: 'FAC-2024-008', semanticData: 'CSE HoD Office' },
-                { id: 'dept_opportunities', label: 'Department Opportunities', icon: Briefcase, badge: '42 DRIVES', semanticData: 'Tier-1 MNCs' },
-                { id: 'placement_insights', label: 'Student Placement Insights', icon: BarChart3, badge: '91.4%', semanticData: 'Batch 2025' },
-                { id: 'eligible_students', label: 'Eligible Students', icon: GraduationCap, badge: '250 POOL', semanticData: 'CGPA > 7.5' },
-                { id: 'internships', label: 'Internship Opportunities', icon: Clock, badge: '68 PPOs', semanticData: 'Summer Cycle' },
-                { id: 'activities', label: 'Placement Activities', icon: Calendar, badge: '6 SYNC', semanticData: 'Weekly Reviews' },
-                { id: 'recruitment_drives', label: 'Recruitment Drives', icon: Target, badge: '8 ON-CAMPUS', semanticData: 'Tokyo / Global' },
-                { id: 'industry_connections', label: 'Industry Connections', icon: Building, badge: '34 MoUs', semanticData: 'Global Consortia' },
-                { id: 'skill_insights', label: 'Department Skill Insights', icon: Cpu, badge: 'CUDA/AI', semanticData: 'Curriculum Fit' },
-                { id: 'placement_reports', label: 'Placement Reports', icon: FileCheck, badge: 'CSV/PDF', semanticData: 'Institutional' }
-              ].map(tab => {
-                const Icon = tab.icon;
-                const isCurrent = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`relative p-2.5 rounded-xl text-left transition-all duration-200 cursor-pointer flex flex-col justify-between gap-1.5 group h-full ${
-                      isCurrent
-                        ? 'bg-gradient-to-br from-[#F5C542] via-[#E8B838] to-[#D49E24] text-[#120D05] shadow-[0_4px_16px_rgba(245,197,66,0.28)] ring-1 ring-[#FFF2B2]/60 scale-[1.01]'
-                        : 'bg-black/35 hover:bg-black/60 border border-[#F5C542]/15 hover:border-[#F5C542]/40 text-[#A89D88] hover:text-[#F4E9CF]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-1 w-full">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55] group-hover:text-[#F5C542]'}`} />
-                        <span className="font-bold text-xs truncate">{tab.label}</span>
-                      </div>
-                      {tab.badge && (
-                        <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0 ${
-                          isCurrent ? 'bg-black/20 text-[#120D05]' : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/20'
-                        }`}>
-                          {tab.badge}
-                        </span>
-                      )}
-                    </div>
-                    {tab.semanticData && (
-                      <div className={`text-[10px] font-mono flex items-center gap-1.5 truncate ${
-                        isCurrent ? 'text-[#120D05]/80 font-medium' : 'text-[#A89D88]/70'
-                      }`}>
-                        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isCurrent ? 'bg-[#120D05]' : 'bg-emerald-400'}`} />
-                        <span className="truncate">{tab.semanticData}</span>
-                      </div>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+          {/* FACULTY TABS (Topics Only) */}
+          {activeRole === 'faculty' &&
+            [
+              { id: 'overview', label: 'Career Overview', icon: TrendingUp },
+              { id: 'dept_opportunities', label: 'Department Opportunities', icon: Briefcase },
+              { id: 'placement_insights', label: 'Student Placement Insights', icon: BarChart3 },
+              { id: 'eligible_students', label: 'Eligible Students', icon: GraduationCap },
+              { id: 'internships', label: 'Internship Opportunities', icon: Clock },
+              { id: 'activities', label: 'Placement Activities', icon: Calendar },
+              { id: 'recruitment_drives', label: 'Recruitment Drives', icon: Target },
+              { id: 'industry_connections', label: 'Industry Connections', icon: Building },
+              { id: 'skill_insights', label: 'Department Skill Insights', icon: Cpu },
+              { id: 'placement_reports', label: 'Placement Reports', icon: FileCheck }
+            ].map(tab => {
+              const Icon = tab.icon;
+              const isCurrent = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-2 shrink-0 ${
+                    isCurrent
+                      ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] font-bold shadow-md scale-[1.01]'
+                      : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
+                  }`}
+                >
+                  <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55]'}`} />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
 
-          {/* RECRUITER TABS (11 Required Views) */}
-          {activeRole === 'recruiter' && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 w-full">
-              {[
-                { id: 'overview', label: 'Hiring Overview', icon: TrendingUp, badge: 'REC-MNC-001', semanticData: 'Sony AI Tokyo' },
-                { id: 'post_job', label: 'Post a Job', icon: Plus, badge: 'INSTANT', semanticData: 'AI Match Feed' },
-                { id: 'my_listings', label: 'My Job Listings', icon: Briefcase, badge: jobs.length > 0 ? `${jobs.length} LIVE` : '12 ROLES', semanticData: 'Tokyo AI Track' },
-                { id: 'applicant_management', label: 'Applicant Management', icon: Users, badge: recruiterApplicants.length > 0 ? `${recruiterApplicants.length} APPS` : '88 APPS', semanticData: 'Ranked & Vetted' },
-                { id: 'talent', label: 'Talent Search', icon: Search, badge: '250 POOL', semanticData: 'Semantic Search' },
-                { id: 'shortlisted', label: 'Shortlisted Candidates', icon: CheckCircle2, badge: '14 FINAL', semanticData: 'Round 2 Ready' },
-                { id: 'interview_management', label: 'Interview Management', icon: Calendar, badge: interviews.length > 0 ? `${interviews.length} ACTIVE` : '6 MEETS', semanticData: 'Google Meet' },
-                { id: 'assessments', label: 'Assessments', icon: Cpu, badge: 'PROCTORED', semanticData: 'CUDA / PyTorch' },
-                { id: 'analytics', label: 'Recruitment Analytics', icon: BarChart3, badge: '94.2%', semanticData: 'Conversion Rate' },
-                { id: 'company_profile', label: 'Company Profile', icon: Building, badge: 'TIER-1', semanticData: 'Tokyo HQ' },
-                { id: 'settings', label: 'Hiring Settings', icon: ShieldCheck, badge: 'RBAC', semanticData: 'Zero Trust' }
-              ].map(tab => {
-                const Icon = tab.icon;
-                const isCurrent = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`relative p-2.5 rounded-xl text-left transition-all duration-200 cursor-pointer flex flex-col justify-between gap-1.5 group h-full ${
-                      isCurrent
-                        ? 'bg-gradient-to-br from-[#F5C542] via-[#E8B838] to-[#D49E24] text-[#120D05] shadow-[0_4px_16px_rgba(245,197,66,0.28)] ring-1 ring-[#FFF2B2]/60 scale-[1.01]'
-                        : 'bg-black/35 hover:bg-black/60 border border-[#F5C542]/15 hover:border-[#F5C542]/40 text-[#A89D88] hover:text-[#F4E9CF]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-1 w-full">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55] group-hover:text-[#F5C542]'}`} />
-                        <span className="font-bold text-xs truncate">{tab.label}</span>
-                      </div>
-                      {tab.badge && (
-                        <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0 ${
-                          isCurrent ? 'bg-black/20 text-[#120D05]' : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/20'
-                        }`}>
-                          {tab.badge}
-                        </span>
-                      )}
-                    </div>
-                    {tab.semanticData && (
-                      <div className={`text-[10px] font-mono flex items-center gap-1.5 truncate ${
-                        isCurrent ? 'text-[#120D05]/80 font-medium' : 'text-[#A89D88]/70'
-                      }`}>
-                        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isCurrent ? 'bg-[#120D05]' : 'bg-emerald-400'}`} />
-                        <span className="truncate">{tab.semanticData}</span>
-                      </div>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+          {/* RECRUITER TABS (Topics Only) */}
+          {activeRole === 'recruiter' &&
+            [
+              { id: 'overview', label: 'Hiring Overview', icon: TrendingUp },
+              { id: 'post_job', label: 'Post a Job', icon: Plus },
+              { id: 'my_listings', label: 'My Job Listings', icon: Briefcase },
+              { id: 'applicant_management', label: 'Applicant Management', icon: Users },
+              { id: 'talent', label: 'Talent Search', icon: Search },
+              { id: 'shortlisted', label: 'Shortlisted Candidates', icon: CheckCircle2 },
+              { id: 'interview_management', label: 'Interview Management', icon: Calendar },
+              { id: 'assessments', label: 'Assessments', icon: Cpu },
+              { id: 'analytics', label: 'Recruitment Analytics', icon: BarChart3 },
+              { id: 'company_profile', label: 'Company Profile', icon: Building },
+              { id: 'settings', label: 'Hiring Settings', icon: ShieldCheck }
+            ].map(tab => {
+              const Icon = tab.icon;
+              const isCurrent = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-2 shrink-0 ${
+                    isCurrent
+                      ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] font-bold shadow-md scale-[1.01]'
+                      : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
+                  }`}
+                >
+                  <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55]'}`} />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
         </div>
       </motion.div>
 
