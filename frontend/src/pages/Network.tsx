@@ -41,7 +41,11 @@ import {
   Flame,
   Star,
   Compass,
-  ArrowUpRight
+  ArrowUpRight,
+  Lightbulb,
+  FileText,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 
 type NetworkTab =
@@ -89,6 +93,13 @@ export const Network: React.FC = () => {
   const [connectTarget, setConnectTarget] = useState<any>(null);
   const [connectNote, setConnectNote] = useState('');
   const [isSubmittingConnect, setIsSubmittingConnect] = useState(false);
+
+  // Student Login Experience States
+  const isStudent = (user?.role || 'student') === 'student';
+  const [activeStudentPreset, setActiveStudentPreset] = useState<'all' | 'mentor' | 'referral' | 'seniors' | 'tokyo' | 'dept'>('all');
+  const [mentorshipTopic, setMentorshipTopic] = useState('Technical Interview Prep & Mock Coding');
+  const [requestType, setRequestType] = useState<'mentorship' | 'referral' | 'general'>('mentorship');
+  const [showEtiquetteGuide, setShowEtiquetteGuide] = useState(true);
 
   // Connections & Requests
   const [myConnections, setMyConnections] = useState<any[]>([]);
@@ -174,9 +185,9 @@ export const Network: React.FC = () => {
     }).catch(() => setIsLoadingOverview(false));
   };
 
-  const fetchAlumni = () => {
+  const fetchAlumni = (overrideParams?: any) => {
     setIsLoadingAlumni(true);
-    api.getAlumni({
+    const params = {
       q: searchQuery || undefined,
       department: selectedDept || undefined,
       graduation_year: selectedBatch || undefined,
@@ -185,12 +196,107 @@ export const Network: React.FC = () => {
       willing_to_mentor: mentorFilter,
       willing_to_refer: referFilter,
       sort_by: sortBy,
-      limit: 48
-    }).then(res => {
+      limit: 48,
+      ...overrideParams
+    };
+    api.getAlumni(params).then(res => {
       setAlumniList(res.items || []);
       setTotalAlumni(res.total || 0);
       setIsLoadingAlumni(false);
     }).catch(() => setIsLoadingAlumni(false));
+  };
+
+  // Student Preset Applicator
+  const applyStudentPreset = (type: 'all' | 'mentor' | 'referral' | 'seniors' | 'tokyo' | 'dept') => {
+    setActiveStudentPreset(type);
+    let overrides: any = {};
+    if (type === 'all') {
+      setSelectedDept('');
+      setSelectedBatch(undefined);
+      setSelectedCountry('');
+      setSelectedIndustry('');
+      setMentorFilter(undefined);
+      setReferFilter(undefined);
+      setSearchQuery('');
+      overrides = { department: undefined, graduation_year: undefined, country: undefined, industry: undefined, willing_to_mentor: undefined, willing_to_refer: undefined, q: undefined };
+    } else if (type === 'mentor') {
+      setMentorFilter(true);
+      setReferFilter(undefined);
+      setSelectedDept('');
+      setSelectedBatch(undefined);
+      setSelectedCountry('');
+      overrides = { willing_to_mentor: true, willing_to_refer: undefined, department: undefined, graduation_year: undefined, country: undefined };
+    } else if (type === 'referral') {
+      setReferFilter(true);
+      setMentorFilter(undefined);
+      setSelectedDept('');
+      setSelectedBatch(undefined);
+      setSelectedCountry('');
+      overrides = { willing_to_refer: true, willing_to_mentor: undefined, department: undefined, graduation_year: undefined, country: undefined };
+    } else if (type === 'seniors') {
+      setSelectedBatch(2024);
+      setSelectedDept('Computer Science');
+      setMentorFilter(undefined);
+      setReferFilter(undefined);
+      setSelectedCountry('');
+      overrides = { graduation_year: 2024, department: 'Computer Science', willing_to_mentor: undefined, willing_to_refer: undefined, country: undefined };
+    } else if (type === 'tokyo') {
+      setSelectedCountry('Japan');
+      setSelectedDept('');
+      setSelectedBatch(undefined);
+      setMentorFilter(undefined);
+      setReferFilter(undefined);
+      overrides = { country: 'Japan', department: undefined, graduation_year: undefined, willing_to_mentor: undefined, willing_to_refer: undefined };
+    } else if (type === 'dept') {
+      setSelectedDept('Computer Science');
+      setSelectedBatch(undefined);
+      setSelectedCountry('');
+      setMentorFilter(undefined);
+      setReferFilter(undefined);
+      overrides = { department: 'Computer Science', graduation_year: undefined, country: undefined, willing_to_mentor: undefined, willing_to_refer: undefined };
+    }
+    setActiveTab('discover');
+    fetchAlumni(overrides);
+  };
+
+  // Open Student Connect / Mentorship Inquiry
+  const openStudentConnect = (target: any, type: 'mentorship' | 'referral' | 'general' = 'mentorship') => {
+    setConnectTarget(target);
+    setRequestType(type);
+    const studentName = user?.full_name || 'Aryan Sen';
+    const dept = user?.department || 'Computer Science & Engineering';
+    const targetName = target.full_name;
+    const company = target.current_company || target.company || 'your organization';
+
+    if (type === 'mentorship') {
+      setMentorshipTopic('Technical Interview Prep & Mock Coding');
+      setConnectNote(
+        `Dear ${targetName}, I am ${studentName}, a final-year ${dept} student at MSEC. I am actively preparing for technical AI roles and would deeply value 15-20 minutes of your mentorship and career guidance.`
+      );
+    } else if (type === 'referral') {
+      setMentorshipTopic('Job / Internship Referral Request');
+      setConnectNote(
+        `Dear ${targetName}, I am ${studentName}, an undergraduate in ${dept} at MSEC. Having followed ${company}'s work, I would be grateful if you could consider reviewing my profile for potential software engineering referral opportunities.`
+      );
+    } else {
+      setMentorshipTopic('Professional Network Connection');
+      setConnectNote(
+        `Hi ${targetName}, I am ${studentName}, studying ${dept} at MSEC. I would love to connect with you and follow your professional journey!`
+      );
+    }
+  };
+
+  // Change mentorship topic dynamically
+  const handleTopicChange = (newTopic: string) => {
+    setMentorshipTopic(newTopic);
+    const studentName = user?.full_name || 'Aryan Sen';
+    const dept = user?.department || 'Computer Science & Engineering';
+    const targetName = connectTarget?.full_name || 'Senior Alumnus';
+    const company = connectTarget?.current_company || connectTarget?.company || 'your organization';
+
+    setConnectNote(
+      `Dear ${targetName}, I am ${studentName}, a final-year ${dept} student at MSEC. I am actively focusing on ${newTopic} and would deeply appreciate your mentorship and guidance given your experience at ${company}.`
+    );
   };
 
   const fetchActivities = () => {
@@ -397,56 +503,231 @@ export const Network: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* 1. Institutional Module Header */}
-      <div className="rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-[#211C12] via-[#2A2317] to-[#1E1910] border border-[#F5C542]/35 shadow-2xl relative overflow-hidden">
+      {/* 1. Institutional Module Header (Student-Aware Command Experience) */}
+      <div className="rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-[#211C12] via-[#2A2317] to-[#1E1910] border border-[#F5C542]/40 shadow-2xl relative overflow-hidden">
         <div className="absolute right-0 top-0 bottom-0 w-96 gold-grid-bg opacity-25 pointer-events-none" />
         <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[#F5C542]/10 blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3 max-w-3xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] uppercase font-bold tracking-widest text-[#F5C542] bg-[#F5C542]/15 px-3 py-1 rounded-full border border-[#F5C542]/35 shadow-[0_0_12px_rgba(245,197,66,0.15)] flex items-center gap-1.5 font-mono">
-                <Sparkles className="w-3 h-3 text-[#F5C542]" />
-                MODULE 01 · GLOBAL ALUMNI NETWORK
-              </span>
+              {isStudent ? (
+                <>
+                  <span className="text-[10px] uppercase font-bold tracking-widest text-emerald-400 bg-emerald-500/15 px-3 py-1 rounded-full border border-emerald-500/35 flex items-center gap-1.5 font-mono shadow-[0_0_12px_rgba(16,185,129,0.2)]">
+                    <GraduationCap className="w-3.5 h-3.5 text-emerald-400" />
+                    STUDENT CAREER ACCELERATOR · CSE 2025
+                  </span>
+                  <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/35 flex items-center gap-1 font-bold">
+                    <Sparkles className="w-3 h-3 text-[#F5C542]" />
+                    MSEC ALUMNI MENTORSHIP DESK
+                  </span>
+                </>
+              ) : (
+                <span className="text-[10px] uppercase font-bold tracking-widest text-[#F5C542] bg-[#F5C542]/15 px-3 py-1 rounded-full border border-[#F5C542]/35 shadow-[0_0_12px_rgba(245,197,66,0.15)] flex items-center gap-1.5 font-mono">
+                  <Sparkles className="w-3 h-3 text-[#F5C542]" />
+                  MODULE 01 · GLOBAL ALUMNI NETWORK
+                </span>
+              )}
               <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-black/40 text-[#C8BDA6] border border-[#594522]/60">
                 14,250+ VERIFIED GRADUATES
               </span>
               <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
                 <ShieldCheck className="w-3 h-3" />
-                CONSENT-GATED DIRECTORY
+                NBA TIER-1 ACCREDITED
               </span>
             </div>
 
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#F4E9CF] tracking-tight">
-              Global Alumni Network &amp; Professional Exchange
+              {isStudent
+                ? 'Connect with Senior Alumni Mentors & Career Leaders'
+                : 'Global Alumni Network & Professional Exchange'}
             </h1>
 
             <p className="text-xs sm:text-sm text-[#C8BDA6] leading-relaxed">
-              Connect with Meenakshi Sundararajan Engineering College graduates worldwide. Explore batch cohorts, discover verified mentors, engage in professional activity, and bridge career pathways across 32 nations.
+              {isStudent ? (
+                <>
+                  Welcome, <span className="text-[#F5C542] font-semibold">{user?.full_name || 'Aryan Sen'}</span> (Final Year CSE • Tokyo Corridor Aspirant). Directly explore MSEC alumni across Sony AI Tokyo, Google, Amazon, and 32 nations. Request 1-on-1 mock interviews, technical portfolio reviews, and job referrals from experienced seniors.
+                </>
+              ) : (
+                'Connect with Meenakshi Sundararajan Engineering College graduates worldwide. Explore batch cohorts, discover verified mentors, engage in professional activity, and bridge career pathways across 32 nations.'
+              )}
             </p>
+
+            {/* Student Fast-Action Buttons */}
+            {isStudent && (
+              <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => applyStudentPreset('mentor')}
+                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-black text-xs font-bold hover:brightness-110 transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(16,185,129,0.35)] cursor-pointer"
+                >
+                  <GraduationCap className="w-3.5 h-3.5 text-black" />
+                  Find Alumni Mentors
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyStudentPreset('referral')}
+                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(245,197,66,0.3)] cursor-pointer"
+                >
+                  <Briefcase className="w-3.5 h-3.5 text-[#141009]" />
+                  Job &amp; Internship Referrals
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyStudentPreset('seniors')}
+                  className="px-3.5 py-2 rounded-xl bg-black/50 border border-[#F5C542]/40 text-[#F4E9CF] text-xs font-semibold hover:border-[#F5C542] transition-colors flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Users className="w-3.5 h-3.5 text-[#F5C542]" />
+                  CSE Immediate Seniors (2024)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('ai-discovery')}
+                  className="px-3.5 py-2 rounded-xl bg-black/50 border border-[#F5C542]/40 text-[#F5C542] text-xs font-semibold hover:border-[#F5C542] transition-colors flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Cpu className="w-3.5 h-3.5" />
+                  AI Senior Discovery Copilot
+                </button>
+              </div>
+            )}
           </div>
 
-          {/* Quick AI Discovery CTA Box */}
-          <div className="shrink-0 p-4.5 rounded-2xl bg-black/45 border border-[#F5C542]/25 backdrop-blur-xl space-y-2.5 min-w-[260px]">
-            <div className="text-[10px] font-mono uppercase text-[#A69A7D] tracking-wider flex items-center justify-between">
-              <span>Alumni Discovery Agent</span>
+          {/* Quick AI Discovery CTA Box / Student Telemetry Box */}
+          <div className="shrink-0 p-4.5 rounded-2xl bg-black/55 border border-[#F5C542]/30 backdrop-blur-xl space-y-3 min-w-[280px]">
+            <div className="text-[10px] font-mono uppercase text-[#A69A7D] tracking-wider flex items-center justify-between border-b border-[#F5C542]/15 pb-2">
+              <span className="flex items-center gap-1.5 text-[#F5C542] font-bold">
+                <Sparkles className="w-3 h-3 text-[#F5C542]" />
+                {isStudent ? 'Student Outreach Telemetry' : 'Alumni Discovery Agent'}
+              </span>
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             </div>
-            <p className="text-xs text-[#F4E9CF] leading-snug">
-              Natural-language search powered by Agentic AI.
-            </p>
+
+            {isStudent ? (
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
+                  <span className="text-[10px] text-[#A69A7D] block">Active Mentors</span>
+                  <span className="text-sm font-bold text-emerald-400 font-mono">142 Open</span>
+                </div>
+                <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
+                  <span className="text-[10px] text-[#A69A7D] block">Referrals Desk</span>
+                  <span className="text-sm font-bold text-[#F5C542] font-mono">89 Open</span>
+                </div>
+                <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
+                  <span className="text-[10px] text-[#A69A7D] block">Tokyo Corridor</span>
+                  <span className="text-sm font-bold text-[#F4E9CF] font-mono">38 Seniors</span>
+                </div>
+                <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
+                  <span className="text-[10px] text-[#A69A7D] block">My Senior Peers</span>
+                  <span className="text-sm font-bold text-[#F5C542] font-mono">{overviewData?.kpis?.my_connections || 3}</span>
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-[#F4E9CF] leading-snug">
+                Natural-language search powered by Agentic AI.
+              </p>
+            )}
+
             <button
               type="button"
               onClick={() => setActiveTab('ai-discovery')}
-              className="w-full px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_0_15px_rgba(245,197,66,0.25)]"
+              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_0_15px_rgba(245,197,66,0.25)]"
             >
               <Cpu className="w-3.5 h-3.5 text-[#141009]" />
-              Launch Discovery Agent
+              {isStudent ? 'Ask AI Senior Copilot' : 'Launch Discovery Agent'}
             </button>
           </div>
         </div>
       </div>
+
+      {/* Student Fast-Track Presets Ribbon (Only when Student Login) */}
+      {isStudent && (
+        <div className="space-y-3">
+          <div className="rounded-2xl p-3 bg-[#211C12]/95 border border-[#F5C542]/30 shadow-xl backdrop-blur-md flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] uppercase font-bold font-mono text-[#F5C542] tracking-wider flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/40 border border-[#F5C542]/20">
+                <Filter className="w-3 h-3 text-[#F5C542]" />
+                STUDENT FILTERS:
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {[
+                  { id: 'all', label: 'All Alumni (14,250+)' },
+                  { id: 'mentor', label: '🤝 Open for Mentorship (140+)' },
+                  { id: 'referral', label: '💼 Job Referrals (85+)' },
+                  { id: 'seniors', label: '🎓 CSE Seniors (2024)' },
+                  { id: 'tokyo', label: '🗼 Tokyo Corridor (38)' },
+                  { id: 'dept', label: '💻 Computer Science Network' }
+                ].map(p => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => applyStudentPreset(p.id as any)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                      activeStudentPreset === p.id && activeTab === 'discover'
+                        ? 'bg-[#F5C542] text-black font-bold shadow-[0_0_12px_rgba(245,197,66,0.4)]'
+                        : 'bg-black/50 text-[#C8BDA6] border border-[#F5C542]/20 hover:border-[#F5C542]/50 hover:text-[#F4E9CF]'
+                    }`}
+                  >
+                    <span>{p.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowEtiquetteGuide(!showEtiquetteGuide)}
+              className="text-xs text-[#A69A7D] hover:text-[#F5C542] flex items-center gap-1 font-medium transition-colors cursor-pointer"
+            >
+              <Lightbulb className="w-3.5 h-3.5 text-[#F5C542]" />
+              <span>{showEtiquetteGuide ? 'Hide Outreach Guide' : 'Senior Outreach Playbook'}</span>
+            </button>
+          </div>
+
+          {/* Student Outreach & Etiquette Playbook */}
+          <AnimatePresence>
+            {showEtiquetteGuide && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="rounded-2xl p-4.5 bg-gradient-to-r from-[#2A2113]/90 via-[#211A0E]/90 to-[#18130B]/90 border border-[#F5C542]/30 shadow-lg space-y-2 overflow-hidden"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#F5C542] flex items-center gap-1.5">
+                    <Lightbulb className="w-4 h-4 text-[#F5C542]" />
+                    MSEC Student-to-Senior Networking Etiquette Playbook
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowEtiquetteGuide(false)}
+                    className="text-[#A69A7D] hover:text-[#F4E9CF] text-xs cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-[11px] text-[#C8BDA6] pt-1">
+                  <div className="p-2.5 rounded-xl bg-black/40 border border-[#F5C542]/15">
+                    <span className="font-bold text-[#F4E9CF] block mb-0.5">1. State Context First</span>
+                    Introduce your department and year (e.g. "Final Year CSE at MSEC") and your technical goal.
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-black/40 border border-[#F5C542]/15">
+                    <span className="font-bold text-[#F4E9CF] block mb-0.5">2. Be Targeted &amp; Clear</span>
+                    Ask for a specific topic (e.g. "20-minute mock coding critique" or "Guidance on Sony AI Tokyo").
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-black/40 border border-[#F5C542]/15">
+                    <span className="font-bold text-[#F4E9CF] block mb-0.5">3. Reference Their Work</span>
+                    Mention an article, project, or milestone from their profile to show genuine preparation.
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-black/40 border border-[#F5C542]/15">
+                    <span className="font-bold text-[#F4E9CF] block mb-0.5">4. Respect Schedules</span>
+                    Keep meetings to 15-20 minutes, send a Google Meet link, and follow up with a thank-you note.
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
 
       {/* 2. Subsections Navigation Tabs (All 12 Modules / Subsections) */}
       <div className="rounded-2xl p-2 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl backdrop-blur-md overflow-x-auto scrollbar-none">
@@ -588,7 +869,21 @@ export const Network: React.FC = () => {
                       {p.match_reason}
                     </div>
 
-                    <div className="flex flex-wrap gap-1 mt-2.5">
+                    {/* Mentor / Referral micro-badges */}
+                    <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                      {p.willing_to_mentor && (
+                        <span className="text-[9.5px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 font-semibold">
+                          <GraduationCap className="w-2.5 h-2.5" /> Mentor
+                        </span>
+                      )}
+                      {p.willing_to_refer && (
+                        <span className="text-[9.5px] font-mono px-2 py-0.5 rounded-full bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30 flex items-center gap-1 font-semibold">
+                          <Briefcase className="w-2.5 h-2.5" /> Referral
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap gap-1 mt-2">
                       {p.skills?.map((s: string, idx: number) => (
                         <span key={idx} className="text-[9.5px] px-2 py-0.5 rounded bg-black/50 border border-[#F5C542]/20 text-[#C8BDA6]">
                           {s}
@@ -598,14 +893,34 @@ export const Network: React.FC = () => {
                   </div>
 
                   <div className="flex items-center gap-2 mt-4 pt-3 border-t border-[#F5C542]/15">
-                    <button
-                      type="button"
-                      onClick={() => setConnectTarget(p)}
-                      className="flex-1 px-3 py-1.5 rounded-xl bg-[#F5C542] text-[#141009] text-xs font-bold hover:brightness-110 transition-all cursor-pointer flex items-center justify-center gap-1"
-                    >
-                      <UserPlus className="w-3.5 h-3.5" />
-                      Connect
-                    </button>
+                    {p.willing_to_mentor ? (
+                      <button
+                        type="button"
+                        onClick={() => openStudentConnect(p, 'mentorship')}
+                        className="flex-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-black text-xs font-bold hover:brightness-110 transition-all cursor-pointer flex items-center justify-center gap-1 shadow-sm"
+                      >
+                        <GraduationCap className="w-3.5 h-3.5 text-black" />
+                        Mentorship
+                      </button>
+                    ) : p.willing_to_refer ? (
+                      <button
+                        type="button"
+                        onClick={() => openStudentConnect(p, 'referral')}
+                        className="flex-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 transition-all cursor-pointer flex items-center justify-center gap-1"
+                      >
+                        <Briefcase className="w-3.5 h-3.5 text-[#141009]" />
+                        Referral
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => openStudentConnect(p, 'general')}
+                        className="flex-1 px-3 py-1.5 rounded-xl bg-[#F5C542] text-[#141009] text-xs font-bold hover:brightness-110 transition-all cursor-pointer flex items-center justify-center gap-1"
+                      >
+                        <UserPlus className="w-3.5 h-3.5" />
+                        Connect
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => openAlumniDetail(p.id)}
@@ -968,6 +1283,20 @@ export const Network: React.FC = () => {
                           <MapPin className="w-3 h-3 text-[#F5C542] shrink-0" />
                           <span className="truncate">{a.location_city}, {a.location_country}</span>
                         </div>
+                        {/* Mentor & Referral Badges */}
+                        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                          {a.willing_to_mentor && (
+                            <span className="text-[9.5px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 font-semibold">
+                              <GraduationCap className="w-2.5 h-2.5" /> Open to Mentor
+                            </span>
+                          )}
+                          {a.willing_to_refer && (
+                            <span className="text-[9.5px] font-mono px-2 py-0.5 rounded-full bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30 flex items-center gap-1 font-semibold">
+                              <Briefcase className="w-2.5 h-2.5" /> Offers Referral
+                            </span>
+                          )}
+                        </div>
+
                         <div className="flex flex-wrap gap-1 pt-1">
                           {a.skills?.slice(0, 3).map((s: string, idx: number) => (
                             <span key={idx} className="text-[9.5px] px-2 py-0.5 rounded bg-black/50 border border-[#F5C542]/15 text-[#C8BDA6]">
@@ -979,7 +1308,7 @@ export const Network: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Actions */}
+                  {/* Actions (Student-Prioritized Mentorship & Referral Buttons) */}
                   <div className={`flex items-center gap-2 ${viewMode === 'grid' ? 'mt-4 pt-3 border-t border-[#F5C542]/15' : 'shrink-0 mt-3 sm:mt-0'}`}>
                     {a.connection_status === 'connected' ? (
                       <span className="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-semibold flex items-center gap-1">
@@ -989,10 +1318,26 @@ export const Network: React.FC = () => {
                       <span className="px-3 py-1.5 rounded-xl bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30 text-xs font-semibold flex items-center gap-1">
                         <Clock className="w-3 h-3" /> Pending
                       </span>
+                    ) : a.willing_to_mentor ? (
+                      <button
+                        type="button"
+                        onClick={() => openStudentConnect(a, 'mentorship')}
+                        className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-black text-xs font-bold hover:brightness-110 transition-all cursor-pointer flex items-center gap-1 shadow-sm"
+                      >
+                        <GraduationCap className="w-3 h-3 text-black" /> Mentorship
+                      </button>
+                    ) : a.willing_to_refer ? (
+                      <button
+                        type="button"
+                        onClick={() => openStudentConnect(a, 'referral')}
+                        className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 transition-all cursor-pointer flex items-center gap-1"
+                      >
+                        <Briefcase className="w-3 h-3 text-[#141009]" /> Referral
+                      </button>
                     ) : (
                       <button
                         type="button"
-                        onClick={() => setConnectTarget(a)}
+                        onClick={() => openStudentConnect(a, 'general')}
                         className="px-3.5 py-1.5 rounded-xl bg-[#F5C542] text-[#141009] text-xs font-bold hover:brightness-110 transition-all cursor-pointer flex items-center gap-1"
                       >
                         <UserPlus className="w-3 h-3" /> Connect
@@ -1719,13 +2064,14 @@ export const Network: React.FC = () => {
                 </button>
               </div>
 
-              {/* Preset benchmark queries */}
+              {/* Preset benchmark queries (Student-Focused Discovery Prompts) */}
               <div className="flex flex-wrap gap-2 pt-1 text-xs">
-                <span className="text-[10.5px] font-mono text-[#A69A7D] self-center">Benchmark queries:</span>
+                <span className="text-[10.5px] font-mono text-[#A69A7D] self-center">Student Copilot Queries:</span>
                 {[
-                  "Find an alumnus working in Google in London with expertise in machine learning",
-                  "Find verified alumni in Sony AI Tokyo open to student mentorship",
-                  "Discover founders in San Francisco building autonomous robotics"
+                  "Find verified CSE alumni in Sony AI Tokyo open to student mentorship",
+                  "Seniors willing to refer students for Software Engineer roles in Bengaluru",
+                  "Alumni who pursued MS in Computer Science in USA or Germany",
+                  "MSEC founders building autonomous robotics and AI startups"
                 ].map((preset, idx) => (
                   <button
                     key={idx}
@@ -1734,7 +2080,7 @@ export const Network: React.FC = () => {
                       setAiQuery(preset);
                       handleRunAIDiscovery(preset);
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-black/40 border border-[#F5C542]/20 text-[11px] text-[#C8BDA6] hover:text-[#F5C542] hover:border-[#F5C542]/50 transition-colors"
+                    className="px-2.5 py-1 rounded-lg bg-black/40 border border-[#F5C542]/20 text-[11px] text-[#C8BDA6] hover:text-[#F5C542] hover:border-[#F5C542]/50 transition-colors cursor-pointer"
                   >
                     "{preset}"
                   </button>
@@ -1948,41 +2294,156 @@ export const Network: React.FC = () => {
         </div>
       )}
 
-      {/* MODAL 2: SEND CONNECTION REQUEST WITH NOTE */}
+      {/* MODAL 2: STUDENT MENTORSHIP & REFERRAL REQUEST MODAL */}
       {connectTarget && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-[#1C160E] border border-[#F5C542]/40 rounded-3xl w-full max-w-md p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
-                <UserPlus className="w-4 h-4 text-[#F5C542]" />
-                Connect with {connectTarget.full_name}
-              </h3>
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in">
+          <div className="bg-[#1C160E] border border-[#F5C542]/40 rounded-3xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#F5C542]/15 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-[#F5C542]/15 border border-[#F5C542]/40 flex items-center justify-center text-[#F5C542]">
+                  {requestType === 'mentorship' ? (
+                    <GraduationCap className="w-5 h-5 text-[#F5C542]" />
+                  ) : requestType === 'referral' ? (
+                    <Briefcase className="w-5 h-5 text-[#F5C542]" />
+                  ) : (
+                    <UserPlus className="w-5 h-5 text-[#F5C542]" />
+                  )}
+                </div>
+                <div>
+                  <h3 className="text-sm font-serif font-bold text-[#F4E9CF]">
+                    {requestType === 'mentorship'
+                      ? 'Request 1-on-1 Alumni Mentorship'
+                      : requestType === 'referral'
+                      ? 'Request Job / Internship Referral'
+                      : 'Connect with Senior Alumnus'}
+                  </h3>
+                  <p className="text-[10px] text-[#A69A7D]">
+                    Meenakshi Sundararajan Engineering College · Mentorship Desk
+                  </p>
+                </div>
+              </div>
               <button
                 type="button"
                 onClick={() => setConnectTarget(null)}
-                className="text-[#A69A7D] hover:text-[#F4E9CF]"
+                className="text-[#A69A7D] hover:text-[#F4E9CF] p-1.5 rounded-xl hover:bg-black/40 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-xs text-[#A69A7D]">
-              Include an optional note introducing yourself or specifying your academic or career interest.
-            </p>
+            {/* Alumnus Micro Header Card */}
+            <div className="p-3 rounded-2xl bg-black/50 border border-[#F5C542]/20 flex items-center gap-3">
+              <img
+                src={connectTarget.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120'}
+                alt={connectTarget.full_name}
+                className="w-12 h-12 rounded-xl object-cover border border-[#F5C542]/40 shrink-0"
+              />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <h4 className="text-xs font-bold text-[#F4E9CF] truncate">{connectTarget.full_name}</h4>
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                </div>
+                <p className="text-[11px] text-[#A69A7D] truncate mt-0.5">
+                  {connectTarget.current_designation || connectTarget.designation} · {connectTarget.current_company || connectTarget.company}
+                </p>
+                <div className="flex items-center gap-2 mt-1">
+                  {connectTarget.willing_to_mentor && (
+                    <span className="text-[9.5px] font-mono px-2 py-0.2 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                      <GraduationCap className="w-2.5 h-2.5" /> Open to Mentor
+                    </span>
+                  )}
+                  {connectTarget.willing_to_refer && (
+                    <span className="text-[9.5px] font-mono px-2 py-0.2 rounded-full bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30 flex items-center gap-1">
+                      <Briefcase className="w-2.5 h-2.5" /> Offers Referral
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
 
-            <textarea
-              rows={3}
-              value={connectNote}
-              onChange={e => setConnectNote(e.target.value)}
-              placeholder="Hi, I am an MSEC undergraduate interested in your work in AI systems..."
-              className="w-full bg-black/50 border border-[#F5C542]/25 rounded-2xl p-3 text-xs text-[#F4E9CF] placeholder-[#A69A7D] focus:outline-none focus:border-[#F5C542]"
-            />
+            {/* Request Type Selector */}
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-[#A69A7D]">Select Inquiry Category</label>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { id: 'mentorship', label: '1-on-1 Mentorship', icon: GraduationCap },
+                  { id: 'referral', label: 'Referral Inquiry', icon: Briefcase },
+                  { id: 'general', label: 'General Connect', icon: UserPlus }
+                ].map(t => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => {
+                      setRequestType(t.id as any);
+                      const studentName = user?.full_name || 'Aryan Sen';
+                      const dept = user?.department || 'Computer Science & Engineering';
+                      const targetName = connectTarget.full_name;
+                      const company = connectTarget.current_company || connectTarget.company || 'your organization';
+                      if (t.id === 'mentorship') {
+                        setConnectNote(
+                          `Dear ${targetName}, I am ${studentName}, a final-year ${dept} student at MSEC. I am actively preparing for technical roles and would deeply value 15-20 minutes of your mentorship and career guidance.`
+                        );
+                      } else if (t.id === 'referral') {
+                        setConnectNote(
+                          `Dear ${targetName}, I am ${studentName}, an undergraduate in ${dept} at MSEC. Having followed ${company}'s work, I would be grateful if you could consider reviewing my profile for potential software engineering referral opportunities.`
+                        );
+                      } else {
+                        setConnectNote(
+                          `Hi ${targetName}, I am ${studentName}, studying ${dept} at MSEC. I would love to connect with you and follow your professional journey!`
+                        );
+                      }
+                    }}
+                    className={`p-2 rounded-xl border text-[11px] font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                      requestType === t.id
+                        ? 'bg-[#F5C542] text-black border-[#F5C542] font-bold shadow-sm'
+                        : 'bg-black/40 text-[#C8BDA6] border-[#F5C542]/20 hover:border-[#F5C542]/50'
+                    }`}
+                  >
+                    <t.icon className="w-3.5 h-3.5" />
+                    <span>{t.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
 
-            <div className="flex justify-end gap-2 pt-2">
+            {/* Mentorship Focus Topic */}
+            {requestType === 'mentorship' && (
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-[#A69A7D]">Guidance Focus Topic</label>
+                <select
+                  value={mentorshipTopic}
+                  onChange={e => handleTopicChange(e.target.value)}
+                  className="w-full bg-black/50 border border-[#F5C542]/30 rounded-xl px-3 py-2 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542]"
+                >
+                  <option value="Technical Interview Prep & Mock Coding">Technical Interview Prep &amp; Mock Coding</option>
+                  <option value="Tokyo AI Career Corridor & Japan Tech Opportunities">Tokyo AI Career Corridor &amp; Japan Tech Opportunities</option>
+                  <option value="Resume Critique & Technical Portfolio Review">Resume Critique &amp; Technical Portfolio Review</option>
+                  <option value="Higher Studies (MS/PhD in USA/Germany/Japan)">Higher Studies (MS/PhD in USA/Germany/Japan)</option>
+                  <option value="System Design & Architecture Guidance">System Design &amp; Architecture Guidance</option>
+                  <option value="Campus to Corporate Transition Advice">Campus to Corporate Transition Advice</option>
+                </select>
+              </div>
+            )}
+
+            {/* Personalized Note */}
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-xs text-[#A69A7D]">
+                <span>Personalized Student Note</span>
+                <span className="text-[10px] text-[#F5C542] font-mono">Auto-drafted with your credentials</span>
+              </div>
+              <textarea
+                rows={4}
+                value={connectNote}
+                onChange={e => setConnectNote(e.target.value)}
+                className="w-full bg-black/50 border border-[#F5C542]/25 rounded-2xl p-3 text-xs text-[#F4E9CF] placeholder-[#A69A7D] focus:outline-none focus:border-[#F5C542] leading-relaxed"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2 border-t border-[#F5C542]/15">
               <button
                 type="button"
                 onClick={() => setConnectTarget(null)}
-                className="px-4 py-2 rounded-xl bg-black/40 border border-[#F5C542]/20 text-xs text-[#C8BDA6] hover:text-[#F4E9CF]"
+                className="px-4 py-2 rounded-xl bg-black/40 border border-[#F5C542]/20 text-xs text-[#C8BDA6] hover:text-[#F4E9CF] cursor-pointer"
               >
                 Cancel
               </button>
@@ -1990,9 +2451,19 @@ export const Network: React.FC = () => {
                 type="button"
                 onClick={handleSendConnection}
                 disabled={isSubmittingConnect}
-                className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 disabled:opacity-50 cursor-pointer"
+                className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 disabled:opacity-50 cursor-pointer shadow-[0_0_15px_rgba(245,197,66,0.3)] flex items-center gap-1.5"
               >
-                {isSubmittingConnect ? 'Sending...' : 'Send Request'}
+                {isSubmittingConnect ? (
+                  <>
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    <span>Transmitting...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-3.5 h-3.5" />
+                    <span>Send {requestType === 'mentorship' ? 'Mentorship Request' : requestType === 'referral' ? 'Referral Inquiry' : 'Request'}</span>
+                  </>
+                )}
               </button>
             </div>
           </div>

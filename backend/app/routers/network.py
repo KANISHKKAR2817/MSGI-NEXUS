@@ -95,10 +95,23 @@ def get_alumni_overview(
             AlumniFollow.followed_id == current_user.id
         ).count()
 
-    # Recommended Professionals
+    # Recommended Professionals (Prioritize Mentors & Referral Gateways for Students)
     recs_query = db.query(AlumniProfile).join(User).filter(User.is_active == True)
     if current_user:
         recs_query = recs_query.filter(User.id != current_user.id)
+        if getattr(current_user, "role", None) == "student":
+            recs_query = recs_query.order_by(
+                desc(AlumniProfile.willing_to_mentor),
+                desc(AlumniProfile.willing_to_refer),
+                desc(AlumniProfile.experience_years)
+            )
+        else:
+            recs_query = recs_query.order_by(desc(AlumniProfile.experience_years))
+    else:
+        recs_query = recs_query.order_by(
+            desc(AlumniProfile.willing_to_mentor),
+            desc(AlumniProfile.experience_years)
+        )
     recs_items = recs_query.limit(4).all()
 
     recommended = []
