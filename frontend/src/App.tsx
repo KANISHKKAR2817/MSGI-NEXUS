@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from 'react-
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Navbar } from './components/layout/Navbar';
 import { Sidebar } from './components/layout/Sidebar';
+import { FloatingAssistant } from './components/layout/FloatingAssistant';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 
 // Authentication Pages
@@ -77,6 +78,9 @@ const AppLayout: React.FC = () => {
           <Outlet />
         </main>
       </div>
+
+      {/* Floating MSGI NEXUS Autonomous AI Assistant */}
+      <FloatingAssistant />
     </div>
   );
 };
