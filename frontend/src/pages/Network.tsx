@@ -702,92 +702,100 @@ export const Network: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Column: Sleek Institutional Telemetry Console */}
-          <div className="shrink-0 p-3.5 sm:p-4 rounded-xl bg-black/45 border border-[#F5C542]/20 backdrop-blur-xl flex flex-col justify-between gap-3 min-w-[270px] lg:max-w-[300px] shadow-xl">
-            <div className="text-[10px] font-mono uppercase tracking-wider text-[#A69A7D] flex items-center justify-between border-b border-[#F5C542]/15 pb-2">
-              <span className="flex items-center gap-1.5 text-[#F5C542] font-bold">
-                <Sparkles className="w-3 h-3 text-[#F5C542]" />
+          {/* Right Column: Featured Alumni Mentor Spotlight Card */}
+          <div className="shrink-0 p-4 rounded-2xl bg-gradient-to-b from-[#21180D] to-[#140F08] border border-[#F5C542]/35 shadow-2xl backdrop-blur-xl flex flex-col justify-between gap-3 min-w-[280px] sm:min-w-[310px] lg:max-w-[330px] relative overflow-hidden group">
+            {/* Ambient Corner Glow */}
+            <div className="absolute -top-12 -right-12 w-32 h-32 bg-[#F5C542]/10 rounded-full blur-2xl pointer-events-none" />
+
+            {/* Top Bar Header */}
+            <div className="flex items-center justify-between border-b border-[#F5C542]/15 pb-2 text-[10px] font-mono">
+              <span className="flex items-center gap-1.5 text-[#F5C542] font-bold uppercase tracking-wider">
+                <Star className="w-3.5 h-3.5 text-[#F5C542] fill-[#F5C542]" />
                 {role === 'student'
-                  ? 'Student Outreach Telemetry'
+                  ? 'Featured Senior Mentor'
                   : role === 'faculty'
-                  ? 'Department R&D Telemetry'
-                  : 'Professional Network Telemetry'}
+                  ? 'Distinguished Alumnus'
+                  : 'Venture Founder Spotlight'}
               </span>
-              <span className="flex items-center gap-1 text-[9px] font-mono text-emerald-400 font-semibold">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                LIVE
+              <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30">
+                {role === 'student' ? 'Tokyo Corridor' : role === 'faculty' ? 'DeepMind Lab' : 'Series-A Founder'}
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              {role === 'student' ? (
-                <>
-                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
-                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">Active Mentors</span>
-                    <span className="text-sm font-bold text-emerald-400 font-mono mt-0.5 block">142 Open</span>
-                  </div>
-                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
-                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">Referrals Desk</span>
-                    <span className="text-sm font-bold text-[#F5C542] font-mono mt-0.5 block">89 Open</span>
-                  </div>
-                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
-                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">Tokyo Corridor</span>
-                    <span className="text-sm font-bold text-[#F4E9CF] font-mono mt-0.5 block">38 Seniors</span>
-                  </div>
-                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
-                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">My Senior Peers</span>
-                    <span className="text-sm font-bold text-[#F5C542] font-mono mt-0.5 block">{overviewData?.kpis?.my_connections || 3}</span>
-                  </div>
-                </>
-              ) : role === 'faculty' ? (
-                <>
-                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
-                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">Dept Graduates</span>
-                    <span className="text-sm font-bold text-blue-400 font-mono mt-0.5 block">3,420 Alumni</span>
-                  </div>
-                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
-                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">Research Labs</span>
-                    <span className="text-sm font-bold text-emerald-400 font-mono mt-0.5 block">185 Scholars</span>
-                  </div>
-                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
-                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">Industry Leads</span>
-                    <span className="text-sm font-bold text-[#F5C542] font-mono mt-0.5 block">340 Staff/Dirs</span>
-                  </div>
-                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
-                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">Active MoUs</span>
-                    <span className="text-sm font-bold text-[#F4E9CF] font-mono mt-0.5 block">3 Active</span>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
-                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">Connections</span>
-                    <span className="text-sm font-bold text-[#F5C542] font-mono mt-0.5 block">{overviewData?.kpis?.my_connections || 24}</span>
-                  </div>
-                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
-                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">Pending Reqs</span>
-                    <span className="text-sm font-bold text-emerald-400 font-mono mt-0.5 block">{overviewData?.kpis?.pending_requests || 2}</span>
-                  </div>
-                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
-                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">Profile Views</span>
-                    <span className="text-sm font-bold text-[#F4E9CF] font-mono mt-0.5 block">142 /mo</span>
-                  </div>
-                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
-                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">Class of 2021</span>
-                    <span className="text-sm font-bold text-[#F5C542] font-mono mt-0.5 block">320 Peers</span>
-                  </div>
-                </>
-              )}
+            {/* Profile Info */}
+            <div className="flex items-center gap-3">
+              <div className="relative shrink-0">
+                <img
+                  src={
+                    role === 'student'
+                      ? 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300'
+                      : role === 'faculty'
+                      ? 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300'
+                      : 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300'
+                  }
+                  alt={role === 'student' ? 'Priya Sharma' : role === 'faculty' ? 'Dr. Maya Lin' : 'Akira Tanaka'}
+                  className="w-12 h-12 rounded-2xl object-cover border-2 border-[#F5C542]/50 shadow-md"
+                />
+                <span className="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-emerald-500 border-2 border-[#18130B]" title="Available for Guidance" />
+              </div>
+              <div className="min-w-0">
+                <h4 className="text-sm font-bold text-[#F4E9CF] truncate flex items-center gap-1.5">
+                  <span>{role === 'student' ? 'Priya Sharma' : role === 'faculty' ? 'Dr. Maya Lin' : 'Akira Tanaka'}</span>
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                </h4>
+                <p className="text-[11px] text-[#A69A7D] truncate">
+                  {role === 'student' ? 'Lead AI Systems Engineer' : role === 'faculty' ? 'Staff Research Scientist' : 'Founder & CEO'}
+                </p>
+                <p className="text-[10.5px] text-[#F5C542] font-semibold truncate">
+                  {role === 'student' ? 'Sony AI, Tokyo' : role === 'faculty' ? 'Google DeepMind, London' : 'DroneFlow, San Francisco'} · Class of {role === 'student' ? '2021' : role === 'faculty' ? '2018' : '2019'}
+                </p>
+              </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setActiveTab('ai-discovery')}
-              className="w-full py-2 px-3 rounded-lg bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] text-xs font-bold hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_14px_rgba(245,197,66,0.22)]"
-            >
-              <Cpu className="w-3.5 h-3.5 text-[#141009]" />
-              <span>{role === 'student' ? 'Launch Career AI Agent' : role === 'faculty' ? 'Launch Academic AI Agent' : 'Launch Network AI Agent'}</span>
-            </button>
+            {/* Highlight Bio Quote */}
+            <p className="text-[11px] text-[#C8BDA6] bg-[#140E08] p-2.5 rounded-xl border border-[#F5C542]/15 leading-relaxed italic line-clamp-2">
+              {role === 'student'
+                ? '"Spearheading autonomous perception at Sony AI Tokyo. Actively mentoring MSEC students for technical placement screens."'
+                : role === 'faculty'
+                ? '"Published breakthrough RL research at NeurIPS. Welcoming collaborative academic papers and department MoUs."'
+                : '"Built autonomous drone logistics following YC. Actively hiring MSEC computer science & robotics engineers."'}
+            </p>
+
+            {/* Quick Actions */}
+            <div className="flex items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  const targetCandidate = {
+                    id: role === 'student' ? 'feat-1' : role === 'faculty' ? 'feat-2' : 'feat-3',
+                    full_name: role === 'student' ? 'Priya Sharma' : role === 'faculty' ? 'Dr. Maya Lin' : 'Akira Tanaka',
+                    current_company: role === 'student' ? 'Sony AI' : role === 'faculty' ? 'Google DeepMind' : 'DroneFlow',
+                    current_designation: role === 'student' ? 'Lead AI Systems Engineer' : role === 'faculty' ? 'Staff Research Scientist' : 'Founder & CEO',
+                    department: role === 'student' ? 'Computer Science & Engineering' : role === 'faculty' ? 'School of AI' : 'Mechanical & Robotics',
+                    avatar_url: role === 'student'
+                      ? 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300'
+                      : role === 'faculty'
+                      ? 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300'
+                      : 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300'
+                  };
+                  openInquiryModal(targetCandidate, role === 'student' ? 'mentorship' : role === 'faculty' ? 'research' : 'general');
+                }}
+                className="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] text-xs font-bold hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_0_12px_rgba(245,197,66,0.25)]"
+              >
+                <UserPlus className="w-3.5 h-3.5 text-[#141009]" />
+                <span>{role === 'student' ? 'Request Mentorship' : role === 'faculty' ? 'Collaborate' : 'Connect'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  openAlumniDetail(role === 'student' ? 'feat-1' : role === 'faculty' ? 'feat-2' : 'feat-3');
+                }}
+                className="px-3.5 py-2 rounded-xl bg-black/40 hover:bg-[#261E13] border border-[#F5C542]/25 hover:border-[#F5C542]/50 text-xs text-[#C8BDA6] hover:text-[#F4E9CF] transition-colors cursor-pointer"
+              >
+                Profile
+              </button>
+            </div>
           </div>
         </div>
       </div>
