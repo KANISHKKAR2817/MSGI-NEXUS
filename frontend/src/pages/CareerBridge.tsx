@@ -69,7 +69,7 @@ export const CareerBridge: React.FC = () => {
 
   // Active Tab & Navigation State
   const [activeTab, setActiveTab] = useState<string>('overview');
-  const [exploreSubView, setExploreSubView] = useState<'all' | 'recommended' | 'internships' | 'applications' | 'saved'>('all');
+  const [exploreSubView, setExploreSubView] = useState<'all' | 'recommended' | 'internships' | 'tracker' | 'saved'>('all');
   const [resumeSuiteMode, setResumeSuiteMode] = useState<'analyzer' | 'builder'>('analyzer');
 
   // Core Data State
@@ -803,12 +803,11 @@ export const CareerBridge: React.FC = () => {
 
         {/* The Tabs Container */}
         <div className="relative z-10 flex flex-wrap items-center gap-2">
-          {/* STUDENT TABS (Consolidated Ecosystem: 7 Core Hubs) */}
+          {/* STUDENT TABS (Consolidated Ecosystem: 6 Core Hubs) */}
           {activeRole === 'student' &&
             [
               { id: 'overview', label: 'Career Overview', icon: TrendingUp },
               { id: 'explore', label: 'Explore Jobs', icon: Search, badge: jobs.length > 0 ? `${jobs.length}` : undefined },
-              { id: 'tracker', label: 'Application Tracker', icon: Radio, badge: '8 STAGES' },
               { id: 'resume_suite', label: 'AI Resume Suite', icon: Sparkles, badge: 'AI + BUILDER' },
               { id: 'skill_gap', label: 'Skill Gap Analysis', icon: Target },
               { id: 'interview_prep', label: 'Interview Preparation', icon: HelpCircle },
@@ -1009,10 +1008,13 @@ export const CareerBridge: React.FC = () => {
                     <div className="text-[11px] text-[#A69A7D] mt-0.5">Sony AI &amp; DeepMind Fellow</div>
                   </div>
                   <button
-                    onClick={() => setActiveTab('tracker')}
-                    className="text-[11px] font-mono text-emerald-400 hover:underline flex items-center gap-1"
+                    onClick={() => {
+                      setActiveTab('explore');
+                      setExploreSubView('tracker');
+                    }}
+                    className="text-[11px] font-mono text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer"
                   >
-                    <span>View 8-Stage Tracker</span>
+                    <span>View 8-Stage Tracker ({applications.length})</span>
                     <ArrowRight className="w-3 h-3" />
                   </button>
                 </div>
@@ -1174,8 +1176,8 @@ export const CareerBridge: React.FC = () => {
             </div>
           )}
 
-          {/* TAB 2: Explore Jobs Hub (Consolidated Opportunities, Recommended, Internships, Applications & Saved Jobs) */}
-          {(activeTab === 'explore' || activeTab === 'recommended' || activeTab === 'internships' || activeTab === 'saved_jobs') && (
+          {/* TAB 2: Explore Jobs Hub (Consolidated Opportunities, Recommended, Internships, Application Tracker & Saved Jobs) */}
+          {(activeTab === 'explore' || activeTab === 'recommended' || activeTab === 'internships' || activeTab === 'tracker' || activeTab === 'applications' || activeTab === 'saved_jobs') && (
             <div className="space-y-5">
               {/* Explore Jobs Sub-Navigation Bar */}
               <div className="flex flex-wrap items-center justify-between gap-3 p-2.5 rounded-2xl bg-[#1C160E] border border-[#F5C542]/20">
@@ -1184,12 +1186,13 @@ export const CareerBridge: React.FC = () => {
                     { id: 'all', label: 'All Opportunities', count: jobs.length, icon: Search },
                     { id: 'recommended', label: 'Recommended Jobs', badge: 'AI MATCH', icon: Sparkles },
                     { id: 'internships', label: 'Internships', count: jobs.filter(j => j.job_type === 'internship').length, icon: Clock },
-                    { id: 'applications', label: 'Job Applications', count: applications.length, icon: FileText },
+                    { id: 'tracker', label: 'Application Tracker', count: applications.length, badge: '8 STAGES', icon: Radio },
                     { id: 'saved', label: 'Saved Jobs', count: savedJobs.length, icon: Bookmark }
                   ].map(tab => {
                     const isSubActive = (activeTab === 'explore' && exploreSubView === tab.id) ||
                       (activeTab === 'recommended' && tab.id === 'recommended') ||
                       (activeTab === 'internships' && tab.id === 'internships') ||
+                      ((activeTab === 'tracker' || activeTab === 'applications') && tab.id === 'tracker') ||
                       (activeTab === 'saved_jobs' && tab.id === 'saved');
                     const SubIcon = tab.icon;
                     return (
@@ -1233,76 +1236,141 @@ export const CareerBridge: React.FC = () => {
                 </div>
               </div>
 
-              {/* Sub-view: Job Applications */}
-              {((activeTab === 'explore' && exploreSubView === 'applications')) && (
-                <div className="space-y-4">
+              {/* Sub-view: Application Tracker & 8-Stage ATS Pipeline */}
+              {((activeTab === 'explore' && exploreSubView === 'tracker') || activeTab === 'tracker' || activeTab === 'applications') && (
+                <div className="space-y-6">
                   <div className="flex items-center justify-between">
                     <div>
                       <h3 className="text-base font-bold text-[#F4E9CF] flex items-center gap-2">
-                        <FileText className="w-4 h-4 text-[#F5C542]" />
-                        Active Job Applications ({applications.length})
+                        <Radio className="w-4 h-4 text-[#F5C542] animate-pulse" />
+                        Application Tracker &amp; 8-Stage ATS Pipeline
                       </h3>
-                      <p className="text-xs text-[#A69A7D]">Your submitted applications synchronized with employer recruitment pipelines.</p>
+                      <p className="text-xs text-[#A69A7D]">Tracking real-time status across all 8 verified institutional recruitment milestones.</p>
                     </div>
-                    <button
-                      onClick={() => setActiveTab('tracker')}
-                      className="px-3 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-[#F5C542] text-xs font-semibold hover:bg-black/70 flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Radio className="w-3.5 h-3.5" />
-                      <span>Open 8-Stage Tracker</span>
-                    </button>
+                    <span className="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-xs font-mono text-emerald-400 font-bold">
+                      {applications.length} ACTIVE APPLICATIONS
+                    </span>
                   </div>
 
                   {applications.length > 0 ? (
-                    <div className="space-y-3">
-                      {applications.map(app => (
-                        <div
-                          key={app.id}
-                          className="p-4 rounded-2xl bg-[#21180D] border border-[#F5C542]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                        >
-                          <div className="space-y-1">
-                            <div className="flex items-center gap-2">
-                              <h4 className="text-sm font-bold text-[#F4E9CF]">{app.job_title}</h4>
-                              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#F5C542]/15 text-[#F5C542]">
-                                {app.company}
-                              </span>
+                    <div className="space-y-4">
+                      {applications.map(app => {
+                        const stages = [
+                          { id: 'applied', label: 'Applied' },
+                          { id: 'under_review', label: 'Resume Review' },
+                          { id: 'shortlisted', label: 'Shortlisted' },
+                          { id: 'assessment', label: 'Assessment' },
+                          { id: 'interview_scheduled', label: 'Interview Scheduled' },
+                          { id: 'selected', label: 'Selected / Offer' },
+                        ];
+
+                        const getStageIdx = (st: string) => {
+                          const map: Record<string, number> = {
+                            applied: 0,
+                            submitted: 0,
+                            under_review: 1,
+                            shortlisted: 2,
+                            assessment: 3,
+                            interview_scheduled: 4,
+                            selected: 5,
+                            rejected: -1,
+                            withdrawn: -2
+                          };
+                          return map[st] ?? 0;
+                        };
+
+                        const currentIdx = getStageIdx(app.status);
+
+                        return (
+                          <div
+                            key={app.id}
+                            className="p-5 rounded-2xl bg-gradient-to-b from-[#21180D]/95 to-[#140F08]/95 border border-[#F5C542]/25 space-y-4 shadow-xl"
+                          >
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                              <div>
+                                <div className="flex items-center gap-2">
+                                  <h4 className="text-base font-bold text-[#F4E9CF]">{app.job_title}</h4>
+                                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30">
+                                    {app.company}
+                                  </span>
+                                </div>
+                                <div className="text-xs text-[#A69A7D] mt-0.5">Applied on: {new Date(app.applied_at).toLocaleDateString()} · Location: {app.location}</div>
+                              </div>
+
+                              <div className="flex items-center gap-3">
+                                <span className="text-xs font-mono text-emerald-400 font-bold">
+                                  Match Score: {app.match_score}%
+                                </span>
+                                <span className={`px-2.5 py-1 rounded-full text-xs font-mono font-bold uppercase ${app.status === 'rejected' ? 'bg-red-500/15 text-red-400 border border-red-500/30'
+                                  : app.status === 'selected' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
+                                    : 'bg-[#F5C542]/20 text-[#F5C542] border border-[#F5C542]/40'
+                                  }`}>
+                                  {app.status.replace('_', ' ')}
+                                </span>
+                              </div>
                             </div>
-                            <div className="text-xs text-[#A69A7D]">
-                              Applied on {new Date(app.applied_at).toLocaleDateString()} · {app.location}
+
+                            {/* 8-Stage Progress Stepper */}
+                            <div className="pt-2">
+                              <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
+                                {stages.map((st, sIdx) => {
+                                  const isCompleted = currentIdx >= sIdx;
+                                  const isCurrent = currentIdx === sIdx;
+                                  return (
+                                    <div
+                                      key={st.id}
+                                      className={`p-2.5 rounded-xl border text-center transition-all ${isCurrent
+                                        ? 'bg-[#F5C542]/20 border-[#F5C542] text-[#F5C542] shadow-[0_0_10px_rgba(245,197,66,0.2)]'
+                                        : isCompleted
+                                          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                                          : 'bg-black/30 border-[#594522]/20 text-[#A69A7D]'
+                                        }`}
+                                    >
+                                      <div className="text-[10px] font-mono font-bold">STAGE 0{sIdx + 1}</div>
+                                      <div className="text-xs font-semibold mt-0.5">{st.label}</div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
                             </div>
+
+                            {/* Interview Details if Present */}
                             {app.interview && (
-                              <div className="text-[11px] text-emerald-400 font-mono flex items-center gap-1 pt-1">
-                                <Calendar className="w-3 h-3 text-emerald-400" />
-                                <span>Interview: {new Date(app.interview.scheduled_at).toLocaleDateString()} ({app.interview.timezone})</span>
+                              <div className="p-3.5 rounded-xl bg-black/50 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                                <div>
+                                  <span className="font-bold text-emerald-400 flex items-center gap-1.5">
+                                    <Calendar className="w-3.5 h-3.5 text-emerald-400" />
+                                    Technical Interview Confirmed: {app.interview.title}
+                                  </span>
+                                  <span className="text-[11px] text-[#A69A7D] mt-0.5 block">
+                                    Scheduled for {new Date(app.interview.scheduled_at).toLocaleString()} ({app.interview.timezone})
+                                  </span>
+                                </div>
+                                <a
+                                  href={app.interview.meeting_link}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="px-3 py-1.5 rounded-lg bg-emerald-500 text-[#141009] font-bold shrink-0 text-xs flex items-center gap-1.5"
+                                >
+                                  <span>Open Meet Room</span>
+                                  <ExternalLink className="w-3 h-3" />
+                                </a>
                               </div>
                             )}
-                          </div>
 
-                          <div className="flex items-center gap-3">
-                            <span className="text-xs font-mono text-emerald-400 font-bold">
-                              Match: {app.match_score}%
-                            </span>
-                            <span className={`px-2.5 py-1 rounded-full text-xs font-mono font-bold uppercase ${
-                              app.status === 'rejected' ? 'bg-red-500/15 text-red-400 border border-red-500/30'
-                              : app.status === 'selected' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
-                              : 'bg-[#F5C542]/20 text-[#F5C542] border border-[#F5C542]/40'
-                            }`}>
-                              {app.status.replace('_', ' ')}
-                            </span>
-                            <button
-                              onClick={() => setActiveTab('tracker')}
-                              className="px-3 py-1 rounded-lg bg-black/50 border border-[#F5C542]/20 text-[#C8BDA6] hover:text-[#F5C542] text-xs font-semibold cursor-pointer"
-                            >
-                              Track
-                            </button>
+                            {/* Match Reasons */}
+                            <div className="text-xs text-[#A69A7D] bg-black/40 p-3 rounded-xl border border-[#594522]/20">
+                              <strong className="text-[#D6AD55]">AI Match Rationale: </strong>
+                              {app.match_reasons}
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   ) : (
                     <div className="p-8 rounded-2xl bg-black/40 border border-[#F5C542]/20 text-center space-y-2">
-                      <FileText className="w-8 h-8 text-[#A69A7D] mx-auto" />
-                      <div className="text-sm font-bold text-[#F4E9CF]">No submitted applications yet</div>
+                      <Radio className="w-8 h-8 text-[#A69A7D] mx-auto" />
+                      <div className="text-sm font-bold text-[#F4E9CF]">No active applications tracked yet</div>
                       <p className="text-xs text-[#A69A7D]">Browse opportunities below and click "Apply" to submit your verified profile.</p>
                       <button
                         onClick={() => setExploreSubView('all')}
@@ -1545,137 +1613,7 @@ export const CareerBridge: React.FC = () => {
             </div>
           )}
 
-          {/* TAB 4: Applications & 8-Stage Tracker */}
-          {(activeTab === 'applications' || activeTab === 'tracker') && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-lg font-bold text-[#F4E9CF]">Candidate Application Tracker</h3>
-                  <p className="text-xs text-[#A69A7D]">Tracking status across all 8 verifiable recruitment milestones.</p>
-                </div>
-                <span className="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-xs font-mono text-emerald-400 font-bold">
-                  {applications.length} ACTIVE APPLICATIONS
-                </span>
-              </div>
-
-              <div className="space-y-4">
-                {applications.map(app => {
-                  const stages = [
-                    { id: 'applied', label: 'Applied' },
-                    { id: 'under_review', label: 'Resume Review' },
-                    { id: 'shortlisted', label: 'Shortlisted' },
-                    { id: 'assessment', label: 'Assessment' },
-                    { id: 'interview_scheduled', label: 'Interview Scheduled' },
-                    { id: 'selected', label: 'Selected / Offer' },
-                  ];
-
-                  const getStageIdx = (st: string) => {
-                    const map: Record<string, number> = {
-                      applied: 0,
-                      submitted: 0,
-                      under_review: 1,
-                      shortlisted: 2,
-                      assessment: 3,
-                      interview_scheduled: 4,
-                      selected: 5,
-                      rejected: -1,
-                      withdrawn: -2
-                    };
-                    return map[st] ?? 0;
-                  };
-
-                  const currentIdx = getStageIdx(app.status);
-
-                  return (
-                    <div
-                      key={app.id}
-                      className="p-5 rounded-2xl bg-gradient-to-b from-[#21180D]/95 to-[#140F08]/95 border border-[#F5C542]/25 space-y-4 shadow-xl"
-                    >
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h4 className="text-base font-bold text-[#F4E9CF]">{app.job_title}</h4>
-                            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30">
-                              {app.company}
-                            </span>
-                          </div>
-                          <div className="text-xs text-[#A69A7D] mt-0.5">Applied on: {new Date(app.applied_at).toLocaleDateString()} · Location: {app.location}</div>
-                        </div>
-
-                        <div className="flex items-center gap-3">
-                          <span className="text-xs font-mono text-emerald-400 font-bold">
-                            Match Score: {app.match_score}%
-                          </span>
-                          <span className={`px-2.5 py-1 rounded-full text-xs font-mono font-bold uppercase ${app.status === 'rejected' ? 'bg-red-500/15 text-red-400 border border-red-500/30'
-                            : app.status === 'selected' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40'
-                              : 'bg-[#F5C542]/20 text-[#F5C542] border border-[#F5C542]/40'
-                            }`}>
-                            {app.status.replace('_', ' ')}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* 8-Stage Progress Stepper */}
-                      <div className="pt-2">
-                        <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
-                          {stages.map((st, sIdx) => {
-                            const isCompleted = currentIdx >= sIdx;
-                            const isCurrent = currentIdx === sIdx;
-                            return (
-                              <div
-                                key={st.id}
-                                className={`p-2.5 rounded-xl border text-center transition-all ${isCurrent
-                                  ? 'bg-[#F5C542]/20 border-[#F5C542] text-[#F5C542] shadow-[0_0_10px_rgba(245,197,66,0.2)]'
-                                  : isCompleted
-                                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                                    : 'bg-black/30 border-[#594522]/20 text-[#A69A7D]'
-                                  }`}
-                              >
-                                <div className="text-[10px] font-mono font-bold">STAGE 0{sIdx + 1}</div>
-                                <div className="text-xs font-semibold mt-0.5">{st.label}</div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      {/* Interview Details if Present */}
-                      {app.interview && (
-                        <div className="p-3.5 rounded-xl bg-black/50 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                          <div>
-                            <span className="font-bold text-emerald-400 flex items-center gap-1.5">
-                              <Calendar className="w-3.5 h-3.5 text-emerald-400" />
-                              Technical Interview Confirmed: {app.interview.title}
-                            </span>
-                            <span className="text-[11px] text-[#A69A7D] mt-0.5 block">
-                              Scheduled for {new Date(app.interview.scheduled_at).toLocaleString()} ({app.interview.timezone})
-                            </span>
-                          </div>
-                          <a
-                            href={app.interview.meeting_link}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="px-3 py-1.5 rounded-lg bg-emerald-500 text-[#141009] font-bold shrink-0 text-xs flex items-center gap-1.5"
-                          >
-                            <span>Open Meet Room</span>
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
-                        </div>
-                      )}
-
-                      {/* Match Reasons */}
-                      <div className="text-xs text-[#A69A7D] bg-black/40 p-3 rounded-xl border border-[#594522]/20">
-                        <strong className="text-[#D6AD55]">AI Match Rationale: </strong>
-                        {app.match_reasons}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 4: Unified AI Resume & Structured Builder Suite */}
+          {/* TAB 3: Unified AI Resume & Structured Builder Suite */}
           {(activeTab === 'resume_suite' || activeTab === 'resume_analyzer' || activeTab === 'resume_builder') && (
             <div className="space-y-6">
               {/* Header with Mode Toggle */}
