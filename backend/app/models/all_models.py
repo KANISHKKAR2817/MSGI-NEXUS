@@ -193,11 +193,73 @@ class Application(Base):
     applicant_id = Column(String(36), ForeignKey("users.id"), nullable=False)
     resume_url = Column(String(500), default="")
     cover_note = Column(Text, default="")
-    status = Column(String(50), default="submitted")  # submitted, reviewing, shortlisted, interviewed, offered, rejected
+    status = Column(String(50), default="applied")  # applied, under_review, shortlisted, assessment, interview_scheduled, selected, rejected, withdrawn
     match_score = Column(Integer, default=88)
     match_reasons = Column(Text, default="Strong alignment in Python, Machine Learning, and Target Tokyo location.")
     applied_at = Column(DateTime, default=datetime.datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
+
+class SavedJob(Base):
+    __tablename__ = "saved_jobs"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    user_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    job_id = Column(String(36), ForeignKey("jobs.id"), nullable=False)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+class JobReferral(Base):
+    __tablename__ = "job_referrals"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    job_id = Column(String(36), ForeignKey("jobs.id"), nullable=False)
+    referrer_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    candidate_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    status = Column(String(50), default="pending")  # pending, accepted, declined, reviewed
+    notes = Column(Text, default="")
+    company = Column(String(150), default="")
+    job_title = Column(String(200), default="")
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
+
+class Interview(Base):
+    __tablename__ = "interviews"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    application_id = Column(String(36), ForeignKey("applications.id"), nullable=True)
+    job_id = Column(String(36), ForeignKey("jobs.id"), nullable=False)
+    candidate_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    recruiter_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    title = Column(String(200), default="Technical Screen & Systems Evaluation")
+    interview_type = Column(String(50), default="technical")  # technical, system_design, behavioral, hr
+    scheduled_at = Column(DateTime, default=datetime.datetime.utcnow)
+    timezone = Column(String(50), default="Asia/Tokyo")
+    meeting_link = Column(String(255), default="https://meet.google.com/msec-tokyo-ai")
+    status = Column(String(50), default="scheduled")  # scheduled, completed, cancelled, rescheduled
+    feedback = Column(Text, default="")
+    rating = Column(Float, default=4.8)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+class RecruiterNote(Base):
+    __tablename__ = "recruiter_notes"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    application_id = Column(String(36), ForeignKey("applications.id"), nullable=False)
+    author_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    author_name = Column(String(100), default="Recruitment Team")
+    note_text = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+class PlacementAnnouncement(Base):
+    __tablename__ = "placement_announcements"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    faculty_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    author_name = Column(String(100), default="Prof. Elena Vance")
+    department = Column(String(100), default="Computer Science & Engineering")
+    title = Column(String(200), nullable=False)
+    content = Column(Text, nullable=False)
+    priority = Column(String(50), default="high")  # standard, high, urgent
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
 
 # ==========================================
 # MODULE 04: MENTORMATCH

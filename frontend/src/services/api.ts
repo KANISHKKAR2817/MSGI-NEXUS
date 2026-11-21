@@ -351,20 +351,39 @@ export const api = {
   },
 
   // Module 03: CareerBridge
-  async getJobs(filters?: { q?: string; work_type?: string; job_type?: string }): Promise<Job[]> {
+  async getJobs(filters?: {
+    q?: string;
+    work_type?: string;
+    job_type?: string;
+    location?: string;
+    department?: string;
+    status?: string;
+  }): Promise<Job[]> {
     const params = new URLSearchParams();
     if (filters?.q) params.append('q', filters.q);
     if (filters?.work_type) params.append('work_type', filters.work_type);
     if (filters?.job_type) params.append('job_type', filters.job_type);
-    const res = await fetch(`${API_BASE}/career/jobs?${params.toString()}`);
+    if (filters?.location) params.append('location', filters.location);
+    if (filters?.department) params.append('department', filters.department);
+    if (filters?.status) params.append('status', filters.status);
+    const res = await fetch(`${API_BASE}/career/jobs?${params.toString()}`, {
+      headers: getAuthHeaders(),
+    });
     return res.json();
   },
 
-  async applyToJob(job_id: string, cover_note: string) {
+  async getJobDetail(job_id: string): Promise<Job> {
+    const res = await fetch(`${API_BASE}/career/jobs/${job_id}`, {
+      headers: getAuthHeaders(),
+    });
+    return res.json();
+  },
+
+  async applyToJob(job_id: string, cover_note: string, resume_url?: string) {
     const res = await fetch(`${API_BASE}/career/apply`, {
       method: 'POST',
       headers: getAuthHeaders(),
-      body: JSON.stringify({ job_id, cover_note }),
+      body: JSON.stringify({ job_id, cover_note, resume_url }),
     });
     return res.json();
   },
@@ -374,6 +393,209 @@ export const api = {
       method: 'POST',
       headers: getAuthHeaders(),
       body: JSON.stringify(payload),
+    });
+    return res.json();
+  },
+
+  async updateJob(job_id: string, payload: any) {
+    const res = await fetch(`${API_BASE}/career/jobs/${job_id}`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
+    return res.json();
+  },
+
+  async toggleJobStatus(job_id: string) {
+    const res = await fetch(`${API_BASE}/career/jobs/${job_id}/status`, {
+      method: 'PATCH',
+      headers: getAuthHeaders(),
+    });
+    return res.json();
+  },
+
+  async toggleSaveJob(job_id: string) {
+    const res = await fetch(`${API_BASE}/career/jobs/${job_id}/save`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+    });
+    return res.json();
+  },
+
+  async getSavedJobs(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/career/saved-jobs`, {
+      headers: getAuthHeaders(),
+    });
+    return res.json();
+  },
+
+  async getUserApplications(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/career/applications`, {
+      headers: getAuthHeaders(),
+    });
+    return res.json();
+  },
+
+  async getRecruiterApplicants(job_id?: string, status?: string): Promise<any[]> {
+    const params = new URLSearchParams();
+    if (job_id) params.append('job_id', job_id);
+    if (status) params.append('status', status);
+    const res = await fetch(`${API_BASE}/career/recruiter/applicants?${params.toString()}`, {
+      headers: getAuthHeaders(),
+    });
+    return res.json();
+  },
+
+  async updateApplicationStatus(app_id: string, status: string, reason?: string) {
+    const res = await fetch(`${API_BASE}/career/applications/${app_id}/status`, {
+      method: 'PATCH',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ status, reason }),
+    });
+    return res.json();
+  },
+
+  async getApplicationNotes(app_id: string): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/career/applications/${app_id}/notes`, {
+      headers: getAuthHeaders(),
+    });
+    return res.json();
+  },
+
+  async addApplicationNote(app_id: string, note_text: string) {
+    const res = await fetch(`${API_BASE}/career/applications/${app_id}/notes`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ note_text }),
+    });
+    return res.json();
+  },
+
+  async getReferrals(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/career/referrals`, {
+      headers: getAuthHeaders(),
+    });
+    return res.json();
+  },
+
+  async createReferral(job_id: string, candidate_id: string, notes: string) {
+    const res = await fetch(`${API_BASE}/career/referrals`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ job_id, candidate_id, notes }),
+    });
+    return res.json();
+  },
+
+  async respondReferral(ref_id: string, status: string) {
+    const res = await fetch(`${API_BASE}/career/referrals/${ref_id}/respond`, {
+      method: 'PATCH',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ status }),
+    });
+    return res.json();
+  },
+
+  async getInterviews(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/career/interviews`, {
+      headers: getAuthHeaders(),
+    });
+    return res.json();
+  },
+
+  async scheduleInterview(payload: any) {
+    const res = await fetch(`${API_BASE}/career/interviews`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
+    return res.json();
+  },
+
+  async updateInterview(int_id: string, payload: any) {
+    const res = await fetch(`${API_BASE}/career/interviews/${int_id}`, {
+      method: 'PATCH',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
+    return res.json();
+  },
+
+  async searchTalent(filters?: { skills?: string; department?: string; min_cgpa?: number; q?: string }): Promise<any[]> {
+    const params = new URLSearchParams();
+    if (filters?.skills) params.append('skills', filters.skills);
+    if (filters?.department) params.append('department', filters.department);
+    if (filters?.min_cgpa) params.append('min_cgpa', String(filters.min_cgpa));
+    if (filters?.q) params.append('q', filters.q);
+    const res = await fetch(`${API_BASE}/career/talent?${params.toString()}`, {
+      headers: getAuthHeaders(),
+    });
+    return res.json();
+  },
+
+  async getFacultyPlacementInsights(department?: string): Promise<any> {
+    const params = department ? `?department=${encodeURIComponent(department)}` : '';
+    const res = await fetch(`${API_BASE}/career/faculty/insights${params}`, {
+      headers: getAuthHeaders(),
+    });
+    return res.json();
+  },
+
+  async getPlacementAnnouncements(): Promise<any[]> {
+    const res = await fetch(`${API_BASE}/career/faculty/announcements`, {
+      headers: getAuthHeaders(),
+    });
+    return res.json();
+  },
+
+  async createPlacementAnnouncement(payload: { title: string; content: string; priority?: string; department?: string }) {
+    const res = await fetch(`${API_BASE}/career/faculty/announcements`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
+    return res.json();
+  },
+
+  async getRecruiterAnalytics(): Promise<any> {
+    const res = await fetch(`${API_BASE}/career/recruiter/analytics`, {
+      headers: getAuthHeaders(),
+    });
+    return res.json();
+  },
+
+  async aiAnalyzeResume(resume_text: string, target_role?: string): Promise<any> {
+    const res = await fetch(`${API_BASE}/career/ai/resume-analyzer`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ resume_text, target_role }),
+    });
+    return res.json();
+  },
+
+  async aiAnalyzeSkillGap(job_id: string, candidate_skills?: string): Promise<any> {
+    const res = await fetch(`${API_BASE}/career/ai/skill-gap`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ job_id, candidate_skills }),
+    });
+    return res.json();
+  },
+
+  async aiInterviewPrep(job_title: string, company: string, job_requirements?: string): Promise<any> {
+    const res = await fetch(`${API_BASE}/career/ai/interview-prep`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ job_title, company, job_requirements }),
+    });
+    return res.json();
+  },
+
+  async aiCareerPath(current_department?: string, target_trajectory?: string): Promise<any> {
+    const res = await fetch(`${API_BASE}/career/ai/career-path`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ current_department, target_trajectory }),
     });
     return res.json();
   },

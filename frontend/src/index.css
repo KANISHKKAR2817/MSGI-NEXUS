@@ -38,6 +38,15 @@
     background: rgba(212, 175, 55, 0.35);
   }
 
+  /* No scrollbar utility */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none !important;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none !important;
+    scrollbar-width: none !important;
+  }
+
   /* Custom golden sidebar scrollbar */
   .sidebar-scrollbar::-webkit-scrollbar {
     width: 5px;

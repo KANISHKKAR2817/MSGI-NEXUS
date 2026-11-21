@@ -347,7 +347,7 @@ export const Dashboard: React.FC = () => {
         {
           label: 'MSGI Intelligence',
           val: 'AI Copilot',
-          delta: 'GEMINI 2.5',
+          delta: 'GEMINI 6',
           sub: 'Agentic Student Career & Reasoning Fleet',
           bar: 98,
           icon: Cpu,
@@ -599,7 +599,7 @@ export const Dashboard: React.FC = () => {
             <div className="flex items-center justify-between border-b border-[#F5C542]/20 pb-3">
               <span className="text-[11px] font-mono uppercase tracking-wider font-bold text-[#F5C542] flex items-center gap-1.5">
                 <Radio className="w-3.5 h-3.5 text-[#F5C542] animate-pulse" />
-                {role === 'student' ? 'Student Telemetry Flight Deck' : 'Campus Telemetry HUD'}
+                {role === 'student' ? 'Student Telemetry HUD' : 'Campus Telemetry HUD'}
               </span>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[9.5px] font-mono text-emerald-400 font-bold">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
@@ -607,67 +607,55 @@ export const Dashboard: React.FC = () => {
               </span>
             </div>
 
-            {/* 2x2 Telemetry Metric Grid */}
+            {/* Sleek Row-Based Telemetry Display */}
             {role === 'student' ? (
-              <>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div className="p-3 rounded-xl bg-black/50 border border-[#F5C542]/20 space-y-1">
-                    <div className="flex items-center justify-between text-[10px] font-mono text-[#A69A7D] uppercase">
-                      <span className="flex items-center gap-1">
-                        <Award className="w-3 h-3 text-[#F5C542]" />
-                        CGPA
-                      </span>
-                      <span className="text-emerald-400 font-bold bg-emerald-500/15 px-1 rounded">TOP 5%</span>
-                    </div>
-                    <div className="text-xl font-serif font-bold text-[#F4E9CF]">8.94</div>
-                    <div className="text-[9.5px] font-mono text-[#A69A7D]">Sem 6: 9.12 SGPA</div>
-                  </div>
-
-                  <div className="p-3 rounded-xl bg-black/50 border border-[#F5C542]/20 space-y-1">
-                    <div className="flex items-center justify-between text-[10px] font-mono text-[#A69A7D] uppercase">
-                      <span className="flex items-center gap-1">
-                        <Target className="w-3 h-3 text-emerald-400" />
-                        Pathway
-                      </span>
-                      <span className="text-[#F5C542] font-bold">TOKYO</span>
-                    </div>
-                    <div className="text-xl font-serif font-bold text-emerald-400">82% Sync</div>
-                    <div className="text-[9.5px] font-mono text-[#A69A7D] truncate">AI Systems Track</div>
-                  </div>
-
-                  <div className="p-3 rounded-xl bg-black/50 border border-[#F5C542]/20 space-y-1">
-                    <div className="flex items-center gap-1 text-[10px] font-mono text-[#A69A7D] uppercase">
-                      <Users className="w-3 h-3 text-[#F5C542]" />
-                      Mentors
-                    </div>
-                    <div className="text-xl font-serif font-bold text-[#F5C542]">3 Active</div>
-                    <div className="text-[9.5px] font-mono text-[#A69A7D] truncate">Sony AI &amp; DeepMind</div>
-                  </div>
-
-                  <div className="p-3 rounded-xl bg-black/50 border border-[#F5C542]/20 space-y-1">
-                    <div className="flex items-center gap-1 text-[10px] font-mono text-[#A69A7D] uppercase">
-                      <Cpu className="w-3 h-3 text-emerald-400" />
-                      Agent Core
-                    </div>
-                    <div className="text-xl font-serif font-bold text-[#F4E9CF] flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      Gemini 2.5
-                    </div>
-                    <div className="text-[9.5px] font-mono text-emerald-400">MSEC Grounded</div>
+              <div className="space-y-2.5 text-xs">
+                {/* Row 1: Academic Standing */}
+                <div className="flex items-center justify-between py-1 border-b border-[#594522]/25">
+                  <span className="text-[#A69A7D] text-[11px] flex items-center gap-2">
+                    <Award className="w-3.5 h-3.5 text-[#F5C542]" />
+                    Academic Standing
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-[#F4E9CF] font-mono text-[11.5px]">8.94 CGPA</span>
+                    <span className="text-emerald-400 font-bold text-[9px] font-mono bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 rounded">
+                      TOP 5%
+                    </span>
                   </div>
                 </div>
 
-                {/* Target Progress Bar */}
-                <div className="space-y-1.5 pt-1">
-                  <div className="flex justify-between text-[10px] font-mono">
-                    <span className="text-[#A69A7D]">Target: AI Systems Engineer (Tokyo)</span>
-                    <span className="text-emerald-400 font-bold">82% Match</span>
-                  </div>
-                  <div className="w-full h-1.5 rounded-full bg-black/60 overflow-hidden border border-[#F5C542]/15">
-                    <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-[#F5C542] w-[82%]" />
-                  </div>
+                {/* Row 2: Tokyo Pathway Sync */}
+                <div className="flex items-center justify-between py-1 border-b border-[#594522]/25">
+                  <span className="text-[#A69A7D] text-[11px] flex items-center gap-2">
+                    <Target className="w-3.5 h-3.5 text-emerald-400" />
+                    Tokyo Pathway Sync
+                  </span>
+                  <span className="font-bold text-emerald-400 font-mono text-[11.5px]">82% Ready</span>
                 </div>
-              </>
+
+                {/* Row 3: Senior Mentors */}
+                <div className="flex items-center justify-between py-1 border-b border-[#594522]/25">
+                  <span className="text-[#A69A7D] text-[11px] flex items-center gap-2">
+                    <Users className="w-3.5 h-3.5 text-[#F5C542]" />
+                    Senior Mentors
+                  </span>
+                  <span className="font-medium text-[#F4E9CF] font-mono text-[11px]">
+                    3 Active <span className="text-[#A69A7D]">(Sony / DeepMind)</span>
+                  </span>
+                </div>
+
+                {/* Row 4: AI Agent Core */}
+                <div className="flex items-center justify-between py-1">
+                  <span className="text-[#A69A7D] text-[11px] flex items-center gap-2">
+                    <Cpu className="w-3.5 h-3.5 text-emerald-400" />
+                    AI Agent Core
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#F5C542] font-semibold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    Gemini 2.5 Live
+                  </span>
+                </div>
+              </div>
             ) : (
               <div className="space-y-2 text-xs">
                 <div className="flex items-center justify-between py-1 border-b border-[#594522]/25">

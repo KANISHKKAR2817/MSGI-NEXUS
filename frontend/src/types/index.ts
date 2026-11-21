@@ -84,6 +84,14 @@ export interface Job {
   requirements: string[];
   department_affinity: string;
   created_at: string;
+  is_active?: boolean;
+  views_count?: number;
+  recruiter_id?: string;
+  applicant_count?: number;
+  is_saved?: boolean;
+  has_applied?: boolean;
+  application_status?: string;
+  match_score?: number;
 }
 
 export interface Mentor {
