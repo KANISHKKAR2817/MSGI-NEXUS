@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -46,11 +46,18 @@ import {
   MessageSquare,
   Plus,
   GitBranch,
-  Paperclip
+  Paperclip,
+  Check,
+  Copy,
+  ExternalLink,
+  Sliders,
+  RefreshCw,
+  TrendingUp,
+  UserCheck
 } from 'lucide-react';
 
 // =============================================================================
-// ONLY 6 SIDEBAR ITEMS (STRICT RULE)
+// ONLY 6 NAVIGATION ITEMS (STRICTLY REQUIRED)
 // =============================================================================
 
 type NavItem = 'home' | 'conversations' | 'agents' | 'workflows' | 'knowledge' | 'activity';
@@ -75,7 +82,12 @@ export const Intelligence: React.FC = () => {
 
   // Strictly 6 navigation views
   const [activeNav, setActiveNav] = useState<NavItem>('home');
-  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 4000);
+  };
 
   // Core Data States
   const [telemetry, setTelemetry] = useState<AgentTelemetry | null>(null);
@@ -112,9 +124,9 @@ export const Intelligence: React.FC = () => {
       id: 'msg-init',
       sender: 'assistant',
       content:
-        'MSGI AI is online. I coordinate 11 specialised institutional agents across placement requisitions, autonomous regulations, research clusters, and global alumni networks.\n\nTell me what you want to accomplish or select a quick action.',
+        'MSGI AI is online. I coordinate 11 specialised institutional agents across placement requisitions, autonomous regulations, research clusters, and global alumni networks.\n\nTell me what you want to accomplish or select a quick action below.',
       timestamp: 'Online',
-      agentChain: ['Master Orchestrator']
+      agentChain: ['Master Orchestrator', 'Grounding Engine']
     }
   ]);
   const [chatInput, setChatInput] = useState<string>('');
@@ -175,9 +187,8 @@ export const Intelligence: React.FC = () => {
     if (!goalToRun.trim()) return;
 
     setIsExecuting(true);
-    setActiveNav('conversations'); // Transitions to clean conversation interface
+    setActiveNav('conversations'); // Transition smoothly into conversation workspace
 
-    // Add user message
     const userMsg: ChatMessage = {
       id: `usr-${Date.now()}`,
       sender: 'user',
@@ -248,6 +259,7 @@ export const Intelligence: React.FC = () => {
       };
 
       setChatMessages((prev) => [...prev, assistantMsg]);
+      showToast('Task executed successfully across institutional multi-agent nodes');
       const updatedMissions = await api.getMissions().catch(() => []);
       setMissions(updatedMissions);
     } catch (err) {
@@ -326,8 +338,10 @@ export const Intelligence: React.FC = () => {
         task_prompt: agentTestPrompt
       });
       setAgentTestResult(res.results);
+      showToast(`Executed test dispatch for ${inspectedAgent.name}`);
     } catch (err) {
       console.error('Agent test failed:', err);
+      showToast('Agent test execution failed');
     } finally {
       setIsTestingAgent(false);
     }
@@ -338,11 +352,13 @@ export const Intelligence: React.FC = () => {
     if (!approvalModalData) return;
     try {
       await api.approveWorkflow(approvalModalData.workflowId, approved);
+      showToast(approved ? 'Operation authorized and queued for execution' : 'Operation rejected and cancelled');
       setApprovalModalData(null);
       const updated = await api.getMissions();
       setMissions(updated);
     } catch (err) {
       console.error('Approval failed:', err);
+      showToast('Failed to process approval');
     }
   };
 
@@ -383,171 +399,140 @@ export const Intelligence: React.FC = () => {
   const activeRolePrompts = rolePrompts[activeRole] || rolePrompts.student;
 
   return (
-    <div className="min-h-screen bg-[#0A0D14] text-[#F1F5F9] flex font-sans antialiased selection:bg-[#3B82F6] selection:text-white">
+    <div className="space-y-6 max-w-[1600px] mx-auto pb-16 font-sans">
+      {/* Toast Notification */}
+      <AnimatePresence>
+        {toastMessage && (
+          <motion.div
+            initial={{ opacity: 0, y: -20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -20, scale: 0.95 }}
+            className="fixed top-24 right-6 z-50 px-4 py-3 rounded-2xl bg-[#1C160E]/95 border border-[#F5C542]/60 text-[#F4E9CF] shadow-[0_10px_35px_rgba(0,0,0,0.8)] backdrop-blur-2xl flex items-center gap-3 text-xs font-semibold"
+          >
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span>{toastMessage}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* =========================================================================
-          THE SIX-ITEM SIDEBAR (STRICT REQUIREMENT)
+          MODULE 05 HEADER (Matches Modules 03 & 04 Editorial Style)
       ========================================================================= */}
-      <aside
-        className={`bg-[#0E131F]/95 backdrop-blur-xl border-r border-white/5 transition-all duration-300 flex flex-col justify-between py-5 shrink-0 z-30 shadow-2xl ${
-          sidebarCollapsed ? 'w-20' : 'w-64'
-        }`}
+      <motion.div
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="rounded-3xl p-6 sm:p-8 bg-[#17120A]/90 border border-[#594522]/60 shadow-2xl relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
       >
-        <div className="space-y-6">
-          {/* Brand Heading */}
-          <div className="px-4 flex items-center justify-between">
-            <div className="flex items-center space-x-3 overflow-hidden">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1E293B] via-[#0F172A] to-[#1D4ED8] flex items-center justify-center shrink-0 border border-white/10 shadow-md">
-                <Brain className="w-5 h-5 text-[#C5A46D] animate-pulse" />
-              </div>
-              {!sidebarCollapsed && (
-                <div className="truncate">
-                  <div className="text-sm font-extrabold tracking-wider text-white">MSGI AI</div>
-                  <div className="text-[10px] text-[#94A3B8] font-mono">Central Workspace</div>
-                </div>
-              )}
-            </div>
-            <button
-              onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-              className="text-[#64748B] hover:text-white p-1 rounded-lg transition-colors hidden md:block"
-              title="Toggle Sidebar"
-            >
-              <ChevronRight
-                className={`w-4 h-4 transition-transform ${sidebarCollapsed ? '' : 'rotate-180'}`}
-              />
-            </button>
-          </div>
+        <div className="absolute top-0 right-0 w-96 h-full bg-gradient-to-l from-[#F5C542]/10 via-transparent to-transparent blur-3xl pointer-events-none" />
 
-          {/* New Chat Quick Button */}
-          <div className="px-3">
-            <button
-              onClick={() => {
-                setActiveNav('conversations');
-                setChatMessages([
-                  {
-                    id: `new-${Date.now()}`,
-                    sender: 'assistant',
-                    content: 'New conversation started. How can your specialised agents assist you?',
-                    timestamp: 'Now'
-                  }
-                ]);
-              }}
-              className="w-full flex items-center space-x-3 p-3 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] text-white hover:brightness-110 transition-all shadow-md group"
-            >
-              <Plus className="w-5 h-5 shrink-0 text-[#C5A46D] group-hover:rotate-90 transition-transform" />
-              {!sidebarCollapsed && <span className="text-xs font-bold truncate">Start New Conversation</span>}
-            </button>
+        <div className="space-y-2 max-w-3xl relative z-10">
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#F5C542]/10 border border-[#594522] text-xs font-mono font-bold text-[#F5C542] uppercase tracking-wider">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>MSGI NEXUS &bull; MODULE 05</span>
           </div>
+          <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-[#F4E9CF] tracking-tight">
+            MSGI AI: Autonomous Institutional Operating System
+          </h1>
+          <p className="text-xs sm:text-sm text-[#C8BDA6] leading-relaxed">
+            Central multi-agent intelligence orchestrating career requisitions, CBCS regulations, research clusters, and global corridors.
+          </p>
+        </div>
 
-          {/* ONLY 6 NAVIGATION ITEMS */}
-          <nav className="space-y-1.5 px-3">
-            {[
-              { id: 'home', label: 'AI Home', icon: Sparkles },
-              { id: 'conversations', label: 'Conversations', icon: MessageSquare, badge: chatMessages.length > 1 ? `${chatMessages.length}` : undefined },
-              { id: 'agents', label: 'AI Agents', icon: Cpu, badge: '11' },
-              { id: 'workflows', label: 'Workflows', icon: GitBranch, badge: pendingApprovals.length > 0 ? `${pendingApprovals.length}` : undefined },
-              { id: 'knowledge', label: 'Knowledge Hub', icon: Database },
-              { id: 'activity', label: 'Activity', icon: Clock },
-            ].map((item) => {
-              const Icon = item.icon;
-              const isActive = activeNav === item.id;
+        {/* Role Switcher Pill (Top Right, Identical to Modules 03 & 04) */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 relative z-10 bg-[#141009]/80 border border-[#594522] p-1.5 rounded-2xl shadow-inner shrink-0">
+          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#A89D88] px-2.5">
+            Role View:
+          </span>
+          <div className="flex items-center gap-1">
+            {(['student', 'alumni', 'faculty', 'recruiter', 'admin'] as RoleType[]).map((r) => {
+              const isSelected = activeRole === r;
               return (
                 <button
-                  key={item.id}
-                  onClick={() => setActiveNav(item.id as NavItem)}
-                  className={`w-full flex items-center justify-between p-3 rounded-xl text-xs font-semibold transition-all group ${
-                    isActive
-                      ? 'bg-white/10 text-white border border-white/10 shadow-inner'
-                      : 'text-[#94A3B8] hover:bg-white/5 hover:text-white'
+                  key={r}
+                  onClick={() => setActiveRole(r)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize transition-all ${
+                    isSelected
+                      ? 'bg-[#F5C542] text-[#120D05] shadow-md'
+                      : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04]'
                   }`}
                 >
-                  <div className="flex items-center space-x-3 truncate">
-                    <Icon
-                      className={`w-5 h-5 shrink-0 ${
-                        isActive ? 'text-[#C5A46D]' : 'text-[#64748B] group-hover:text-white'
-                      }`}
-                    />
-                    {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
-                  </div>
-                  {!sidebarCollapsed && item.badge && (
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-[#C5A46D]">
-                      {item.badge}
-                    </span>
-                  )}
+                  {r}
                 </button>
               );
             })}
-          </nav>
-        </div>
-
-        {/* User Card & Role Indication */}
-        <div className="px-3 pt-4 border-t border-white/5">
-          <div className="flex items-center space-x-3 p-2.5 rounded-xl bg-white/5 border border-white/5">
-            <div className="w-8 h-8 rounded-lg bg-[#1E293B] text-white flex items-center justify-center font-bold text-xs shrink-0">
-              {user?.full_name?.charAt(0) || 'U'}
-            </div>
-            {!sidebarCollapsed && (
-              <div className="truncate">
-                <div className="text-xs font-bold text-white truncate">{user?.full_name || 'Scholar User'}</div>
-                <div className="text-[10px] text-[#64748B] capitalize truncate">{activeRole} Workspace</div>
-              </div>
-            )}
           </div>
         </div>
-      </aside>
+      </motion.div>
 
       {/* =========================================================================
-          MAIN CONTENT WORKSPACE
+          THE STREAMLINED 6-ITEM NAVIGATION DOCK (Equally Spaced Single Line)
       ========================================================================= */}
-      <div className="flex-1 flex flex-col min-h-screen overflow-x-hidden">
-        {/* TOP HEADER: ROLE SWITCHER & OPERATIONAL STATUS */}
-        <header className="h-16 border-b border-white/5 bg-[#0A0D14]/80 backdrop-blur-md px-6 flex items-center justify-between sticky top-0 z-20">
-          <div className="flex items-center space-x-3">
-            <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-xs font-mono font-bold text-[#94A3B8] uppercase tracking-wider">
-              MSGI AI &bull; Autonomous Swarm Active
-            </span>
-          </div>
-
-          {/* Role Switcher Pill */}
-          <div className="flex items-center space-x-2 bg-[#131926] p-1 rounded-xl border border-white/10 text-xs">
-            <span className="text-[10px] font-mono text-[#64748B] uppercase px-2 py-1 tracking-wider">
-              Role:
-            </span>
-            {(['student', 'alumni', 'faculty', 'recruiter', 'admin'] as RoleType[]).map((r) => (
-              <button
-                key={r}
-                onClick={() => setActiveRole(r)}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold capitalize transition-all ${
-                  activeRole === r
-                    ? 'bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] text-white shadow-sm'
-                    : 'text-[#94A3B8] hover:text-white'
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, delay: 0.05 }}
+        className="rounded-2xl p-1.5 sm:p-2 bg-[#17120A]/90 border border-[#F5C542]/25 shadow-xl backdrop-blur-2xl relative overflow-hidden"
+      >
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-2 w-full">
+          {[
+            { id: 'home', label: 'AI Home', icon: Sparkles },
+            { id: 'conversations', label: 'Conversations', icon: MessageSquare, badge: chatMessages.length > 1 ? `${chatMessages.length}` : undefined },
+            { id: 'agents', label: 'AI Agents', icon: Cpu, badge: '11' },
+            { id: 'workflows', label: 'Workflows', icon: GitBranch, badge: pendingApprovals.length > 0 ? `${pendingApprovals.length}` : undefined },
+            { id: 'knowledge', label: 'Knowledge Hub', icon: Database },
+            { id: 'activity', label: 'Activity', icon: Clock },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isCurrent = activeNav === tab.id;
+            return (
+              <motion.button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveNav(tab.id as NavItem)}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.97 }}
+                className={`relative w-full px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer flex items-center justify-center gap-2 text-center select-none overflow-hidden ${
+                  isCurrent
+                    ? 'bg-[#F5C542] text-[#120D05] font-bold shadow-md'
+                    : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04]'
                 }`}
               >
-                {r}
-              </button>
-            ))}
-          </div>
-        </header>
+                <Icon className={`w-4 h-4 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#F5C542]'}`} />
+                <span>{tab.label}</span>
+                {tab.badge && (
+                  <span
+                    className={`text-[10px] font-mono px-1.5 py-0.2 rounded ${
+                      isCurrent ? 'bg-[#120D05]/20 text-[#120D05]' : 'bg-[#594522]/60 text-[#F5C542]'
+                    }`}
+                  >
+                    {tab.badge}
+                  </span>
+                )}
+              </motion.button>
+            );
+          })}
+        </div>
+      </motion.div>
 
-        {/* =====================================================================
-            ITEM 1: AI HOME — "Your Intelligence. One Command."
-        ===================================================================== */}
-        {activeNav === 'home' && (
-          <div className="flex-1 p-6 md:p-12 flex flex-col justify-center max-w-4xl mx-auto w-full space-y-10 my-auto">
-            {/* Main Headings */}
-            <div className="text-center space-y-3">
-              <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
+      {/* =========================================================================
+          ITEM 1: AI HOME — "Your Intelligence. One Command."
+      ========================================================================= */}
+      {activeNav === 'home' && (
+        <div className="space-y-6">
+          {/* Main Hero Card */}
+          <div className="bg-[#1C160E]/90 border border-[#594522]/60 rounded-3xl p-8 sm:p-12 shadow-xl relative overflow-hidden text-center space-y-4">
+            <div className="max-w-2xl mx-auto space-y-2">
+              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#F4E9CF] tracking-tight">
                 Your Intelligence. One Command.
-              </h1>
-              <p className="text-sm md:text-base text-[#94A3B8] max-w-xl mx-auto leading-relaxed">
+              </h2>
+              <p className="text-xs sm:text-sm text-[#C8BDA6] leading-relaxed">
                 Tell MSGI AI what you want to accomplish. Your specialised agents will work together to make it happen.
               </p>
             </div>
 
             {/* Central Command Box */}
-            <div className="relative group">
-              <div className="absolute -inset-1 rounded-3xl bg-gradient-to-r from-[#1D4ED8] via-[#6366F1] to-[#C5A46D] opacity-20 group-hover:opacity-40 blur-xl transition-all duration-500" />
-              <div className="relative bg-[#111726] border border-white/10 rounded-2xl p-4 shadow-2xl focus-within:border-[#3B82F6] transition-all space-y-3">
+            <div className="max-w-3xl mx-auto relative group pt-2">
+              <div className="relative bg-[#141009] border border-[#594522] rounded-2xl p-4 shadow-2xl focus-within:border-[#F5C542] transition-all text-left space-y-3">
                 <textarea
                   value={taskPrompt}
                   onChange={(e) => setTaskPrompt(e.target.value)}
@@ -559,39 +544,39 @@ export const Intelligence: React.FC = () => {
                   }}
                   placeholder="Ask anything or describe a task..."
                   rows={3}
-                  className="w-full bg-transparent text-sm md:text-base text-white placeholder-[#64748B] outline-none resize-none leading-relaxed"
+                  className="w-full bg-transparent text-sm md:text-base text-[#F4E9CF] placeholder-[#8A7E68] outline-none resize-none leading-relaxed"
                 />
 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-white/5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-[#594522]/40">
                   <div className="flex items-center space-x-2">
-                    {/* Agent Selector */}
-                    <div className="flex items-center bg-[#090D16] border border-white/10 rounded-xl px-2.5 py-1.5 text-xs">
-                      <Cpu className="w-3.5 h-3.5 text-[#C5A46D] mr-1.5" />
+                    {/* Agent Selection Dropdown */}
+                    <div className="flex items-center bg-[#1C160E] border border-[#594522] rounded-xl px-2.5 py-1.5 text-xs">
+                      <Cpu className="w-3.5 h-3.5 text-[#F5C542] mr-1.5" />
                       <select
                         value={selectedAgent}
                         onChange={(e) => setSelectedAgent(e.target.value)}
-                        className="bg-transparent text-white text-xs outline-none cursor-pointer"
+                        className="bg-transparent text-[#F4E9CF] text-xs outline-none cursor-pointer"
                       >
-                        <option value="all_agents">All Specialised Agents</option>
-                        <option value="career_intelligence">Career Agent</option>
-                        <option value="resume_intelligence">Resume Agent</option>
-                        <option value="mentor_discovery">Mentor Agent</option>
-                        <option value="academic_intelligence">Academic Agent</option>
-                        <option value="research_intelligence">Research Agent</option>
-                        <option value="skill_gap">Skill Gap Agent</option>
+                        <option value="all_agents" className="bg-[#1C160E]">All Specialised Agents</option>
+                        <option value="career_intelligence" className="bg-[#1C160E]">Career Agent</option>
+                        <option value="resume_intelligence" className="bg-[#1C160E]">Resume Agent</option>
+                        <option value="mentor_discovery" className="bg-[#1C160E]">Mentor Agent</option>
+                        <option value="academic_intelligence" className="bg-[#1C160E]">Academic Agent</option>
+                        <option value="research_intelligence" className="bg-[#1C160E]">Research Agent</option>
+                        <option value="skill_gap" className="bg-[#1C160E]">Skill Gap Agent</option>
                       </select>
                     </div>
 
-                    {/* Model Selector */}
-                    <div className="flex items-center bg-[#090D16] border border-white/10 rounded-xl px-2.5 py-1.5 text-xs">
+                    {/* Model Switcher */}
+                    <div className="flex items-center bg-[#1C160E] border border-[#594522] rounded-xl px-2.5 py-1.5 text-xs">
                       <select
                         value={selectedModel}
                         onChange={(e) => setSelectedModel(e.target.value)}
-                        className="bg-transparent text-[#94A3B8] text-xs outline-none cursor-pointer"
+                        className="bg-transparent text-[#C8BDA6] text-xs outline-none cursor-pointer"
                       >
-                        <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
-                        <option value="claude-3.5-sonnet">Claude 3.5 Sonnet</option>
-                        <option value="gpt-4o">GPT-4o Enterprise</option>
+                        <option value="gemini-1.5-pro" className="bg-[#1C160E]">Gemini 1.5 Pro</option>
+                        <option value="claude-3.5-sonnet" className="bg-[#1C160E]">Claude 3.5 Sonnet</option>
+                        <option value="gpt-4o" className="bg-[#1C160E]">GPT-4o Enterprise</option>
                       </select>
                     </div>
                   </div>
@@ -599,16 +584,16 @@ export const Intelligence: React.FC = () => {
                   <button
                     disabled={isExecuting || !taskPrompt.trim()}
                     onClick={() => handleExecuteTask()}
-                    className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] text-white font-bold text-xs hover:brightness-110 transition-all disabled:opacity-40 flex items-center justify-center space-x-2 shadow-lg shrink-0"
+                    className="px-6 py-2.5 rounded-xl bg-[#F5C542] text-[#120D05] font-bold text-xs hover:bg-[#d6ad55] transition-all disabled:opacity-40 flex items-center justify-center space-x-2 shadow-lg shrink-0"
                   >
                     {isExecuting ? (
                       <>
-                        <RotateCw className="w-4 h-4 animate-spin text-[#C5A46D]" />
+                        <RotateCw className="w-4 h-4 animate-spin text-[#120D05]" />
                         <span>Working...</span>
                       </>
                     ) : (
                       <>
-                        <Send className="w-4 h-4 text-[#C5A46D]" />
+                        <Send className="w-4 h-4 text-[#120D05]" />
                         <span>Send Command</span>
                       </>
                     )}
@@ -616,570 +601,621 @@ export const Intelligence: React.FC = () => {
                 </div>
               </div>
             </div>
-
-            {/* Quick Actions (6 Specified Actions) */}
-            <div className="space-y-3">
-              <span className="text-xs font-mono font-bold text-[#64748B] uppercase tracking-wider block">
-                Quick Actions for {activeRole}:
-              </span>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                {[
-                  { label: 'Analyse Resume', prompt: 'Analyse my resume content for ATS score and suggest structural improvements.', icon: FileCheck },
-                  { label: 'Find Opportunities', prompt: 'Find verified active internships and job requisitions matching my profile.', icon: Briefcase },
-                  { label: 'Discover Mentors', prompt: 'Discover suitable alumni and faculty mentors aligned with my career goals.', icon: GraduationCap },
-                  { label: 'Research Assistant', prompt: 'Search interdisciplinary research opportunities, active grants, and patents.', icon: Compass },
-                  { label: 'Create Learning Plan', prompt: 'Formulate a targeted learning roadmap for production AI engineering.', icon: BookOpen },
-                  { label: 'Generate Report', prompt: 'Generate an executive institutional placement and skill gap report.', icon: FileText }
-                ].map((action, idx) => {
-                  const Icon = action.icon;
-                  return (
-                    <button
-                      key={idx}
-                      onClick={() => {
-                        setTaskPrompt(action.prompt);
-                        handleExecuteTask(action.prompt);
-                      }}
-                      className="p-3.5 rounded-2xl bg-[#111726]/60 border border-white/5 hover:border-[#3B82F6]/50 hover:bg-[#161F33] transition-all text-left flex items-center space-x-3 group"
-                    >
-                      <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center shrink-0 group-hover:bg-[#1D4ED8] transition-colors">
-                        <Icon className="w-4 h-4 text-[#C5A46D] group-hover:text-white transition-colors" />
-                      </div>
-                      <div className="truncate">
-                        <div className="text-xs font-bold text-white group-hover:text-[#3B82F6] transition-colors truncate">
-                          {action.label}
-                        </div>
-                        <div className="text-[10px] text-[#64748B] truncate">One-click execution</div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Small Recent Activity Snippet */}
-            <div className="p-4 rounded-2xl bg-[#111726]/40 border border-white/5 flex items-center justify-between text-xs">
-              <div className="flex items-center space-x-2 text-[#94A3B8]">
-                <Clock className="w-4 h-4 text-[#C5A46D]" />
-                <span>Recent Swarm Activity:</span>
-                <span className="text-white font-medium">Tokyo AI Placement Funnel synchronized</span>
-              </div>
-              <button
-                onClick={() => setActiveNav('activity')}
-                className="text-xs font-bold text-[#3B82F6] hover:underline"
-              >
-                View Activity &rarr;
-              </button>
-            </div>
           </div>
-        )}
 
-        {/* =====================================================================
-            ITEM 2: CONVERSATIONS — CLEAN CHAT INTERFACE
-        ===================================================================== */}
-        {activeNav === 'conversations' && (
-          <div className="flex-1 flex flex-col justify-between overflow-hidden bg-[#0A0D14]">
-            {/* Messages Area */}
-            <div className="flex-1 overflow-y-auto p-6 md:p-10 space-y-6 max-w-4xl mx-auto w-full">
-              {chatMessages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`flex items-start space-x-3 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
-                >
-                  {msg.sender === 'assistant' && (
-                    <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#1E293B] to-[#1D4ED8] text-white flex items-center justify-center shrink-0 border border-white/10 mt-1 shadow-md">
-                      <Brain className="w-4 h-4 text-[#C5A46D]" />
-                    </div>
-                  )}
-
-                  <div className={`max-w-2xl space-y-2 ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}>
-                    <div
-                      className={`p-4 md:p-5 rounded-2xl text-xs md:text-sm leading-relaxed ${
-                        msg.sender === 'user'
-                          ? 'bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] text-white rounded-tr-none shadow-md'
-                          : 'bg-[#111726] text-[#F1F5F9] border border-white/10 rounded-tl-none shadow-lg'
-                      }`}
-                    >
-                      {/* Agent Chain Badges */}
-                      {msg.agentChain && (
-                        <div className="flex flex-wrap gap-1.5 mb-2.5 pb-2 border-b border-white/10">
-                          {msg.agentChain.map((agentName, i) => (
-                            <span
-                              key={i}
-                              className="inline-flex items-center space-x-1 text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[#C5A46D]"
-                            >
-                              <Cpu className="w-3 h-3 text-[#3B82F6]" />
-                              <span>{agentName}</span>
-                            </span>
-                          ))}
-                        </div>
-                      )}
-
-                      <p className="whitespace-pre-wrap">{msg.content}</p>
-
-                      {/* Structured Output Renderers */}
-                      {msg.structuredData && (
-                        <div className="mt-4 pt-3 border-t border-white/10 space-y-3">
-                          {/* Jobs */}
-                          {msg.structuredData.type === 'jobs' && (
-                            <div className="space-y-2">
-                              <div className="text-xs font-bold text-[#3B82F6] flex items-center space-x-1.5">
-                                <Briefcase className="w-3.5 h-3.5" />
-                                <span>Opportunity Requisitions:</span>
-                              </div>
-                              {msg.structuredData.items.map((job: any) => (
-                                <div
-                                  key={job.id}
-                                  className="p-3 bg-[#0A0D14] rounded-xl border border-white/10 flex items-center justify-between"
-                                >
-                                  <div>
-                                    <div className="font-bold text-white text-xs">{job.title}</div>
-                                    <div className="text-[11px] text-[#94A3B8]">
-                                      {job.company} &bull; {job.location}
-                                    </div>
-                                  </div>
-                                  <div className="flex items-center space-x-2">
-                                    <span className="text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                                      {job.match}
-                                    </span>
-                                    <button className="px-2.5 py-1 bg-[#1D4ED8] text-white rounded-lg text-[10px] font-bold hover:brightness-110">
-                                      Apply
-                                    </button>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-
-                          {/* Mentors */}
-                          {msg.structuredData.type === 'mentors' && (
-                            <div className="space-y-2">
-                              <div className="text-xs font-bold text-[#C5A46D] flex items-center space-x-1.5">
-                                <GraduationCap className="w-3.5 h-3.5" />
-                                <span>Mentor Compatibility Matches:</span>
-                              </div>
-                              {msg.structuredData.items.map((mentor: any) => (
-                                <div
-                                  key={mentor.id}
-                                  className="p-3 bg-[#0A0D14] rounded-xl border border-white/10 flex items-center justify-between"
-                                >
-                                  <div>
-                                    <div className="font-bold text-white text-xs">{mentor.name}</div>
-                                    <div className="text-[11px] text-[#94A3B8]">
-                                      {mentor.role} &bull; {mentor.dept}
-                                    </div>
-                                  </div>
-                                  <div className="flex items-center space-x-2">
-                                    <span className="text-[10px] font-mono font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
-                                      {mentor.compatibility}
-                                    </span>
-                                    <button className="px-2.5 py-1 bg-[#1D4ED8] text-white rounded-lg text-[10px] font-bold hover:brightness-110">
-                                      Request
-                                    </button>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-
-                          {/* Resume */}
-                          {msg.structuredData.type === 'resume' && (
-                            <div className="p-3.5 bg-[#0A0D14] rounded-xl border border-white/10 space-y-2 text-xs">
-                              <div className="flex items-center justify-between">
-                                <span className="font-bold text-white">ATS Semantic Score</span>
-                                <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                                  {msg.structuredData.atsScore} / 100
-                                </span>
-                              </div>
-                              <div className="text-[11px] text-[#94A3B8]">
-                                <strong className="text-white">Missing Vectors:</strong>{' '}
-                                {msg.structuredData.missing.join(', ')}
-                              </div>
-                              <div className="text-[11px] text-amber-300 bg-amber-500/10 p-2 rounded-lg border border-amber-500/20">
-                                {msg.structuredData.recommendation}
-                              </div>
-                            </div>
-                          )}
-
-                          {/* Learning roadmap */}
-                          {msg.structuredData.type === 'learning' && (
-                            <div className="space-y-1.5 text-xs">
-                              <div className="font-bold text-[#3B82F6]">Formulated Learning Pathway:</div>
-                              {msg.structuredData.steps.map((st: any) => (
-                                <div key={st.order} className="p-2.5 bg-[#0A0D14] rounded-lg border border-white/10 flex items-center justify-between">
-                                  <span className="font-medium text-white">{st.order}. {st.title}</span>
-                                  <span className="text-[10px] text-[#94A3B8] font-mono">{st.duration}</span>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Citations */}
-                      {msg.citations && msg.citations.length > 0 && (
-                        <div className="mt-3 pt-2 border-t border-white/10 flex flex-wrap gap-1.5">
-                          {msg.citations.map((c: any, i: number) => (
-                            <span
-                              key={i}
-                              className="text-[10px] font-mono text-[#94A3B8] bg-[#0A0D14] px-2 py-0.5 rounded border border-white/10"
-                            >
-                              Ref: {c.title}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                    <div className="text-[10px] text-[#64748B] px-1 font-mono">{msg.timestamp}</div>
-                  </div>
-
-                  {msg.sender === 'user' && (
-                    <div className="w-8 h-8 rounded-xl bg-[#1D4ED8] text-white flex items-center justify-center shrink-0 mt-1 font-bold text-xs shadow-md">
-                      U
-                    </div>
-                  )}
-                </div>
-              ))}
-
-              {isChatThinking && (
-                <div className="flex items-center space-x-3">
-                  <div className="w-8 h-8 rounded-xl bg-[#111726] border border-white/10 flex items-center justify-center">
-                    <RotateCw className="w-4 h-4 animate-spin text-[#C5A46D]" />
-                  </div>
-                  <div className="p-3 bg-[#111726] border border-white/10 rounded-2xl text-xs text-[#94A3B8] flex items-center space-x-2">
-                    <span className="w-2 h-2 rounded-full bg-[#3B82F6] animate-pulse" />
-                    <span>Specialised agents formulating verified response...</span>
-                  </div>
-                </div>
-              )}
-              <div ref={chatEndRef} />
-            </div>
-
-            {/* Chat Input Bar */}
-            <div className="p-4 border-t border-white/5 bg-[#0E131F]/90 backdrop-blur-md">
-              <div className="max-w-4xl mx-auto flex items-center space-x-2">
-                <input
-                  type="text"
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSendChatMessage()}
-                  placeholder="Ask anything or describe a task..."
-                  className="flex-1 bg-[#111726] border border-white/10 rounded-xl px-4 py-3 text-xs md:text-sm text-white placeholder-[#64748B] outline-none focus:border-[#3B82F6] transition-colors"
-                />
-                <button
-                  disabled={isChatThinking || !chatInput.trim()}
-                  onClick={handleSendChatMessage}
-                  className="px-5 py-3 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] text-white font-bold text-xs hover:brightness-110 transition-all disabled:opacity-40 flex items-center space-x-1.5 shadow-md"
-                >
-                  <Send className="w-3.5 h-3.5 text-[#C5A46D]" />
-                  <span>Send</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* =====================================================================
-            ITEM 3: AI AGENTS — ALL SPECIALISED AGENTS IN ONE PAGE
-        ===================================================================== */}
-        {activeNav === 'agents' && (
-          <div className="flex-1 p-6 md:p-10 space-y-6 max-w-6xl mx-auto w-full">
-            <div className="border-b border-white/5 pb-4">
-              <h2 className="text-2xl font-extrabold text-white">AI Agents</h2>
-              <p className="text-xs text-[#94A3B8]">
-                All 11 specialised institutional agents in one place. Select any agent to inspect capabilities or test execution.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {agentsDirectory.map((agent) => (
-                <div
-                  key={agent.id}
-                  onClick={() => {
-                    setInspectedAgent(agent);
-                    setAgentTestResult(null);
-                    setAgentTestPrompt('');
-                  }}
-                  className="bg-[#111726]/80 rounded-2xl p-5 border border-white/5 hover:border-[#3B82F6]/60 transition-all cursor-pointer space-y-3 flex flex-col justify-between group"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 text-[#C5A46D] border border-white/10 uppercase">
-                        {agent.category}
-                      </span>
-                      <span className="flex items-center space-x-1 text-[10px] font-mono text-emerald-400">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                        <span>Online</span>
-                      </span>
-                    </div>
-                    <h3 className="font-bold text-sm text-white group-hover:text-[#3B82F6] transition-colors">
-                      {agent.name}
-                    </h3>
-                    <p className="text-xs text-[#94A3B8] leading-relaxed line-clamp-2">{agent.purpose}</p>
-                  </div>
-
-                  <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px] text-[#64748B]">
-                    <span>Permission: {agent.permission_level}</span>
-                    <span className="font-mono text-emerald-400">~{agent.latency_ms}ms</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Agent Test Modal */}
-            <AnimatePresence>
-              {inspectedAgent && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    className="bg-[#111726] border border-white/10 rounded-3xl max-w-2xl w-full p-6 space-y-5 shadow-2xl text-xs"
+          {/* Quick Actions (6 Primary Specified Actions) */}
+          <div className="space-y-3">
+            <span className="text-xs font-mono font-bold text-[#A89D88] uppercase tracking-wider block">
+              Quick Actions ({activeRole} Focus):
+            </span>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+              {[
+                { label: 'Analyse Resume', prompt: 'Analyse my resume content for ATS score and suggest structural improvements.', icon: FileCheck },
+                { label: 'Find Opportunities', prompt: 'Find verified active internships and job requisitions matching my profile.', icon: Briefcase },
+                { label: 'Discover Mentors', prompt: 'Discover suitable alumni and faculty mentors aligned with my career goals.', icon: GraduationCap },
+                { label: 'Research Assistant', prompt: 'Search interdisciplinary research opportunities, active grants, and patents.', icon: Compass },
+                { label: 'Create Learning Plan', prompt: 'Formulate a targeted learning roadmap for production AI engineering.', icon: BookOpen },
+                { label: 'Generate Report', prompt: 'Generate an executive institutional placement and skill gap report.', icon: FileText }
+              ].map((action, idx) => {
+                const Icon = action.icon;
+                return (
+                  <button
+                    key={idx}
+                    onClick={() => {
+                      setTaskPrompt(action.prompt);
+                      handleExecuteTask(action.prompt);
+                    }}
+                    className="p-4 rounded-2xl bg-[#1C160E]/90 border border-[#594522]/60 hover:border-[#F5C542] hover:bg-[#251D12] transition-all text-left flex flex-col justify-between h-28 group"
                   >
-                    <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-10 h-10 rounded-xl bg-[#1D4ED8] flex items-center justify-center text-white">
-                          <Cpu className="w-5 h-5 text-[#C5A46D]" />
-                        </div>
-                        <div>
-                          <h3 className="text-base font-bold text-white">{inspectedAgent.name}</h3>
-                          <p className="text-xs text-[#94A3B8]">{inspectedAgent.category} &bull; {inspectedAgent.specialisation}</p>
-                        </div>
+                    <div className="w-8 h-8 rounded-lg bg-[#141009] border border-[#594522] flex items-center justify-center group-hover:border-[#F5C542] transition-colors">
+                      <Icon className="w-4 h-4 text-[#F5C542]" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors truncate">
+                        {action.label}
                       </div>
-                      <button
-                        onClick={() => setInspectedAgent(null)}
-                        className="p-1.5 text-[#64748B] hover:text-white rounded-lg"
-                      >
-                        <X className="w-5 h-5" />
-                      </button>
+                      <div className="text-[10px] text-[#A89D88]">One-click action</div>
                     </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-                    <div>
-                      <div className="font-bold text-white mb-1">Responsibilities &amp; Scope:</div>
-                      <p className="text-[#94A3B8] leading-relaxed">{inspectedAgent.purpose}</p>
-                    </div>
+          {/* Small Recent Activity Snippet */}
+          <div className="p-4 rounded-2xl bg-[#1C160E]/90 border border-[#594522]/60 flex items-center justify-between text-xs">
+            <div className="flex items-center space-x-2 text-[#C8BDA6]">
+              <Clock className="w-4 h-4 text-[#F5C542]" />
+              <span>Recent Swarm Activity:</span>
+              <span className="text-[#F4E9CF] font-medium">Tokyo AI Placement Funnel synchronized</span>
+            </div>
+            <button
+              onClick={() => setActiveNav('activity')}
+              className="text-xs font-bold text-[#F5C542] hover:underline"
+            >
+              View Full Activity &rarr;
+            </button>
+          </div>
+        </div>
+      )}
 
-                    <div>
-                      <div className="font-bold text-white mb-1.5">Authorized Tools:</div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {inspectedAgent.tools.map((t, idx) => (
+      {/* =========================================================================
+          ITEM 2: CONVERSATIONS — CLEAN CHAT INTERFACE
+      ========================================================================= */}
+      {activeNav === 'conversations' && (
+        <div className="rounded-3xl bg-[#1C160E]/90 border border-[#594522]/60 shadow-2xl overflow-hidden flex flex-col h-[700px]">
+          {/* Header */}
+          <div className="p-4 bg-[#17120A] border-b border-[#594522] flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <div className="w-9 h-9 rounded-xl bg-[#141009] border border-[#594522] flex items-center justify-center">
+                <Brain className="w-5 h-5 text-[#F5C542]" />
+              </div>
+              <div>
+                <h3 className="font-serif text-sm font-bold text-[#F4E9CF]">Conversational Copilot</h3>
+                <p className="text-[11px] text-[#A89D88]">Multi-agent grounding across MSEC institutional records</p>
+              </div>
+            </div>
+            <button
+              onClick={() => {
+                setChatMessages([
+                  {
+                    id: `new-${Date.now()}`,
+                    sender: 'assistant',
+                    content: 'New session started. How can your specialised agents assist you?',
+                    timestamp: 'Now'
+                  }
+                ]);
+                showToast('Started new conversation');
+              }}
+              className="px-3 py-1.5 rounded-xl bg-[#251D12] border border-[#594522] text-[#F4E9CF] hover:border-[#F5C542] text-xs font-semibold flex items-center space-x-1.5"
+            >
+              <Plus className="w-3.5 h-3.5 text-[#F5C542]" />
+              <span>New Chat</span>
+            </button>
+          </div>
+
+          {/* Messages */}
+          <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            {chatMessages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`flex items-start space-x-3 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
+              >
+                {msg.sender === 'assistant' && (
+                  <div className="w-8 h-8 rounded-xl bg-[#141009] border border-[#594522] text-white flex items-center justify-center shrink-0 mt-1 shadow-md">
+                    <Brain className="w-4 h-4 text-[#F5C542]" />
+                  </div>
+                )}
+
+                <div className={`max-w-2xl space-y-2 ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}>
+                  <div
+                    className={`p-4 md:p-5 rounded-2xl text-xs md:text-sm leading-relaxed ${
+                      msg.sender === 'user'
+                        ? 'bg-[#F5C542] text-[#120D05] font-medium rounded-tr-none shadow-md'
+                        : 'bg-[#141009] text-[#F4E9CF] border border-[#594522] rounded-tl-none shadow-lg'
+                    }`}
+                  >
+                    {/* Agent chain */}
+                    {msg.agentChain && (
+                      <div className="flex flex-wrap gap-1.5 mb-2.5 pb-2 border-b border-[#594522]/40">
+                        {msg.agentChain.map((agentName, i) => (
                           <span
-                            key={idx}
-                            className="font-mono text-[10px] px-2 py-0.5 rounded bg-[#090D16] border border-white/10 text-[#C5A46D]"
+                            key={i}
+                            className="inline-flex items-center space-x-1 text-[10px] font-mono px-2 py-0.5 rounded bg-[#1C160E] border border-[#594522] text-[#F5C542]"
                           >
-                            {t}
+                            <Cpu className="w-3 h-3 text-[#F5C542]" />
+                            <span>{agentName}</span>
                           </span>
                         ))}
                       </div>
-                    </div>
+                    )}
 
-                    <div className="space-y-2 pt-2 border-t border-white/10">
-                      <label className="block font-bold text-white">Direct Execution Test:</label>
-                      <input
-                        type="text"
-                        value={agentTestPrompt}
-                        onChange={(e) => setAgentTestPrompt(e.target.value)}
-                        placeholder={`Instruct ${inspectedAgent.name}...`}
-                        className="w-full bg-[#090D16] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-[#3B82F6]"
-                      />
-                      {agentTestResult && (
-                        <div className="p-3 rounded-xl bg-[#090D16] border border-white/10 max-h-40 overflow-y-auto font-mono text-[11px] text-emerald-400 whitespace-pre-wrap">
-                          {JSON.stringify(agentTestResult, null, 2)}
-                        </div>
-                      )}
-                    </div>
+                    <p className="whitespace-pre-wrap">{msg.content}</p>
 
-                    <div className="flex items-center justify-end space-x-3 pt-3 border-t border-white/10">
-                      <button
-                        onClick={() => setInspectedAgent(null)}
-                        className="px-4 py-2 font-semibold text-[#94A3B8] hover:text-white"
-                      >
-                        Close
-                      </button>
-                      <button
-                        disabled={isTestingAgent || !agentTestPrompt.trim()}
-                        onClick={handleTestAgent}
-                        className="px-5 py-2 font-bold bg-[#1D4ED8] text-white rounded-xl hover:brightness-110 flex items-center space-x-2 disabled:opacity-40"
-                      >
-                        {isTestingAgent ? (
-                          <>
-                            <RotateCw className="w-3.5 h-3.5 animate-spin" />
-                            <span>Testing...</span>
-                          </>
-                        ) : (
-                          <>
-                            <Play className="w-3.5 h-3.5" />
-                            <span>Execute Test</span>
-                          </>
+                    {/* Structured Outputs */}
+                    {msg.structuredData && (
+                      <div className="mt-4 pt-3 border-t border-[#594522]/40 space-y-3">
+                        {/* Jobs */}
+                        {msg.structuredData.type === 'jobs' && (
+                          <div className="space-y-2">
+                            <div className="text-xs font-bold text-[#F5C542] flex items-center space-x-1.5">
+                              <Briefcase className="w-3.5 h-3.5" />
+                              <span>Opportunity Requisitions:</span>
+                            </div>
+                            {msg.structuredData.items.map((job: any) => (
+                              <div
+                                key={job.id}
+                                className="p-3 bg-[#1C160E] rounded-xl border border-[#594522] flex items-center justify-between"
+                              >
+                                <div>
+                                  <div className="font-bold text-[#F4E9CF] text-xs">{job.title}</div>
+                                  <div className="text-[11px] text-[#A89D88]">
+                                    {job.company} &bull; {job.location}
+                                  </div>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                  <span className="text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                                    {job.match}
+                                  </span>
+                                  <button className="px-2.5 py-1 bg-[#F5C542] text-[#120D05] rounded-lg text-[10px] font-bold hover:bg-[#d6ad55]">
+                                    Apply
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
                         )}
-                      </button>
-                    </div>
-                  </motion.div>
-                </div>
-              )}
-            </AnimatePresence>
-          </div>
-        )}
 
-        {/* =====================================================================
-            ITEM 4: WORKFLOWS — MULTI-AGENT TASK EXECUTION & APPROVALS
-        ===================================================================== */}
-        {activeNav === 'workflows' && (
-          <div className="flex-1 p-6 md:p-10 space-y-6 max-w-5xl mx-auto w-full text-xs">
-            <div className="border-b border-white/5 pb-4">
-              <h2 className="text-2xl font-extrabold text-white">Workflows</h2>
-              <p className="text-xs text-[#94A3B8]">
+                        {/* Mentors */}
+                        {msg.structuredData.type === 'mentors' && (
+                          <div className="space-y-2">
+                            <div className="text-xs font-bold text-[#F5C542] flex items-center space-x-1.5">
+                              <GraduationCap className="w-3.5 h-3.5" />
+                              <span>Mentor Compatibility Matches:</span>
+                            </div>
+                            {msg.structuredData.items.map((mentor: any) => (
+                              <div
+                                key={mentor.id}
+                                className="p-3 bg-[#1C160E] rounded-xl border border-[#594522] flex items-center justify-between"
+                              >
+                                <div>
+                                  <div className="font-bold text-[#F4E9CF] text-xs">{mentor.name}</div>
+                                  <div className="text-[11px] text-[#A89D88]">
+                                    {mentor.role} &bull; {mentor.dept}
+                                  </div>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                  <span className="text-[10px] font-mono font-bold text-[#F5C542] bg-[#F5C542]/10 px-2 py-0.5 rounded border border-[#594522]">
+                                    {mentor.compatibility}
+                                  </span>
+                                  <button className="px-2.5 py-1 bg-[#F5C542] text-[#120D05] rounded-lg text-[10px] font-bold hover:bg-[#d6ad55]">
+                                    Request
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Resume */}
+                        {msg.structuredData.type === 'resume' && (
+                          <div className="p-3.5 bg-[#1C160E] rounded-xl border border-[#594522] space-y-2 text-xs">
+                            <div className="flex items-center justify-between">
+                              <span className="font-bold text-[#F4E9CF]">ATS Semantic Score</span>
+                              <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                                {msg.structuredData.atsScore} / 100
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-[#C8BDA6]">
+                              <strong className="text-[#F4E9CF]">Missing Vectors:</strong>{' '}
+                              {msg.structuredData.missing.join(', ')}
+                            </div>
+                            <div className="text-[11px] text-[#F5C542] bg-[#F5C542]/10 p-2 rounded-lg border border-[#594522]">
+                              {msg.structuredData.recommendation}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Learning */}
+                        {msg.structuredData.type === 'learning' && (
+                          <div className="space-y-1.5 text-xs">
+                            <div className="font-bold text-[#F5C542]">Formulated Learning Pathway:</div>
+                            {msg.structuredData.steps.map((st: any) => (
+                              <div key={st.order} className="p-2.5 bg-[#1C160E] rounded-lg border border-[#594522] flex items-center justify-between">
+                                <span className="font-medium text-[#F4E9CF]">{st.order}. {st.title}</span>
+                                <span className="text-[10px] text-[#A89D88] font-mono">{st.duration}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Citations */}
+                    {msg.citations && msg.citations.length > 0 && (
+                      <div className="mt-3 pt-2 border-t border-[#594522]/40 flex flex-wrap gap-1.5">
+                        {msg.citations.map((c: any, i: number) => (
+                          <span
+                            key={i}
+                            className="text-[10px] font-mono text-[#A89D88] bg-[#1C160E] px-2 py-0.5 rounded border border-[#594522]"
+                          >
+                            Ref: {c.title}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="text-[10px] text-[#8A7E68] px-1 font-mono">{msg.timestamp}</div>
+                </div>
+
+                {msg.sender === 'user' && (
+                  <div className="w-8 h-8 rounded-xl bg-[#F5C542] text-[#120D05] flex items-center justify-center shrink-0 mt-1 font-bold text-xs shadow-md">
+                    U
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {isChatThinking && (
+              <div className="flex items-center space-x-3">
+                <div className="w-8 h-8 rounded-xl bg-[#141009] border border-[#594522] flex items-center justify-center">
+                  <RotateCw className="w-4 h-4 animate-spin text-[#F5C542]" />
+                </div>
+                <div className="p-3 bg-[#141009] border border-[#594522] rounded-2xl text-xs text-[#C8BDA6] flex items-center space-x-2">
+                  <span className="w-2 h-2 rounded-full bg-[#F5C542] animate-pulse" />
+                  <span>Specialised agents formulating verified response...</span>
+                </div>
+              </div>
+            )}
+            <div ref={chatEndRef} />
+          </div>
+
+          {/* Input Bar */}
+          <div className="p-4 bg-[#17120A] border-t border-[#594522]">
+            <div className="flex items-center space-x-2">
+              <input
+                type="text"
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleSendChatMessage()}
+                placeholder="Ask anything or describe a task..."
+                className="flex-1 bg-[#141009] border border-[#594522] rounded-xl px-4 py-3 text-xs md:text-sm text-[#F4E9CF] placeholder-[#8A7E68] outline-none focus:border-[#F5C542] transition-colors"
+              />
+              <button
+                disabled={isChatThinking || !chatInput.trim()}
+                onClick={handleSendChatMessage}
+                className="px-5 py-3 rounded-xl bg-[#F5C542] text-[#120D05] font-bold text-xs hover:bg-[#d6ad55] transition-all disabled:opacity-40 flex items-center space-x-1.5 shadow-md"
+              >
+                <Send className="w-3.5 h-3.5 text-[#120D05]" />
+                <span>Send</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
+          ITEM 3: AI AGENTS — ALL SPECIALISED AGENTS IN ONE PAGE
+      ========================================================================= */}
+      {activeNav === 'agents' && (
+        <div className="space-y-6">
+          <div className="rounded-2xl p-5 bg-[#17120A]/90 border border-[#594522]/60 flex items-center justify-between">
+            <div>
+              <h2 className="font-serif text-xl font-bold text-[#F4E9CF]">Specialised AI Agents</h2>
+              <p className="text-xs text-[#C8BDA6]">
+                All 11 institutional agents operating inside one unified catalog. Click any agent to inspect capabilities.
+              </p>
+            </div>
+            <span className="text-xs font-mono font-bold text-[#F5C542] bg-[#F5C542]/10 border border-[#594522] px-3 py-1 rounded-xl">
+              11 Online &bull; RBAC Guarded
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {agentsDirectory.map((agent) => (
+              <div
+                key={agent.id}
+                onClick={() => {
+                  setInspectedAgent(agent);
+                  setAgentTestResult(null);
+                  setAgentTestPrompt('');
+                }}
+                className="bg-[#1C160E]/90 rounded-2xl p-5 border border-[#594522]/60 hover:border-[#F5C542] transition-all cursor-pointer space-y-3 flex flex-col justify-between group shadow-lg"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#141009] text-[#F5C542] border border-[#594522] uppercase">
+                      {agent.category}
+                    </span>
+                    <span className="flex items-center space-x-1 text-[10px] font-mono text-emerald-400">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                      <span>Online</span>
+                    </span>
+                  </div>
+                  <h3 className="font-serif font-bold text-sm text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors">
+                    {agent.name}
+                  </h3>
+                  <p className="text-xs text-[#C8BDA6] leading-relaxed line-clamp-2">{agent.purpose}</p>
+                </div>
+
+                <div className="pt-2 border-t border-[#594522]/40 flex items-center justify-between text-[11px] text-[#A89D88]">
+                  <span>Permission: {agent.permission_level}</span>
+                  <span className="font-mono text-emerald-400">~{agent.latency_ms}ms</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Agent Test Modal */}
+          <AnimatePresence>
+            {inspectedAgent && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  className="bg-[#1C160E] border border-[#594522] rounded-3xl max-w-2xl w-full p-6 space-y-5 shadow-2xl text-xs"
+                >
+                  <div className="flex items-center justify-between border-b border-[#594522] pb-4">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-10 h-10 rounded-xl bg-[#141009] border border-[#594522] flex items-center justify-center text-[#F5C542]">
+                        <Cpu className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h3 className="font-serif text-base font-bold text-[#F4E9CF]">{inspectedAgent.name}</h3>
+                        <p className="text-xs text-[#A89D88]">{inspectedAgent.category} &bull; {inspectedAgent.specialisation}</p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => setInspectedAgent(null)}
+                      className="p-1.5 text-[#8A7E68] hover:text-[#F4E9CF] rounded-lg"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  <div>
+                    <div className="font-bold text-[#F4E9CF] mb-1">Purpose &amp; Scope:</div>
+                    <p className="text-[#C8BDA6] leading-relaxed">{inspectedAgent.purpose}</p>
+                  </div>
+
+                  <div>
+                    <div className="font-bold text-[#F4E9CF] mb-1.5">Authorized Tools:</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {inspectedAgent.tools.map((t, idx) => (
+                        <span
+                          key={idx}
+                          className="font-mono text-[10px] px-2 py-0.5 rounded bg-[#141009] border border-[#594522] text-[#F5C542]"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2 pt-2 border-t border-[#594522]/40">
+                    <label className="block font-bold text-[#F4E9CF]">Direct Agent Test Prompt:</label>
+                    <input
+                      type="text"
+                      value={agentTestPrompt}
+                      onChange={(e) => setAgentTestPrompt(e.target.value)}
+                      placeholder={`Instruct ${inspectedAgent.name}...`}
+                      className="w-full bg-[#141009] border border-[#594522] rounded-xl px-3 py-2.5 text-xs text-[#F4E9CF] outline-none focus:border-[#F5C542]"
+                    />
+                    {agentTestResult && (
+                      <div className="p-3 rounded-xl bg-[#141009] border border-[#594522] max-h-40 overflow-y-auto font-mono text-[11px] text-emerald-400 whitespace-pre-wrap">
+                        {JSON.stringify(agentTestResult, null, 2)}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-end space-x-3 pt-3 border-t border-[#594522]/40">
+                    <button
+                      onClick={() => setInspectedAgent(null)}
+                      className="px-4 py-2 font-semibold text-[#A89D88] hover:text-[#F4E9CF]"
+                    >
+                      Close
+                    </button>
+                    <button
+                      disabled={isTestingAgent || !agentTestPrompt.trim()}
+                      onClick={handleTestAgent}
+                      className="px-5 py-2 font-bold bg-[#F5C542] text-[#120D05] rounded-xl hover:bg-[#d6ad55] flex items-center space-x-2 disabled:opacity-40"
+                    >
+                      {isTestingAgent ? (
+                        <>
+                          <RotateCw className="w-3.5 h-3.5 animate-spin" />
+                          <span>Executing...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Play className="w-3.5 h-3.5" />
+                          <span>Test Execution</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </motion.div>
+              </div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
+
+      {/* =========================================================================
+          ITEM 4: WORKFLOWS — MULTI-AGENT TASK PIPELINES & APPROVALS
+      ========================================================================= */}
+      {activeNav === 'workflows' && (
+        <div className="space-y-6 text-xs">
+          <div className="rounded-2xl p-5 bg-[#17120A]/90 border border-[#594522]/60 flex items-center justify-between">
+            <div>
+              <h2 className="font-serif text-xl font-bold text-[#F4E9CF]">Multi-Agent Workflows</h2>
+              <p className="text-xs text-[#C8BDA6]">
                 Multi-agent task pipelines, execution monitoring, and human authorization checkpoints.
               </p>
             </div>
+            <span className="text-xs font-mono font-bold text-[#F5C542] bg-[#F5C542]/10 border border-[#594522] px-3 py-1 rounded-xl">
+              Cross-Module Automation
+            </span>
+          </div>
 
-            {/* Pending Approvals Section if any */}
-            {pendingApprovals.length > 0 && (
-              <div className="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-3">
-                <div className="font-bold text-amber-400 text-sm flex items-center space-x-2">
-                  <AlertTriangle className="w-4 h-4" />
-                  <span>Pending Consequential Approvals</span>
-                </div>
-                {pendingApprovals.map((appr) => (
-                  <div key={appr.id} className="p-3 bg-[#0A0D14] rounded-xl border border-amber-500/20 flex items-center justify-between">
-                    <div>
-                      <div className="font-bold text-white">{appr.mission_title}</div>
-                      <div className="text-[#94A3B8] text-[11px]">{appr.requested_operation}</div>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <button
-                        onClick={() => handleApproveWorkflow(false)}
-                        className="px-3 py-1.5 rounded-lg border border-rose-500/30 text-rose-400 hover:bg-rose-500/10"
-                      >
-                        Reject
-                      </button>
-                      <button
-                        onClick={() => handleApproveWorkflow(true)}
-                        className="px-4 py-1.5 rounded-lg bg-emerald-600 text-white font-bold hover:brightness-110"
-                      >
-                        Authorize
-                      </button>
-                    </div>
-                  </div>
-                ))}
+          {/* Pending Approvals Section if any */}
+          {pendingApprovals.length > 0 && (
+            <div className="p-5 rounded-2xl bg-[#1C160E] border border-amber-500/40 space-y-3">
+              <div className="font-bold text-amber-400 text-sm flex items-center space-x-2">
+                <AlertTriangle className="w-4 h-4" />
+                <span>Pending Consequential Approvals</span>
               </div>
-            )}
-
-            {/* Workflows List */}
-            <div className="space-y-3">
-              <div className="font-bold text-white text-sm">Deployed Multi-Agent Workflows:</div>
-              {studioWorkflows.map((wf) => (
-                <div
-                  key={wf.id}
-                  className="p-5 bg-[#111726]/80 rounded-2xl border border-white/5 flex items-center justify-between"
-                >
-                  <div className="space-y-1">
-                    <div className="font-bold text-white text-sm flex items-center space-x-2">
-                      <span>{wf.name}</span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400">
-                        {wf.status}
-                      </span>
-                    </div>
-                    <p className="text-[#94A3B8] text-xs">{wf.description}</p>
-                    <div className="text-[11px] text-[#64748B] font-mono">
-                      Trigger: {wf.trigger} &bull; Agent: {wf.agent}
-                    </div>
+              {pendingApprovals.map((appr) => (
+                <div key={appr.id} className="p-4 bg-[#141009] rounded-xl border border-[#594522] flex items-center justify-between">
+                  <div>
+                    <div className="font-bold text-[#F4E9CF]">{appr.mission_title}</div>
+                    <div className="text-[#C8BDA6] text-[11px] mt-0.5">{appr.requested_operation}</div>
                   </div>
-                  <button
-                    onClick={() => handleExecuteTask(wf.description)}
-                    className="px-4 py-2 rounded-xl bg-[#1D4ED8] text-white font-bold text-xs hover:brightness-110 flex items-center space-x-1.5 shrink-0"
-                  >
-                    <Play className="w-3.5 h-3.5" />
-                    <span>Run Workflow</span>
-                  </button>
+                  <div className="flex items-center space-x-2">
+                    <button
+                      onClick={() => handleApproveWorkflow(false)}
+                      className="px-3 py-1.5 rounded-lg border border-rose-500/40 text-rose-400 hover:bg-rose-500/10 font-bold"
+                    >
+                      Reject
+                    </button>
+                    <button
+                      onClick={() => handleApproveWorkflow(true)}
+                      className="px-4 py-1.5 rounded-lg bg-[#F5C542] text-[#120D05] font-bold hover:bg-[#d6ad55]"
+                    >
+                      Authorize
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
-          </div>
-        )}
+          )}
 
-        {/* =====================================================================
-            ITEM 5: KNOWLEDGE HUB — INSTITUTIONAL DOCUMENTS & SOURCES
-        ===================================================================== */}
-        {activeNav === 'knowledge' && (
-          <div className="flex-1 p-6 md:p-10 space-y-6 max-w-5xl mx-auto w-full text-xs">
-            <div className="border-b border-white/5 pb-4">
-              <h2 className="text-2xl font-extrabold text-white">Knowledge Hub</h2>
-              <p className="text-xs text-[#94A3B8]">
+          {/* Workflows List */}
+          <div className="space-y-3">
+            <div className="font-serif font-bold text-[#F4E9CF] text-base">Deployed Multi-Agent Workflows:</div>
+            {studioWorkflows.map((wf) => (
+              <div
+                key={wf.id}
+                className="p-5 bg-[#1C160E]/90 rounded-2xl border border-[#594522]/60 flex items-center justify-between shadow-lg"
+              >
+                <div className="space-y-1">
+                  <div className="font-bold text-[#F4E9CF] text-sm flex items-center space-x-2">
+                    <span>{wf.name}</span>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                      {wf.status}
+                    </span>
+                  </div>
+                  <p className="text-[#C8BDA6] text-xs">{wf.description}</p>
+                  <div className="text-[11px] text-[#A89D88] font-mono">
+                    Trigger: {wf.trigger} &bull; Agent: {wf.agent}
+                  </div>
+                </div>
+                <button
+                  onClick={() => handleExecuteTask(wf.description)}
+                  className="px-4 py-2 rounded-xl bg-[#F5C542] text-[#120D05] font-bold text-xs hover:bg-[#d6ad55] flex items-center space-x-1.5 shrink-0 shadow-md"
+                >
+                  <Play className="w-3.5 h-3.5 text-[#120D05]" />
+                  <span>Run Workflow</span>
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
+          ITEM 5: KNOWLEDGE HUB — INSTITUTIONAL DOCUMENTS & SOURCES
+      ========================================================================= */}
+      {activeNav === 'knowledge' && (
+        <div className="space-y-6 text-xs">
+          <div className="rounded-2xl p-5 bg-[#17120A]/90 border border-[#594522]/60 flex items-center justify-between">
+            <div>
+              <h2 className="font-serif text-xl font-bold text-[#F4E9CF]">Knowledge Hub</h2>
+              <p className="text-xs text-[#C8BDA6]">
                 Institutional knowledge, document search, regulations, and verified grounding sources.
               </p>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {[
-                { title: 'Autonomous CBCS Regulation 2021/2024', category: 'Academic Statutory Rules', chunks: '1,420 Vectors' },
-                { title: 'Corporate MoU Pipeline & Requisitions', category: 'Module 03 Placement Corridors', chunks: '850 Vectors' },
-                { title: 'Anna University R&D & Patent Registry', category: 'Faculty Research Clusters', chunks: '940 Vectors' },
-                { title: 'Global Alumni Chapter Directories', category: 'Geospatial Mobility Records', chunks: '1,610 Vectors' },
-              ].map((doc, i) => (
-                <div key={i} className="p-5 bg-[#111726]/80 rounded-2xl border border-white/5 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono text-[#C5A46D] uppercase">{doc.category}</span>
-                    <span className="font-mono text-emerald-400 text-[10px]">{doc.chunks}</span>
-                  </div>
-                  <h4 className="font-bold text-white text-sm">{doc.title}</h4>
-                  <p className="text-[#64748B] text-xs">Indexed into VectorStoreEngine with RBAC tenant authorization.</p>
-                </div>
-              ))}
-            </div>
+            <span className="text-xs font-mono font-bold text-[#F5C542] bg-[#F5C542]/10 border border-[#594522] px-3 py-1 rounded-xl">
+              4,820 Vectors Indexed
+            </span>
           </div>
-        )}
 
-        {/* =====================================================================
-            ITEM 6: ACTIVITY — RECENT AI ACTIVITY & EXECUTION HISTORY
-        ===================================================================== */}
-        {activeNav === 'activity' && (
-          <div className="flex-1 p-6 md:p-10 space-y-4 max-w-4xl mx-auto w-full text-xs">
-            <div className="border-b border-white/5 pb-4">
-              <h2 className="text-2xl font-extrabold text-white">Activity</h2>
-              <p className="text-xs text-[#94A3B8]">Recent AI activity, completed tasks, and agent execution history.</p>
-            </div>
-            <div className="space-y-2">
-              {aiHistory.map((h, i) => (
-                <div key={i} className="p-4 bg-[#111726]/80 rounded-xl border border-white/5 flex items-center justify-between">
-                  <div>
-                    <div className="font-bold text-white">{h.agent_name || 'Autonomous Agent'}</div>
-                    <div className="text-[11px] text-[#64748B] font-mono">{h.tool_called || 'Tool Execution'}</div>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-emerald-400 font-mono text-[11px]">Completed</span>
-                    <div className="text-[10px] text-[#64748B]">{h.execution_time_ms}ms</div>
-                  </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {[
+              { title: 'Autonomous CBCS Regulation 2021/2024', category: 'Academic Statutory Rules', chunks: '1,420 Vectors' },
+              { title: 'Corporate MoU Pipeline & Requisitions', category: 'Module 03 Placement Corridors', chunks: '850 Vectors' },
+              { title: 'Anna University R&D & Patent Registry', category: 'Faculty Research Clusters', chunks: '940 Vectors' },
+              { title: 'Global Alumni Chapter Directories', category: 'Geospatial Mobility Records', chunks: '1,610 Vectors' },
+            ].map((doc, i) => (
+              <div key={i} className="p-5 bg-[#1C160E]/90 rounded-2xl border border-[#594522]/60 space-y-2 shadow-lg">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-mono text-[#F5C542] uppercase">{doc.category}</span>
+                  <span className="font-mono text-emerald-400 text-[10px]">{doc.chunks}</span>
                 </div>
-              ))}
-            </div>
+                <h4 className="font-serif font-bold text-[#F4E9CF] text-sm">{doc.title}</h4>
+                <p className="text-[#A89D88] text-xs">Indexed into VectorStoreEngine with RBAC tenant authorization.</p>
+              </div>
+            ))}
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* =========================================================================
-          HUMAN APPROVAL GATE MODAL
+          ITEM 6: ACTIVITY — RECENT AI ACTIVITY & EXECUTION HISTORY
+      ========================================================================= */}
+      {activeNav === 'activity' && (
+        <div className="space-y-6 text-xs">
+          <div className="rounded-2xl p-5 bg-[#17120A]/90 border border-[#594522]/60 flex items-center justify-between">
+            <div>
+              <h2 className="font-serif text-xl font-bold text-[#F4E9CF]">Activity</h2>
+              <p className="text-xs text-[#C8BDA6]">Recent AI activity, completed tasks, and agent execution history.</p>
+            </div>
+            <span className="text-xs font-mono font-bold text-[#F5C542] bg-[#F5C542]/10 border border-[#594522] px-3 py-1 rounded-xl">
+              Audit Trail Verified
+            </span>
+          </div>
+
+          <div className="space-y-2.5">
+            {aiHistory.map((h, i) => (
+              <div key={i} className="p-4 bg-[#1C160E]/90 rounded-xl border border-[#594522]/60 flex items-center justify-between shadow-md">
+                <div>
+                  <div className="font-bold text-[#F4E9CF]">{h.agent_name || 'Autonomous Agent'}</div>
+                  <div className="text-[11px] text-[#A89D88] font-mono">{h.tool_called || 'Tool Execution'}</div>
+                </div>
+                <div className="text-right">
+                  <span className="text-emerald-400 font-mono text-[11px]">Completed</span>
+                  <div className="text-[10px] text-[#8A7E68]">{h.execution_time_ms}ms</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
+          HUMAN APPROVAL GATE MODAL (Thematic Espresso & Gold)
       ========================================================================= */}
       <AnimatePresence>
         {approvalModalData && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-[#111726] rounded-3xl shadow-2xl border border-amber-500/30 max-w-lg w-full p-6 space-y-4 text-xs"
+              className="bg-[#1C160E] rounded-3xl shadow-2xl border border-amber-500/50 max-w-lg w-full p-6 space-y-4 text-xs"
             >
               <div className="flex items-center space-x-3 text-amber-400">
                 <AlertTriangle className="w-6 h-6" />
-                <h3 className="font-bold text-base text-white">Human Supervisor Authorization Required</h3>
+                <h3 className="font-serif font-bold text-base text-[#F4E9CF]">Human Supervisor Authorization Required</h3>
               </div>
-              <p className="text-[#94A3B8] leading-relaxed">
+              <p className="text-[#C8BDA6] leading-relaxed">
                 The Trust &amp; Safety Agent has gated a consequential action in your autonomous mission.
                 Explicit authorization is required before transmitting records or contacting external partners.
               </p>
-              <div className="p-3.5 bg-amber-500/10 rounded-xl border border-amber-500/20 text-amber-300 font-mono">
+              <div className="p-3.5 bg-[#141009] rounded-xl border border-[#594522] text-[#F5C542] font-mono">
                 {approvalModalData.description}
               </div>
-              <div className="flex items-center justify-end space-x-3 pt-3">
+              <div className="flex items-center justify-end space-x-3 pt-3 border-t border-[#594522]/40">
                 <button
                   onClick={() => handleApproveWorkflow(false)}
                   className="px-4 py-2 font-semibold text-rose-400 hover:bg-rose-500/10 rounded-xl border border-rose-500/20 transition-all"
@@ -1188,7 +1224,7 @@ export const Intelligence: React.FC = () => {
                 </button>
                 <button
                   onClick={() => handleApproveWorkflow(true)}
-                  className="px-5 py-2 font-bold bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] text-white rounded-xl hover:brightness-110 flex items-center space-x-2 shadow-lg"
+                  className="px-5 py-2 font-bold bg-[#F5C542] text-[#120D05] rounded-xl hover:bg-[#d6ad55] flex items-center space-x-2 shadow-lg"
                 >
                   <CheckCircle className="w-4 h-4" />
                   <span>Authorize Operation</span>
