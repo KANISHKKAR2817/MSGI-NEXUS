@@ -538,20 +538,6 @@ export const Dashboard: React.FC = () => {
                 <Cpu className="w-4 h-4 text-[#141009]" />
                 <span>Launch Agentic AI Command Centre</span>
               </Link>
-              <Link
-                to={role === 'student' ? '/radar' : '/career'}
-                className="px-4 py-2.5 rounded-xl bg-black/50 hover:bg-[#261E13] border border-[#F5C542]/35 hover:border-[#F5C542]/70 text-[#F4E9CF] hover:text-[#F5C542] active:scale-95 text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer"
-              >
-                <Radar className="w-4 h-4 text-[#F5C542]" />
-                <span>{role === 'student' ? 'View Opportunity Radar' : 'Open CareerBridge'}</span>
-              </Link>
-              <Link
-                to="/career"
-                className="px-4 py-2.5 rounded-xl bg-black/40 hover:bg-black/60 border border-[#F5C542]/20 hover:border-[#F5C542]/45 text-[#C8BDA6] hover:text-[#F4E9CF] text-xs font-medium active:scale-95 transition-all inline-flex items-center gap-1.5 cursor-pointer"
-              >
-                <span>CareerBridge Drives</span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-[#D6AD55]" />
-              </Link>
             </div>
           </div>
 
