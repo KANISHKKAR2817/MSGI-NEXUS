@@ -1027,29 +1027,6 @@ export const Network: React.FC = () => {
                   ))}
                 </div>
               </div>
-
-              {/* Popular Professional Skills Among Alumni */}
-              <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-3">
-                <span className="text-[10px] font-mono uppercase text-[#A69A7D] tracking-wider block">
-                  Top In-Demand Skills Across Alumni Employers (Tokyo, US &amp; India)
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {(overviewData?.popular_skills || ['Python', 'PyTorch', 'ROS 2', 'Distributed Systems', 'Cloud & Kubernetes', 'System Design']).map((s: string, idx: number) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => {
-                        setSearchQuery(s);
-                        setActiveTab('discover');
-                        fetchAlumni({ q: s });
-                      }}
-                      className="px-3 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs font-semibold text-[#F4E9CF] hover:border-[#F5C542] hover:text-[#F5C542] transition-colors cursor-pointer"
-                    >
-                      {s}
-                    </button>
-                  ))}
-                </div>
-              </div>
             </div>
           )}
 
