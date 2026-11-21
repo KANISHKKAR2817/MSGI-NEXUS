@@ -1091,49 +1091,6 @@ export const Dashboard: React.FC = () => {
           })}
         </div>
       </motion.div>
-
-      {/* 5. Auxiliary Sub-Workspaces Quick Strip */}
-      <motion.div
-        variants={itemVariants}
-        className="rounded-3xl p-5 bg-black/40 border border-[#F5C542]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-      >
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#F5C542]/10 border border-[#F5C542]/30 flex items-center justify-center text-[#F5C542]">
-            <Radar className="w-4 h-4" />
-          </div>
-          <div>
-            <div className="text-xs font-bold text-[#F4E9CF]">Auxiliary Autonomous Workspaces</div>
-            <div className="text-[11px] text-[#A69A7D]">Direct shortcuts to specialized student &amp; institutional tools</div>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            to="/career-twin"
-            className="px-3 py-1.5 rounded-xl bg-[#211C12] border border-[#F5C542]/25 text-xs text-[#C8BDA6] hover:text-[#F5C542] hover:border-[#F5C542]/50 transition-colors"
-          >
-            My Career Twin
-          </Link>
-          <Link
-            to="/radar"
-            className="px-3 py-1.5 rounded-xl bg-[#211C12] border border-[#F5C542]/25 text-xs text-[#C8BDA6] hover:text-[#F5C542] hover:border-[#F5C542]/50 transition-colors"
-          >
-            Opportunity Radar
-          </Link>
-          <Link
-            to="/relationship-graph"
-            className="px-3 py-1.5 rounded-xl bg-[#211C12] border border-[#F5C542]/25 text-xs text-[#C8BDA6] hover:text-[#F5C542] hover:border-[#F5C542]/50 transition-colors"
-          >
-            Relationship Graph
-          </Link>
-          <Link
-            to="/memory-rag"
-            className="px-3 py-1.5 rounded-xl bg-[#211C12] border border-[#F5C542]/25 text-xs text-[#C8BDA6] hover:text-[#F5C542] hover:border-[#F5C542]/50 transition-colors"
-          >
-            Memory RAG
-          </Link>
-        </div>
-      </motion.div>
     </motion.div>
   );
 };
