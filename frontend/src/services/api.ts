@@ -295,11 +295,11 @@ export const api = {
     return res.json();
   },
 
-  async runAIAlumniDiscovery(query: string): Promise<any> {
+  async runAIAlumniDiscovery(query: string, model: string = 'gemini-1.5-pro'): Promise<any> {
     const res = await fetch(`${API_BASE}/network/ai-discovery`, {
       method: 'POST',
       headers: getAuthHeaders(),
-      body: JSON.stringify({ query }),
+      body: JSON.stringify({ query, model }),
     });
     return res.json();
   },
