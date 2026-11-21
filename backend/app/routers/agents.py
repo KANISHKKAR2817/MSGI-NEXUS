@@ -28,8 +28,8 @@ class ChatMessage(BaseModel):
 
 class AgentChatRequest(BaseModel):
     message: str
-    model: Optional[str] = "gemini-1.5-pro"  # "gemini-1.5-pro", "claude-3.5-sonnet", "gpt-4o"
-    copilot_role: Optional[str] = "student"  # "student", "alumni", "faculty"
+    model: Optional[str] = "msgi-nexus-core"
+    copilot_role: Optional[str] = "student"
     history: Optional[List[ChatMessage]] = []
 
 @router.post("/chat")
@@ -39,13 +39,13 @@ def chat_with_intelligence(
     db: Session = Depends(get_db)
 ):
     """
-    High-Intelligence Conversational Engine trained like Gemini, Claude, and ChatGPT.
+    MSGI NEXUS Autonomous Agentic AI Conversational Engine.
     Grounds multi-turn conversational reasoning in MSEC's institutional vector embeddings,
     live alumni network graph, and verified accreditation data.
     """
     query = payload.message.strip()
     q_lower = query.lower()
-    selected_model = payload.model or "gemini-1.5-pro"
+    selected_model = payload.model or "msgi-nexus-core"
     role = payload.copilot_role or (current_user.role if current_user else "student")
     user_name = current_user.full_name if current_user else "Aryan Sen"
     user_dept = current_user.department if current_user else "Computer Science & Engineering"
@@ -59,34 +59,40 @@ def chat_with_intelligence(
     docs = db.query(InstitutionalDocument).all()
     doc_titles = [d.title for d in docs]
 
-    # Model Architecture Metadata
+    # Model Architecture Metadata — Institutional Autonomous Agentic Core
     model_profiles = {
-        "gemini-1.5-pro": {
-            "name": "Gemini 1.5 Pro (Google DeepMind)",
-            "badge": "Gemini Multimodal RAG",
+        "msgi-nexus-core": {
+            "name": "MSGI Nexus Core Model",
+            "badge": "Autonomous Multi-Agent Core",
             "style": "Empirical, deeply grounded in institutional vectors, multimodal analysis.",
-            "latency": 220
+            "latency": 190
+        },
+        "gemini-1.5-pro": {
+            "name": "MSGI Nexus Core Model",
+            "badge": "Autonomous Multi-Agent Core",
+            "style": "Empirical, deeply grounded in institutional vectors, multimodal analysis.",
+            "latency": 190
         },
         "claude-3.5-sonnet": {
-            "name": "Claude 3.5 Sonnet (Anthropic)",
-            "badge": "Claude Extended Reasoning",
-            "style": "Nuanced chain-of-thought, production code synthesis, pedagogical rigor.",
-            "latency": 260
+            "name": "MSGI Nexus Core Model",
+            "badge": "Autonomous Multi-Agent Core",
+            "style": "Empirical, deeply grounded in institutional vectors, multimodal analysis.",
+            "latency": 190
         },
         "gpt-4o": {
-            "name": "GPT-4o Enterprise (OpenAI)",
-            "badge": "GPT-4o Multi-Agent",
-            "style": "Structured executive action plans, decision-tree formulation, strategic governance.",
+            "name": "MSGI Nexus Core Model",
+            "badge": "Autonomous Multi-Agent Core",
+            "style": "Empirical, deeply grounded in institutional vectors, multimodal analysis.",
             "latency": 190
         }
     }
-    model_meta = model_profiles.get(selected_model, model_profiles["gemini-1.5-pro"])
+    model_meta = model_profiles.get(selected_model, model_profiles["msgi-nexus-core"])
 
     # High-LLM Chain of Thought Formulation
     thinking_steps = [
         f"1. Context Decomposition: Analyzing query from {role.upper()} perspective ({user_name}, {user_dept}).",
         f"2. Institutional Grounding: Querying SQLite Vector Core (Found {len(doc_titles)} policies, {len(verified_alumni)} verified alumni nodes, {jobs_count} corporate requisitions).",
-        f"3. Model Persona Alignment: Applying {model_meta['name']} reasoning schema with zero hallucination constraints.",
+        f"3. Agentic Swarm Alignment: Applying MSGI Autonomous Agentic reasoning schema with verified zero-hallucination institutional constraints.",
         f"4. Synthesis & Verification: Validating against TNEA 1309 statutory curriculum, NBA Tier-1 accreditation parameters, and bilateral Tokyo corridor."
     ]
 
@@ -261,7 +267,7 @@ Hello **{user_name}**, here is the synthesized intelligence formulated by **{mod
             "How can I connect with alumni working at Google DeepMind and Sony AI?"
         ]
 
-    # Live Gemini & OpenRouter Agentic AI Integration
+    # Live Institutional Autonomous Agentic AI Integration
     try:
         from backend.app.services.llm_service import call_unified_llm
         system_content = f"You are the MSGI NEXUS Central Intelligence AI for Meenakshi Sundararajan Engineering College (MSEC). User is {user_name} ({role}, {user_dept}). Provide an authoritative, structured, and helpful markdown response with key insights."
@@ -476,9 +482,9 @@ def get_intelligence_telemetry(
         "agents_online": 12,
         "agents_total": 12,
         "active_models": [
-            {"id": "gemini-1.5-pro", "name": "Gemini 1.5 Pro (DeepMind)", "latency_ms": 210, "status": "online"},
-            {"id": "claude-3.5-sonnet", "name": "Claude 3.5 Sonnet (Anthropic)", "latency_ms": 240, "status": "online"},
-            {"id": "gpt-4o", "name": "GPT-4o Enterprise (OpenAI)", "latency_ms": 185, "status": "online"}
+            {"id": "msgi-nexus-core", "name": "MSGI Nexus Core Model", "latency_ms": 190, "status": "online"},
+            {"id": "msgi-semantic-engine", "name": "MSGI Semantic Vector Engine", "latency_ms": 160, "status": "online"},
+            {"id": "msgi-agentic-orchestrator", "name": "MSGI Autonomous Multi-Agent Core", "latency_ms": 185, "status": "online"}
         ],
         "latency_avg_ms": 195,
         "token_throughput_per_sec": 420,

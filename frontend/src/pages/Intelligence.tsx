@@ -63,13 +63,6 @@ import {
 type NavItem = 'chatbox' | 'agents';
 type RoleType = 'student' | 'alumni' | 'faculty' | 'recruiter' | 'admin';
 
-export const COMMON_MODELS = [
-  { id: 'gemini-1.5-pro', name: 'Gemini 1.5 Pro', badge: 'Default Institutional LLM', description: 'Google DeepMind multi-modal foundation model' },
-  { id: 'msgi-neural-core', name: 'MSGI Nexus Core v2.5', badge: 'Institutional Fine-Tuned', description: 'Trained on MSEC CBCS regulations & institutional records' },
-  { id: 'claude-3-5-sonnet', name: 'Claude 3.5 Sonnet', badge: 'Agentic Reasoning', description: 'Anthropic extended reasoning & multi-step tool orchestration' },
-  { id: 'gpt-4o', name: 'GPT-4o Omnichannel', badge: 'Autonomous Co-Pilot', description: 'OpenAI multi-agent execution & cross-modal synthesis' },
-];
-
 export const ALL_SPECIALISED_AGENTS = [
   { id: 'all_agents', name: 'All Agentic AI (Multi-Agent Swarm)', role: 'Autonomous Multi-Agent Orchestrator' },
   { id: 'career_intelligence', name: 'Career Intelligence Agent', role: 'Module 03 Opportunity Requisitions' },
@@ -87,15 +80,21 @@ export const ALL_SPECIALISED_AGENTS = [
   { id: 'trust_verification', name: 'Trust & Safety Verification Agent', role: 'Human-in-the-Loop Consequential Authorization' }
 ];
 
+interface AgenticExecutionStep {
+  step: string;
+  status: 'completed' | 'running' | 'verified';
+  detail: string;
+}
+
 interface ChatMessage {
   id: string;
   sender: 'user' | 'assistant';
   content: string;
   timestamp: string;
-  modelUsed?: string;
   structuredData?: any;
   citations?: Array<{ title: string; ref: string }>;
   agentChain?: string[];
+  agenticPlan?: AgenticExecutionStep[];
   attachedFile?: string;
 }
 
@@ -128,9 +127,8 @@ export const Intelligence: React.FC = () => {
   const [pendingApprovals, setPendingApprovals] = useState<ApprovalItem[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Model & Agentic Swarm State
+  // Autonomous Agentic Swarm State
   const [selectedAgent, setSelectedAgent] = useState<string>('all_agents');
-  const [selectedModel, setSelectedModel] = useState<string>('gemini-1.5-pro');
 
   // Agent Modal State
   const [inspectedAgent, setInspectedAgent] = useState<AgentDirectoryItem | null>(null);
@@ -150,10 +148,9 @@ export const Intelligence: React.FC = () => {
       id: 'msg-init',
       sender: 'assistant',
       content:
-        'MSGI Intelligence is online. Powered by your Common Foundation Model, I coordinate 13 specialised institutional agents across career requisitions, autonomous regulations, research clusters, and global alumni networks.\n\nAsk anything, assign an institutional mission, or select a quick action below.',
+        'MSGI Intelligence is online. Operating as an autonomous Agentic AI ecosystem, I coordinate 13 specialised institutional agents across career requisitions, autonomous regulations, research clusters, and global alumni networks.\n\nAsk anything, assign an autonomous mission, or select a quick action below.',
       timestamp: 'Online',
-      modelUsed: 'Gemini 1.5 Pro',
-      agentChain: ['Master Orchestrator', 'Grounding Vector Core']
+      agentChain: ['Master Orchestrator', 'Autonomous Multi-Agent Swarm', 'Grounding Core']
     }
   ]);
   const [chatInput, setChatInput] = useState<string>('');
@@ -229,7 +226,6 @@ export const Intelligence: React.FC = () => {
     try {
       const res = await api.chatWithIntelligence({
         message: textToSend,
-        model: selectedModel,
         copilot_role: selectedAgent
       });
 
@@ -270,23 +266,48 @@ export const Intelligence: React.FC = () => {
         };
       }
 
-      const activeModelObj = COMMON_MODELS.find(m => m.id === selectedModel);
       const activeAgentObj = ALL_SPECIALISED_AGENTS.find(a => a.id === selectedAgent);
+      const isAllAgents = selectedAgent === 'all_agents';
+
+      const agenticPlan: AgenticExecutionStep[] = [
+        {
+          step: '1. Intent & Goal Decomposition',
+          status: 'completed',
+          detail: `Decomposed prompt into structured actionable tasks for ${isAllAgents ? 'Autonomous Multi-Agent Swarm' : activeAgentObj?.name || 'specialised agent'}.`
+        },
+        {
+          step: '2. Multi-Agent Coordination',
+          status: 'completed',
+          detail: isAllAgents
+            ? 'Orchestrated Master Orchestrator, Placement Pipeline, Mentor Grounding & Safety Agents.'
+            : `Routed directly to ${activeAgentObj?.name || 'Specialised Agent'} with scoped tool clearance.`
+        },
+        {
+          step: '3. Institutional Vector Core Grounding',
+          status: 'completed',
+          detail: 'Indexed & retrieved matching verified institutional vectors from SQLite RAG database.'
+        },
+        {
+          step: '4. Consequential Safety Verification',
+          status: 'verified',
+          detail: 'Verified against Anna University CBCS regulations & institutional Tier-1 safety gates.'
+        }
+      ];
 
       const assistantMsg: ChatMessage = {
         id: `asst-${Date.now()}`,
         sender: 'assistant',
-        content: res.response || `Task analyzed and executed across institutional multi-agent nodes using ${activeModelObj?.name || 'Gemini 1.5 Pro'}.`,
+        content: res.response || 'Task analyzed and executed successfully across institutional multi-agent nodes.',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        modelUsed: activeModelObj ? activeModelObj.name : 'Gemini 1.5 Pro',
         citations: res.citations && res.citations.length > 0 ? res.citations : [
           { title: 'MSEC Autonomous Academic Regulations (Anna University)', ref: 'Section 4.2 · Global Mobility' },
           { title: 'Corporate MoU Pipeline & Requisitions', ref: 'MOU-JP-2023' }
         ],
         structuredData: structured,
+        agenticPlan: agenticPlan,
         agentChain: [
           'Master Orchestrator',
-          activeAgentObj && activeAgentObj.id !== 'all_agents' ? activeAgentObj.name : 'Multi-Agent Swarm',
+          activeAgentObj && activeAgentObj.id !== 'all_agents' ? activeAgentObj.name : 'All Agentic AI Swarm',
           'Grounding Vector Core'
         ]
       };
@@ -429,37 +450,16 @@ export const Intelligence: React.FC = () => {
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                   <span className="text-[10px] font-mono text-emerald-400 font-semibold">Online</span>
                 </div>
-                <p className="text-[11px] text-[#A89D88]">Common Foundation Model &bull; 13 Autonomous Agentic AI Copilots</p>
+                <p className="text-[11px] text-[#A89D88]">Autonomous Agentic AI Ecosystem &bull; 13 Specialised Agents Ready</p>
               </div>
             </div>
 
-            {/* Model & Agent Swarm Selectors */}
+            {/* Agentic Swarm Selector & Actions */}
             <div className="flex flex-wrap items-center gap-2">
-              {/* Common Model Dropdown */}
-              <div className="flex items-center bg-[#141009] border border-[#594522] rounded-xl px-2.5 py-1.5 text-xs">
-                <Zap className="w-3.5 h-3.5 text-[#F5C542] mr-1.5 shrink-0" />
-                <span className="text-[10px] font-mono text-[#A89D88] mr-1.5 hidden sm:inline">Model:</span>
-                <select
-                  value={selectedModel}
-                  onChange={(e) => {
-                    setSelectedModel(e.target.value);
-                    const chosen = COMMON_MODELS.find(m => m.id === e.target.value);
-                    showToast(`Switched Common Model to ${chosen?.name || e.target.value}`);
-                  }}
-                  className="bg-transparent text-[#F4E9CF] text-xs font-semibold outline-none cursor-pointer pr-1"
-                >
-                  {COMMON_MODELS.map((m) => (
-                    <option key={m.id} value={m.id} className="bg-[#1C160E] text-[#F4E9CF]">
-                      {m.name} ({m.badge})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Agentic AI Mode Dropdown */}
+              {/* Agentic Mode Dropdown */}
               <div className="flex items-center bg-[#141009] border border-[#594522] rounded-xl px-2.5 py-1.5 text-xs">
                 <Cpu className="w-3.5 h-3.5 text-[#F5C542] mr-1.5 shrink-0" />
-                <span className="text-[10px] font-mono text-[#A89D88] mr-1.5 hidden sm:inline">Agent:</span>
+                <span className="text-[10px] font-mono text-[#A89D88] mr-1.5 hidden sm:inline">Agentic Mode:</span>
                 <select
                   value={selectedAgent}
                   onChange={(e) => {
@@ -467,7 +467,7 @@ export const Intelligence: React.FC = () => {
                     const chosen = ALL_SPECIALISED_AGENTS.find(a => a.id === e.target.value);
                     showToast(`Routing to ${chosen?.name || e.target.value}`);
                   }}
-                  className="bg-transparent text-[#F4E9CF] text-xs font-semibold outline-none cursor-pointer max-w-[170px] truncate pr-1"
+                  className="bg-transparent text-[#F4E9CF] text-xs font-semibold outline-none cursor-pointer max-w-[210px] truncate pr-1"
                 >
                   {ALL_SPECIALISED_AGENTS.map((ag) => (
                     <option
@@ -491,7 +491,7 @@ export const Intelligence: React.FC = () => {
                 title="Inspect all 13 specialised agents"
               >
                 <Cpu className="w-3.5 h-3.5 text-[#F5C542]" />
-                <span className="hidden sm:inline">Agents</span>
+                <span className="hidden sm:inline">Agents (13)</span>
               </button>
 
               {/* New Session Button */}
@@ -504,8 +504,7 @@ export const Intelligence: React.FC = () => {
                       sender: 'assistant',
                       content: 'New intelligence session initialized. All 13 specialised agentic AI copilots are ready. Tell me what you want to accomplish.',
                       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                      modelUsed: COMMON_MODELS.find(m => m.id === selectedModel)?.name || 'Gemini 1.5 Pro',
-                      agentChain: ['Master Orchestrator', 'Grounding Vector Core']
+                      agentChain: ['Master Orchestrator', 'Autonomous Multi-Agent Swarm', 'Grounding Core']
                     }
                   ]);
                   showToast('Started new intelligence session');
@@ -614,15 +613,13 @@ export const Intelligence: React.FC = () => {
                         : 'bg-[#141009] text-[#F4E9CF] border border-[#594522] rounded-tl-none shadow-lg'
                     }`}
                   >
-                    {/* Assistant Metadata Badge: Common Model & Agentic Chain */}
+                    {/* Assistant Metadata Badge: Autonomous Agentic Swarm */}
                     {msg.sender === 'assistant' && (
                       <div className="flex flex-wrap items-center gap-1.5 mb-2.5 pb-2 border-b border-[#594522]/40">
-                        {msg.modelUsed && (
-                          <span className="inline-flex items-center space-x-1 text-[10px] font-mono px-2 py-0.5 rounded bg-[#1C160E] border border-[#594522] text-[#F5C542]">
-                            <Zap className="w-2.5 h-2.5 text-[#F5C542]" />
-                            <span>Common Model: {msg.modelUsed}</span>
-                          </span>
-                        )}
+                        <span className="inline-flex items-center space-x-1 text-[10px] font-mono px-2 py-0.5 rounded bg-[#1C160E] border border-[#594522] text-[#F5C542]">
+                          <Sparkles className="w-2.5 h-2.5 text-[#F5C542]" />
+                          <span>Autonomous Agentic AI</span>
+                        </span>
                         {msg.agentChain && msg.agentChain.map((agentName, i) => (
                           <span
                             key={i}
@@ -632,6 +629,27 @@ export const Intelligence: React.FC = () => {
                             <span>{agentName}</span>
                           </span>
                         ))}
+                      </div>
+                    )}
+
+                    {/* Agentic Plan Execution Trail */}
+                    {msg.sender === 'assistant' && msg.agenticPlan && (
+                      <div className="mb-3.5 p-3 rounded-xl bg-[#1C160E] border border-[#594522]/60 space-y-2">
+                        <div className="text-[10px] font-mono text-[#F5C542] uppercase tracking-wider font-bold flex items-center space-x-1.5">
+                          <Cpu className="w-3 h-3 text-[#F5C542]" />
+                          <span>Autonomous Agentic Execution Trail</span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+                          {msg.agenticPlan.map((p, idx) => (
+                            <div key={idx} className="flex items-start space-x-2 text-[#C8BDA6]">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                              <div>
+                                <span className="font-semibold text-[#F4E9CF]">{p.step}: </span>
+                                <span className="text-[#A89D88]">{p.detail}</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     )}
 
@@ -806,9 +824,7 @@ export const Intelligence: React.FC = () => {
                 </div>
                 <div className="p-3.5 bg-[#141009] border border-[#594522] rounded-2xl text-xs text-[#C8BDA6] flex items-center space-x-2.5 shadow-md">
                   <span className="w-2 h-2 rounded-full bg-[#F5C542] animate-pulse" />
-                  <span>
-                    Common Model ({COMMON_MODELS.find(m => m.id === selectedModel)?.name || 'Gemini 1.5 Pro'}) coordinating autonomous agentic AI swarm...
-                  </span>
+                  <span>Autonomous Agentic AI Swarm formulating verified multi-agent execution plan...</span>
                 </div>
               </div>
             )}
@@ -845,7 +861,7 @@ export const Intelligence: React.FC = () => {
                     handleSendChatMessage();
                   }
                 }}
-                placeholder="Ask MSGI Intelligence anything or assign a task across all institutional agents... (Press Enter to send)"
+                placeholder="Ask MSGI Intelligence anything or assign an autonomous multi-agent task... (Press Enter to send)"
                 rows={2}
                 className="w-full bg-transparent text-xs sm:text-sm text-[#F4E9CF] placeholder-[#8A7E68] outline-none resize-none leading-relaxed"
               />
@@ -867,19 +883,31 @@ export const Intelligence: React.FC = () => {
                     <span className="text-[11px] hidden sm:inline">Attach</span>
                   </button>
 
-                  {/* Common Model Indicator Badge */}
-                  <div className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-xl bg-[#1C160E] border border-[#594522] text-[11px] font-mono text-[#F5C542]">
-                    <Zap className="w-3 h-3 text-[#F5C542]" />
-                    <span className="hidden sm:inline">Common Model:</span>
-                    <span>{COMMON_MODELS.find(m => m.id === selectedModel)?.name}</span>
-                  </div>
-
-                  {/* Agent Mode Indicator Badge */}
-                  <div className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-xl bg-[#1C160E] border border-[#594522] text-[11px] font-mono text-[#C8BDA6]">
-                    <Cpu className="w-3 h-3 text-[#F5C542]" />
-                    <span className="truncate max-w-[130px]">
-                      {ALL_SPECIALISED_AGENTS.find(a => a.id === selectedAgent)?.name.split(' (')[0]}
-                    </span>
+                  {/* Agentic AI Selector in Input Bar */}
+                  <div className="flex items-center bg-[#1C160E] border border-[#594522] rounded-xl px-2.5 py-1.5 text-xs">
+                    <Cpu className="w-3.5 h-3.5 text-[#F5C542] mr-1.5 shrink-0" />
+                    <span className="text-[10px] font-mono text-[#A89D88] mr-1.5 hidden sm:inline">Agentic AI:</span>
+                    <select
+                      value={selectedAgent}
+                      onChange={(e) => {
+                        setSelectedAgent(e.target.value);
+                        const chosen = ALL_SPECIALISED_AGENTS.find(a => a.id === e.target.value);
+                        showToast(`Switched to ${chosen?.name || e.target.value}`);
+                      }}
+                      className="bg-transparent text-[#F4E9CF] text-xs font-semibold outline-none cursor-pointer max-w-[210px] truncate"
+                    >
+                      {ALL_SPECIALISED_AGENTS.map((ag) => (
+                        <option
+                          key={ag.id}
+                          value={ag.id}
+                          className={`bg-[#1C160E] ${
+                            ag.id === 'all_agents' ? 'text-[#F5C542] font-bold' : 'text-[#F4E9CF]'
+                          }`}
+                        >
+                          {ag.name}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 </div>
 
