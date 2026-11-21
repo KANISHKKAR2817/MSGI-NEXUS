@@ -95,9 +95,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
           </Link>
         </div>
 
-        {/* Right Actions: MSEC Page, About MSEC, Bell, User Profile, Power Off */}
+        {/* Right Actions: Explore msec.edu.in, About MSEC, Bell, User Profile, Power Off */}
         <div className="flex items-center gap-2.5 sm:gap-3.5">
-          {/* MSEC Page (Interactive In-App Portal Modal) */}
+          {/* Explore msec.edu.in (Interactive In-App Portal Modal) */}
           <button
             type="button"
             onClick={() => setIsWebsiteModalOpen(true)}
@@ -105,7 +105,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
             title="Open Official MSEC College Portal (msec.edu.in)"
           >
             <Globe className="w-3.5 h-3.5 text-[#F5C542]" />
-            <span>MSEC Page</span>
+            <span>Explore msec.edu.in</span>
           </button>
 
           {/* About MSEC (Interactive In-App Slide-over Drawer) */}

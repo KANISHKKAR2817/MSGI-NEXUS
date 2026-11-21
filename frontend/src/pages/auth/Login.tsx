@@ -220,9 +220,9 @@ export const Login: React.FC = () => {
 
           </div>
 
-          {/* Right: "MSEC Page" & "About MSEC" Action Buttons */}
+          {/* Right: "Explore msec.edu.in" & "About MSEC" Action Buttons */}
           <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
-            {/* MSEC Page Button */}
+            {/* Explore msec.edu.in Button */}
             <button
               type="button"
               onClick={() => setIsWebsiteModalOpen(true)}
@@ -230,7 +230,7 @@ export const Login: React.FC = () => {
               title="Explore Official MSEC College Portal (msec.edu.in)"
             >
               <Globe className="w-3.5 h-3.5 text-[#F5C542]" />
-              <span>MSEC Page</span>
+              <span>Explore msec.edu.in</span>
             </button>
 
             {/* About MSEC Button */}
