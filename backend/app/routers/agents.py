@@ -495,30 +495,15 @@ def get_intelligence_telemetry(
 @router.get("/directory")
 def get_agent_directory():
     """
-    Returns the comprehensive directory of the 12 Institutional Specialized Agents
-    matching Section 6 of Module 05.
+    Returns the comprehensive directory of the 12 Specialized AI Agents
+    matching Section 4 of Module 05: NEXUS Intelligence.
     """
     return [
         {
-            "id": "alumni_intelligence",
-            "name": "Alumni Intelligence Agent",
-            "category": "Alumni & Outreach",
-            "purpose": "Alumni discovery, professional expertise discovery, and connection recommendations.",
-            "specialisation": "Global Alumni Graph & Chapter Corridors",
-            "supported_tasks": ["Search alumni by expertise and city", "Map industry distribution", "Evaluate referral willingness"],
-            "data_sources": ["MSGI Alumni Profile Ledger", "LinkedIn Verification Hash", "Global Chapter Records"],
-            "tools": ["search_alumni_directory", "rank_by_relevance", "verify_alumni_credentials"],
-            "status": "running",
-            "latency_ms": 140,
-            "success_rate": 99.2,
-            "permission_level": "Public / Verified",
-            "recent_executions": 142
-        },
-        {
             "id": "career_intelligence",
             "name": "Career Intelligence Agent",
-            "category": "Career & Placement",
-            "purpose": "Job discovery, internship recommendations, and career trajectory analysis.",
+            "category": "Module 03 Connect",
+            "purpose": "Discover relevant jobs, recommend internships, analyze career interests, and match profiles.",
             "specialisation": "Placement Requisitions & Candidate Matching",
             "supported_tasks": ["Match active jobs and internships", "Assess ATS readiness", "Rank candidate-job overlap"],
             "data_sources": ["MSEC Placement Portal Requisitions", "Corporate MoU Pipeline"],
@@ -526,29 +511,14 @@ def get_agent_directory():
             "status": "running",
             "latency_ms": 180,
             "success_rate": 97.8,
-            "permission_level": "Role-Gated (Student/Recruiter)",
+            "permission_level": "Student / Recruiter",
             "recent_executions": 218
         },
         {
-            "id": "resume_intelligence",
-            "name": "Resume Intelligence Agent",
-            "category": "Career & Placement",
-            "purpose": "Resume analysis, ATS improvement, and skill-gap identification.",
-            "specialisation": "24-Vector Semantic Parsing & Rubrics",
-            "supported_tasks": ["Generate ATS score", "Diagnose missing technical vectors", "Optimize project summaries"],
-            "data_sources": ["MSEC Autonomous Placement Syllabus", "Tokyo Tech Rubric"],
-            "tools": ["analyze_skill_gap", "score_ats_vectors", "optimize_technical_bullets"],
-            "status": "idle",
-            "latency_ms": 220,
-            "success_rate": 98.6,
-            "permission_level": "Student",
-            "recent_executions": 89
-        },
-        {
-            "id": "mentorship_intelligence",
-            "name": "Mentorship Intelligence Agent",
-            "category": "Mentorship & Guidance",
-            "purpose": "Mentor discovery, matching recommendations, and mentorship planning.",
+            "id": "mentor_discovery",
+            "name": "Mentor Discovery Agent",
+            "category": "Module 04 Connect",
+            "purpose": "Understand mentoring requirements, find eligible mentors, explain compatibility, and assist requests.",
             "specialisation": "Intelligent Compatibility Matching & Goals",
             "supported_tasks": ["Evaluate mentor capacity", "Calculate transparent compatibility scores", "Enforce frequency caps"],
             "data_sources": ["MentorMatch Database", "Mentorship Feedback Ledger"],
@@ -560,104 +530,134 @@ def get_agent_directory():
             "recent_executions": 304
         },
         {
+            "id": "resume_intelligence",
+            "name": "Resume Intelligence Agent",
+            "category": "Career & Placement",
+            "purpose": "Parse uploaded resumes, extract skills/experience, identify gaps, analyze role alignment, and recommend improvements.",
+            "specialisation": "Semantic Parsing & ATS Optimization",
+            "supported_tasks": ["Generate ATS score", "Diagnose missing technical vectors", "Optimize project summaries"],
+            "data_sources": ["MSEC Autonomous Placement Syllabus", "Tokyo Tech Rubric"],
+            "tools": ["analyze_resume_content", "score_ats_vectors", "optimize_technical_bullets"],
+            "status": "running",
+            "latency_ms": 220,
+            "success_rate": 98.6,
+            "permission_level": "Student / Recruiter",
+            "recent_executions": 189
+        },
+        {
+            "id": "academic_intelligence",
+            "name": "Academic Intelligence Agent",
+            "category": "Curriculum & Academics",
+            "purpose": "Answer academic questions, explain technical concepts, generate revision plans, and summarize course materials.",
+            "specialisation": "Autonomous CBCS Regulation 2021/2024",
+            "supported_tasks": ["Explain distributed computing topics", "Formulate revision schedules", "Summarize course syllabi"],
+            "data_sources": ["MSEC Autonomous Curriculum Handbooks", "Department Course Ware"],
+            "tools": ["query_academic_support", "explain_concept", "build_revision_plan"],
+            "status": "running",
+            "latency_ms": 155,
+            "success_rate": 99.4,
+            "permission_level": "Student / Faculty",
+            "recent_executions": 342
+        },
+        {
             "id": "research_intelligence",
             "name": "Research Intelligence Agent",
             "category": "Academic & Innovation",
-            "purpose": "Faculty expertise discovery, research collaboration, and project recommendations.",
-            "specialisation": "Interdisciplinary R&D & Funded Grants",
+            "purpose": "Help discover research topics, analyze papers, identify research gaps, and assist research planning.",
+            "specialisation": "Interdisciplinary R&D & Patent Synthesis",
             "supported_tasks": ["Discover research collaborators", "Match student capstones to grants", "Formulate patent proposals"],
             "data_sources": ["Anna University R&D Registry", "DST/MeitY Grant Records"],
             "tools": ["search_research_collaborations", "cross_reference_patents", "index_lab_facilities"],
-            "status": "idle",
+            "status": "running",
             "latency_ms": 210,
             "success_rate": 96.9,
             "permission_level": "Faculty / Student",
-            "recent_executions": 67
+            "recent_executions": 167
         },
         {
-            "id": "global_intelligence",
-            "name": "Global Intelligence Agent",
-            "category": "Global Network",
-            "purpose": "Global network insights, regional discovery, and international connections.",
-            "specialisation": "Worldwide Chapters & Mobility Corridors",
-            "supported_tasks": ["Query Tokyo / London / SF hubs", "Aggregate country career stats", "Map bilateral MoUs"],
-            "data_sources": ["Global Chapter Geocodes", "International Exchange Registries"],
-            "tools": ["get_global_chapters", "aggregate_country_stats", "map_mobility_pathway"],
-            "status": "idle",
-            "latency_ms": 120,
-            "success_rate": 99.8,
-            "permission_level": "Public",
-            "recent_executions": 156
-        },
-        {
-            "id": "event_intelligence",
-            "name": "Event Intelligence Agent",
-            "category": "Events & Operations",
-            "purpose": "Event discovery, event recommendations, and event planning assistance.",
-            "specialisation": "Institutional Symposia & Capacity Routing",
-            "supported_tasks": ["Verify event seating limits", "Check student eligibility", "Issue cryptographic passes"],
-            "data_sources": ["Event Calendar DB", "Hall & Seating Matrix"],
-            "tools": ["filter_events", "register_event_attendee", "issue_access_ticket"],
-            "status": "idle",
-            "latency_ms": 110,
-            "success_rate": 99.9,
+            "id": "alumni_intelligence",
+            "name": "Alumni Intelligence Agent",
+            "category": "Modules 01 & 02 Connect",
+            "purpose": "Discover relevant alumni, identify professional connections, and recommend institutional networking.",
+            "specialisation": "Global Alumni Graph & Chapter Corridors",
+            "supported_tasks": ["Search alumni by expertise and city", "Map industry distribution", "Evaluate referral willingness"],
+            "data_sources": ["MSGI Alumni Profile Ledger", "LinkedIn Verification Hash", "Global Chapter Records"],
+            "tools": ["search_alumni_directory", "rank_by_relevance", "verify_alumni_credentials"],
+            "status": "running",
+            "latency_ms": 140,
+            "success_rate": 99.2,
             "permission_level": "Public / Verified",
-            "recent_executions": 194
+            "recent_executions": 242
         },
         {
-            "id": "community_intelligence",
-            "name": "Community Intelligence Agent",
-            "category": "Community & Moderation",
-            "purpose": "Community discovery, interest matching, and collaboration suggestions.",
-            "specialisation": "Topic Clustering & Interest Synthesis",
-            "supported_tasks": ["Index forum discussions", "Detect policy infractions", "Highlight trending questions"],
-            "data_sources": ["Campus Discussions Store", "Sentiment Lexicons"],
-            "tools": ["index_community_discussions", "moderate_posts", "extract_emerging_topics"],
-            "status": "idle",
-            "latency_ms": 135,
-            "success_rate": 99.1,
-            "permission_level": "All Roles",
-            "recent_executions": 112
+            "id": "skill_gap",
+            "name": "Skill Gap Agent",
+            "category": "Career & Learning",
+            "purpose": "Compare existing skills against target roles, identify missing competencies, and generate learning roadmaps.",
+            "specialisation": "Career Twin Readiness & Benchmark Matrix",
+            "supported_tasks": ["Compute role readiness percentage", "Highlight missing production skills", "Recommend targeted courses"],
+            "data_sources": ["Student Profile Records", "Industry Benchmark Skill Repositories"],
+            "tools": ["analyze_skill_gap", "generate_learning_roadmap", "track_competency_gain"],
+            "status": "running",
+            "latency_ms": 165,
+            "success_rate": 98.9,
+            "permission_level": "Student / Faculty",
+            "recent_executions": 290
         },
         {
-            "id": "institutional_analytics",
-            "name": "Institutional Analytics Agent",
-            "category": "Governance & Analytics",
-            "purpose": "Institutional data analysis, report generation, and trend identification.",
-            "specialisation": "NAAC / NBA Accreditation & Placement Telemetry",
-            "supported_tasks": ["Generate executive reports", "Audit placement percentages", "Calculate donor impact"],
-            "data_sources": ["Official Academic Ledger", "IIET Society Financial Audits"],
-            "tools": ["query_institutional_analytics", "generate_executive_reports", "verify_accreditation_kpi"],
-            "status": "idle",
-            "latency_ms": 190,
-            "success_rate": 99.7,
-            "permission_level": "Admin / Faculty",
-            "recent_executions": 85
-        },
-        {
-            "id": "knowledge_retrieval",
-            "name": "Knowledge Retrieval Agent",
-            "category": "Knowledge & Vector RAG",
-            "purpose": "Institutional knowledge search, document retrieval, and information summarisation.",
-            "specialisation": "TNEA 1309 Curriculum & Handbook Embeddings",
-            "supported_tasks": ["Multi-document retrieval", "Citation reference lookups", "Policy synthesis"],
-            "data_sources": ["MSEC Institutional Handbook Vector Chunks", "Autonomous Reg-2023"],
-            "tools": ["query_rag_memory", "search_documents", "validate_statutory_rules"],
+            "id": "project_intelligence",
+            "name": "Project Intelligence Agent",
+            "category": "Engineering & Innovation",
+            "purpose": "Understand project objectives, suggest architectures, break projects into milestones, and track progress.",
+            "specialisation": "Full-Stack System Architecture & Milestones",
+            "supported_tasks": ["Propose microservices architecture", "Generate phased Gantt milestones", "Recommend technology stacks"],
+            "data_sources": ["Capstone Project Archives", "Enterprise Software Templates"],
+            "tools": ["plan_project_architecture", "breakdown_milestones", "audit_tech_stack"],
             "status": "running",
             "latency_ms": 175,
-            "success_rate": 99.4,
+            "success_rate": 98.4,
+            "permission_level": "Student / Faculty",
+            "recent_executions": 195
+        },
+        {
+            "id": "interview_intelligence",
+            "name": "Interview Intelligence Agent",
+            "category": "Placement & Preparation",
+            "purpose": "Generate role-specific questions, create mock interviews, evaluate practice answers, and create roadmaps.",
+            "specialisation": "Technical & Behavioral Mock Assessment",
+            "supported_tasks": ["Generate multi-tier interview questions", "Score practice answers on rubric", "Pinpoint communication gaps"],
+            "data_sources": ["Tier-1 Placement Question Bank", "Tokyo Corridor Interview Transcripts"],
+            "tools": ["generate_interview_questions", "evaluate_practice_answer", "construct_prep_roadmap"],
+            "status": "running",
+            "latency_ms": 185,
+            "success_rate": 97.9,
+            "permission_level": "Student / Recruiter",
+            "recent_executions": 312
+        },
+        {
+            "id": "institutional_intelligence",
+            "name": "Institutional Intelligence Agent",
+            "category": "Governance & Verification",
+            "purpose": "Retrieve authorized institutional information, summarize activities, and answer questions using verified data.",
+            "specialisation": "NAAC / NBA Accreditation & Memory RAG",
+            "supported_tasks": ["Query statutory regulations", "Retrieve verified placement statistics", "Summarize institutional history"],
+            "data_sources": ["TNEA 1309 Handbook Embeddings", "NAAC A++ Governance Records"],
+            "tools": ["query_institutional_intelligence", "query_rag_memory", "verify_statutory_rule"],
+            "status": "running",
+            "latency_ms": 130,
+            "success_rate": 99.8,
             "permission_level": "All Institutional Roles",
-            "recent_executions": 412
+            "recent_executions": 420
         },
         {
             "id": "workflow_automation",
             "name": "Workflow Automation Agent",
             "category": "Automation & Execution",
-            "purpose": "Multi-step task execution, tool coordination, and workflow management.",
+            "purpose": "Create approved tasks, coordinate supported workflows, trigger notifications, and track execution.",
             "specialisation": "State Machine Planning & Trigger Dispatch",
             "supported_tasks": ["Execute sequential mission plans", "Stage automated follow-ups", "Trigger cross-module webhooks"],
             "data_sources": ["Agent Workflow State Engine", "Cross-Module Event Queue"],
-            "tools": ["decompose_plan", "coordinate_execution", "dispatch_webhook"],
+            "tools": ["execute_workflow_task", "coordinate_execution", "dispatch_webhook"],
             "status": "running",
             "latency_ms": 150,
             "success_rate": 98.9,
@@ -665,19 +665,19 @@ def get_agent_directory():
             "recent_executions": 278
         },
         {
-            "id": "trust_verification",
-            "name": "Trust & Verification Agent",
-            "category": "Trust & Security",
-            "purpose": "Source verification, information validation, and privacy and permission checks.",
-            "specialisation": "Human-in-the-Loop Gates & Data Boundaries",
-            "supported_tasks": ["Validate role clearance", "Gate consequential actions", "Audit agent decision trees"],
-            "data_sources": ["RBAC Security Policies", "System Audit Logs"],
-            "tools": ["verify_action_permissions", "flag_sensitive_operations", "enforce_human_approval"],
+            "id": "communication_intelligence",
+            "name": "Communication Intelligence Agent",
+            "category": "Communication & Outreach",
+            "purpose": "Draft professional emails, generate announcements, prepare meeting agendas, and create templates.",
+            "specialisation": "Institutional Correspondence & Professional Etiquette",
+            "supported_tasks": ["Draft mentorship outreach letters", "Compose institutional circulars", "Structure meeting agendas"],
+            "data_sources": ["MSEC Professional Communication Style Guide"],
+            "tools": ["draft_professional_communication", "format_circular", "review_tone_safety"],
             "status": "running",
-            "latency_ms": 85,
-            "success_rate": 100.0,
-            "permission_level": "System Guardian",
-            "recent_executions": 530
+            "latency_ms": 125,
+            "success_rate": 99.6,
+            "permission_level": "All Institutional Roles",
+            "recent_executions": 265
         }
     ]
 
@@ -695,21 +695,31 @@ def dispatch_single_agent(
     start_time = time.time()
     tool_output: Dict[str, Any] = {}
 
-    if agent_id == "alumni_intelligence":
-        tool_output = ToolRegistry.search_alumni_directory(db=db, filters={"skills": prompt or "AI"}, user_role=current_user.role)
-    elif agent_id == "career_intelligence":
+    if agent_id == "career_intelligence":
         user_skills = current_user.student_profile.skills if current_user.student_profile else "Python, Machine Learning"
         tool_output = ToolRegistry.match_jobs(db=db, student_skills=user_skills, target_location="Tokyo")
-    elif agent_id in ["mentorship_intelligence", "mentor_matching"]:
+    elif agent_id in ["mentor_discovery", "mentorship_intelligence", "mentor_matching"]:
         tool_output = ToolRegistry.find_eligible_mentors(db=db, topic=prompt, department=current_user.department)
+    elif agent_id == "resume_intelligence":
+        tool_output = ToolRegistry.analyze_resume_content(db=db, user_id=current_user.id, resume_text=prompt)
+    elif agent_id == "academic_intelligence":
+        tool_output = ToolRegistry.query_academic_support(db=db, query=prompt, department=current_user.department)
     elif agent_id == "research_intelligence":
         tool_output = ToolRegistry.search_research_collaborations(db=db, query=prompt)
-    elif agent_id == "institutional_analytics":
-        tool_output = ToolRegistry.query_institutional_analytics(db=db)
-    elif agent_id == "knowledge_retrieval":
-        tool_output = ToolRegistry.query_rag_memory(db=db, query=prompt, user_role=current_user.role)
-    elif agent_id == "global_intelligence":
-        tool_output = ToolRegistry.get_global_chapters(db=db)
+    elif agent_id == "alumni_intelligence":
+        tool_output = ToolRegistry.search_alumni_directory(db=db, filters={"skills": prompt or "AI"}, user_role=current_user.role)
+    elif agent_id == "skill_gap":
+        tool_output = ToolRegistry.analyze_skill_gap(db=db, user_id=current_user.id, target_role=prompt or "AI Engineer")
+    elif agent_id == "project_intelligence":
+        tool_output = ToolRegistry.plan_project_architecture(db=db, project_title=prompt or "Autonomous Multi-Agent System")
+    elif agent_id == "interview_intelligence":
+        tool_output = ToolRegistry.generate_interview_questions(db=db, target_role=prompt or "AI Engineer")
+    elif agent_id in ["institutional_intelligence", "institutional_analytics"]:
+        tool_output = ToolRegistry.query_institutional_intelligence(db=db, topic=prompt, user_role=current_user.role)
+    elif agent_id == "workflow_automation":
+        tool_output = ToolRegistry.execute_workflow_task(db=db, workflow_name=prompt or "Tokyo Placement Pipeline", action_payload={"agent": "Workflow Automation Agent"})
+    elif agent_id == "communication_intelligence":
+        tool_output = ToolRegistry.draft_professional_communication(db=db, purpose=prompt or "Mentorship Request", recipient_role="Senior Alum")
     else:
         tool_output = {
             "status": "success",
@@ -717,6 +727,17 @@ def dispatch_single_agent(
             "summary": f"Executed targeted analysis for '{prompt}' with zero policy violations.",
             "citations": ["MSEC Institutional Repository TNEA 1309", "Autonomous Regulations Section 4.2"]
         }
+
+    elapsed_ms = int((time.time() - start_time) * 1000)
+
+    return {
+        "status": "completed",
+        "agent_id": agent_id,
+        "task_prompt": prompt,
+        "latency_ms": elapsed_ms,
+        "results": tool_output,
+        "audit": "Verified against institutional authorization matrix"
+    }
 
     elapsed_ms = int((time.time() - start_time) * 1000)
 
