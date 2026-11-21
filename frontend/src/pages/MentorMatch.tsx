@@ -384,58 +384,6 @@ export const MentorMatch: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* HEADER & ROLE SELECTION BAR */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl bg-[#17120A]/90 border border-[#F5C542]/25 shadow-xl backdrop-blur-2xl">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F5C542]/20 to-[#E8B838]/5 border border-[#F5C542]/40 flex items-center justify-center">
-            <UserCheck className="w-5 h-5 text-[#F5C542]" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] uppercase font-bold tracking-widest text-[#F5C542] bg-[#F5C542]/10 px-2 py-0.5 rounded-full border border-[#F5C542]/25 font-mono">
-                Module 04
-              </span>
-              <h1 className="text-base sm:text-lg font-bold text-[#F4E9CF] font-serif tracking-tight">
-                MentorMatch: AI-Powered Institutional Mentorship Hub
-              </h1>
-            </div>
-            <p className="text-[11px] text-[#A69A7D] mt-0.5 font-mono">
-              Connecting Ambition with Experience • Grounded in MSEC Autonomous Knowledge
-            </p>
-          </div>
-        </div>
-
-        {/* Role Switcher Pills for Instant Testing Across All 3 Roles */}
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-black/60 border border-[#F5C542]/20 shrink-0">
-          <span className="text-[10px] font-mono text-[#A89D88] px-2 uppercase font-semibold">Role View:</span>
-          {[
-            { id: 'student', label: 'Student Mentee', icon: GraduationCap },
-            { id: 'alumni', label: 'Alumni Mentor', icon: Award },
-            { id: 'faculty', label: 'Faculty Mentor', icon: Building }
-          ].map(r => {
-            const Icon = r.icon;
-            const isCurrent = activeRole === r.id;
-            return (
-              <button
-                key={r.id}
-                type="button"
-                onClick={() => {
-                  setActiveRole(r.id as any);
-                  setActiveTab('overview');
-                }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
-                  isCurrent
-                    ? 'bg-[#F5C542] text-[#141009] font-bold shadow-md'
-                    : 'text-[#C8BDA6] hover:text-[#F4E9CF] hover:bg-white/5'
-                }`}
-              >
-                <Icon className={`w-3.5 h-3.5 ${isCurrent ? 'text-[#141009]' : 'text-[#D6AD55]'}`} />
-                <span>{r.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
 
       {/* STREAMLINED WORKFLOW NAVIGATION DOCK (Equally Spaced Single Line · Sliding Spring Pill) */}
       <motion.div
