@@ -6,7 +6,6 @@ import {
   AgentDirectoryItem,
   MissionItem,
   KnowledgeGraphData,
-  KnowledgeGraphNode,
   StudioWorkflowItem,
   SavedInsightItem,
   ApprovalItem,
@@ -17,80 +16,45 @@ import {
   Send,
   Clock,
   Cpu,
-  ShieldCheck,
   ShieldAlert,
   CheckCircle2,
-  Terminal,
   Activity,
   Layers,
   ArrowRight,
   GraduationCap,
   Globe,
   BookOpen,
-  Copy,
-  Check,
   ChevronRight,
   Bot,
-  User,
   Zap,
   FileCheck,
-  ExternalLink,
   Search,
-  Filter,
   Play,
-  Pause,
   RotateCw,
   X,
   AlertTriangle,
   Database,
   Network,
-  Sliders,
-  Settings,
-  Bookmark,
-  Eye,
-  BarChart3,
   Users,
   Briefcase,
   Award,
-  Building,
-  Key,
-  FolderLock,
   ArrowUpRight,
   FileText,
   Compass,
   CheckCircle,
-  XCircle,
-  HelpCircle,
-  Trash2,
-  Share2,
-  Paperclip,
   Brain,
   MessageSquare,
-  Download,
   Plus,
-  RefreshCw,
-  SlidersHorizontal,
-  ChevronDown,
   GitBranch,
-  ArrowDown
+  Paperclip
 } from 'lucide-react';
 
 // =============================================================================
-// TYPES & NAVIGATION DEFINITIONS
+// ONLY 6 SIDEBAR ITEMS (STRICT RULE)
 // =============================================================================
 
+type NavItem = 'home' | 'conversations' | 'agents' | 'workflows' | 'knowledge' | 'activity';
 type RoleType = 'student' | 'alumni' | 'faculty' | 'recruiter' | 'admin';
-
-type NavRailView =
-  | 'home'
-  | 'chat'
-  | 'conversations'
-  | 'agent_studio'
-  | 'workflows'
-  | 'knowledge'
-  | 'saved'
-  | 'activity'
-  | 'settings';
 
 interface ChatMessage {
   id: string;
@@ -109,9 +73,9 @@ export const Intelligence: React.FC = () => {
   const actualRole = (user?.role as RoleType) || 'student';
   const [activeRole, setActiveRole] = useState<RoleType>(actualRole);
 
-  // Active navigation rail view
-  const [activeView, setActiveView] = useState<NavRailView>('home');
-  const [railExpanded, setRailExpanded] = useState<boolean>(false);
+  // Strictly 6 navigation views
+  const [activeNav, setActiveNav] = useState<NavItem>('home');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
 
   // Core Data States
   const [telemetry, setTelemetry] = useState<AgentTelemetry | null>(null);
@@ -126,13 +90,11 @@ export const Intelligence: React.FC = () => {
 
   // Natural Language Task & Command State
   const [taskPrompt, setTaskPrompt] = useState<string>('');
-  const [selectedContext, setSelectedContext] = useState<string>('all_modules');
+  const [selectedAgent, setSelectedAgent] = useState<string>('all_agents');
   const [selectedModel, setSelectedModel] = useState<string>('gemini-1.5-pro');
   const [isExecuting, setIsExecuting] = useState<boolean>(false);
-  const [activeExecutionPlan, setActiveExecutionPlan] = useState<any | null>(null);
-  const [showExecutionPanel, setShowExecutionPanel] = useState<boolean>(true);
 
-  // Agent Studio Detail State
+  // Agent Modal State
   const [inspectedAgent, setInspectedAgent] = useState<AgentDirectoryItem | null>(null);
   const [agentTestPrompt, setAgentTestPrompt] = useState<string>('');
   const [agentTestResult, setAgentTestResult] = useState<any | null>(null);
@@ -144,27 +106,27 @@ export const Intelligence: React.FC = () => {
     description: string;
   } | null>(null);
 
-  // Chat Workspace State
+  // Conversations State
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
     {
       id: 'msg-init',
       sender: 'assistant',
       content:
-        'MSGI NEXUS Intelligence initialized. Central multi-agent operating system synchronized across all 12 institutional modules.\n\nReady to analyze requisitions, evaluate research synergy, formulate Tokyo placement roadmaps, and execute verified workflows.',
+        'MSGI AI is online. I coordinate 11 specialised institutional agents across placement requisitions, autonomous regulations, research clusters, and global alumni networks.\n\nTell me what you want to accomplish or select a quick action.',
       timestamp: 'Online',
-      agentChain: ['Master Orchestrator', 'Trust & Verification Agent']
+      agentChain: ['Master Orchestrator']
     }
   ]);
   const [chatInput, setChatInput] = useState<string>('');
   const [isChatThinking, setIsChatThinking] = useState<boolean>(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
-  // Load telemetry and directory on mount
+  // Load dashboard data on mount
   useEffect(() => {
-    loadDashboardData();
+    loadData();
   }, []);
 
-  const loadDashboardData = async () => {
+  const loadData = async () => {
     setIsLoading(true);
     try {
       const [
@@ -207,16 +169,15 @@ export const Intelligence: React.FC = () => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [chatMessages, isChatThinking]);
 
-  // Execute Multi-Agent Workflow
-  const handleExecuteMultiAgentTask = async (customPrompt?: string) => {
+  // Execute Task from AI Home or Conversation
+  const handleExecuteTask = async (customPrompt?: string) => {
     const goalToRun = customPrompt || taskPrompt;
     if (!goalToRun.trim()) return;
 
     setIsExecuting(true);
-    setActiveView('chat'); // Transition directly to execution workspace
-    setShowExecutionPanel(true);
+    setActiveNav('conversations'); // Transitions to clean conversation interface
 
-    // Add user message to chat stream
+    // Add user message
     const userMsg: ChatMessage = {
       id: `usr-${Date.now()}`,
       sender: 'user',
@@ -228,7 +189,6 @@ export const Intelligence: React.FC = () => {
 
     try {
       const result = await api.createWorkflow(goalToRun);
-      setActiveExecutionPlan(result);
 
       if (result.requires_approval) {
         setApprovalModalData({
@@ -240,7 +200,7 @@ export const Intelligence: React.FC = () => {
       // Format response with structured components
       let structured = null;
       const lower = goalToRun.toLowerCase();
-      if (lower.includes('job') || lower.includes('internship') || lower.includes('japan') || lower.includes('tokyo')) {
+      if (lower.includes('job') || lower.includes('internship') || lower.includes('japan') || lower.includes('tokyo') || lower.includes('opportunity')) {
         structured = {
           type: 'jobs',
           items: [
@@ -260,21 +220,30 @@ export const Intelligence: React.FC = () => {
         structured = {
           type: 'resume',
           atsScore: 92,
-          missing: ['Quantified production latency metrics', 'Docker / CI/CD pipeline verification'],
+          missing: ['Quantified production latency metrics (e.g. p99 reduction %)', 'Docker / CI/CD pipeline verification'],
           recommendation: 'Reframe academic projects into problem-solution-impact bullet structures.'
+        };
+      } else if (lower.includes('learning') || lower.includes('roadmap')) {
+        structured = {
+          type: 'learning',
+          steps: [
+            { order: 1, title: 'Distributed PyTorch & CUDA Kernels', duration: '4 Weeks' },
+            { order: 2, title: 'FastAPI Microservices & Agentic LangGraph', duration: '3 Weeks' },
+            { order: 3, title: 'Japanese Technical Communication (JLPT N3)', duration: '6 Weeks' }
+          ]
         };
       }
 
       const assistantMsg: ChatMessage = {
         id: `asst-${Date.now()}`,
         sender: 'assistant',
-        content: `Executed multi-agent plan for: "${goalToRun}". All operational steps verified against institutional records.`,
+        content: `Executed task: "${goalToRun}". Specialised agents verified all operational parameters against institutional records.`,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        agentChain: ['Master Orchestrator', 'Career Intelligence Agent', 'Resume Intelligence Agent', 'Skill Gap Agent'],
+        agentChain: ['Master Orchestrator', 'Career Agent', 'Resume Agent', 'Skill Gap Agent'],
         structuredData: structured,
         citations: [
           { title: 'MSEC Autonomous Placement Syllabus 2024', ref: 'TNEA-1309' },
-          { title: 'Sony AI Tokyo Recruitment Accord', ref: 'MOU-JP-2023' }
+          { title: 'Corporate MoU Pipeline & Guidelines', ref: 'MOU-JP-2023' }
         ]
       };
 
@@ -282,13 +251,13 @@ export const Intelligence: React.FC = () => {
       const updatedMissions = await api.getMissions().catch(() => []);
       setMissions(updatedMissions);
     } catch (err) {
-      console.error('Workflow execution error:', err);
+      console.error('Task execution error:', err);
       setChatMessages((prev) => [
         ...prev,
         {
           id: `asst-err-${Date.now()}`,
           sender: 'assistant',
-          content: 'Multi-agent orchestration encountered an API boundary error. Please review permissions or backend connectivity.',
+          content: 'An error occurred during multi-agent execution. Please check your network connection or permissions.',
           timestamp: 'Now'
         }
       ]);
@@ -299,7 +268,7 @@ export const Intelligence: React.FC = () => {
     }
   };
 
-  // Conversational message sender
+  // Conversational message submit
   const handleSendChatMessage = async () => {
     if (!chatInput.trim() || isChatThinking) return;
 
@@ -319,7 +288,7 @@ export const Intelligence: React.FC = () => {
       const res = await api.chatWithIntelligence({
         message: query,
         model: selectedModel,
-        copilot_role: selectedContext
+        copilot_role: selectedAgent
       });
 
       const assistantMsg: ChatMessage = {
@@ -328,7 +297,7 @@ export const Intelligence: React.FC = () => {
         content: res.response || 'Task executed successfully across institutional multi-agent nodes.',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         citations: res.citations || [],
-        agentChain: ['Master Orchestrator', 'Knowledge Retrieval Agent']
+        agentChain: ['Master Orchestrator', 'Specialised Agent']
       };
 
       setChatMessages((prev) => [...prev, assistantMsg]);
@@ -347,7 +316,7 @@ export const Intelligence: React.FC = () => {
     }
   };
 
-  // Test single agent in Agent Studio
+  // Handle agent dispatch test
   const handleTestAgent = async () => {
     if (!inspectedAgent || !agentTestPrompt.trim()) return;
     setIsTestingAgent(true);
@@ -377,127 +346,132 @@ export const Intelligence: React.FC = () => {
     }
   };
 
-  // Role-tailored dynamic suggestions
-  const roleSuggestions: Record<RoleType, Array<{ label: string; prompt: string; icon: any }>> = {
+  // Role-tailored dynamic prompt suggestions
+  const rolePrompts: Record<RoleType, Array<{ title: string; prompt: string }>> = {
     student: [
-      { label: 'Tokyo AI Internship', prompt: 'Help me prepare for an AI internship in Tokyo. Analyze my resume, evaluate skill gaps, and match mentors.', icon: Briefcase },
-      { label: 'Find Alumni Mentors', prompt: 'Find 3 suitable mentors in AI, check current availability, and draft a connection request.', icon: GraduationCap },
-      { label: '24-Vector Resume Audit', prompt: 'Analyse my resume for ATS readiness and identify missing production vectors.', icon: FileCheck },
-      { label: 'CBCS Exam Revision Plan', prompt: 'Create an autonomous syllabus revision schedule for Distributed Systems Sem 7.', icon: BookOpen },
+      { title: 'Analyse Resume', prompt: 'Analyse my resume for ATS readiness and identify missing production vectors.' },
+      { title: 'Find Opportunities', prompt: 'Find internships matching my skills in AI, robotics, and cloud engineering.' },
+      { title: 'Discover Mentors', prompt: 'Find three suitable alumni mentors in AI and check their current availability.' },
+      { title: 'Create Learning Plan', prompt: 'Create an autonomous syllabus revision schedule for Distributed Systems Sem 7.' }
     ],
     alumni: [
-      { label: 'Mentee Recommendations', prompt: 'Identify 3rd and 4th-year students seeking guidance in AI and cloud systems.', icon: Users },
-      { label: 'Tokyo Referral Opening', prompt: 'Create a Tokyo chapter referral opening for MSEC autonomous graduates.', icon: ArrowUpRight },
-      { label: 'Global Chapter Sync', prompt: 'Review upcoming Tokyo and European alumni chapter networking meetups.', icon: Globe },
-      { label: 'Guest Lecture Proposal', prompt: 'Draft a guest lecture proposal on Distributed Agentic Systems for the CSE department.', icon: FileText },
+      { title: 'Find Mentee Matches', prompt: 'Identify high-potential 3rd and 4th-year students seeking guidance in AI and cloud systems.' },
+      { title: 'Post Referral Opening', prompt: 'Create a referral opening for MSEC autonomous graduates in software systems.' },
+      { title: 'Global Chapter Sync', prompt: 'Review upcoming Tokyo and European alumni chapter networking meetups.' },
+      { title: 'Professional Development', prompt: 'Explore alumni career transitions and executive engineering fellowships.' }
     ],
     faculty: [
-      { label: 'Department Skill Gaps', prompt: 'Analyze 7th semester student skill competencies against Tier-1 recruiting criteria.', icon: BarChart3 },
-      { label: 'DST/MeitY Research Grants', prompt: 'Identify active DST/MeitY research funding calls matching our robotics patents.', icon: Compass },
-      { label: 'NAAC Placement Report', prompt: 'Generate NAAC Criterion 5 placement and alumni engagement summary report.', icon: FileSpreadsheetIcon },
-      { label: 'Capstone Team Balancing', prompt: 'Recommend balanced 4-member student teams based on GitHub commit histories.', icon: Layers },
+      { title: 'Department Skill Gaps', prompt: 'Analyze 7th semester student skill competencies against Tier-1 recruiting criteria.' },
+      { title: 'Research Assistant', prompt: 'Identify active DST/MeitY research funding calls matching our robotics patents.' },
+      { title: 'Generate Placement Report', prompt: 'Generate NAAC Criterion 5 placement and alumni engagement summary report.' },
+      { title: 'Student Progress Insights', prompt: 'Summarize academic and capstone progression for the autonomous CSE cohort.' }
     ],
     recruiter: [
-      { label: 'Tokyo Corridor Candidates', prompt: 'Find top 5% CGPA candidates with verified PyTorch and bilingual capabilities.', icon: Search },
-      { label: 'Batch Resume Screening', prompt: 'Screen incoming student applicants against Sony AI junior engineer requisitions.', icon: FileCheck },
-      { label: 'System Design Question Bank', prompt: 'Create 10 multi-tier system design interview questions for autonomous systems.', icon: Award },
-      { label: 'ATS Funnel Audit', prompt: 'Review current conversion rates across 8-stage ATS application workflows.', icon: Activity },
+      { title: 'Match Candidates', prompt: 'Find candidates matching my job requirements in Python, PyTorch, and distributed systems.' },
+      { title: 'Screen Resumes', prompt: 'Screen incoming student applicants against junior AI engineer requisitions.' },
+      { title: 'Interview Questions', prompt: 'Generate 10 multi-tier system design interview questions for autonomous systems.' },
+      { title: 'Recruitment Analytics', prompt: 'Analyze recruitment funnel performance across 8-stage ATS application workflows.' }
     ],
     admin: [
-      { label: 'Multi-Agent Telemetry', prompt: 'Inspect all autonomous agent executions, latency benchmarks, and safety filter passes.', icon: Activity },
-      { label: 'Human Approval Queue', prompt: 'Inspect all high-impact actions awaiting human supervisor sign-off.', icon: ShieldAlert },
-      { label: 'Tokyo Corridor Sync', prompt: 'Execute the cross-border bilateral career mobility workflow now.', icon: Play },
-      { label: 'Knowledge Graph Re-Index', prompt: 'Re-index 4,500+ institutional vector nodes across regulations and syllabi.', icon: Database },
+      { title: 'Multi-Agent Telemetry', prompt: 'Inspect all autonomous agent executions, latency benchmarks, and safety filter passes.' },
+      { title: 'Review Pending Approvals', prompt: 'Inspect all high-impact actions awaiting human supervisor sign-off.' },
+      { title: 'Tokyo Corridor Sync', prompt: 'Execute the cross-border bilateral career mobility workflow now.' },
+      { title: 'Knowledge Graph Re-Index', prompt: 'Re-index 4,500+ institutional vector nodes across regulations and syllabi.' }
     ]
   };
 
-  const activeSuggestions = roleSuggestions[activeRole] || roleSuggestions.student;
+  const activeRolePrompts = rolePrompts[activeRole] || rolePrompts.student;
 
   return (
     <div className="min-h-screen bg-[#0A0D14] text-[#F1F5F9] flex font-sans antialiased selection:bg-[#3B82F6] selection:text-white">
       {/* =========================================================================
-          1. COMPACT AI NAVIGATION RAIL (COLLAPSIBLE / ICON-BASED)
+          THE SIX-ITEM SIDEBAR (STRICT REQUIREMENT)
       ========================================================================= */}
       <aside
-        onMouseEnter={() => setRailExpanded(true)}
-        onMouseLeave={() => setRailExpanded(false)}
-        className={`fixed inset-y-0 left-0 z-40 bg-[#0E131F]/90 backdrop-blur-xl border-r border-white/5 transition-all duration-300 flex flex-col justify-between py-4 shadow-2xl ${
-          railExpanded ? 'w-56' : 'w-16'
+        className={`bg-[#0E131F]/95 backdrop-blur-xl border-r border-white/5 transition-all duration-300 flex flex-col justify-between py-5 shrink-0 z-30 shadow-2xl ${
+          sidebarCollapsed ? 'w-20' : 'w-64'
         }`}
       >
         <div className="space-y-6">
-          {/* Logo / Brand Mark */}
-          <div className="px-3 flex items-center space-x-3 overflow-hidden">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1E293B] via-[#0F172A] to-[#1D4ED8] flex items-center justify-center shrink-0 border border-white/10 shadow-lg">
-              <Brain className="w-5 h-5 text-[#C5A46D] animate-pulse" />
-            </div>
-            {railExpanded && (
-              <div className="truncate">
-                <div className="text-xs font-black tracking-wider text-white uppercase">MSGI NEXUS</div>
-                <div className="text-[10px] text-[#94A3B8] font-mono">AI OS &bull; v5.2</div>
+          {/* Brand Heading */}
+          <div className="px-4 flex items-center justify-between">
+            <div className="flex items-center space-x-3 overflow-hidden">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1E293B] via-[#0F172A] to-[#1D4ED8] flex items-center justify-center shrink-0 border border-white/10 shadow-md">
+                <Brain className="w-5 h-5 text-[#C5A46D] animate-pulse" />
               </div>
-            )}
+              {!sidebarCollapsed && (
+                <div className="truncate">
+                  <div className="text-sm font-extrabold tracking-wider text-white">MSGI AI</div>
+                  <div className="text-[10px] text-[#94A3B8] font-mono">Central Workspace</div>
+                </div>
+              )}
+            </div>
+            <button
+              onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+              className="text-[#64748B] hover:text-white p-1 rounded-lg transition-colors hidden md:block"
+              title="Toggle Sidebar"
+            >
+              <ChevronRight
+                className={`w-4 h-4 transition-transform ${sidebarCollapsed ? '' : 'rotate-180'}`}
+              />
+            </button>
           </div>
 
-          {/* New Chat Quick Action */}
-          <div className="px-2">
+          {/* New Chat Quick Button */}
+          <div className="px-3">
             <button
               onClick={() => {
-                setActiveView('chat');
+                setActiveNav('conversations');
                 setChatMessages([
                   {
                     id: `new-${Date.now()}`,
                     sender: 'assistant',
-                    content: 'New session started. How can the institutional multi-agent swarm assist you?',
+                    content: 'New conversation started. How can your specialised agents assist you?',
                     timestamp: 'Now'
                   }
                 ]);
               }}
-              className="w-full flex items-center space-x-3 p-2.5 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] text-white hover:brightness-110 transition-all shadow-md group"
+              className="w-full flex items-center space-x-3 p-3 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] text-white hover:brightness-110 transition-all shadow-md group"
             >
               <Plus className="w-5 h-5 shrink-0 text-[#C5A46D] group-hover:rotate-90 transition-transform" />
-              {railExpanded && <span className="text-xs font-bold truncate">New Task</span>}
+              {!sidebarCollapsed && <span className="text-xs font-bold truncate">Start New Conversation</span>}
             </button>
           </div>
 
-          {/* Nav Rail Items */}
-          <nav className="space-y-1.5 px-2">
+          {/* ONLY 6 NAVIGATION ITEMS */}
+          <nav className="space-y-1.5 px-3">
             {[
               { id: 'home', label: 'AI Home', icon: Sparkles },
-              { id: 'chat', label: 'Conversations', icon: MessageSquare, badge: 'Active' },
-              { id: 'agent_studio', label: 'Agent Studio', icon: Cpu, badge: '12' },
-              { id: 'workflows', label: 'Workflows', icon: GitBranch },
+              { id: 'conversations', label: 'Conversations', icon: MessageSquare, badge: chatMessages.length > 1 ? `${chatMessages.length}` : undefined },
+              { id: 'agents', label: 'AI Agents', icon: Cpu, badge: '11' },
+              { id: 'workflows', label: 'Workflows', icon: GitBranch, badge: pendingApprovals.length > 0 ? `${pendingApprovals.length}` : undefined },
               { id: 'knowledge', label: 'Knowledge Hub', icon: Database },
-              { id: 'saved', label: 'Saved Insights', icon: Bookmark },
-              { id: 'activity', label: 'Execution History', icon: Clock },
-              { id: 'settings', label: 'Settings', icon: SlidersHorizontal },
+              { id: 'activity', label: 'Activity', icon: Clock },
             ].map((item) => {
               const Icon = item.icon;
-              const isActive = activeView === item.id;
+              const isActive = activeNav === item.id;
               return (
                 <button
                   key={item.id}
-                  onClick={() => setActiveView(item.id as NavRailView)}
-                  className={`w-full flex items-center space-x-3 p-2.5 rounded-xl text-xs font-semibold transition-all group ${
+                  onClick={() => setActiveNav(item.id as NavItem)}
+                  className={`w-full flex items-center justify-between p-3 rounded-xl text-xs font-semibold transition-all group ${
                     isActive
                       ? 'bg-white/10 text-white border border-white/10 shadow-inner'
                       : 'text-[#94A3B8] hover:bg-white/5 hover:text-white'
                   }`}
                 >
-                  <Icon
-                    className={`w-5 h-5 shrink-0 ${
-                      isActive ? 'text-[#C5A46D]' : 'text-[#64748B] group-hover:text-white'
-                    }`}
-                  />
-                  {railExpanded && (
-                    <div className="flex-1 flex items-center justify-between truncate">
-                      <span className="truncate">{item.label}</span>
-                      {item.badge && (
-                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-white/10 text-[#C5A46D] font-mono">
-                          {item.badge}
-                        </span>
-                      )}
-                    </div>
+                  <div className="flex items-center space-x-3 truncate">
+                    <Icon
+                      className={`w-5 h-5 shrink-0 ${
+                        isActive ? 'text-[#C5A46D]' : 'text-[#64748B] group-hover:text-white'
+                      }`}
+                    />
+                    {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                  </div>
+                  {!sidebarCollapsed && item.badge && (
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-[#C5A46D]">
+                      {item.badge}
+                    </span>
                   )}
                 </button>
               );
@@ -505,16 +479,16 @@ export const Intelligence: React.FC = () => {
           </nav>
         </div>
 
-        {/* Footer Profile & Status */}
-        <div className="px-2 pt-3 border-t border-white/5 space-y-2">
-          <div className="flex items-center space-x-3 p-2 rounded-xl bg-white/5 border border-white/5">
-            <div className="w-7 h-7 rounded-lg bg-[#1E293B] text-white flex items-center justify-center font-bold text-xs shrink-0">
+        {/* User Card & Role Indication */}
+        <div className="px-3 pt-4 border-t border-white/5">
+          <div className="flex items-center space-x-3 p-2.5 rounded-xl bg-white/5 border border-white/5">
+            <div className="w-8 h-8 rounded-lg bg-[#1E293B] text-white flex items-center justify-center font-bold text-xs shrink-0">
               {user?.full_name?.charAt(0) || 'U'}
             </div>
-            {railExpanded && (
+            {!sidebarCollapsed && (
               <div className="truncate">
-                <div className="text-xs font-bold text-white truncate">{user?.full_name || 'Autonomous User'}</div>
-                <div className="text-[10px] text-[#64748B] capitalize truncate">{activeRole}</div>
+                <div className="text-xs font-bold text-white truncate">{user?.full_name || 'Scholar User'}</div>
+                <div className="text-[10px] text-[#64748B] capitalize truncate">{activeRole} Workspace</div>
               </div>
             )}
           </div>
@@ -522,136 +496,120 @@ export const Intelligence: React.FC = () => {
       </aside>
 
       {/* =========================================================================
-          MAIN COMMAND CONTAINER
+          MAIN CONTENT WORKSPACE
       ========================================================================= */}
-      <div className="flex-1 pl-16 flex flex-col min-h-screen overflow-x-hidden">
-        {/* TOP STATUS BAR & ROLE SIMULATION SWITCH */}
-        <header className="h-14 border-b border-white/5 bg-[#0A0D14]/80 backdrop-blur-md px-6 flex items-center justify-between sticky top-0 z-30">
+      <div className="flex-1 flex flex-col min-h-screen overflow-x-hidden">
+        {/* TOP HEADER: ROLE SWITCHER & OPERATIONAL STATUS */}
+        <header className="h-16 border-b border-white/5 bg-[#0A0D14]/80 backdrop-blur-md px-6 flex items-center justify-between sticky top-0 z-20">
           <div className="flex items-center space-x-3">
-            <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
             <span className="text-xs font-mono font-bold text-[#94A3B8] uppercase tracking-wider">
-              NEXUS SWARM OPERATIONAL &bull; 12 AGENTS ACTIVE
+              MSGI AI &bull; Autonomous Swarm Active
             </span>
           </div>
 
-          {/* Role Switcher Pill (Dark Aesthetic) */}
-          <div className="flex items-center space-x-3">
-            <div className="flex items-center bg-[#131926] p-1 rounded-xl border border-white/10 text-xs">
-              <span className="text-[10px] font-bold text-[#64748B] uppercase px-2 py-1 tracking-wider font-mono">
-                Role View:
-              </span>
-              {(['student', 'alumni', 'faculty', 'recruiter', 'admin'] as RoleType[]).map((r) => (
-                <button
-                  key={r}
-                  onClick={() => setActiveRole(r)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold capitalize transition-all ${
-                    activeRole === r
-                      ? 'bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] text-white shadow-sm'
-                      : 'text-[#94A3B8] hover:text-white'
-                  }`}
-                >
-                  {r}
-                </button>
-              ))}
-            </div>
-
-            {/* Approvals notification */}
-            {pendingApprovals.length > 0 && (
+          {/* Role Switcher Pill */}
+          <div className="flex items-center space-x-2 bg-[#131926] p-1 rounded-xl border border-white/10 text-xs">
+            <span className="text-[10px] font-mono text-[#64748B] uppercase px-2 py-1 tracking-wider">
+              Role:
+            </span>
+            {(['student', 'alumni', 'faculty', 'recruiter', 'admin'] as RoleType[]).map((r) => (
               <button
-                onClick={() => setActiveView('workflows')}
-                className="flex items-center space-x-1.5 px-3 py-1 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold"
+                key={r}
+                onClick={() => setActiveRole(r)}
+                className={`px-3 py-1 rounded-lg text-xs font-semibold capitalize transition-all ${
+                  activeRole === r
+                    ? 'bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] text-white shadow-sm'
+                    : 'text-[#94A3B8] hover:text-white'
+                }`}
               >
-                <ShieldAlert className="w-3.5 h-3.5" />
-                <span>{pendingApprovals.length} Gate{pendingApprovals.length > 1 ? 's' : ''}</span>
+                {r}
               </button>
-            )}
+            ))}
           </div>
         </header>
 
         {/* =====================================================================
-            VIEW 1: AI HOME — IMMERSIVE AI COMMAND WORKSPACE
+            ITEM 1: AI HOME — "Your Intelligence. One Command."
         ===================================================================== */}
-        {activeView === 'home' && (
-          <div className="flex-1 p-6 md:p-10 flex flex-col justify-center max-w-5xl mx-auto w-full space-y-10 my-auto">
-            {/* Headlines */}
-            <div className="text-center space-y-2">
-              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-mono text-[#C5A46D] uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Good Evening, {user?.full_name?.split(' ')[0] || 'Scholar'}</span>
-              </div>
+        {activeNav === 'home' && (
+          <div className="flex-1 p-6 md:p-12 flex flex-col justify-center max-w-4xl mx-auto w-full space-y-10 my-auto">
+            {/* Main Headings */}
+            <div className="text-center space-y-3">
               <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
-                What would you like to accomplish today?
+                Your Intelligence. One Command.
               </h1>
               <p className="text-sm md:text-base text-[#94A3B8] max-w-xl mx-auto leading-relaxed">
-                Your institutional intelligence, connected and ready to work across MSEC regulations,
-                corporate requisitions, and international corridors.
+                Tell MSGI AI what you want to accomplish. Your specialised agents will work together to make it happen.
               </p>
             </div>
 
-            {/* Central AI Command Interface */}
+            {/* Central Command Box */}
             <div className="relative group">
               <div className="absolute -inset-1 rounded-3xl bg-gradient-to-r from-[#1D4ED8] via-[#6366F1] to-[#C5A46D] opacity-20 group-hover:opacity-40 blur-xl transition-all duration-500" />
-              <div className="relative bg-[#111726] border border-white/10 rounded-2xl p-4 shadow-2xl focus-within:border-[#3B82F6] transition-all">
+              <div className="relative bg-[#111726] border border-white/10 rounded-2xl p-4 shadow-2xl focus-within:border-[#3B82F6] transition-all space-y-3">
                 <textarea
                   value={taskPrompt}
                   onChange={(e) => setTaskPrompt(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault();
-                      handleExecuteMultiAgentTask();
+                      handleExecuteTask();
                     }
                   }}
-                  placeholder="Ask MSGI AI anything, or describe a multi-step task you want completed..."
+                  placeholder="Ask anything or describe a task..."
                   rows={3}
-                  className="w-full bg-transparent text-sm md:text-base text-white placeholder-[#475569] outline-none resize-none leading-relaxed"
+                  className="w-full bg-transparent text-sm md:text-base text-white placeholder-[#64748B] outline-none resize-none leading-relaxed"
                 />
 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-white/5">
                   <div className="flex items-center space-x-2">
-                    {/* Model Switcher */}
-                    <div className="flex items-center bg-[#090D16] border border-white/10 rounded-xl px-2.5 py-1 text-xs">
+                    {/* Agent Selector */}
+                    <div className="flex items-center bg-[#090D16] border border-white/10 rounded-xl px-2.5 py-1.5 text-xs">
                       <Cpu className="w-3.5 h-3.5 text-[#C5A46D] mr-1.5" />
                       <select
-                        value={selectedModel}
-                        onChange={(e) => setSelectedModel(e.target.value)}
+                        value={selectedAgent}
+                        onChange={(e) => setSelectedAgent(e.target.value)}
                         className="bg-transparent text-white text-xs outline-none cursor-pointer"
                       >
-                        <option value="gemini-1.5-pro">Gemini 1.5 Pro (DeepMind)</option>
-                        <option value="claude-3.5-sonnet">Claude 3.5 Sonnet</option>
-                        <option value="gpt-4o">GPT-4o Enterprise</option>
+                        <option value="all_agents">All Specialised Agents</option>
+                        <option value="career_intelligence">Career Agent</option>
+                        <option value="resume_intelligence">Resume Agent</option>
+                        <option value="mentor_discovery">Mentor Agent</option>
+                        <option value="academic_intelligence">Academic Agent</option>
+                        <option value="research_intelligence">Research Agent</option>
+                        <option value="skill_gap">Skill Gap Agent</option>
                       </select>
                     </div>
 
-                    {/* Context Horizon */}
-                    <div className="flex items-center bg-[#090D16] border border-white/10 rounded-xl px-2.5 py-1 text-xs">
-                      <Network className="w-3.5 h-3.5 text-[#3B82F6] mr-1.5" />
+                    {/* Model Selector */}
+                    <div className="flex items-center bg-[#090D16] border border-white/10 rounded-xl px-2.5 py-1.5 text-xs">
                       <select
-                        value={selectedContext}
-                        onChange={(e) => setSelectedContext(e.target.value)}
+                        value={selectedModel}
+                        onChange={(e) => setSelectedModel(e.target.value)}
                         className="bg-transparent text-[#94A3B8] text-xs outline-none cursor-pointer"
                       >
-                        <option value="all_modules">All 12 Modules (Global)</option>
-                        <option value="placement_career">Module 03 Requisitions</option>
-                        <option value="mentorship_hub">Module 04 MentorMatch</option>
-                        <option value="academic_curriculum">TNEA 1309 Curriculum</option>
+                        <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                        <option value="claude-3.5-sonnet">Claude 3.5 Sonnet</option>
+                        <option value="gpt-4o">GPT-4o Enterprise</option>
                       </select>
                     </div>
                   </div>
 
                   <button
                     disabled={isExecuting || !taskPrompt.trim()}
-                    onClick={() => handleExecuteMultiAgentTask()}
+                    onClick={() => handleExecuteTask()}
                     className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] text-white font-bold text-xs hover:brightness-110 transition-all disabled:opacity-40 flex items-center justify-center space-x-2 shadow-lg shrink-0"
                   >
                     {isExecuting ? (
                       <>
                         <RotateCw className="w-4 h-4 animate-spin text-[#C5A46D]" />
-                        <span>Decomposing &amp; Executing...</span>
+                        <span>Working...</span>
                       </>
                     ) : (
                       <>
-                        <Zap className="w-4 h-4 text-[#C5A46D]" />
-                        <span>Execute Mission</span>
+                        <Send className="w-4 h-4 text-[#C5A46D]" />
+                        <span>Send Command</span>
                       </>
                     )}
                   </button>
@@ -659,359 +617,279 @@ export const Intelligence: React.FC = () => {
               </div>
             </div>
 
-            {/* Dynamic Role-Based Suggested Prompt Chips */}
+            {/* Quick Actions (6 Specified Actions) */}
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs text-[#64748B] font-mono uppercase tracking-wider">
-                <span>Suggested Actions for {activeRole}:</span>
-                <span>Click to launch workflow</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {activeSuggestions.map((s, idx) => {
-                  const Icon = s.icon;
+              <span className="text-xs font-mono font-bold text-[#64748B] uppercase tracking-wider block">
+                Quick Actions for {activeRole}:
+              </span>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                {[
+                  { label: 'Analyse Resume', prompt: 'Analyse my resume content for ATS score and suggest structural improvements.', icon: FileCheck },
+                  { label: 'Find Opportunities', prompt: 'Find verified active internships and job requisitions matching my profile.', icon: Briefcase },
+                  { label: 'Discover Mentors', prompt: 'Discover suitable alumni and faculty mentors aligned with my career goals.', icon: GraduationCap },
+                  { label: 'Research Assistant', prompt: 'Search interdisciplinary research opportunities, active grants, and patents.', icon: Compass },
+                  { label: 'Create Learning Plan', prompt: 'Formulate a targeted learning roadmap for production AI engineering.', icon: BookOpen },
+                  { label: 'Generate Report', prompt: 'Generate an executive institutional placement and skill gap report.', icon: FileText }
+                ].map((action, idx) => {
+                  const Icon = action.icon;
                   return (
                     <button
                       key={idx}
                       onClick={() => {
-                        setTaskPrompt(s.prompt);
-                        handleExecuteMultiAgentTask(s.prompt);
+                        setTaskPrompt(action.prompt);
+                        handleExecuteTask(action.prompt);
                       }}
-                      className="text-left p-3.5 rounded-2xl bg-[#111726]/70 border border-white/5 hover:border-[#3B82F6]/50 hover:bg-[#161F33] transition-all group"
+                      className="p-3.5 rounded-2xl bg-[#111726]/60 border border-white/5 hover:border-[#3B82F6]/50 hover:bg-[#161F33] transition-all text-left flex items-center space-x-3 group"
                     >
-                      <div className="flex items-center justify-between mb-1.5">
-                        <Icon className="w-4 h-4 text-[#C5A46D] group-hover:text-[#3B82F6] transition-colors" />
-                        <ArrowUpRight className="w-3.5 h-3.5 text-[#475569] group-hover:text-white transition-colors" />
+                      <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center shrink-0 group-hover:bg-[#1D4ED8] transition-colors">
+                        <Icon className="w-4 h-4 text-[#C5A46D] group-hover:text-white transition-colors" />
                       </div>
-                      <div className="text-xs font-bold text-white group-hover:text-[#3B82F6] transition-colors">
-                        {s.label}
+                      <div className="truncate">
+                        <div className="text-xs font-bold text-white group-hover:text-[#3B82F6] transition-colors truncate">
+                          {action.label}
+                        </div>
+                        <div className="text-[10px] text-[#64748B] truncate">One-click execution</div>
                       </div>
-                      <p className="text-[11px] text-[#64748B] line-clamp-2 mt-1">
-                        {s.prompt}
-                      </p>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Real-Time Telemetry Bar */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-4 border-t border-white/5 text-xs">
-              <div className="p-3 bg-[#111726]/40 rounded-xl border border-white/5 text-center">
-                <div className="text-[#64748B] text-[11px]">Indexed Vectors</div>
-                <div className="text-sm font-bold text-white font-mono mt-0.5">4,820 Nodes</div>
+            {/* Small Recent Activity Snippet */}
+            <div className="p-4 rounded-2xl bg-[#111726]/40 border border-white/5 flex items-center justify-between text-xs">
+              <div className="flex items-center space-x-2 text-[#94A3B8]">
+                <Clock className="w-4 h-4 text-[#C5A46D]" />
+                <span>Recent Swarm Activity:</span>
+                <span className="text-white font-medium">Tokyo AI Placement Funnel synchronized</span>
               </div>
-              <div className="p-3 bg-[#111726]/40 rounded-xl border border-white/5 text-center">
-                <div className="text-[#64748B] text-[11px]">Online Swarm</div>
-                <div className="text-sm font-bold text-emerald-400 font-mono mt-0.5">12 Agents</div>
-              </div>
-              <div className="p-3 bg-[#111726]/40 rounded-xl border border-white/5 text-center">
-                <div className="text-[#64748B] text-[11px]">Completed Missions</div>
-                <div className="text-sm font-bold text-white font-mono mt-0.5">1,248 Tasks</div>
-              </div>
-              <div className="p-3 bg-[#111726]/40 rounded-xl border border-white/5 text-center">
-                <div className="text-[#64748B] text-[11px]">Safety Filter</div>
-                <div className="text-sm font-bold text-indigo-400 font-mono mt-0.5">100% Verified</div>
-              </div>
+              <button
+                onClick={() => setActiveNav('activity')}
+                className="text-xs font-bold text-[#3B82F6] hover:underline"
+              >
+                View Activity &rarr;
+              </button>
             </div>
           </div>
         )}
 
         {/* =====================================================================
-            VIEW 2: CHAT & DUAL-PANEL EXECUTION WORKSPACE
+            ITEM 2: CONVERSATIONS — CLEAN CHAT INTERFACE
         ===================================================================== */}
-        {activeView === 'chat' && (
-          <div className="flex-1 flex overflow-hidden">
-            {/* Conversation Stream (Left / Main) */}
-            <div className="flex-1 flex flex-col justify-between overflow-hidden bg-[#0A0D14]">
-              {/* Messages list */}
-              <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-6">
-                {chatMessages.map((msg) => (
-                  <div
-                    key={msg.id}
-                    className={`flex items-start space-x-3 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
-                  >
-                    {msg.sender === 'assistant' && (
-                      <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#1E293B] to-[#1D4ED8] text-white flex items-center justify-center shrink-0 border border-white/10 mt-1 shadow-md">
-                        <Brain className="w-4 h-4 text-[#C5A46D]" />
-                      </div>
-                    )}
-
-                    <div className={`max-w-2xl space-y-2 ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}>
-                      <div
-                        className={`p-4 rounded-2xl text-xs md:text-sm leading-relaxed ${
-                          msg.sender === 'user'
-                            ? 'bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] text-white rounded-tr-none shadow-md'
-                            : 'bg-[#111726] text-[#F1F5F9] border border-white/10 rounded-tl-none shadow-lg'
-                        }`}
-                      >
-                        {/* Agent chain badge */}
-                        {msg.agentChain && (
-                          <div className="flex flex-wrap gap-1.5 mb-2.5 pb-2 border-b border-white/10">
-                            {msg.agentChain.map((agentName, i) => (
-                              <span
-                                key={i}
-                                className="inline-flex items-center space-x-1 text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[#C5A46D]"
-                              >
-                                <Cpu className="w-3 h-3 text-[#3B82F6]" />
-                                <span>{agentName}</span>
-                              </span>
-                            ))}
-                          </div>
-                        )}
-
-                        <p className="whitespace-pre-wrap">{msg.content}</p>
-
-                        {/* Structured Output Renderers */}
-                        {msg.structuredData && (
-                          <div className="mt-4 pt-3 border-t border-white/10 space-y-3">
-                            {/* Jobs */}
-                            {msg.structuredData.type === 'jobs' && (
-                              <div className="space-y-2">
-                                <div className="text-xs font-bold text-[#3B82F6] flex items-center space-x-1.5">
-                                  <Briefcase className="w-3.5 h-3.5" />
-                                  <span>Opportunity Requisitions:</span>
-                                </div>
-                                {msg.structuredData.items.map((job: any) => (
-                                  <div
-                                    key={job.id}
-                                    className="p-3 bg-[#0A0D14] rounded-xl border border-white/10 flex items-center justify-between"
-                                  >
-                                    <div>
-                                      <div className="font-bold text-white text-xs">{job.title}</div>
-                                      <div className="text-[11px] text-[#94A3B8]">
-                                        {job.company} &bull; {job.location}
-                                      </div>
-                                    </div>
-                                    <div className="flex items-center space-x-2">
-                                      <span className="text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                                        {job.match}
-                                      </span>
-                                      <button className="px-2.5 py-1 bg-[#1D4ED8] text-white rounded-lg text-[10px] font-bold hover:brightness-110">
-                                        Apply
-                                      </button>
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-
-                            {/* Mentors */}
-                            {msg.structuredData.type === 'mentors' && (
-                              <div className="space-y-2">
-                                <div className="text-xs font-bold text-[#C5A46D] flex items-center space-x-1.5">
-                                  <GraduationCap className="w-3.5 h-3.5" />
-                                  <span>Mentor Compatibility Matches:</span>
-                                </div>
-                                {msg.structuredData.items.map((mentor: any) => (
-                                  <div
-                                    key={mentor.id}
-                                    className="p-3 bg-[#0A0D14] rounded-xl border border-white/10 flex items-center justify-between"
-                                  >
-                                    <div>
-                                      <div className="font-bold text-white text-xs">{mentor.name}</div>
-                                      <div className="text-[11px] text-[#94A3B8]">
-                                        {mentor.role} &bull; {mentor.dept}
-                                      </div>
-                                    </div>
-                                    <div className="flex items-center space-x-2">
-                                      <span className="text-[10px] font-mono font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
-                                        {mentor.compatibility}
-                                      </span>
-                                      <button className="px-2.5 py-1 bg-[#1D4ED8] text-white rounded-lg text-[10px] font-bold hover:brightness-110">
-                                        Request
-                                      </button>
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-
-                            {/* Resume */}
-                            {msg.structuredData.type === 'resume' && (
-                              <div className="p-3.5 bg-[#0A0D14] rounded-xl border border-white/10 space-y-2 text-xs">
-                                <div className="flex items-center justify-between">
-                                  <span className="font-bold text-white">ATS Semantic Score</span>
-                                  <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                                    {msg.structuredData.atsScore} / 100
-                                  </span>
-                                </div>
-                                <div className="text-[11px] text-[#94A3B8]">
-                                  <strong className="text-white">Missing Vectors:</strong>{' '}
-                                  {msg.structuredData.missing.join(', ')}
-                                </div>
-                                <div className="text-[11px] text-amber-300 bg-amber-500/10 p-2 rounded-lg border border-amber-500/20">
-                                  {msg.structuredData.recommendation}
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        )}
-
-                        {/* Citations */}
-                        {msg.citations && msg.citations.length > 0 && (
-                          <div className="mt-3 pt-2 border-t border-white/10 flex flex-wrap gap-1.5">
-                            {msg.citations.map((c: any, i: number) => (
-                              <span
-                                key={i}
-                                className="text-[10px] font-mono text-[#94A3B8] bg-[#0A0D14] px-2 py-0.5 rounded border border-white/10"
-                              >
-                                Ref: {c.title}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                      <div className="text-[10px] text-[#64748B] px-1 font-mono">{msg.timestamp}</div>
+        {activeNav === 'conversations' && (
+          <div className="flex-1 flex flex-col justify-between overflow-hidden bg-[#0A0D14]">
+            {/* Messages Area */}
+            <div className="flex-1 overflow-y-auto p-6 md:p-10 space-y-6 max-w-4xl mx-auto w-full">
+              {chatMessages.map((msg) => (
+                <div
+                  key={msg.id}
+                  className={`flex items-start space-x-3 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
+                >
+                  {msg.sender === 'assistant' && (
+                    <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#1E293B] to-[#1D4ED8] text-white flex items-center justify-center shrink-0 border border-white/10 mt-1 shadow-md">
+                      <Brain className="w-4 h-4 text-[#C5A46D]" />
                     </div>
+                  )}
 
-                    {msg.sender === 'user' && (
-                      <div className="w-8 h-8 rounded-xl bg-[#1D4ED8] text-white flex items-center justify-center shrink-0 mt-1 font-bold text-xs shadow-md">
-                        U
-                      </div>
-                    )}
-                  </div>
-                ))}
-
-                {isChatThinking && (
-                  <div className="flex items-center space-x-3">
-                    <div className="w-8 h-8 rounded-xl bg-[#111726] border border-white/10 flex items-center justify-center">
-                      <RotateCw className="w-4 h-4 animate-spin text-[#C5A46D]" />
-                    </div>
-                    <div className="p-3 bg-[#111726] border border-white/10 rounded-2xl text-xs text-[#94A3B8] flex items-center space-x-2">
-                      <span className="w-2 h-2 rounded-full bg-[#3B82F6] animate-pulse" />
-                      <span>Decomposing goal across active institutional agents...</span>
-                    </div>
-                  </div>
-                )}
-                <div ref={chatEndRef} />
-              </div>
-
-              {/* Chat Input Bar */}
-              <div className="p-4 border-t border-white/5 bg-[#0E131F]/90 backdrop-blur-md">
-                <div className="max-w-4xl mx-auto flex items-center space-x-2">
-                  <input
-                    type="text"
-                    value={chatInput}
-                    onChange={(e) => setChatInput(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSendChatMessage()}
-                    placeholder="Message MSGI AI or dispatch next step..."
-                    className="flex-1 bg-[#111726] border border-white/10 rounded-xl px-4 py-3 text-xs md:text-sm text-white placeholder-[#64748B] outline-none focus:border-[#3B82F6] transition-colors"
-                  />
-                  <button
-                    disabled={isChatThinking || !chatInput.trim()}
-                    onClick={handleSendChatMessage}
-                    className="px-5 py-3 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] text-white font-bold text-xs hover:brightness-110 transition-all disabled:opacity-40 flex items-center space-x-1.5 shadow-md"
-                  >
-                    <Send className="w-3.5 h-3.5 text-[#C5A46D]" />
-                    <span>Send</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Live Multi-Agent Execution Panel (Right Panel) */}
-            {showExecutionPanel && (
-              <div className="w-80 md:w-96 border-l border-white/5 bg-[#0E131F]/60 backdrop-blur-xl p-5 overflow-y-auto space-y-5 hidden lg:block shrink-0">
-                <div className="flex items-center justify-between border-b border-white/5 pb-3">
-                  <div className="flex items-center space-x-2">
-                    <Activity className="w-4 h-4 text-[#3B82F6]" />
-                    <h3 className="text-xs font-bold tracking-wider text-white uppercase font-mono">
-                      Swarm Execution Graph
-                    </h3>
-                  </div>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    Live
-                  </span>
-                </div>
-
-                {/* Agent Visual Nodes */}
-                <div className="space-y-2">
-                  <div className="text-[11px] font-mono text-[#64748B] uppercase">Active Nodes:</div>
-                  {[
-                    { name: 'Master Orchestrator', role: 'Intent & Decomposition', status: 'Completed' },
-                    { name: 'Career Intelligence Agent', role: 'Placement & MoUs', status: 'Running' },
-                    { name: 'Resume Intelligence Agent', role: '24-Vector Audit', status: 'Completed' },
-                    { name: 'Skill Gap Agent', role: 'Readiness Scoring', status: 'Waiting' },
-                    { name: 'Trust & Safety Gate', role: 'Consequential Approval', status: 'Awaiting Approval' }
-                  ].map((node, i) => (
+                  <div className={`max-w-2xl space-y-2 ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}>
                     <div
-                      key={i}
-                      className="p-3 rounded-xl bg-[#111726] border border-white/5 space-y-1 relative"
+                      className={`p-4 md:p-5 rounded-2xl text-xs md:text-sm leading-relaxed ${
+                        msg.sender === 'user'
+                          ? 'bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] text-white rounded-tr-none shadow-md'
+                          : 'bg-[#111726] text-[#F1F5F9] border border-white/10 rounded-tl-none shadow-lg'
+                      }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <div className="text-xs font-bold text-white flex items-center space-x-1.5">
-                          <span
-                            className={`w-2 h-2 rounded-full ${
-                              node.status === 'Completed'
-                                ? 'bg-emerald-500'
-                                : node.status === 'Running'
-                                ? 'bg-blue-500 animate-ping'
-                                : node.status === 'Awaiting Approval'
-                                ? 'bg-amber-500'
-                                : 'bg-slate-500'
-                            }`}
-                          />
-                          <span>{node.name}</span>
+                      {/* Agent Chain Badges */}
+                      {msg.agentChain && (
+                        <div className="flex flex-wrap gap-1.5 mb-2.5 pb-2 border-b border-white/10">
+                          {msg.agentChain.map((agentName, i) => (
+                            <span
+                              key={i}
+                              className="inline-flex items-center space-x-1 text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[#C5A46D]"
+                            >
+                              <Cpu className="w-3 h-3 text-[#3B82F6]" />
+                              <span>{agentName}</span>
+                            </span>
+                          ))}
                         </div>
-                        <span
-                          className={`text-[9px] font-mono px-1.5 py-0.5 rounded ${
-                            node.status === 'Completed'
-                              ? 'bg-emerald-500/10 text-emerald-400'
-                              : node.status === 'Running'
-                              ? 'bg-blue-500/10 text-blue-400'
-                              : node.status === 'Awaiting Approval'
-                              ? 'bg-amber-500/10 text-amber-400'
-                              : 'bg-white/5 text-[#64748B]'
-                          }`}
-                        >
-                          {node.status}
-                        </span>
-                      </div>
-                      <div className="text-[10px] text-[#64748B]">{node.role}</div>
-                    </div>
-                  ))}
-                </div>
+                      )}
 
-                {/* Gate checkpoint trigger if active */}
-                {pendingApprovals.length > 0 && (
-                  <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 space-y-2 text-xs">
-                    <div className="font-bold text-amber-400 flex items-center space-x-1.5">
-                      <ShieldAlert className="w-4 h-4" />
-                      <span>Consequential Action Gated</span>
+                      <p className="whitespace-pre-wrap">{msg.content}</p>
+
+                      {/* Structured Output Renderers */}
+                      {msg.structuredData && (
+                        <div className="mt-4 pt-3 border-t border-white/10 space-y-3">
+                          {/* Jobs */}
+                          {msg.structuredData.type === 'jobs' && (
+                            <div className="space-y-2">
+                              <div className="text-xs font-bold text-[#3B82F6] flex items-center space-x-1.5">
+                                <Briefcase className="w-3.5 h-3.5" />
+                                <span>Opportunity Requisitions:</span>
+                              </div>
+                              {msg.structuredData.items.map((job: any) => (
+                                <div
+                                  key={job.id}
+                                  className="p-3 bg-[#0A0D14] rounded-xl border border-white/10 flex items-center justify-between"
+                                >
+                                  <div>
+                                    <div className="font-bold text-white text-xs">{job.title}</div>
+                                    <div className="text-[11px] text-[#94A3B8]">
+                                      {job.company} &bull; {job.location}
+                                    </div>
+                                  </div>
+                                  <div className="flex items-center space-x-2">
+                                    <span className="text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                                      {job.match}
+                                    </span>
+                                    <button className="px-2.5 py-1 bg-[#1D4ED8] text-white rounded-lg text-[10px] font-bold hover:brightness-110">
+                                      Apply
+                                    </button>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          {/* Mentors */}
+                          {msg.structuredData.type === 'mentors' && (
+                            <div className="space-y-2">
+                              <div className="text-xs font-bold text-[#C5A46D] flex items-center space-x-1.5">
+                                <GraduationCap className="w-3.5 h-3.5" />
+                                <span>Mentor Compatibility Matches:</span>
+                              </div>
+                              {msg.structuredData.items.map((mentor: any) => (
+                                <div
+                                  key={mentor.id}
+                                  className="p-3 bg-[#0A0D14] rounded-xl border border-white/10 flex items-center justify-between"
+                                >
+                                  <div>
+                                    <div className="font-bold text-white text-xs">{mentor.name}</div>
+                                    <div className="text-[11px] text-[#94A3B8]">
+                                      {mentor.role} &bull; {mentor.dept}
+                                    </div>
+                                  </div>
+                                  <div className="flex items-center space-x-2">
+                                    <span className="text-[10px] font-mono font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
+                                      {mentor.compatibility}
+                                    </span>
+                                    <button className="px-2.5 py-1 bg-[#1D4ED8] text-white rounded-lg text-[10px] font-bold hover:brightness-110">
+                                      Request
+                                    </button>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          {/* Resume */}
+                          {msg.structuredData.type === 'resume' && (
+                            <div className="p-3.5 bg-[#0A0D14] rounded-xl border border-white/10 space-y-2 text-xs">
+                              <div className="flex items-center justify-between">
+                                <span className="font-bold text-white">ATS Semantic Score</span>
+                                <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                                  {msg.structuredData.atsScore} / 100
+                                </span>
+                              </div>
+                              <div className="text-[11px] text-[#94A3B8]">
+                                <strong className="text-white">Missing Vectors:</strong>{' '}
+                                {msg.structuredData.missing.join(', ')}
+                              </div>
+                              <div className="text-[11px] text-amber-300 bg-amber-500/10 p-2 rounded-lg border border-amber-500/20">
+                                {msg.structuredData.recommendation}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Learning roadmap */}
+                          {msg.structuredData.type === 'learning' && (
+                            <div className="space-y-1.5 text-xs">
+                              <div className="font-bold text-[#3B82F6]">Formulated Learning Pathway:</div>
+                              {msg.structuredData.steps.map((st: any) => (
+                                <div key={st.order} className="p-2.5 bg-[#0A0D14] rounded-lg border border-white/10 flex items-center justify-between">
+                                  <span className="font-medium text-white">{st.order}. {st.title}</span>
+                                  <span className="text-[10px] text-[#94A3B8] font-mono">{st.duration}</span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Citations */}
+                      {msg.citations && msg.citations.length > 0 && (
+                        <div className="mt-3 pt-2 border-t border-white/10 flex flex-wrap gap-1.5">
+                          {msg.citations.map((c: any, i: number) => (
+                            <span
+                              key={i}
+                              className="text-[10px] font-mono text-[#94A3B8] bg-[#0A0D14] px-2 py-0.5 rounded border border-white/10"
+                            >
+                              Ref: {c.title}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                    <p className="text-[11px] text-[#94A3B8]">
-                      Sony AI Tokyo mentorship referral requires student academic vector confirmation.
-                    </p>
-                    <button
-                      onClick={() => handleApproveWorkflow(true)}
-                      className="w-full py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs hover:brightness-110"
-                    >
-                      Authorize Action
-                    </button>
+                    <div className="text-[10px] text-[#64748B] px-1 font-mono">{msg.timestamp}</div>
                   </div>
-                )}
+
+                  {msg.sender === 'user' && (
+                    <div className="w-8 h-8 rounded-xl bg-[#1D4ED8] text-white flex items-center justify-center shrink-0 mt-1 font-bold text-xs shadow-md">
+                      U
+                    </div>
+                  )}
+                </div>
+              ))}
+
+              {isChatThinking && (
+                <div className="flex items-center space-x-3">
+                  <div className="w-8 h-8 rounded-xl bg-[#111726] border border-white/10 flex items-center justify-center">
+                    <RotateCw className="w-4 h-4 animate-spin text-[#C5A46D]" />
+                  </div>
+                  <div className="p-3 bg-[#111726] border border-white/10 rounded-2xl text-xs text-[#94A3B8] flex items-center space-x-2">
+                    <span className="w-2 h-2 rounded-full bg-[#3B82F6] animate-pulse" />
+                    <span>Specialised agents formulating verified response...</span>
+                  </div>
+                </div>
+              )}
+              <div ref={chatEndRef} />
+            </div>
+
+            {/* Chat Input Bar */}
+            <div className="p-4 border-t border-white/5 bg-[#0E131F]/90 backdrop-blur-md">
+              <div className="max-w-4xl mx-auto flex items-center space-x-2">
+                <input
+                  type="text"
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSendChatMessage()}
+                  placeholder="Ask anything or describe a task..."
+                  className="flex-1 bg-[#111726] border border-white/10 rounded-xl px-4 py-3 text-xs md:text-sm text-white placeholder-[#64748B] outline-none focus:border-[#3B82F6] transition-colors"
+                />
+                <button
+                  disabled={isChatThinking || !chatInput.trim()}
+                  onClick={handleSendChatMessage}
+                  className="px-5 py-3 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] text-white font-bold text-xs hover:brightness-110 transition-all disabled:opacity-40 flex items-center space-x-1.5 shadow-md"
+                >
+                  <Send className="w-3.5 h-3.5 text-[#C5A46D]" />
+                  <span>Send</span>
+                </button>
               </div>
-            )}
+            </div>
           </div>
         )}
 
         {/* =====================================================================
-            VIEW 3: AGENT STUDIO — UNIQUE CANVAS & INSPECTOR
+            ITEM 3: AI AGENTS — ALL SPECIALISED AGENTS IN ONE PAGE
         ===================================================================== */}
-        {activeView === 'agent_studio' && (
-          <div className="flex-1 p-6 md:p-8 space-y-6 max-w-7xl mx-auto w-full">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/5 pb-4">
-              <div>
-                <h2 className="text-2xl font-extrabold text-white">Agent Studio</h2>
-                <p className="text-xs text-[#94A3B8]">
-                  Canvas of 12 autonomous institutional agents. Inspect tool allowlists, permissions, and dispatch tasks.
-                </p>
-              </div>
-              <div className="text-xs font-mono text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-xl border border-emerald-500/20">
-                12 / 12 Swarm Online
-              </div>
+        {activeNav === 'agents' && (
+          <div className="flex-1 p-6 md:p-10 space-y-6 max-w-6xl mx-auto w-full">
+            <div className="border-b border-white/5 pb-4">
+              <h2 className="text-2xl font-extrabold text-white">AI Agents</h2>
+              <p className="text-xs text-[#94A3B8]">
+                All 11 specialised institutional agents in one place. Select any agent to inspect capabilities or test execution.
+              </p>
             </div>
 
-            {/* Grid of 12 Agents */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {agentsDirectory.map((agent) => (
                 <div
@@ -1021,7 +899,7 @@ export const Intelligence: React.FC = () => {
                     setAgentTestResult(null);
                     setAgentTestPrompt('');
                   }}
-                  className="bg-[#111726]/80 backdrop-blur-md rounded-2xl p-5 border border-white/5 hover:border-[#3B82F6]/60 transition-all cursor-pointer space-y-3 flex flex-col justify-between group"
+                  className="bg-[#111726]/80 rounded-2xl p-5 border border-white/5 hover:border-[#3B82F6]/60 transition-all cursor-pointer space-y-3 flex flex-col justify-between group"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
@@ -1039,23 +917,15 @@ export const Intelligence: React.FC = () => {
                     <p className="text-xs text-[#94A3B8] leading-relaxed line-clamp-2">{agent.purpose}</p>
                   </div>
 
-                  <div className="space-y-2 pt-2 border-t border-white/5 text-xs">
-                    <div className="flex items-center justify-between text-[11px] text-[#64748B]">
-                      <span>Permission:</span>
-                      <span className="font-semibold text-white">{agent.permission_level}</span>
-                    </div>
-                    <div className="flex items-center justify-between text-[11px] text-[#64748B]">
-                      <span>Latency / Accuracy:</span>
-                      <span className="font-mono text-emerald-400">
-                        ~{agent.latency_ms}ms &bull; {agent.success_rate}%
-                      </span>
-                    </div>
+                  <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px] text-[#64748B]">
+                    <span>Permission: {agent.permission_level}</span>
+                    <span className="font-mono text-emerald-400">~{agent.latency_ms}ms</span>
                   </div>
                 </div>
               ))}
             </div>
 
-            {/* Inspected Agent Modal / Drawer */}
+            {/* Agent Test Modal */}
             <AnimatePresence>
               {inspectedAgent && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
@@ -1067,7 +937,7 @@ export const Intelligence: React.FC = () => {
                   >
                     <div className="flex items-center justify-between border-b border-white/10 pb-4">
                       <div className="flex items-center space-x-3">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1E293B] to-[#1D4ED8] flex items-center justify-center text-white">
+                        <div className="w-10 h-10 rounded-xl bg-[#1D4ED8] flex items-center justify-center text-white">
                           <Cpu className="w-5 h-5 text-[#C5A46D]" />
                         </div>
                         <div>
@@ -1084,13 +954,12 @@ export const Intelligence: React.FC = () => {
                     </div>
 
                     <div>
-                      <div className="font-bold text-white mb-1">Purpose &amp; Scope:</div>
+                      <div className="font-bold text-white mb-1">Responsibilities &amp; Scope:</div>
                       <p className="text-[#94A3B8] leading-relaxed">{inspectedAgent.purpose}</p>
                     </div>
 
-                    {/* Tool Allowlists */}
                     <div>
-                      <div className="font-bold text-white mb-1.5">Authorized Tool Allowlists:</div>
+                      <div className="font-bold text-white mb-1.5">Authorized Tools:</div>
                       <div className="flex flex-wrap gap-1.5">
                         {inspectedAgent.tools.map((t, idx) => (
                           <span
@@ -1103,9 +972,8 @@ export const Intelligence: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Test Execution */}
                     <div className="space-y-2 pt-2 border-t border-white/10">
-                      <label className="block font-bold text-white">Direct Agent Test Prompt:</label>
+                      <label className="block font-bold text-white">Direct Execution Test:</label>
                       <input
                         type="text"
                         value={agentTestPrompt}
@@ -1153,51 +1021,52 @@ export const Intelligence: React.FC = () => {
         )}
 
         {/* =====================================================================
-            VIEW 4: WORKFLOW STUDIO — CANVAS & PIPELINE BUILDER
+            ITEM 4: WORKFLOWS — MULTI-AGENT TASK EXECUTION & APPROVALS
         ===================================================================== */}
-        {activeView === 'workflows' && (
-          <div className="flex-1 p-6 md:p-8 space-y-6 max-w-5xl mx-auto w-full text-xs">
+        {activeNav === 'workflows' && (
+          <div className="flex-1 p-6 md:p-10 space-y-6 max-w-5xl mx-auto w-full text-xs">
             <div className="border-b border-white/5 pb-4">
-              <h2 className="text-2xl font-extrabold text-white">Workflow Studio</h2>
+              <h2 className="text-2xl font-extrabold text-white">Workflows</h2>
               <p className="text-xs text-[#94A3B8]">
-                Visual multi-agent pipeline builder. Connect triggers, conditions, agents, approval checkpoints, and outputs.
+                Multi-agent task pipelines, execution monitoring, and human authorization checkpoints.
               </p>
             </div>
 
-            {/* Visual Pipeline Canvas Showcase */}
-            <div className="p-6 rounded-3xl bg-[#111726]/80 border border-white/10 space-y-4 shadow-xl">
-              <div className="font-bold text-sm text-white flex items-center space-x-2">
-                <GitBranch className="w-4 h-4 text-[#C5A46D]" />
-                <span>Tokyo Bilateral Career Mobility Pipeline</span>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-5 gap-3 pt-2">
-                {[
-                  { type: 'Trigger', title: 'Senior Year Registered', icon: Zap },
-                  { type: 'Agent', title: 'Resume 24-Vector Audit', icon: Cpu },
-                  { type: 'Condition', title: 'CGPA > 8.5 & PyTorch Verified', icon: Sliders },
-                  { type: 'Gate', title: 'Human Supervisor Sign-Off', icon: ShieldAlert },
-                  { type: 'Action', title: 'Sync to Tokyo Recruiter Hub', icon: ArrowRight },
-                ].map((node, i) => {
-                  const Icon = node.icon;
-                  return (
-                    <div
-                      key={i}
-                      className="p-3.5 bg-[#090D16] rounded-2xl border border-white/10 space-y-1 relative"
-                    >
-                      <div className="text-[9px] font-mono uppercase text-[#64748B] flex items-center justify-between">
-                        <span>{node.type}</span>
-                        <Icon className="w-3 h-3 text-[#3B82F6]" />
-                      </div>
-                      <div className="font-bold text-white text-[11px]">{node.title}</div>
+            {/* Pending Approvals Section if any */}
+            {pendingApprovals.length > 0 && (
+              <div className="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-3">
+                <div className="font-bold text-amber-400 text-sm flex items-center space-x-2">
+                  <AlertTriangle className="w-4 h-4" />
+                  <span>Pending Consequential Approvals</span>
+                </div>
+                {pendingApprovals.map((appr) => (
+                  <div key={appr.id} className="p-3 bg-[#0A0D14] rounded-xl border border-amber-500/20 flex items-center justify-between">
+                    <div>
+                      <div className="font-bold text-white">{appr.mission_title}</div>
+                      <div className="text-[#94A3B8] text-[11px]">{appr.requested_operation}</div>
                     </div>
-                  );
-                })}
+                    <div className="flex items-center space-x-2">
+                      <button
+                        onClick={() => handleApproveWorkflow(false)}
+                        className="px-3 py-1.5 rounded-lg border border-rose-500/30 text-rose-400 hover:bg-rose-500/10"
+                      >
+                        Reject
+                      </button>
+                      <button
+                        onClick={() => handleApproveWorkflow(true)}
+                        className="px-4 py-1.5 rounded-lg bg-emerald-600 text-white font-bold hover:brightness-110"
+                      >
+                        Authorize
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
-            </div>
+            )}
 
-            {/* Active Workflow List */}
+            {/* Workflows List */}
             <div className="space-y-3">
-              <div className="font-bold text-white text-sm">Deployed Institutional Workflows:</div>
+              <div className="font-bold text-white text-sm">Deployed Multi-Agent Workflows:</div>
               {studioWorkflows.map((wf) => (
                 <div
                   key={wf.id}
@@ -1216,11 +1085,11 @@ export const Intelligence: React.FC = () => {
                     </div>
                   </div>
                   <button
-                    onClick={() => handleExecuteMultiAgentTask(wf.description)}
+                    onClick={() => handleExecuteTask(wf.description)}
                     className="px-4 py-2 rounded-xl bg-[#1D4ED8] text-white font-bold text-xs hover:brightness-110 flex items-center space-x-1.5 shrink-0"
                   >
                     <Play className="w-3.5 h-3.5" />
-                    <span>Run Now</span>
+                    <span>Run Workflow</span>
                   </button>
                 </div>
               ))}
@@ -1229,31 +1098,31 @@ export const Intelligence: React.FC = () => {
         )}
 
         {/* =====================================================================
-            VIEW 5: KNOWLEDGE HUB — VECTOR SEARCH & DOCUMENTS
+            ITEM 5: KNOWLEDGE HUB — INSTITUTIONAL DOCUMENTS & SOURCES
         ===================================================================== */}
-        {activeView === 'knowledge' && (
-          <div className="flex-1 p-6 md:p-8 space-y-6 max-w-5xl mx-auto w-full text-xs">
+        {activeNav === 'knowledge' && (
+          <div className="flex-1 p-6 md:p-10 space-y-6 max-w-5xl mx-auto w-full text-xs">
             <div className="border-b border-white/5 pb-4">
               <h2 className="text-2xl font-extrabold text-white">Knowledge Hub</h2>
               <p className="text-xs text-[#94A3B8]">
-                Grounding Vector Store &bull; MSEC Autonomous Handbooks &bull; 4,820 Indexed Semantic Chunks
+                Institutional knowledge, document search, regulations, and verified grounding sources.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[
-                { title: 'Autonomous CBCS Regulation 2021/2024', category: 'Academic Statutory Rules', chunks: 1420 },
-                { title: 'Sony AI Tokyo Placement Protocol', category: 'Corporate MoU Pipeline', chunks: 850 },
-                { title: 'Anna University R&D & Patent Registry', category: 'Faculty Research Clusters', chunks: 940 },
-                { title: 'Worldwide Alumni Chapter Directories', category: 'Geospatial Corridors', chunks: 1610 },
+                { title: 'Autonomous CBCS Regulation 2021/2024', category: 'Academic Statutory Rules', chunks: '1,420 Vectors' },
+                { title: 'Corporate MoU Pipeline & Requisitions', category: 'Module 03 Placement Corridors', chunks: '850 Vectors' },
+                { title: 'Anna University R&D & Patent Registry', category: 'Faculty Research Clusters', chunks: '940 Vectors' },
+                { title: 'Global Alumni Chapter Directories', category: 'Geospatial Mobility Records', chunks: '1,610 Vectors' },
               ].map((doc, i) => (
                 <div key={i} className="p-5 bg-[#111726]/80 rounded-2xl border border-white/5 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-mono text-[#C5A46D] uppercase">{doc.category}</span>
-                    <span className="font-mono text-emerald-400 text-[10px]">{doc.chunks} Vectors</span>
+                    <span className="font-mono text-emerald-400 text-[10px]">{doc.chunks}</span>
                   </div>
                   <h4 className="font-bold text-white text-sm">{doc.title}</h4>
-                  <p className="text-[#64748B] text-xs">Fully embedded into VectorStoreEngine with RBAC tenant isolation.</p>
+                  <p className="text-[#64748B] text-xs">Indexed into VectorStoreEngine with RBAC tenant authorization.</p>
                 </div>
               ))}
             </div>
@@ -1261,36 +1130,13 @@ export const Intelligence: React.FC = () => {
         )}
 
         {/* =====================================================================
-            VIEW 6: SAVED INSIGHTS
+            ITEM 6: ACTIVITY — RECENT AI ACTIVITY & EXECUTION HISTORY
         ===================================================================== */}
-        {activeView === 'saved' && (
-          <div className="flex-1 p-6 md:p-8 space-y-4 max-w-4xl mx-auto w-full text-xs">
+        {activeNav === 'activity' && (
+          <div className="flex-1 p-6 md:p-10 space-y-4 max-w-4xl mx-auto w-full text-xs">
             <div className="border-b border-white/5 pb-4">
-              <h2 className="text-2xl font-extrabold text-white">Saved Intelligence</h2>
-              <p className="text-xs text-[#94A3B8]">Curated institutional briefings, benchmark audits, and exportable reports.</p>
-            </div>
-            {savedInsights.map((ins) => (
-              <div key={ins.id} className="p-5 bg-[#111726]/80 rounded-2xl border border-white/5 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-sm text-white">{ins.title}</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 text-[#C5A46D]">
-                    {ins.category}
-                  </span>
-                </div>
-                <p className="text-[#94A3B8]">{ins.summary}</p>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* =====================================================================
-            VIEW 7: ACTIVITY & EXECUTION HISTORY
-        ===================================================================== */}
-        {activeView === 'activity' && (
-          <div className="flex-1 p-6 md:p-8 space-y-4 max-w-4xl mx-auto w-full text-xs">
-            <div className="border-b border-white/5 pb-4">
-              <h2 className="text-2xl font-extrabold text-white">Activity &amp; Execution Audit Trail</h2>
-              <p className="text-xs text-[#94A3B8]">Verified chronological log of autonomous agent tool executions.</p>
+              <h2 className="text-2xl font-extrabold text-white">Activity</h2>
+              <p className="text-xs text-[#94A3B8]">Recent AI activity, completed tasks, and agent execution history.</p>
             </div>
             <div className="space-y-2">
               {aiHistory.map((h, i) => (
@@ -1308,45 +1154,10 @@ export const Intelligence: React.FC = () => {
             </div>
           </div>
         )}
-
-        {/* =====================================================================
-            VIEW 8: SETTINGS & MODEL CONFIGURATION
-        ===================================================================== */}
-        {activeView === 'settings' && (
-          <div className="flex-1 p-6 md:p-8 space-y-6 max-w-3xl mx-auto w-full text-xs">
-            <div className="border-b border-white/5 pb-4">
-              <h2 className="text-2xl font-extrabold text-white">System Settings &amp; Governance</h2>
-              <p className="text-xs text-[#94A3B8]">Model routing, autonomy limits, and tenant boundaries.</p>
-            </div>
-            <div className="p-6 bg-[#111726]/80 rounded-3xl border border-white/10 space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-white/5">
-                <div>
-                  <div className="font-bold text-white">Default LLM Reasoning Engine</div>
-                  <div className="text-[#64748B]">Determines central multi-agent decomposition complexity</div>
-                </div>
-                <span className="font-mono text-[#C5A46D]">{selectedModel}</span>
-              </div>
-              <div className="flex items-center justify-between pb-3 border-b border-white/5">
-                <div>
-                  <div className="font-bold text-white">Autonomous Action Threshold</div>
-                  <div className="text-[#64748B]">Enforce human supervisor gate on consequential operations</div>
-                </div>
-                <span className="text-emerald-400 font-bold font-mono">Strictly Enforced</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="font-bold text-white">Zero-Knowledge Tenant Isolation</div>
-                  <div className="text-[#64748B]">Cross-tenant queries checked against institutional RBAC</div>
-                </div>
-                <span className="text-emerald-400 font-bold font-mono">Active</span>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
 
       {/* =========================================================================
-          HUMAN APPROVAL GATE MODAL (DARK AESTHETIC)
+          HUMAN APPROVAL GATE MODAL
       ========================================================================= */}
       <AnimatePresence>
         {approvalModalData && (
@@ -1390,8 +1201,3 @@ export const Intelligence: React.FC = () => {
     </div>
   );
 };
-
-// Icon helper
-function FileSpreadsheetIcon(props: any) {
-  return <FileText {...props} />;
-}
