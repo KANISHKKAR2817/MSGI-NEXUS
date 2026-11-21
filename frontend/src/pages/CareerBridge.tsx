@@ -567,16 +567,6 @@ export const CareerBridge: React.FC = () => {
                   <span>Export Report (CSV)</span>
                 </button>
               )}
-
-              <a
-                href="http://127.0.0.1:8000/api/v1/career/semantic-database/download-pdf"
-                target="_blank"
-                rel="noreferrer"
-                className="px-4 py-2.5 rounded-xl bg-black/60 hover:bg-[#211A10] border border-[#F5C542]/35 text-[#F5C542] text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer hover:border-[#F5C542]/70"
-              >
-                <Download className="w-3.5 h-3.5 text-[#F5C542]" />
-                <span>Semantic Database (PDF)</span>
-              </a>
             </div>
           </div>
 
