@@ -707,7 +707,7 @@ export const CareerBridge: React.FC = () => {
         </div>
       </motion.div>
 
-      {/* 2. Streamlined Workflow Navigation Dock (Strictly Single Line · Topics Only) */}
+      {/* 2. Streamlined Workflow Navigation Dock (Equally Spaced Single Line · Topics Only) */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -716,137 +716,149 @@ export const CareerBridge: React.FC = () => {
       >
         <div className="absolute top-0 right-0 w-80 h-full bg-gradient-to-l from-[#F5C542]/5 to-transparent blur-2xl pointer-events-none" />
 
-        {/* The Tabs Container - Strictly Single Line with horizontal scroll if needed */}
-        <div className="relative z-10 flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-          {/* STUDENT TABS (Topics Only) */}
-          {activeRole === 'student' &&
-            [
-              { id: 'overview', label: 'Career Overview', icon: TrendingUp },
-              { id: 'explore', label: 'Explore Jobs', icon: Search },
-              { id: 'resume_suite', label: 'AI Resume Suite', icon: Sparkles },
-              { id: 'skill_gap', label: 'Skill Gap Analysis', icon: Target },
-              { id: 'interview_prep', label: 'Interview Preparation', icon: HelpCircle },
-              { id: 'profile', label: 'Career Profile', icon: GraduationCap }
-            ].map(tab => {
-              const Icon = tab.icon;
-              const isCurrent = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-2 shrink-0 ${
-                    isCurrent
-                      ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] font-bold shadow-md scale-[1.01]'
-                      : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
-                  }`}
-                >
-                  <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55]'}`} />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
+        {/* The Tabs Container - Perfectly Full-Width & Equally Spaced */}
+        <div className="relative z-10 w-full">
+          {/* STUDENT TABS (Exact 6-Column Grid: 100% Full Width · Mathematically Equal Spacing) */}
+          {activeRole === 'student' && (
+            <div className="grid grid-cols-6 gap-1.5 sm:gap-2 w-full">
+              {[
+                { id: 'overview', label: 'Career Overview', icon: TrendingUp },
+                { id: 'explore', label: 'Explore Jobs', icon: Search },
+                { id: 'resume_suite', label: 'AI Resume Suite', icon: Sparkles },
+                { id: 'skill_gap', label: 'Skill Gap Analysis', icon: Target },
+                { id: 'interview_prep', label: 'Interview Preparation', icon: HelpCircle },
+                { id: 'profile', label: 'Career Profile', icon: GraduationCap }
+              ].map(tab => {
+                const Icon = tab.icon;
+                const isCurrent = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`w-full px-2 sm:px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 text-center ${
+                      isCurrent
+                        ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] font-bold shadow-md scale-[1.01]'
+                        : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
+                    }`}
+                  >
+                    <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55]'}`} />
+                    <span className="truncate">{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
-          {/* ALUMNI TABS (Topics Only) */}
-          {activeRole === 'alumni' &&
-            [
-              { id: 'overview', label: 'Career Overview', icon: TrendingUp },
-              { id: 'explore', label: 'Explore Opportunities', icon: Search },
-              { id: 'recommended', label: 'Recommended Jobs', icon: Sparkles },
-              { id: 'applications', label: 'My Applications', icon: FileText },
-              { id: 'profile', label: 'My Professional Profile', icon: Award },
-              { id: 'portfolio', label: 'Resume & Portfolio', icon: Layers },
-              { id: 'post_job', label: 'Post a Job', icon: Plus },
-              { id: 'refer_alumni', label: 'Refer Alumni', icon: UserCheck },
-              { id: 'talent', label: 'Talent Discovery', icon: Users },
-              { id: 'my_listings', label: 'My Job Listings', icon: Briefcase },
-              { id: 'hiring_activity', label: 'Hiring Activity', icon: BarChart3 }
-            ].map(tab => {
-              const Icon = tab.icon;
-              const isCurrent = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-2 shrink-0 ${
-                    isCurrent
-                      ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] font-bold shadow-md scale-[1.01]'
-                      : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
-                  }`}
-                >
-                  <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55]'}`} />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
+          {/* ALUMNI TABS (Equally Distributed Across Bar) */}
+          {activeRole === 'alumni' && (
+            <div className="flex items-center gap-1.5 sm:gap-2 w-full overflow-x-auto no-scrollbar">
+              {[
+                { id: 'overview', label: 'Career Overview', icon: TrendingUp },
+                { id: 'explore', label: 'Explore Opportunities', icon: Search },
+                { id: 'recommended', label: 'Recommended Jobs', icon: Sparkles },
+                { id: 'applications', label: 'My Applications', icon: FileText },
+                { id: 'profile', label: 'My Professional Profile', icon: Award },
+                { id: 'portfolio', label: 'Resume & Portfolio', icon: Layers },
+                { id: 'post_job', label: 'Post a Job', icon: Plus },
+                { id: 'refer_alumni', label: 'Refer Alumni', icon: UserCheck },
+                { id: 'talent', label: 'Talent Discovery', icon: Users },
+                { id: 'my_listings', label: 'My Job Listings', icon: Briefcase },
+                { id: 'hiring_activity', label: 'Hiring Activity', icon: BarChart3 }
+              ].map(tab => {
+                const Icon = tab.icon;
+                const isCurrent = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`flex-1 min-w-fit px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center justify-center gap-2 text-center ${
+                      isCurrent
+                        ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] font-bold shadow-md scale-[1.01]'
+                        : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
+                    }`}
+                  >
+                    <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55]'}`} />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
-          {/* FACULTY TABS (Topics Only) */}
-          {activeRole === 'faculty' &&
-            [
-              { id: 'overview', label: 'Career Overview', icon: TrendingUp },
-              { id: 'dept_opportunities', label: 'Department Opportunities', icon: Briefcase },
-              { id: 'placement_insights', label: 'Student Placement Insights', icon: BarChart3 },
-              { id: 'eligible_students', label: 'Eligible Students', icon: GraduationCap },
-              { id: 'internships', label: 'Internship Opportunities', icon: Clock },
-              { id: 'activities', label: 'Placement Activities', icon: Calendar },
-              { id: 'recruitment_drives', label: 'Recruitment Drives', icon: Target },
-              { id: 'industry_connections', label: 'Industry Connections', icon: Building },
-              { id: 'skill_insights', label: 'Department Skill Insights', icon: Cpu },
-              { id: 'placement_reports', label: 'Placement Reports', icon: FileCheck }
-            ].map(tab => {
-              const Icon = tab.icon;
-              const isCurrent = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-2 shrink-0 ${
-                    isCurrent
-                      ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] font-bold shadow-md scale-[1.01]'
-                      : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
-                  }`}
-                >
-                  <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55]'}`} />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
+          {/* FACULTY TABS (Equally Distributed Across Bar) */}
+          {activeRole === 'faculty' && (
+            <div className="flex items-center gap-1.5 sm:gap-2 w-full overflow-x-auto no-scrollbar">
+              {[
+                { id: 'overview', label: 'Career Overview', icon: TrendingUp },
+                { id: 'dept_opportunities', label: 'Department Opportunities', icon: Briefcase },
+                { id: 'placement_insights', label: 'Student Placement Insights', icon: BarChart3 },
+                { id: 'eligible_students', label: 'Eligible Students', icon: GraduationCap },
+                { id: 'internships', label: 'Internship Opportunities', icon: Clock },
+                { id: 'activities', label: 'Placement Activities', icon: Calendar },
+                { id: 'recruitment_drives', label: 'Recruitment Drives', icon: Target },
+                { id: 'industry_connections', label: 'Industry Connections', icon: Building },
+                { id: 'skill_insights', label: 'Department Skill Insights', icon: Cpu },
+                { id: 'placement_reports', label: 'Placement Reports', icon: FileCheck }
+              ].map(tab => {
+                const Icon = tab.icon;
+                const isCurrent = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`flex-1 min-w-fit px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center justify-center gap-2 text-center ${
+                      isCurrent
+                        ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] font-bold shadow-md scale-[1.01]'
+                        : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
+                    }`}
+                  >
+                    <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55]'}`} />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
-          {/* RECRUITER TABS (Topics Only) */}
-          {activeRole === 'recruiter' &&
-            [
-              { id: 'overview', label: 'Hiring Overview', icon: TrendingUp },
-              { id: 'post_job', label: 'Post a Job', icon: Plus },
-              { id: 'my_listings', label: 'My Job Listings', icon: Briefcase },
-              { id: 'applicant_management', label: 'Applicant Management', icon: Users },
-              { id: 'talent', label: 'Talent Search', icon: Search },
-              { id: 'shortlisted', label: 'Shortlisted Candidates', icon: CheckCircle2 },
-              { id: 'interview_management', label: 'Interview Management', icon: Calendar },
-              { id: 'assessments', label: 'Assessments', icon: Cpu },
-              { id: 'analytics', label: 'Recruitment Analytics', icon: BarChart3 },
-              { id: 'company_profile', label: 'Company Profile', icon: Building },
-              { id: 'settings', label: 'Hiring Settings', icon: ShieldCheck }
-            ].map(tab => {
-              const Icon = tab.icon;
-              const isCurrent = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-2 shrink-0 ${
-                    isCurrent
-                      ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] font-bold shadow-md scale-[1.01]'
-                      : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
-                  }`}
-                >
-                  <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55]'}`} />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
+          {/* RECRUITER TABS (Equally Distributed Across Bar) */}
+          {activeRole === 'recruiter' && (
+            <div className="flex items-center gap-1.5 sm:gap-2 w-full overflow-x-auto no-scrollbar">
+              {[
+                { id: 'overview', label: 'Hiring Overview', icon: TrendingUp },
+                { id: 'post_job', label: 'Post a Job', icon: Plus },
+                { id: 'my_listings', label: 'My Job Listings', icon: Briefcase },
+                { id: 'applicant_management', label: 'Applicant Management', icon: Users },
+                { id: 'talent', label: 'Talent Search', icon: Search },
+                { id: 'shortlisted', label: 'Shortlisted Candidates', icon: CheckCircle2 },
+                { id: 'interview_management', label: 'Interview Management', icon: Calendar },
+                { id: 'assessments', label: 'Assessments', icon: Cpu },
+                { id: 'analytics', label: 'Recruitment Analytics', icon: BarChart3 },
+                { id: 'company_profile', label: 'Company Profile', icon: Building },
+                { id: 'settings', label: 'Hiring Settings', icon: ShieldCheck }
+              ].map(tab => {
+                const Icon = tab.icon;
+                const isCurrent = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`flex-1 min-w-fit px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center justify-center gap-2 text-center ${
+                      isCurrent
+                        ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] font-bold shadow-md scale-[1.01]'
+                        : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
+                    }`}
+                  >
+                    <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55]'}`} />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </motion.div>
 
