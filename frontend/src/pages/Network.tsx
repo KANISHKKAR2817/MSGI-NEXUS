@@ -486,34 +486,34 @@ export const Network: React.FC = () => {
 
     if (role === 'student') {
       return [
-        { id: 'discover', label: '1. Discover Alumni', icon: Search },
-        { id: 'connections', label: '2. My Connections', icon: UserCheck, badge: connectionsBadge, badgeHighlight: pendingReqCount > 0 },
-        { id: 'mentorship', label: '3. Mentorship Discovery', icon: Sparkles },
-        { id: 'career-inspiration', label: '4. Career Inspiration', icon: Compass },
-        { id: 'ai-discovery', label: 'AI Career Agent', icon: Cpu, pill: 'LLM' }
+        { id: 'discover', label: 'Discover Alumni', icon: Search },
+        { id: 'connections', label: 'My Connections', icon: UserCheck, badge: connectionsBadge, badgeHighlight: pendingReqCount > 0 },
+        { id: 'mentorship', label: 'Mentorship Discovery', icon: Sparkles },
+        { id: 'career-inspiration', label: 'Career Inspiration', icon: Compass },
+        { id: 'ai-discovery', label: 'AI Career Agent', icon: Cpu, isAi: true, pill: 'LLM' }
       ];
     } else if (role === 'faculty') {
       return [
-        { id: 'discover', label: '1. Discover Alumni', icon: Search },
-        { id: 'research', label: '2. Research Connections', icon: BookOpen },
-        { id: 'achievements', label: '3. Alumni Achievements', icon: Award },
-        { id: 'industry', label: '4. Industry Connections', icon: Briefcase },
-        { id: 'collaboration', label: '5. Collaboration Hub', icon: Handshake },
-        { id: 'activities', label: '6. Alumni Activities', icon: Flame },
-        { id: 'connections', label: '7. My Connections', icon: UserCheck, badge: connectionsBadge, badgeHighlight: pendingReqCount > 0 },
-        { id: 'my-profile', label: '8. My Faculty Profile', icon: ShieldCheck },
-        { id: 'ai-discovery', label: 'Academic AI Agent', icon: Cpu, pill: 'AI' }
+        { id: 'discover', label: 'Discover Alumni', icon: Search },
+        { id: 'research', label: 'Research Connections', icon: BookOpen },
+        { id: 'achievements', label: 'Alumni Achievements', icon: Award },
+        { id: 'industry', label: 'Industry Connections', icon: Briefcase },
+        { id: 'collaboration', label: 'Collaboration Hub', icon: Handshake },
+        { id: 'activities', label: 'Alumni Activities', icon: Flame },
+        { id: 'connections', label: 'My Connections', icon: UserCheck, badge: connectionsBadge, badgeHighlight: pendingReqCount > 0 },
+        { id: 'my-profile', label: 'My Faculty Profile', icon: ShieldCheck },
+        { id: 'ai-discovery', label: 'Academic AI Agent', icon: Cpu, isAi: true, pill: 'AI' }
       ];
     } else {
       // Alumni
       return [
-        { id: 'discover', label: '1. Discover Alumni', icon: Search },
-        { id: 'connections', label: '2. My Connections', icon: UserCheck, badge: connectionsBadge, badgeHighlight: pendingReqCount > 0 },
-        { id: 'following', label: '3. Following & Followers', icon: Heart },
-        { id: 'activities', label: '4. Alumni Activities', icon: Flame },
-        { id: 'featured', label: '5. Featured Alumni', icon: Star },
-        { id: 'my-profile', label: '6. My Alumni Profile', icon: ShieldCheck },
-        { id: 'ai-discovery', label: 'Network AI Agent', icon: Cpu, pill: 'AI' }
+        { id: 'discover', label: 'Discover Alumni', icon: Search },
+        { id: 'connections', label: 'My Connections', icon: UserCheck, badge: connectionsBadge, badgeHighlight: pendingReqCount > 0 },
+        { id: 'following', label: 'Following & Followers', icon: Heart },
+        { id: 'activities', label: 'Alumni Activities', icon: Flame },
+        { id: 'featured', label: 'Featured Alumni', icon: Star },
+        { id: 'my-profile', label: 'My Alumni Profile', icon: ShieldCheck },
+        { id: 'ai-discovery', label: 'Network AI Agent', icon: Cpu, isAi: true, pill: 'AI' }
       ];
     }
   };
@@ -793,43 +793,77 @@ export const Network: React.FC = () => {
       </div>
 
       {/* =========================================================================
-       * 2. ROLE-BASED DEDICATED SUBSECTIONS NAVIGATION BAR
+       * 2. ROLE-BASED DEDICATED SUBSECTIONS NAVIGATION DOCK (EXECUTIVE REDESIGN)
        * ========================================================================= */}
-      <div className="rounded-2xl p-2 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl backdrop-blur-md overflow-x-auto scrollbar-none">
-        <div className="flex items-center gap-1.5 min-w-max">
+      <div className="rounded-2xl p-2 bg-[#17120A]/95 border border-[#F5C542]/30 shadow-[0_12px_32px_rgba(0,0,0,0.65)] backdrop-blur-xl flex flex-col md:flex-row md:items-center justify-between gap-3">
+        {/* Segmented Floating Navigation Island */}
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
           {roleTabs.map(tab => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
+            const isAi = tab.isAi;
             return (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id as NetworkTab)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`relative px-4 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer shrink-0 select-none ${
                   isActive
-                    ? 'bg-[#F5C542] text-[#16120B] shadow-[0_0_12px_rgba(245,197,66,0.35)] font-bold'
-                    : 'text-[#C8BDA6] hover:text-[#F4E9CF] hover:bg-black/35'
+                    ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] font-bold shadow-[0_0_20px_rgba(245,197,66,0.35)] scale-[1.01]'
+                    : isAi
+                    ? 'bg-[#251B0F]/80 text-[#F5C542] border border-[#F5C542]/40 hover:bg-[#2F2212] hover:border-[#F5C542]'
+                    : 'bg-black/30 text-[#C8BDA6] border border-transparent hover:border-[#F5C542]/25 hover:bg-black/60 hover:text-[#F4E9CF]'
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#16120B]' : 'text-[#F5C542]'}`} />
-                <span>{tab.label}</span>
+                {/* AI tab glowing micro-beacon */}
+                {isAi && (
+                  <span className="relative flex h-2 w-2">
+                    <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isActive ? 'bg-[#141009]' : 'bg-[#F5C542]'}`} />
+                    <span className={`relative inline-flex rounded-full h-2 w-2 ${isActive ? 'bg-[#141009]' : 'bg-[#F5C542]'}`} />
+                  </span>
+                )}
+
+                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#141009]' : isAi ? 'text-[#F5C542]' : 'text-[#D4A333]'}`} />
+                <span className="tracking-tight">{tab.label}</span>
+
+                {/* Badge for Pending Requests / Live Counters */}
                 {tab.badge !== undefined && tab.badge > 0 && (
-                  <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono leading-none ${
                     tab.badgeHighlight
-                      ? 'bg-rose-500 text-white font-bold'
-                      : isActive ? 'bg-black/20 text-[#16120B]' : 'bg-[#F5C542]/20 text-[#F5C542]'
+                      ? 'bg-rose-500 text-white font-bold animate-pulse'
+                      : isActive
+                      ? 'bg-black/25 text-[#141009] font-bold'
+                      : 'bg-[#F5C542]/20 text-[#F5C542] border border-[#F5C542]/30'
                   }`}>
                     {tab.badge}
                   </span>
                 )}
+
+                {/* Status Pill (e.g. LLM / AI) */}
                 {tab.pill && (
-                  <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-amber-400 text-black font-extrabold uppercase">
+                  <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded uppercase font-extrabold tracking-wider ${
+                    isActive
+                      ? 'bg-[#141009] text-[#F5C542]'
+                      : 'bg-gradient-to-r from-amber-400 to-[#F5C542] text-black shadow-sm'
+                  }`}>
                     {tab.pill}
                   </span>
                 )}
               </button>
             );
           })}
+        </div>
+
+        {/* Right-Hand Institutional Context & Status HUD */}
+        <div className="hidden lg:flex items-center gap-3 px-3.5 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/20 text-[11px] font-mono text-[#A69A7D] shrink-0 self-center">
+          <div className="flex items-center gap-1.5 text-emerald-400">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="text-[10px] font-bold tracking-wider uppercase">GRAPH ONLINE</span>
+          </div>
+          <span className="text-[#594522]">|</span>
+          <span>14,250+ Verified Alumni</span>
+          <span className="text-[#594522]">|</span>
+          <span className="text-[#F5C542] font-semibold">{myConnections.length} Connected</span>
         </div>
       </div>
 
