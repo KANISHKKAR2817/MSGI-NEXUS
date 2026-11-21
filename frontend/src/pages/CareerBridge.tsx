@@ -453,19 +453,34 @@ export const CareerBridge: React.FC = () => {
                 const Icon = tab.icon;
                 const isCurrent = activeTab === tab.id;
                 return (
-                  <button
+                  <motion.button
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`w-full px-2 sm:px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 text-center ${
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.97 }}
+                    className={`relative w-full px-2 sm:px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 text-center select-none overflow-hidden ${
                       isCurrent
-                        ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] font-bold shadow-md scale-[1.01]'
-                        : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
+                        ? 'text-[#120D05]'
+                        : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04]'
                     }`}
                   >
-                    <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55]'}`} />
-                    <span className="truncate">{tab.label}</span>
-                  </button>
+                    {isCurrent && (
+                      <motion.div
+                        layoutId="activeTabIndicatorStudent"
+                        className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#F8D572] to-[#E5AE2E] shadow-[0_0_24px_rgba(245,197,66,0.45)]"
+                        transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                      >
+                        <div className="absolute inset-x-0 top-0 h-[45%] rounded-t-xl bg-white/25 pointer-events-none" />
+                      </motion.div>
+                    )}
+                    <span className="relative z-10 flex items-center justify-center gap-1.5 sm:gap-2 truncate">
+                      <Icon className={`w-3.5 h-3.5 shrink-0 transition-transform duration-300 ${isCurrent ? 'text-[#120D05] scale-110 drop-shadow-sm' : 'text-[#D6AD55]'}`} />
+                      <span className={`truncate ${isCurrent ? 'text-[#120D05] font-bold' : 'text-[#A89D88]'}`}>
+                        {tab.label}
+                      </span>
+                    </span>
+                  </motion.button>
                 );
               })}
             </div>
@@ -490,19 +505,32 @@ export const CareerBridge: React.FC = () => {
                 const Icon = tab.icon;
                 const isCurrent = activeTab === tab.id;
                 return (
-                  <button
+                  <motion.button
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex-1 min-w-fit px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center justify-center gap-2 text-center ${
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.97 }}
+                    className={`relative flex-1 min-w-fit px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer flex items-center justify-center gap-2 text-center select-none overflow-hidden ${
                       isCurrent
-                        ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] font-bold shadow-md scale-[1.01]'
-                        : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
+                        ? 'text-[#120D05]'
+                        : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04]'
                     }`}
                   >
-                    <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55]'}`} />
-                    <span>{tab.label}</span>
-                  </button>
+                    {isCurrent && (
+                      <motion.div
+                        layoutId="activeTabIndicatorAlumni"
+                        className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#F8D572] to-[#E5AE2E] shadow-[0_0_24px_rgba(245,197,66,0.45)]"
+                        transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                      >
+                        <div className="absolute inset-x-0 top-0 h-[45%] rounded-t-xl bg-white/25 pointer-events-none" />
+                      </motion.div>
+                    )}
+                    <span className="relative z-10 flex items-center justify-center gap-2 truncate">
+                      <Icon className={`w-3.5 h-3.5 shrink-0 transition-transform duration-300 ${isCurrent ? 'text-[#120D05] scale-110 drop-shadow-sm' : 'text-[#D6AD55]'}`} />
+                      <span className={`truncate ${isCurrent ? 'text-[#120D05] font-bold' : 'text-[#A89D88]'}`}>{tab.label}</span>
+                    </span>
+                  </motion.button>
                 );
               })}
             </div>
@@ -526,19 +554,32 @@ export const CareerBridge: React.FC = () => {
                 const Icon = tab.icon;
                 const isCurrent = activeTab === tab.id;
                 return (
-                  <button
+                  <motion.button
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex-1 min-w-fit px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center justify-center gap-2 text-center ${
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.97 }}
+                    className={`relative flex-1 min-w-fit px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer flex items-center justify-center gap-2 text-center select-none overflow-hidden ${
                       isCurrent
-                        ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] font-bold shadow-md scale-[1.01]'
-                        : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
+                        ? 'text-[#120D05]'
+                        : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04]'
                     }`}
                   >
-                    <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55]'}`} />
-                    <span>{tab.label}</span>
-                  </button>
+                    {isCurrent && (
+                      <motion.div
+                        layoutId="activeTabIndicatorFaculty"
+                        className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#F8D572] to-[#E5AE2E] shadow-[0_0_24px_rgba(245,197,66,0.45)]"
+                        transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                      >
+                        <div className="absolute inset-x-0 top-0 h-[45%] rounded-t-xl bg-white/25 pointer-events-none" />
+                      </motion.div>
+                    )}
+                    <span className="relative z-10 flex items-center justify-center gap-2 truncate">
+                      <Icon className={`w-3.5 h-3.5 shrink-0 transition-transform duration-300 ${isCurrent ? 'text-[#120D05] scale-110 drop-shadow-sm' : 'text-[#D6AD55]'}`} />
+                      <span className={`truncate ${isCurrent ? 'text-[#120D05] font-bold' : 'text-[#A89D88]'}`}>{tab.label}</span>
+                    </span>
+                  </motion.button>
                 );
               })}
             </div>
@@ -563,19 +604,32 @@ export const CareerBridge: React.FC = () => {
                 const Icon = tab.icon;
                 const isCurrent = activeTab === tab.id;
                 return (
-                  <button
+                  <motion.button
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex-1 min-w-fit px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center justify-center gap-2 text-center ${
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.97 }}
+                    className={`relative flex-1 min-w-fit px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer flex items-center justify-center gap-2 text-center select-none overflow-hidden ${
                       isCurrent
-                        ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] font-bold shadow-md scale-[1.01]'
-                        : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
+                        ? 'text-[#120D05]'
+                        : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04]'
                     }`}
                   >
-                    <Icon className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#D6AD55]'}`} />
-                    <span>{tab.label}</span>
-                  </button>
+                    {isCurrent && (
+                      <motion.div
+                        layoutId="activeTabIndicatorRecruiter"
+                        className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#F8D572] to-[#E5AE2E] shadow-[0_0_24px_rgba(245,197,66,0.45)]"
+                        transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                      >
+                        <div className="absolute inset-x-0 top-0 h-[45%] rounded-t-xl bg-white/25 pointer-events-none" />
+                      </motion.div>
+                    )}
+                    <span className="relative z-10 flex items-center justify-center gap-2 truncate">
+                      <Icon className={`w-3.5 h-3.5 shrink-0 transition-transform duration-300 ${isCurrent ? 'text-[#120D05] scale-110 drop-shadow-sm' : 'text-[#D6AD55]'}`} />
+                      <span className={`truncate ${isCurrent ? 'text-[#120D05] font-bold' : 'text-[#A89D88]'}`}>{tab.label}</span>
+                    </span>
+                  </motion.button>
                 );
               })}
             </div>
