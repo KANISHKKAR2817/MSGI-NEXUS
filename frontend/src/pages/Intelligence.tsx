@@ -416,55 +416,6 @@ export const Intelligence: React.FC = () => {
       </AnimatePresence>
 
       {/* =========================================================================
-          MODULE 05 HEADER (Matches Modules 03 & 04 Editorial Style)
-      ========================================================================= */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="rounded-3xl p-6 sm:p-8 bg-[#17120A]/90 border border-[#594522]/60 shadow-2xl relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
-      >
-        <div className="absolute top-0 right-0 w-96 h-full bg-gradient-to-l from-[#F5C542]/10 via-transparent to-transparent blur-3xl pointer-events-none" />
-
-        <div className="space-y-2 max-w-3xl relative z-10">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#F5C542]/10 border border-[#594522] text-xs font-mono font-bold text-[#F5C542] uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>MSGI NEXUS &bull; MODULE 05</span>
-          </div>
-          <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-[#F4E9CF] tracking-tight">
-            MSGI AI: Autonomous Institutional Operating System
-          </h1>
-          <p className="text-xs sm:text-sm text-[#C8BDA6] leading-relaxed">
-            Central multi-agent intelligence orchestrating career requisitions, CBCS regulations, research clusters, and global corridors.
-          </p>
-        </div>
-
-        {/* Role Switcher Pill (Top Right, Identical to Modules 03 & 04) */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 relative z-10 bg-[#141009]/80 border border-[#594522] p-1.5 rounded-2xl shadow-inner shrink-0">
-          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#A89D88] px-2.5">
-            Role View:
-          </span>
-          <div className="flex items-center gap-1">
-            {(['student', 'alumni', 'faculty', 'recruiter', 'admin'] as RoleType[]).map((r) => {
-              const isSelected = activeRole === r;
-              return (
-                <button
-                  key={r}
-                  onClick={() => setActiveRole(r)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold capitalize transition-all ${
-                    isSelected
-                      ? 'bg-[#F5C542] text-[#120D05] shadow-md'
-                      : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04]'
-                  }`}
-                >
-                  {r}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </motion.div>
-
-      {/* =========================================================================
           THE STREAMLINED 6-ITEM NAVIGATION DOCK (Equally Spaced Single Line)
       ========================================================================= */}
       <motion.div
