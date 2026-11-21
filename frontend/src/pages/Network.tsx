@@ -523,55 +523,59 @@ export const Network: React.FC = () => {
       </AnimatePresence>
 
       {/* =========================================================================
-       * 1. ROLE-BASED INSTITUTIONAL COMMAND HEADER
+       * 1. ROLE-BASED INSTITUTIONAL COMMAND HEADER (REDESIGNED)
        * ========================================================================= */}
-      <div className="rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-[#211C12] via-[#2A2317] to-[#1E1910] border border-[#F5C542]/40 shadow-2xl relative overflow-hidden">
-        <div className="absolute right-0 top-0 bottom-0 w-96 gold-grid-bg opacity-25 pointer-events-none" />
-        <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[#F5C542]/10 blur-3xl pointer-events-none" />
+      <div className="rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-[#231C12]/95 via-[#1D170E]/95 to-[#151009]/95 border border-[#F5C542]/30 shadow-2xl relative overflow-hidden backdrop-blur-xl">
+        {/* Soft Ambient Gold Lighting */}
+        <div className="absolute right-0 top-0 bottom-0 w-80 gold-grid-bg opacity-15 pointer-events-none" />
+        <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#F5C542]/10 blur-3xl pointer-events-none" />
 
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-3 max-w-3xl">
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6">
+          {/* Left Column: Context, Title, Description & Action Buttons */}
+          <div className="space-y-3 max-w-2xl">
+            {/* Unified Meta Badges */}
             <div className="flex flex-wrap items-center gap-2">
               {role === 'student' ? (
                 <>
-                  <span className="text-[10px] uppercase font-bold tracking-widest text-emerald-400 bg-emerald-500/15 px-3 py-1 rounded-full border border-emerald-500/35 flex items-center gap-1.5 font-mono shadow-[0_0_12px_rgba(16,185,129,0.2)]">
-                    <GraduationCap className="w-3.5 h-3.5 text-emerald-400" />
-                    STUDENT CAREER &amp; MENTORSHIP DESK
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5C542]/15 border border-[#F5C542]/35 text-[10px] font-mono font-bold text-[#F5C542] tracking-wider uppercase shadow-[0_0_12px_rgba(245,197,66,0.15)]">
+                    <GraduationCap className="w-3.5 h-3.5 text-[#F5C542]" />
+                    Student Career &amp; Mentorship Desk
                   </span>
-                  <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/35 flex items-center gap-1 font-bold">
-                    <Sparkles className="w-3 h-3 text-[#F5C542]" />
-                    MSEC SENIOR NETWORK
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/40 border border-[#F5C542]/20 text-[10px] font-mono text-[#C8BDA6]">
+                    <Globe className="w-3 h-3 text-[#D6AD55]" />
+                    MSEC Senior Network
                   </span>
                 </>
               ) : role === 'faculty' ? (
                 <>
-                  <span className="text-[10px] uppercase font-bold tracking-widest text-blue-400 bg-blue-500/15 px-3 py-1 rounded-full border border-blue-500/35 flex items-center gap-1.5 font-mono shadow-[0_0_12px_rgba(59,130,246,0.2)]">
-                    <Building className="w-3.5 h-3.5 text-blue-400" />
-                    FACULTY ACADEMIC &amp; INDUSTRY DESK
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5C542]/15 border border-[#F5C542]/35 text-[10px] font-mono font-bold text-[#F5C542] tracking-wider uppercase shadow-[0_0_12px_rgba(245,197,66,0.15)]">
+                    <Building className="w-3.5 h-3.5 text-[#F5C542]" />
+                    Faculty Academic &amp; Industry Desk
                   </span>
-                  <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/35 flex items-center gap-1 font-bold">
-                    <Handshake className="w-3 h-3 text-[#F5C542]" />
-                    INSTITUTIONAL PARTNERSHIPS
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/40 border border-[#F5C542]/20 text-[10px] font-mono text-[#C8BDA6]">
+                    <Handshake className="w-3 h-3 text-[#D6AD55]" />
+                    Institutional Partnerships
                   </span>
                 </>
               ) : (
                 <>
-                  <span className="text-[10px] uppercase font-bold tracking-widest text-[#F5C542] bg-[#F5C542]/15 px-3 py-1 rounded-full border border-[#F5C542]/35 flex items-center gap-1.5 font-mono shadow-[0_0_12px_rgba(245,197,66,0.2)]">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5C542]/15 border border-[#F5C542]/35 text-[10px] font-mono font-bold text-[#F5C542] tracking-wider uppercase shadow-[0_0_12px_rgba(245,197,66,0.15)]">
                     <Globe className="w-3.5 h-3.5 text-[#F5C542]" />
-                    ALUMNI PROFESSIONAL NETWORK
+                    Global Alumni Professional Network
                   </span>
-                  <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/35 flex items-center gap-1 font-bold">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-mono text-emerald-400 font-semibold">
                     <ShieldCheck className="w-3 h-3 text-emerald-400" />
-                    VERIFIED GRADUATE CHAPTER
+                    Verified Graduate Chapter
                   </span>
                 </>
               )}
-              <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-black/40 text-[#C8BDA6] border border-[#594522]/60">
-                14,250+ GLOBAL ALUMNI
+              <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-black/40 text-[#A69A7D] border border-[#594522]/40">
+                14,250+ Global Alumni
               </span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#F4E9CF] tracking-tight">
+            {/* Title */}
+            <h1 className="text-xl sm:text-2xl lg:text-[26px] font-serif font-bold text-[#F4E9CF] tracking-tight leading-snug">
               {role === 'student'
                 ? 'Discover Senior Alumni Mentors & Placement Gateways'
                 : role === 'faculty'
@@ -579,6 +583,7 @@ export const Network: React.FC = () => {
                 : 'Global Alumni Network & Professional Exchange'}
             </h1>
 
+            {/* Description */}
             <p className="text-xs sm:text-sm text-[#C8BDA6] leading-relaxed">
               {role === 'student' ? (
                 <>
@@ -595,33 +600,33 @@ export const Network: React.FC = () => {
               )}
             </p>
 
-            {/* Role-Specific Fast Actions */}
-            <div className="flex flex-wrap items-center gap-2.5 pt-2">
+            {/* Cohesive Action Buttons */}
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
               {role === 'student' ? (
                 <>
                   <button
                     type="button"
                     onClick={() => applyStudentPreset('mentor')}
-                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-black text-xs font-bold hover:brightness-110 transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(16,185,129,0.35)] cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] text-xs font-bold hover:brightness-110 active:scale-95 transition-all flex items-center gap-2 shadow-[0_0_16px_rgba(245,197,66,0.25)] cursor-pointer"
                   >
-                    <GraduationCap className="w-3.5 h-3.5 text-black" />
-                    Find Alumni Mentors
+                    <GraduationCap className="w-3.5 h-3.5 text-[#141009]" />
+                    <span>Find Alumni Mentors</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => applyStudentPreset('referral')}
-                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(245,197,66,0.3)] cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#261E13] hover:bg-[#342817] border border-[#F5C542]/35 hover:border-[#F5C542]/70 text-[#F4E9CF] text-xs font-semibold active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
                   >
-                    <Briefcase className="w-3.5 h-3.5 text-[#141009]" />
-                    Job Referrals (85+)
+                    <Briefcase className="w-3.5 h-3.5 text-[#F5C542]" />
+                    <span>Job Referrals (85+)</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => applyStudentPreset('seniors')}
-                    className="px-3.5 py-2 rounded-xl bg-black/50 border border-[#F5C542]/40 text-[#F4E9CF] text-xs font-semibold hover:border-[#F5C542] transition-colors flex items-center gap-1.5 cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-black/40 hover:bg-[#261E13] border border-[#F5C542]/20 hover:border-[#F5C542]/45 text-[#C8BDA6] hover:text-[#F4E9CF] text-xs font-medium active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
                   >
-                    <Users className="w-3.5 h-3.5 text-[#F5C542]" />
-                    Immediate Seniors (2024)
+                    <Users className="w-3.5 h-3.5 text-[#D6AD55]" />
+                    <span>Immediate Seniors (2024)</span>
                   </button>
                 </>
               ) : role === 'faculty' ? (
@@ -629,26 +634,26 @@ export const Network: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setActiveTab('research')}
-                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 text-white text-xs font-bold hover:brightness-110 transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(59,130,246,0.35)] cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] text-xs font-bold hover:brightness-110 active:scale-95 transition-all flex items-center gap-2 shadow-[0_0_16px_rgba(245,197,66,0.25)] cursor-pointer"
                   >
-                    <BookOpen className="w-3.5 h-3.5 text-white" />
-                    Research Collaborators (185)
+                    <BookOpen className="w-3.5 h-3.5 text-[#141009]" />
+                    <span>Research Collaborators (185)</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveTab('industry')}
-                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(245,197,66,0.3)] cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#261E13] hover:bg-[#342817] border border-[#F5C542]/35 hover:border-[#F5C542]/70 text-[#F4E9CF] text-xs font-semibold active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
                   >
-                    <Briefcase className="w-3.5 h-3.5 text-[#141009]" />
-                    Industry Speakers &amp; Advisory
+                    <Briefcase className="w-3.5 h-3.5 text-[#F5C542]" />
+                    <span>Industry Speakers &amp; Advisory</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveTab('collaboration')}
-                    className="px-3.5 py-2 rounded-xl bg-black/50 border border-[#F5C542]/40 text-[#F4E9CF] text-xs font-semibold hover:border-[#F5C542] transition-colors flex items-center gap-1.5 cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-black/40 hover:bg-[#261E13] border border-[#F5C542]/20 hover:border-[#F5C542]/45 text-[#C8BDA6] hover:text-[#F4E9CF] text-xs font-medium active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
                   >
-                    <Handshake className="w-3.5 h-3.5 text-[#F5C542]" />
-                    Institutional MoUs (3 Active)
+                    <Handshake className="w-3.5 h-3.5 text-[#D6AD55]" />
+                    <span>Institutional MoUs (3 Active)</span>
                   </button>
                 </>
               ) : (
@@ -656,35 +661,35 @@ export const Network: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setActiveTab('discover')}
-                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(245,197,66,0.3)] cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] text-xs font-bold hover:brightness-110 active:scale-95 transition-all flex items-center gap-2 shadow-[0_0_16px_rgba(245,197,66,0.25)] cursor-pointer"
                   >
                     <Search className="w-3.5 h-3.5 text-[#141009]" />
-                    Discover Classmates &amp; Peers
+                    <span>Discover Classmates &amp; Peers</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsPostModalOpen(true)}
-                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-black text-xs font-bold hover:brightness-110 transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#261E13] hover:bg-[#342817] border border-[#F5C542]/35 hover:border-[#F5C542]/70 text-[#F4E9CF] text-xs font-semibold active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
                   >
-                    <Flame className="w-3.5 h-3.5 text-black" />
-                    Share Milestone / Promotion
+                    <Flame className="w-3.5 h-3.5 text-[#F5C542]" />
+                    <span>Share Milestone / Update</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveTab('batches')}
-                    className="px-3.5 py-2 rounded-xl bg-black/50 border border-[#F5C542]/40 text-[#F4E9CF] text-xs font-semibold hover:border-[#F5C542] transition-colors flex items-center gap-1.5 cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-black/40 hover:bg-[#261E13] border border-[#F5C542]/20 hover:border-[#F5C542]/45 text-[#C8BDA6] hover:text-[#F4E9CF] text-xs font-medium active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
                   >
-                    <GraduationCap className="w-3.5 h-3.5 text-[#F5C542]" />
-                    Class of 2021 Network (320)
+                    <GraduationCap className="w-3.5 h-3.5 text-[#D6AD55]" />
+                    <span>Class of 2021 Network (320)</span>
                   </button>
                 </>
               )}
             </div>
           </div>
 
-          {/* Role Telemetry HUD */}
-          <div className="shrink-0 p-4.5 rounded-2xl bg-black/55 border border-[#F5C542]/30 backdrop-blur-xl space-y-3 min-w-[280px]">
-            <div className="text-[10px] font-mono uppercase text-[#A69A7D] tracking-wider flex items-center justify-between border-b border-[#F5C542]/15 pb-2">
+          {/* Right Column: Sleek Institutional Telemetry Console */}
+          <div className="shrink-0 p-3.5 sm:p-4 rounded-xl bg-black/45 border border-[#F5C542]/20 backdrop-blur-xl flex flex-col justify-between gap-3 min-w-[270px] lg:max-w-[300px] shadow-xl">
+            <div className="text-[10px] font-mono uppercase tracking-wider text-[#A69A7D] flex items-center justify-between border-b border-[#F5C542]/15 pb-2">
               <span className="flex items-center gap-1.5 text-[#F5C542] font-bold">
                 <Sparkles className="w-3 h-3 text-[#F5C542]" />
                 {role === 'student'
@@ -693,65 +698,68 @@ export const Network: React.FC = () => {
                   ? 'Department R&D Telemetry'
                   : 'Professional Network Telemetry'}
               </span>
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="flex items-center gap-1 text-[9px] font-mono text-emerald-400 font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                LIVE
+              </span>
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-xs">
               {role === 'student' ? (
                 <>
-                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
-                    <span className="text-[10px] text-[#A69A7D] block">Active Mentors</span>
-                    <span className="text-sm font-bold text-emerald-400 font-mono">142 Open</span>
+                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
+                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">Active Mentors</span>
+                    <span className="text-sm font-bold text-emerald-400 font-mono mt-0.5 block">142 Open</span>
                   </div>
-                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
-                    <span className="text-[10px] text-[#A69A7D] block">Referrals Desk</span>
-                    <span className="text-sm font-bold text-[#F5C542] font-mono">89 Open</span>
+                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
+                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">Referrals Desk</span>
+                    <span className="text-sm font-bold text-[#F5C542] font-mono mt-0.5 block">89 Open</span>
                   </div>
-                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
-                    <span className="text-[10px] text-[#A69A7D] block">Tokyo Corridor</span>
-                    <span className="text-sm font-bold text-[#F4E9CF] font-mono">38 Seniors</span>
+                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
+                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">Tokyo Corridor</span>
+                    <span className="text-sm font-bold text-[#F4E9CF] font-mono mt-0.5 block">38 Seniors</span>
                   </div>
-                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
-                    <span className="text-[10px] text-[#A69A7D] block">My Senior Peers</span>
-                    <span className="text-sm font-bold text-[#F5C542] font-mono">{overviewData?.kpis?.my_connections || 3}</span>
+                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
+                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">My Senior Peers</span>
+                    <span className="text-sm font-bold text-[#F5C542] font-mono mt-0.5 block">{overviewData?.kpis?.my_connections || 3}</span>
                   </div>
                 </>
               ) : role === 'faculty' ? (
                 <>
-                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
-                    <span className="text-[10px] text-[#A69A7D] block">Dept Graduates</span>
-                    <span className="text-sm font-bold text-blue-400 font-mono">3,420 Alumni</span>
+                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
+                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">Dept Graduates</span>
+                    <span className="text-sm font-bold text-blue-400 font-mono mt-0.5 block">3,420 Alumni</span>
                   </div>
-                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
-                    <span className="text-[10px] text-[#A69A7D] block">Research Labs</span>
-                    <span className="text-sm font-bold text-emerald-400 font-mono">185 Scholars</span>
+                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
+                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">Research Labs</span>
+                    <span className="text-sm font-bold text-emerald-400 font-mono mt-0.5 block">185 Scholars</span>
                   </div>
-                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
-                    <span className="text-[10px] text-[#A69A7D] block">Industry Leads</span>
-                    <span className="text-sm font-bold text-[#F5C542] font-mono">340 Staff/Dirs</span>
+                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
+                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">Industry Leads</span>
+                    <span className="text-sm font-bold text-[#F5C542] font-mono mt-0.5 block">340 Staff/Dirs</span>
                   </div>
-                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
-                    <span className="text-[10px] text-[#A69A7D] block">Active MoUs</span>
-                    <span className="text-sm font-bold text-[#F4E9CF] font-mono">3 Active</span>
+                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
+                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">Active MoUs</span>
+                    <span className="text-sm font-bold text-[#F4E9CF] font-mono mt-0.5 block">3 Active</span>
                   </div>
                 </>
               ) : (
                 <>
-                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
-                    <span className="text-[10px] text-[#A69A7D] block">Connections</span>
-                    <span className="text-sm font-bold text-[#F5C542] font-mono">{overviewData?.kpis?.my_connections || 24}</span>
+                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
+                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">Connections</span>
+                    <span className="text-sm font-bold text-[#F5C542] font-mono mt-0.5 block">{overviewData?.kpis?.my_connections || 24}</span>
                   </div>
-                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
-                    <span className="text-[10px] text-[#A69A7D] block">Pending Reqs</span>
-                    <span className="text-sm font-bold text-emerald-400 font-mono">{overviewData?.kpis?.pending_requests || 2}</span>
+                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
+                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">Pending Reqs</span>
+                    <span className="text-sm font-bold text-emerald-400 font-mono mt-0.5 block">{overviewData?.kpis?.pending_requests || 2}</span>
                   </div>
-                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
-                    <span className="text-[10px] text-[#A69A7D] block">Profile Views</span>
-                    <span className="text-sm font-bold text-[#F4E9CF] font-mono">142 /mo</span>
+                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
+                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">Profile Views</span>
+                    <span className="text-sm font-bold text-[#F4E9CF] font-mono mt-0.5 block">142 /mo</span>
                   </div>
-                  <div className="p-2 rounded-xl bg-[#18130B] border border-[#F5C542]/15">
-                    <span className="text-[10px] text-[#A69A7D] block">Class of 2021</span>
-                    <span className="text-sm font-bold text-[#F5C542] font-mono">320 Peers</span>
+                  <div className="p-2 rounded-lg bg-[#18130B]/90 border border-[#F5C542]/12">
+                    <span className="text-[9.5px] text-[#A69A7D] block truncate font-medium">Class of 2021</span>
+                    <span className="text-sm font-bold text-[#F5C542] font-mono mt-0.5 block">320 Peers</span>
                   </div>
                 </>
               )}
@@ -760,10 +768,10 @@ export const Network: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('ai-discovery')}
-              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#D9AA35] text-[#141009] text-xs font-bold hover:brightness-110 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-[0_0_15px_rgba(245,197,66,0.25)]"
+              className="w-full py-2 px-3 rounded-lg bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] text-xs font-bold hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_14px_rgba(245,197,66,0.22)]"
             >
               <Cpu className="w-3.5 h-3.5 text-[#141009]" />
-              {role === 'student' ? 'Launch Career AI Agent' : role === 'faculty' ? 'Launch Academic AI Agent' : 'Launch Network AI Agent'}
+              <span>{role === 'student' ? 'Launch Career AI Agent' : role === 'faculty' ? 'Launch Academic AI Agent' : 'Launch Network AI Agent'}</span>
             </button>
           </div>
         </div>
