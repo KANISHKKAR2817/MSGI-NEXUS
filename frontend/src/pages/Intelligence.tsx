@@ -412,52 +412,6 @@ export const Intelligence: React.FC = () => {
       </AnimatePresence>
 
       {/* =========================================================================
-          THE STREAMLINED 2-ITEM NAVIGATION DOCK (Equally Spaced Single Line)
-      ========================================================================= */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, delay: 0.05 }}
-        className="rounded-2xl p-1.5 sm:p-2 bg-[#17120A]/90 border border-[#F5C542]/25 shadow-xl backdrop-blur-2xl relative overflow-hidden"
-      >
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-2xl mx-auto">
-          {[
-            { id: 'chatbox', label: 'MSGI Intelligence (AI Chatbox)', icon: Brain, badge: 'Common Model Active' },
-            { id: 'agents', label: 'Specialised Agents Directory', icon: Cpu, badge: '13 Agents' },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const isCurrent = activeNav === tab.id;
-            return (
-              <motion.button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveNav(tab.id as NavItem)}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.97 }}
-                className={`relative w-full px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer flex items-center justify-center gap-2 text-center select-none overflow-hidden ${
-                  isCurrent
-                    ? 'bg-[#F5C542] text-[#120D05] font-bold shadow-md'
-                    : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04]'
-                }`}
-              >
-                <Icon className={`w-4 h-4 shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#F5C542]'}`} />
-                <span>{tab.label}</span>
-                {tab.badge && (
-                  <span
-                    className={`text-[10px] font-mono px-2 py-0.5 rounded ${
-                      isCurrent ? 'bg-[#120D05]/20 text-[#120D05]' : 'bg-[#594522]/60 text-[#F5C542]'
-                    }`}
-                  >
-                    {tab.badge}
-                  </span>
-                )}
-              </motion.button>
-            );
-          })}
-        </div>
-      </motion.div>
-
-      {/* =========================================================================
           ITEM 1: MSGI INTELLIGENCE AI CHATBOX (COMMON MODEL + ALL AGENTIC AI)
       ========================================================================= */}
       {activeNav === 'chatbox' && (
@@ -528,6 +482,17 @@ export const Intelligence: React.FC = () => {
                   ))}
                 </select>
               </div>
+
+              {/* Agents Directory Button */}
+              <button
+                type="button"
+                onClick={() => setActiveNav('agents')}
+                className="px-3 py-1.5 rounded-xl bg-[#251D12] border border-[#594522] text-[#F4E9CF] hover:border-[#F5C542] text-xs font-semibold flex items-center space-x-1.5 cursor-pointer transition-colors"
+                title="Inspect all 13 specialised agents"
+              >
+                <Cpu className="w-3.5 h-3.5 text-[#F5C542]" />
+                <span className="hidden sm:inline">Agents</span>
+              </button>
 
               {/* New Session Button */}
               <button
@@ -935,20 +900,30 @@ export const Intelligence: React.FC = () => {
       )}
 
       {/* =========================================================================
-          ITEM 3: AI AGENTS — ALL SPECIALISED AGENTS IN ONE PAGE
+          ITEM 2: AI AGENTS DIRECTORY — ALL SPECIALISED AGENTS CATALOG
       ========================================================================= */}
       {activeNav === 'agents' && (
         <div className="space-y-6">
-          <div className="rounded-2xl p-5 bg-[#17120A]/90 border border-[#594522]/60 flex items-center justify-between">
+          <div className="rounded-2xl p-5 bg-[#17120A]/90 border border-[#594522]/60 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="font-serif text-xl font-bold text-[#F4E9CF]">Specialised AI Agents</h2>
+              <h2 className="font-serif text-xl font-bold text-[#F4E9CF]">Specialised AI Agents Directory</h2>
               <p className="text-xs text-[#C8BDA6]">
-                All 11 institutional agents operating inside one unified catalog. Click any agent to inspect capabilities.
+                All 13 institutional agents operating under the Common Foundation Model. Click any agent to inspect and run sandbox dispatches.
               </p>
             </div>
-            <span className="text-xs font-mono font-bold text-[#F5C542] bg-[#F5C542]/10 border border-[#594522] px-3 py-1 rounded-xl">
-              11 Online &bull; RBAC Guarded
-            </span>
+            <div className="flex items-center space-x-3">
+              <span className="text-xs font-mono font-bold text-[#F5C542] bg-[#F5C542]/10 border border-[#594522] px-3 py-1.5 rounded-xl">
+                13 Agents Online &bull; RBAC Guarded
+              </span>
+              <button
+                type="button"
+                onClick={() => setActiveNav('chatbox')}
+                className="px-4 py-2 rounded-xl bg-[#F5C542] text-[#120D05] font-bold text-xs hover:bg-[#d6ad55] flex items-center space-x-2 shadow-md cursor-pointer transition-colors"
+              >
+                <Brain className="w-4 h-4 text-[#120D05]" />
+                <span>Return to AI Chatbox</span>
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
