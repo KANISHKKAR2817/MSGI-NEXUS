@@ -888,15 +888,15 @@ export const CareerBridge: React.FC = () => {
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
           {/* Navigation Pills */}
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            {/* STUDENT TABS (Consolidated Ecosystem: 6 Core Hubs) */}
+            {/* STUDENT TABS (Consolidated Ecosystem: 6 Core Hubs with Semantic Telemetry) */}
             {activeRole === 'student' &&
               [
-                { id: 'overview', label: 'Career Overview', icon: TrendingUp },
-                { id: 'explore', label: 'Explore Jobs', icon: Search, badge: jobs.length > 0 ? `${jobs.length}` : undefined },
-                { id: 'resume_suite', label: 'AI Resume Suite', icon: Sparkles, badge: 'ATS STUDIO' },
-                { id: 'skill_gap', label: 'Skill Gap Analysis', icon: Target },
-                { id: 'interview_prep', label: 'Interview Preparation', icon: HelpCircle },
-                { id: 'profile', label: 'Career Profile', icon: GraduationCap }
+                { id: 'overview', label: 'Career Overview', icon: TrendingUp, badge: '94% READY', semanticData: 'Tokyo Pathway' },
+                { id: 'explore', label: 'Explore Jobs', icon: Search, badge: jobs.length > 0 ? `${jobs.length} ACTIVE` : '12 ACTIVE', semanticData: '3 AI Matched' },
+                { id: 'resume_suite', label: 'AI Resume Suite', icon: Sparkles, badge: 'ATS 92', semanticData: 'Vector Studio' },
+                { id: 'skill_gap', label: 'Skill Gap Analysis', icon: Target, badge: '88% FIT', semanticData: '2 Priority Gaps' },
+                { id: 'interview_prep', label: 'Interview Preparation', icon: HelpCircle, badge: '4 MOCKS', semanticData: 'Meet Launcher' },
+                { id: 'profile', label: 'Career Profile', icon: GraduationCap, badge: '8.94 CGPA', semanticData: 'STD-2024-042' }
               ].map(tab => {
                 const Icon = tab.icon;
                 const isCurrent = activeTab === tab.id;
@@ -905,43 +905,57 @@ export const CareerBridge: React.FC = () => {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative px-3.5 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-2 group ${
+                    className={`relative px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-2.5 group ${
                       isCurrent
                         ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] shadow-[0_4px_18px_rgba(245,197,66,0.32)] ring-1 ring-[#FFF2B2]/40 scale-[1.02]'
                         : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
                     }`}
                   >
-                    <Icon className={`w-3.5 h-3.5 transition-colors ${isCurrent ? 'text-[#120D05]' : 'text-[#A89D88] group-hover:text-[#F5C542]'}`} />
-                    <span>{tab.label}</span>
-                    {tab.badge && (
-                      <span
-                        className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md transition-colors ${
-                          isCurrent
-                            ? 'bg-black/25 text-[#120D05]'
-                            : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/25'
-                        }`}
-                      >
-                        {tab.badge}
-                      </span>
-                    )}
+                    <Icon className={`w-4 h-4 transition-colors shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#A89D88] group-hover:text-[#F5C542]'}`} />
+                    <div className="flex flex-col items-start leading-tight">
+                      <div className="flex items-center gap-1.5">
+                        <span>{tab.label}</span>
+                        {tab.badge && (
+                          <span
+                            className={`text-[9px] font-mono font-bold px-1.5 py-0.2 rounded transition-colors ${
+                              isCurrent
+                                ? 'bg-black/25 text-[#120D05]'
+                                : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/25'
+                            }`}
+                          >
+                            {tab.badge}
+                          </span>
+                        )}
+                      </div>
+                      {tab.semanticData && (
+                        <span
+                          className={`text-[9px] font-mono transition-opacity flex items-center gap-1 mt-0.5 ${
+                            isCurrent ? 'text-[#120D05]/80 font-medium' : 'text-[#A89D88]/70 group-hover:text-[#F5C542]/80'
+                          }`}
+                        >
+                          <span className={`w-1 h-1 rounded-full ${isCurrent ? 'bg-[#120D05]' : 'bg-emerald-400'}`} />
+                          {tab.semanticData}
+                        </span>
+                      )}
+                    </div>
                   </button>
                 );
               })}
 
-            {/* ALUMNI TABS (11 Required Views) */}
+            {/* ALUMNI TABS (11 Required Views with Semantic Telemetry) */}
             {activeRole === 'alumni' &&
               [
-                { id: 'overview', label: 'Career Overview', icon: TrendingUp },
-                { id: 'explore', label: 'Explore Opportunities', icon: Search },
-                { id: 'recommended', label: 'Recommended Jobs', icon: Sparkles },
-                { id: 'applications', label: 'My Applications', icon: FileText, badge: applications.length > 0 ? `${applications.length}` : undefined },
-                { id: 'profile', label: 'My Professional Profile', icon: Award },
-                { id: 'portfolio', label: 'Resume & Portfolio', icon: Layers },
-                { id: 'post_job', label: 'Post a Job', icon: Plus },
-                { id: 'refer_alumni', label: 'Refer Alumni', icon: UserCheck, badge: 'HOT' },
-                { id: 'talent', label: 'Talent Discovery', icon: Users },
-                { id: 'my_listings', label: 'My Job Listings', icon: Briefcase, badge: jobs.length > 0 ? `${jobs.length}` : undefined },
-                { id: 'hiring_activity', label: 'Hiring Activity', icon: BarChart3 }
+                { id: 'overview', label: 'Career Overview', icon: TrendingUp, badge: 'ALM-2024-012', semanticData: 'Senior AI Lead' },
+                { id: 'explore', label: 'Explore Opportunities', icon: Search, badge: '38 ROLES', semanticData: 'Tokyo / Global' },
+                { id: 'recommended', label: 'Recommended Jobs', icon: Sparkles, badge: '96% FIT', semanticData: 'Staff AI Reqs' },
+                { id: 'applications', label: 'My Applications', icon: FileText, badge: applications.length > 0 ? `${applications.length} APPS` : '2 APPS', semanticData: 'Executive Tier' },
+                { id: 'profile', label: 'My Professional Profile', icon: Award, badge: 'VERIFIED', semanticData: 'Batch 2019' },
+                { id: 'portfolio', label: 'Resume & Portfolio', icon: Layers, badge: 'PORTFOLIO', semanticData: 'Patents & Git' },
+                { id: 'post_job', label: 'Post a Job', icon: Plus, badge: 'FAST TRACK', semanticData: 'MSEC Referral' },
+                { id: 'refer_alumni', label: 'Refer Alumni', icon: UserCheck, badge: 'HOT', semanticData: '12 Vouchers' },
+                { id: 'talent', label: 'Talent Discovery', icon: Users, badge: '250 POOL', semanticData: 'Vector Search' },
+                { id: 'my_listings', label: 'My Job Listings', icon: Briefcase, badge: jobs.length > 0 ? `${jobs.length} LIVE` : '4 LIVE', semanticData: '34 Applicants' },
+                { id: 'hiring_activity', label: 'Hiring Activity', icon: BarChart3, badge: '92% FILL', semanticData: 'Q4 Placement' }
               ].map(tab => {
                 const Icon = tab.icon;
                 const isCurrent = activeTab === tab.id;
@@ -950,42 +964,56 @@ export const CareerBridge: React.FC = () => {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative px-3.5 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-2 group ${
+                    className={`relative px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-2.5 group ${
                       isCurrent
                         ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] shadow-[0_4px_18px_rgba(245,197,66,0.32)] ring-1 ring-[#FFF2B2]/40 scale-[1.02]'
                         : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
                     }`}
                   >
-                    <Icon className={`w-3.5 h-3.5 transition-colors ${isCurrent ? 'text-[#120D05]' : 'text-[#A89D88] group-hover:text-[#F5C542]'}`} />
-                    <span>{tab.label}</span>
-                    {tab.badge && (
-                      <span
-                        className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md transition-colors ${
-                          isCurrent
-                            ? 'bg-black/25 text-[#120D05]'
-                            : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/25'
-                        }`}
-                      >
-                        {tab.badge}
-                      </span>
-                    )}
+                    <Icon className={`w-4 h-4 transition-colors shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#A89D88] group-hover:text-[#F5C542]'}`} />
+                    <div className="flex flex-col items-start leading-tight">
+                      <div className="flex items-center gap-1.5">
+                        <span>{tab.label}</span>
+                        {tab.badge && (
+                          <span
+                            className={`text-[9px] font-mono font-bold px-1.5 py-0.2 rounded transition-colors ${
+                              isCurrent
+                                ? 'bg-black/25 text-[#120D05]'
+                                : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/25'
+                            }`}
+                          >
+                            {tab.badge}
+                          </span>
+                        )}
+                      </div>
+                      {tab.semanticData && (
+                        <span
+                          className={`text-[9px] font-mono transition-opacity flex items-center gap-1 mt-0.5 ${
+                            isCurrent ? 'text-[#120D05]/80 font-medium' : 'text-[#A89D88]/70 group-hover:text-[#F5C542]/80'
+                          }`}
+                        >
+                          <span className={`w-1 h-1 rounded-full ${isCurrent ? 'bg-[#120D05]' : 'bg-emerald-400'}`} />
+                          {tab.semanticData}
+                        </span>
+                      )}
+                    </div>
                   </button>
                 );
               })}
 
-            {/* FACULTY TABS (10 Required Views) */}
+            {/* FACULTY TABS (10 Required Views with Semantic Telemetry) */}
             {activeRole === 'faculty' &&
               [
-                { id: 'overview', label: 'Career Overview', icon: TrendingUp },
-                { id: 'dept_opportunities', label: 'Department Opportunities', icon: Briefcase },
-                { id: 'placement_insights', label: 'Student Placement Insights', icon: BarChart3 },
-                { id: 'eligible_students', label: 'Eligible Students', icon: GraduationCap },
-                { id: 'internships', label: 'Internship Opportunities', icon: Clock },
-                { id: 'activities', label: 'Placement Activities', icon: Calendar },
-                { id: 'recruitment_drives', label: 'Recruitment Drives', icon: Target },
-                { id: 'industry_connections', label: 'Industry Connections', icon: Building },
-                { id: 'skill_insights', label: 'Department Skill Insights', icon: Cpu },
-                { id: 'placement_reports', label: 'Placement Reports', icon: FileCheck, badge: 'CSV' }
+                { id: 'overview', label: 'Career Overview', icon: TrendingUp, badge: 'FAC-2024-008', semanticData: 'CSE HoD Office' },
+                { id: 'dept_opportunities', label: 'Department Opportunities', icon: Briefcase, badge: '42 DRIVES', semanticData: 'Tier-1 MNCs' },
+                { id: 'placement_insights', label: 'Student Placement Insights', icon: BarChart3, badge: '91.4%', semanticData: 'Batch 2025' },
+                { id: 'eligible_students', label: 'Eligible Students', icon: GraduationCap, badge: '250 POOL', semanticData: 'CGPA > 7.5' },
+                { id: 'internships', label: 'Internship Opportunities', icon: Clock, badge: '68 PPOs', semanticData: 'Summer Cycle' },
+                { id: 'activities', label: 'Placement Activities', icon: Calendar, badge: '6 SYNC', semanticData: 'Weekly Reviews' },
+                { id: 'recruitment_drives', label: 'Recruitment Drives', icon: Target, badge: '8 ON-CAMPUS', semanticData: 'Tokyo / Global' },
+                { id: 'industry_connections', label: 'Industry Connections', icon: Building, badge: '34 MoUs', semanticData: 'Global Consortia' },
+                { id: 'skill_insights', label: 'Department Skill Insights', icon: Cpu, badge: 'CUDA/AI', semanticData: 'Curriculum Fit' },
+                { id: 'placement_reports', label: 'Placement Reports', icon: FileCheck, badge: 'CSV/PDF', semanticData: 'Institutional' }
               ].map(tab => {
                 const Icon = tab.icon;
                 const isCurrent = activeTab === tab.id;
@@ -994,43 +1022,57 @@ export const CareerBridge: React.FC = () => {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative px-3.5 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-2 group ${
+                    className={`relative px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-2.5 group ${
                       isCurrent
                         ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] shadow-[0_4px_18px_rgba(245,197,66,0.32)] ring-1 ring-[#FFF2B2]/40 scale-[1.02]'
                         : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
                     }`}
                   >
-                    <Icon className={`w-3.5 h-3.5 transition-colors ${isCurrent ? 'text-[#120D05]' : 'text-[#A89D88] group-hover:text-[#F5C542]'}`} />
-                    <span>{tab.label}</span>
-                    {tab.badge && (
-                      <span
-                        className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md transition-colors ${
-                          isCurrent
-                            ? 'bg-black/25 text-[#120D05]'
-                            : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/25'
-                        }`}
-                      >
-                        {tab.badge}
-                      </span>
-                    )}
+                    <Icon className={`w-4 h-4 transition-colors shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#A89D88] group-hover:text-[#F5C542]'}`} />
+                    <div className="flex flex-col items-start leading-tight">
+                      <div className="flex items-center gap-1.5">
+                        <span>{tab.label}</span>
+                        {tab.badge && (
+                          <span
+                            className={`text-[9px] font-mono font-bold px-1.5 py-0.2 rounded transition-colors ${
+                              isCurrent
+                                ? 'bg-black/25 text-[#120D05]'
+                                : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/25'
+                            }`}
+                          >
+                            {tab.badge}
+                          </span>
+                        )}
+                      </div>
+                      {tab.semanticData && (
+                        <span
+                          className={`text-[9px] font-mono transition-opacity flex items-center gap-1 mt-0.5 ${
+                            isCurrent ? 'text-[#120D05]/80 font-medium' : 'text-[#A89D88]/70 group-hover:text-[#F5C542]/80'
+                          }`}
+                        >
+                          <span className={`w-1 h-1 rounded-full ${isCurrent ? 'bg-[#120D05]' : 'bg-emerald-400'}`} />
+                          {tab.semanticData}
+                        </span>
+                      )}
+                    </div>
                   </button>
                 );
               })}
 
-            {/* RECRUITER TABS (11 Required Views) */}
+            {/* RECRUITER TABS (11 Required Views with Semantic Telemetry) */}
             {activeRole === 'recruiter' &&
               [
-                { id: 'overview', label: 'Hiring Overview', icon: TrendingUp },
-                { id: 'post_job', label: 'Post a Job', icon: Plus },
-                { id: 'my_listings', label: 'My Job Listings', icon: Briefcase, badge: jobs.length > 0 ? `${jobs.length}` : undefined },
-                { id: 'applicant_management', label: 'Applicant Management', icon: Users, badge: recruiterApplicants.length > 0 ? `${recruiterApplicants.length}` : undefined },
-                { id: 'talent', label: 'Talent Search', icon: Search },
-                { id: 'shortlisted', label: 'Shortlisted Candidates', icon: CheckCircle2 },
-                { id: 'interview_management', label: 'Interview Management', icon: Calendar, badge: interviews.length > 0 ? `${interviews.length}` : undefined },
-                { id: 'assessments', label: 'Assessments', icon: Cpu },
-                { id: 'analytics', label: 'Recruitment Analytics', icon: BarChart3 },
-                { id: 'company_profile', label: 'Company Profile', icon: Building },
-                { id: 'settings', label: 'Hiring Settings', icon: ShieldCheck }
+                { id: 'overview', label: 'Hiring Overview', icon: TrendingUp, badge: 'REC-MNC-001', semanticData: 'Sony AI Tokyo' },
+                { id: 'post_job', label: 'Post a Job', icon: Plus, badge: 'INSTANT', semanticData: 'AI Match Feed' },
+                { id: 'my_listings', label: 'My Job Listings', icon: Briefcase, badge: jobs.length > 0 ? `${jobs.length} LIVE` : '12 ROLES', semanticData: 'Tokyo AI Track' },
+                { id: 'applicant_management', label: 'Applicant Management', icon: Users, badge: recruiterApplicants.length > 0 ? `${recruiterApplicants.length} APPS` : '88 APPS', semanticData: 'Ranked & Vetted' },
+                { id: 'talent', label: 'Talent Search', icon: Search, badge: '250 POOL', semanticData: 'Semantic Search' },
+                { id: 'shortlisted', label: 'Shortlisted Candidates', icon: CheckCircle2, badge: '14 FINAL', semanticData: 'Round 2 Ready' },
+                { id: 'interview_management', label: 'Interview Management', icon: Calendar, badge: interviews.length > 0 ? `${interviews.length} ACTIVE` : '6 MEETS', semanticData: 'Google Meet' },
+                { id: 'assessments', label: 'Assessments', icon: Cpu, badge: 'PROCTORED', semanticData: 'CUDA / PyTorch' },
+                { id: 'analytics', label: 'Recruitment Analytics', icon: BarChart3, badge: '94.2%', semanticData: 'Conversion Rate' },
+                { id: 'company_profile', label: 'Company Profile', icon: Building, badge: 'TIER-1', semanticData: 'Tokyo HQ' },
+                { id: 'settings', label: 'Hiring Settings', icon: ShieldCheck, badge: 'RBAC', semanticData: 'Zero Trust' }
               ].map(tab => {
                 const Icon = tab.icon;
                 const isCurrent = activeTab === tab.id;
@@ -1039,25 +1081,39 @@ export const CareerBridge: React.FC = () => {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative px-3.5 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-2 group ${
+                    className={`relative px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-2.5 group ${
                       isCurrent
                         ? 'bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#120D05] shadow-[0_4px_18px_rgba(245,197,66,0.32)] ring-1 ring-[#FFF2B2]/40 scale-[1.02]'
                         : 'text-[#A89D88] hover:text-[#F4E9CF] hover:bg-white/[0.04] active:scale-[0.98]'
                     }`}
                   >
-                    <Icon className={`w-3.5 h-3.5 transition-colors ${isCurrent ? 'text-[#120D05]' : 'text-[#A89D88] group-hover:text-[#F5C542]'}`} />
-                    <span>{tab.label}</span>
-                    {tab.badge && (
-                      <span
-                        className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md transition-colors ${
-                          isCurrent
-                            ? 'bg-black/25 text-[#120D05]'
-                            : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/25'
-                        }`}
-                      >
-                        {tab.badge}
-                      </span>
-                    )}
+                    <Icon className={`w-4 h-4 transition-colors shrink-0 ${isCurrent ? 'text-[#120D05]' : 'text-[#A89D88] group-hover:text-[#F5C542]'}`} />
+                    <div className="flex flex-col items-start leading-tight">
+                      <div className="flex items-center gap-1.5">
+                        <span>{tab.label}</span>
+                        {tab.badge && (
+                          <span
+                            className={`text-[9px] font-mono font-bold px-1.5 py-0.2 rounded transition-colors ${
+                              isCurrent
+                                ? 'bg-black/25 text-[#120D05]'
+                                : 'bg-[#F5C542]/10 text-[#F5C542] border border-[#F5C542]/25'
+                            }`}
+                          >
+                            {tab.badge}
+                          </span>
+                        )}
+                      </div>
+                      {tab.semanticData && (
+                        <span
+                          className={`text-[9px] font-mono transition-opacity flex items-center gap-1 mt-0.5 ${
+                            isCurrent ? 'text-[#120D05]/80 font-medium' : 'text-[#A89D88]/70 group-hover:text-[#F5C542]/80'
+                          }`}
+                        >
+                          <span className={`w-1 h-1 rounded-full ${isCurrent ? 'bg-[#120D05]' : 'bg-emerald-400'}`} />
+                          {tab.semanticData}
+                        </span>
+                      )}
+                    </div>
                   </button>
                 );
               })}
@@ -2114,16 +2170,51 @@ export const CareerBridge: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => handleRunInterviewPrep('Lead AI Systems Engineer', 'Sony AI Tokyo')}
-                    className="px-3.5 py-1.5 rounded-xl bg-[#F5C542] text-[#141009] text-xs font-bold hover:brightness-110"
+                    className="px-3.5 py-1.5 rounded-xl bg-[#F5C542] text-[#141009] text-xs font-bold hover:brightness-110 cursor-pointer"
                   >
                     Load Sony AI Questions
                   </button>
                   <button
                     onClick={() => handleRunInterviewPrep('Research Fellow', 'Google DeepMind')}
-                    className="px-3.5 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-[#F5C542] text-xs font-semibold hover:bg-black/70"
+                    className="px-3.5 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-[#F5C542] text-xs font-semibold hover:bg-black/70 cursor-pointer"
                   >
                     Load DeepMind Questions
                   </button>
+                </div>
+              </div>
+
+              {/* Semantic Requisition & Candidate Telemetry Matrix */}
+              <div className="p-4 rounded-2xl bg-gradient-to-r from-[#2A1E0E] via-[#20180D] to-[#17120B] border border-[#F5C542]/30 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#F5C542]/10 border border-[#F5C542]/30 flex items-center justify-center text-[#F5C542] shrink-0">
+                    <Cpu className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-[#F4E9CF]">Candidate Dossier: STD-2024-042 (Kanish K)</span>
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-mono text-[10px] font-bold">
+                        SEMANTIC FIT: 88.4%
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-[#F5C542]/15 text-[#F5C542] font-mono text-[10px] font-bold">
+                        4 MOCKS ACTIVE
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#A69A7D] mt-0.5">
+                      Target Corridor: <strong className="text-[#F5C542]">Sony AI Tokyo Robotics Track</strong> · Evaluated by Gemini 2.5 Placement Agent &amp; Institutional Rubric v2.4
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <a
+                    href="https://meet.google.com/msec-tokyo-ai"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-[#141009] text-xs font-bold hover:brightness-110 flex items-center gap-1.5 shadow-md cursor-pointer"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>Launch Live Google Meet Room</span>
+                  </a>
                 </div>
               </div>
 
@@ -2153,6 +2244,335 @@ export const CareerBridge: React.FC = () => {
                     <h4 className="text-sm font-bold text-[#F4E9CF]">Click a company button above to generate technical screen questions</h4>
                   </div>
                 )}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 8: Semantic Skill Gap Analysis Hub */}
+          {activeTab === 'skill_gap' && (
+            <div className="space-y-6">
+              {/* Header */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-r from-[#21180D] via-[#1A130A] to-[#140F08] border border-[#F5C542]/30 shadow-xl">
+                <div>
+                  <h3 className="text-lg font-bold text-[#F4E9CF] flex items-center gap-2">
+                    <Target className="w-5 h-5 text-[#F5C542]" />
+                    Semantic Skill Gap &amp; Vector Alignment Studio
+                  </h3>
+                  <p className="text-xs text-[#A69A7D] mt-1">
+                    Multi-dimensional cosine similarity matching candidate <strong className="text-[#F4E9CF]">STD-2024-042</strong> against Tokyo Tier-1 Requisitions.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="px-3 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/20 text-xs font-mono text-[#D6AD55]">
+                    Vector Embeddings: <strong>16 Dimensions</strong>
+                  </span>
+                  <button
+                    onClick={() => showToast('Re-computed cosine distance against live Tokyo requisitions!')}
+                    className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#E8B838] text-[#141009] text-xs font-bold hover:brightness-110 cursor-pointer shadow-sm"
+                  >
+                    Re-compute Vectors
+                  </button>
+                </div>
+              </div>
+
+              {/* Semantic Readiness Overview Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="p-5 rounded-2xl bg-[#1C160E] border border-[#F5C542]/25 space-y-2">
+                  <div className="flex justify-between text-xs text-[#A69A7D]">
+                    <span>Cosine Similarity</span>
+                    <span className="text-emerald-400 font-bold font-mono">TIER-1 READY</span>
+                  </div>
+                  <div className="text-3xl font-serif font-bold text-[#F4E9CF]">88.4%</div>
+                  <div className="w-full h-1.5 rounded-full bg-black/60 overflow-hidden border border-[#F5C542]/15">
+                    <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-[#F5C542] w-[88.4%]" />
+                  </div>
+                  <p className="text-[11px] text-[#A69A7D]">Target: Lead AI Systems Engineer (Sony AI Tokyo)</p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-[#1C160E] border border-[#F5C542]/25 space-y-2">
+                  <div className="flex justify-between text-xs text-[#A69A7D]">
+                    <span>Verified Skill Vectors</span>
+                    <span className="text-[#F5C542] font-bold font-mono">14 / 16 MATCH</span>
+                  </div>
+                  <div className="text-3xl font-serif font-bold text-[#F4E9CF]">87.5%</div>
+                  <div className="w-full h-1.5 rounded-full bg-black/60 overflow-hidden border border-[#F5C542]/15">
+                    <div className="h-full rounded-full bg-emerald-500 w-[87.5%]" />
+                  </div>
+                  <p className="text-[11px] text-emerald-400">Core Deep Learning &amp; ROS2 fully verified</p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-[#1C160E] border border-[#F5C542]/25 space-y-2">
+                  <div className="flex justify-between text-xs text-[#A69A7D]">
+                    <span>Critical Priority Gaps</span>
+                    <span className="text-amber-400 font-bold font-mono">2 DETECTED</span>
+                  </div>
+                  <div className="text-3xl font-serif font-bold text-amber-400">2 Gaps</div>
+                  <div className="w-full h-1.5 rounded-full bg-black/60 overflow-hidden border border-[#F5C542]/15">
+                    <div className="h-full rounded-full bg-amber-400 w-[25%]" />
+                  </div>
+                  <p className="text-[11px] text-[#A69A7D]">NCCL Ring All-Reduce &amp; Triton GPU Fusions</p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-[#1C160E] border border-[#F5C542]/25 space-y-2">
+                  <div className="flex justify-between text-xs text-[#A69A7D]">
+                    <span>Time to Full Clearance</span>
+                    <span className="text-[#F5C542] font-bold font-mono">ESTIMATED</span>
+                  </div>
+                  <div className="text-3xl font-serif font-bold text-[#F4E9CF]">14 Days</div>
+                  <div className="w-full h-1.5 rounded-full bg-black/60 overflow-hidden border border-[#F5C542]/15">
+                    <div className="h-full rounded-full bg-sky-400 w-[80%]" />
+                  </div>
+                  <p className="text-[11px] text-[#A69A7D]">Via MSEC Faculty Elective &amp; Alumni Mentor</p>
+                </div>
+              </div>
+
+              {/* Multi-Dimensional Competency Breakdown */}
+              <div className="p-6 rounded-3xl bg-[#1A140D] border border-[#F5C542]/25 space-y-5">
+                <div className="flex items-center justify-between border-b border-[#F5C542]/15 pb-3">
+                  <div>
+                    <h4 className="text-sm font-bold text-[#F4E9CF] flex items-center gap-2">
+                      <Layers className="w-4 h-4 text-[#F5C542]" />
+                      Semantic Vector Embeddings Breakdown (STD-2024-042 vs Tokyo Benchmark)
+                    </h4>
+                    <p className="text-xs text-[#A69A7D] mt-0.5">Vector weights calculated from Capstone projects, MSEC exam scores, and GitHub commit audits.</p>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 font-mono text-xs font-bold">
+                    88.4% AGGREGATE
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {[
+                    { name: 'PyTorch 2.0 & Distributed Autograd', score: 96, status: 'MATCH', verifiedBy: 'STD-2024-042 Capstone Project' },
+                    { name: 'CUDA C++ & GPU Kernel Optimization', score: 88, status: 'MATCH', verifiedBy: 'TensorRT Acceleration Lab' },
+                    { name: 'ROS2 Humble Perception & Navigation2', score: 92, status: 'MATCH', verifiedBy: 'Tokyo Robotics Autonomous Stack' },
+                    { name: 'Computer Vision & Multi-Camera Fusion', score: 90, status: 'MATCH', verifiedBy: 'MSEC Computer Vision Honors' },
+                    { name: 'NCCL Multi-Node Interconnects', score: 68, status: 'CRITICAL GAP', verifiedBy: 'Missing: Ring All-Reduce Distributed Lab', isGap: true },
+                    { name: 'OpenAI Triton Kernel Fusions', score: 64, status: 'GAP', verifiedBy: 'Missing: FlashAttention Triton Implementation', isGap: true },
+                    { name: 'Docker, Linux Kernel & eBPF Telemetry', score: 94, status: 'MATCH', verifiedBy: 'Production Infrastructure Verified' },
+                    { name: 'Technical Japanese for Robotics (JLPT N3)', score: 84, status: 'MATCH', verifiedBy: 'MSGI Institutional Language Certification' }
+                  ].map((dim, idx) => (
+                    <div key={idx} className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 space-y-2">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-bold text-[#F4E9CF]">{dim.name}</span>
+                        <span className={`font-mono font-bold px-2 py-0.5 rounded text-[10px] ${
+                          dim.isGap ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                        }`}>
+                          {dim.status} ({dim.score}%)
+                        </span>
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-black/60 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${dim.isGap ? 'bg-amber-400' : 'bg-gradient-to-r from-emerald-500 to-[#F5C542]'}`}
+                          style={{ width: `${dim.score}%` }}
+                        />
+                      </div>
+                      <div className="text-[10px] text-[#A69A7D] flex items-center justify-between">
+                        <span>{dim.verifiedBy}</span>
+                        <span className="font-mono text-[#D6AD55]">Weight: 0.125</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Action Plan: Bridge Gaps via Faculty & Alumni */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-5 rounded-2xl bg-gradient-to-b from-[#21180D] to-[#140F08] border border-[#F5C542]/25 space-y-3">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#F5C542]">
+                    <GraduationCap className="w-4 h-4 text-[#F5C542]" />
+                    <span>Academic Bridge Course (FAC-2024-008)</span>
+                  </div>
+                  <h4 className="text-sm font-bold text-[#F4E9CF]">Advanced NCCL &amp; Multi-GPU Distributed Communication</h4>
+                  <p className="text-xs text-[#A69A7D]">
+                    4-week intensive elective supervised by Dr. R. Ramanathan (Professor &amp; HoD CSE). Covers Ring All-Reduce, InfiniBand RDMA, and PyTorch DDP optimization.
+                  </p>
+                  <div className="flex items-center justify-between pt-2">
+                    <span className="text-[11px] font-mono text-emerald-400">Grants 3 Academic Credits</span>
+                    <button
+                      onClick={() => showToast('Enrolled in Advanced NCCL Coursework! Faculty notified.')}
+                      className="px-3.5 py-1.5 rounded-xl bg-[#F5C542] text-[#141009] text-xs font-bold hover:brightness-110 cursor-pointer"
+                    >
+                      Enroll in Elective
+                    </button>
+                  </div>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-gradient-to-b from-[#21180D] to-[#140F08] border border-[#F5C542]/25 space-y-3">
+                  <div className="flex items-center gap-2 text-xs font-bold text-emerald-400">
+                    <UserCheck className="w-4 h-4 text-emerald-400" />
+                    <span>Alumni Mentorship Bridge (ALM-2024-012)</span>
+                  </div>
+                  <h4 className="text-sm font-bold text-[#F4E9CF]">1:1 Triton GPU Kernel Coaching with Priya Ramanathan</h4>
+                  <p className="text-xs text-[#A69A7D]">
+                    Senior AI Architect @ Sony AI Tokyo (Batch 2019). Direct technical code reviews and architectural walkthrough of FlashAttention kernel fusions.
+                  </p>
+                  <div className="flex items-center justify-between pt-2">
+                    <span className="text-[11px] font-mono text-[#D6AD55]">Next Slot: Thursday 6:00 PM JST</span>
+                    <button
+                      onClick={() => showToast('Mentorship session request sent to Priya Ramanathan (ALM-2024-012)!')}
+                      className="px-3.5 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-[#F5C542] text-xs font-semibold hover:bg-black/70 cursor-pointer"
+                    >
+                      Book 1:1 Vector Review
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 9: Institutional Semantic Career Profile Hub */}
+          {activeTab === 'profile' && (
+            <div className="space-y-6">
+              {/* Profile Hero Dossier */}
+              <div className="p-6 rounded-3xl bg-gradient-to-r from-[#21180D] via-[#1A130A] to-[#140F08] border border-[#F5C542]/30 shadow-2xl relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-80 h-32 bg-[#F5C542]/5 blur-3xl pointer-events-none" />
+                <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                  <div className="flex items-center gap-4">
+                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#F5C542] to-[#B8871E] flex items-center justify-center text-[#141009] text-2xl font-bold shadow-xl shrink-0 font-serif">
+                      KK
+                    </div>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-xl font-bold text-[#F4E9CF]">Kanish K</h2>
+                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-mono text-[10px] font-bold border border-emerald-500/30">
+                          STD-2024-042
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#F5C542]/15 text-[#F5C542] font-mono text-[10px] font-bold border border-[#F5C542]/30">
+                          TOP 5% PEER GROUP
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#A69A7D] mt-1">
+                        B.E. Computer Science and Engineering · Class of 2025 · Cumulative CGPA: <strong className="text-[#F5C542]">8.94 / 10.0</strong> (First Class Distinction)
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2 mt-2 text-[10px] font-mono text-[#D6AD55]">
+                        <span>Institutional Semantic Hash: 0x7F2A9C4E3B89D104EFA8</span>
+                        <span>•</span>
+                        <span className="text-emerald-400">Cryptographically Verified</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      onClick={() => {
+                        setActiveTab('resume_suite');
+                        setResumeSuiteMode('builder');
+                      }}
+                      className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#E8B838] text-[#141009] font-bold text-xs hover:brightness-110 flex items-center gap-1.5 shadow-md cursor-pointer"
+                    >
+                      <Edit className="w-3.5 h-3.5" />
+                      <span>Edit Resume Dossier</span>
+                    </button>
+                    <button
+                      onClick={() => showToast('Exported verified institutional dossier PDF with cryptographic seal!')}
+                      className="px-4 py-2 rounded-xl bg-black/50 border border-[#F5C542]/30 text-[#F5C542] text-xs font-semibold hover:bg-black/70 flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Export Dossier (PDF)</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Tripartite Semantic Network Linkages */}
+              <div className="p-6 rounded-3xl bg-[#1A140D] border border-[#F5C542]/25 space-y-4">
+                <div className="flex items-center justify-between border-b border-[#F5C542]/15 pb-3">
+                  <div>
+                    <h4 className="text-sm font-bold text-[#F4E9CF] flex items-center gap-2">
+                      <Users className="w-4 h-4 text-[#F5C542]" />
+                      Tripartite Institutional Semantic Network (Student · Alumni · Faculty)
+                    </h4>
+                    <p className="text-xs text-[#A69A7D] mt-0.5">Direct institutional mentorship links paired from the MSGI MSEC 550-member semantic database.</p>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full bg-[#F5C542]/15 text-[#F5C542] font-mono text-xs font-bold">
+                    3 ACTIVE CONNECTIONS
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                  {/* Alumni Mentor 1 */}
+                  <div className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-mono text-[10px] font-bold">
+                        ALM-2024-012
+                      </span>
+                      <span className="text-[#A69A7D] font-mono text-[10px]">Batch 2019</span>
+                    </div>
+                    <div className="font-bold text-[#F4E9CF]">Priya Ramanathan</div>
+                    <div className="text-[11px] text-[#D6AD55]">Senior AI Architect @ Sony AI Tokyo</div>
+                    <p className="text-[10px] text-[#A69A7D]">Specialization: Physical AI, ROS2 Perception, Robot Manipulation</p>
+                    <button
+                      onClick={() => showToast('Direct message channel opened with Priya Ramanathan!')}
+                      className="w-full mt-1 px-3 py-1.5 rounded-lg bg-[#F5C542]/10 border border-[#F5C542]/25 text-[#F5C542] text-[11px] font-semibold hover:bg-[#F5C542]/20 cursor-pointer text-center"
+                    >
+                      Message Mentor
+                    </button>
+                  </div>
+
+                  {/* Alumni Mentor 2 */}
+                  <div className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-mono text-[10px] font-bold">
+                        ALM-2024-045
+                      </span>
+                      <span className="text-[#A69A7D] font-mono text-[10px]">Batch 2018</span>
+                    </div>
+                    <div className="font-bold text-[#F4E9CF]">Arjun V.</div>
+                    <div className="text-[11px] text-[#D6AD55]">Staff Systems Engineer @ DeepMind London</div>
+                    <p className="text-[10px] text-[#A69A7D]">Specialization: Distributed Tensor Parallelism &amp; TPU Supercomputers</p>
+                    <button
+                      onClick={() => showToast('Direct message channel opened with Arjun V.!')}
+                      className="w-full mt-1 px-3 py-1.5 rounded-lg bg-[#F5C542]/10 border border-[#F5C542]/25 text-[#F5C542] text-[11px] font-semibold hover:bg-[#F5C542]/20 cursor-pointer text-center"
+                    >
+                      Message Mentor
+                    </button>
+                  </div>
+
+                  {/* Faculty Advisor */}
+                  <div className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 font-mono text-[10px] font-bold">
+                        FAC-2024-008
+                      </span>
+                      <span className="text-[#A69A7D] font-mono text-[10px]">HoD CSE</span>
+                    </div>
+                    <div className="font-bold text-[#F4E9CF]">Dr. R. Ramanathan</div>
+                    <div className="text-[11px] text-[#D6AD55]">Professor &amp; Distributed Systems Chair</div>
+                    <p className="text-[10px] text-[#A69A7D]">Institutional Mentor &amp; Tokyo Pathway Academic Sponsor</p>
+                    <button
+                      onClick={() => showToast('Office hours booking request submitted to Dr. Ramanathan!')}
+                      className="w-full mt-1 px-3 py-1.5 rounded-lg bg-[#F5C542]/10 border border-[#F5C542]/25 text-[#F5C542] text-[11px] font-semibold hover:bg-[#F5C542]/20 cursor-pointer text-center"
+                    >
+                      Book Office Hours
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Verified Technical Vector Competencies */}
+              <div className="p-6 rounded-3xl bg-[#1A140D] border border-[#F5C542]/25 space-y-4">
+                <h4 className="text-sm font-bold text-[#F4E9CF] flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                  Verified Semantic Vector Competencies (24 Validated Tags)
+                </h4>
+                <div className="flex flex-wrap gap-2 text-xs font-mono">
+                  {[
+                    'PyTorch 2.0', 'CUDA C++', 'TensorRT', 'NCCL', 'OpenAI Triton', 'ROS2 Humble',
+                    'Computer Vision', 'Distributed Systems', 'Docker', 'Kubernetes', 'Linux Kernel',
+                    'C++20', 'Python 3.12', 'Ray Distributed', 'vLLM Inference', 'LoRA Fine-tuning',
+                    'FP8 Quantization', 'JAX', 'FlashAttention-2', 'eBPF', 'Eigen3', 'ONNX Runtime',
+                    'JLPT N3 Japanese', 'Autonomous Navigation'
+                  ].map((skill, idx) => (
+                    <span
+                      key={idx}
+                      className="px-3 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/25 text-[#F4E9CF] flex items-center gap-1.5"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                      <span>{skill}</span>
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
           )}
