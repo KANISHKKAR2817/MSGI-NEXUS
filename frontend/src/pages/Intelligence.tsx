@@ -76,8 +76,7 @@ export const ALL_SPECIALISED_AGENTS = [
   { id: 'institutional_intelligence', name: 'Institutional Policy Agent', role: 'Governance, NAAC & Compliance' },
   { id: 'workflow_automation', name: 'Workflow Automation Agent', role: 'Cross-Module Multi-Step Pipelines' },
   { id: 'communication_intelligence', name: 'Communication Agent', role: 'Institutional Correspondence & Notifications' },
-  { id: 'alumni_intelligence', name: 'Alumni Intelligence Agent', role: 'Modules 01 & 02 Geospatial Chapters & Networking' },
-  { id: 'trust_verification', name: 'Trust & Safety Verification Agent', role: 'Human-in-the-Loop Consequential Authorization' }
+  { id: 'alumni_intelligence', name: 'Alumni Intelligence Agent', role: 'Modules 01 & 02 Geospatial Chapters & Networking' }
 ];
 
 interface AgenticExecutionStep {
@@ -148,7 +147,7 @@ export const Intelligence: React.FC = () => {
       id: 'msg-init',
       sender: 'assistant',
       content:
-        'MSGI Intelligence is online. Operating as an autonomous Agentic AI ecosystem, I coordinate 13 specialised institutional agents across career requisitions, autonomous regulations, research clusters, and global alumni networks.\n\nAsk anything, assign an autonomous mission, or select a quick action below.',
+        'MSGI Intelligence is online. Operating as an autonomous Agentic AI ecosystem, I coordinate 12 specialised institutional agents across career requisitions, autonomous regulations, research clusters, and global alumni networks.\n\nAsk anything, assign an autonomous mission, or select a quick action below.',
       timestamp: 'Online',
       agentChain: ['Master Orchestrator', 'Autonomous Multi-Agent Swarm', 'Grounding Core']
     }
@@ -450,7 +449,7 @@ export const Intelligence: React.FC = () => {
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                   <span className="text-[10px] font-mono text-emerald-400 font-semibold">Online</span>
                 </div>
-                <p className="text-[11px] text-[#A89D88]">Autonomous Agentic AI Ecosystem &bull; 13 Specialised Agents Ready</p>
+                <p className="text-[11px] text-[#A89D88]">Autonomous Agentic AI Ecosystem &bull; 12 Specialised Agents Ready</p>
               </div>
             </div>
 
@@ -488,10 +487,10 @@ export const Intelligence: React.FC = () => {
                 type="button"
                 onClick={() => setActiveNav('agents')}
                 className="px-3 py-1.5 rounded-xl bg-[#251D12] border border-[#594522] text-[#F4E9CF] hover:border-[#F5C542] text-xs font-semibold flex items-center space-x-1.5 cursor-pointer transition-colors"
-                title="Inspect all 13 specialised agents"
+                title="Inspect all 12 specialised agents"
               >
                 <Cpu className="w-3.5 h-3.5 text-[#F5C542]" />
-                <span className="hidden sm:inline">Agents (13)</span>
+                <span className="hidden sm:inline">Agents (12)</span>
               </button>
 
               {/* New Session Button */}
@@ -502,7 +501,7 @@ export const Intelligence: React.FC = () => {
                     {
                       id: `new-${Date.now()}`,
                       sender: 'assistant',
-                      content: 'New intelligence session initialized. All 13 specialised agentic AI copilots are ready. Tell me what you want to accomplish.',
+                      content: 'New intelligence session initialized. All 12 specialised agentic AI copilots are ready. Tell me what you want to accomplish.',
                       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                       agentChain: ['Master Orchestrator', 'Autonomous Multi-Agent Swarm', 'Grounding Core']
                     }
@@ -936,12 +935,12 @@ export const Intelligence: React.FC = () => {
             <div>
               <h2 className="font-serif text-xl font-bold text-[#F4E9CF]">Specialised AI Agents Directory</h2>
               <p className="text-xs text-[#C8BDA6]">
-                All 13 institutional agents operating under the Common Foundation Model. Click any agent to inspect and run sandbox dispatches.
+                All 12 institutional agents operating under the Common Foundation Model. Click any agent to inspect and run sandbox dispatches.
               </p>
             </div>
             <div className="flex items-center space-x-3">
               <span className="text-xs font-mono font-bold text-[#F5C542] bg-[#F5C542]/10 border border-[#594522] px-3 py-1.5 rounded-xl">
-                13 Agents Online &bull; RBAC Guarded
+                12 Agents Online &bull; RBAC Guarded
               </span>
               <button
                 type="button"
