@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { NetworkCanvas } from '../../components/auth/NetworkCanvas';
 import { AboutMsecModal } from '../../components/common/AboutMsecModal';
+import { MsecWebsiteModal } from '../../components/common/MsecWebsiteModal';
 import {
   Lock,
   Mail,
@@ -182,7 +183,7 @@ export const Login: React.FC = () => {
       <header className="w-full bg-black/45 border-b border-[#785e2f]/40 shadow-2xl sticky top-0 z-40 backdrop-blur-md shrink-0">
         <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-1.5 sm:py-2 flex flex-col md:flex-row items-center justify-between gap-2 sm:gap-3">
 
-          {/* Left: College Crest + Name & Subtitles */}
+          {/* Left: College Crest + TNEA Code + Name & Subtitles */}
           <div className="flex items-center gap-2.5 sm:gap-3 w-full md:w-auto justify-between md:justify-start">
 
             {/* Official MSEC Shield Crest */}
@@ -192,6 +193,16 @@ export const Login: React.FC = () => {
                 alt="Meenakshi Sundararajan Engineering College Crest"
                 className="w-8 h-8 sm:w-9 sm:h-9 object-contain drop-shadow"
               />
+            </div>
+
+            {/* Official TNEA Code Badge */}
+            <div className="hidden sm:flex flex-col items-center justify-center border border-[#F5C542]/40 bg-[#16120B]/90 rounded-xl px-2.5 py-1 text-center shadow-[0_0_12px_rgba(245,197,66,0.12)] shrink-0">
+              <span className="text-[8px] font-mono tracking-wider text-[#A69A7D] font-bold uppercase leading-none">
+                TNEA CODE
+              </span>
+              <span className="text-xs font-bold text-[#F5C542] tracking-wider leading-none mt-0.5 font-mono">
+                1309
+              </span>
             </div>
 
             {/* College Title & Institutional Details */}
@@ -209,41 +220,31 @@ export const Login: React.FC = () => {
 
           </div>
 
-          {/* Right: "Explore msec.edu.in", "About MSEC", External Link */}
+          {/* Right: "MSEC Page" & "About MSEC" Action Buttons */}
           <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
-
-            {/* "Explore msec.edu.in" Gold Pill Button */}
+            {/* MSEC Page Button */}
             <button
               type="button"
               onClick={() => setIsWebsiteModalOpen(true)}
-              className="px-3 py-1 sm:py-1.5 rounded-lg bg-[#292113]/80 hover:bg-[#3d301b] text-[#F4E9CF] font-semibold text-xs border border-[#785e2f]/70 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
+              className="px-3 py-1 sm:py-1.5 rounded-xl bg-[#292113]/90 hover:bg-[#3d301b] text-[#F4E9CF] font-semibold text-xs border border-[#785e2f]/70 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
+              title="Explore Official MSEC College Portal (msec.edu.in)"
             >
-              <Globe className="w-3 h-3 text-[#F5C542]" />
-              <span>Explore msec.edu.in</span>
+              <Globe className="w-3.5 h-3.5 text-[#F5C542]" />
+              <span>MSEC Page</span>
             </button>
 
-            {/* "About MSEC" Gold Pill Button */}
+            {/* About MSEC Button */}
             <button
               type="button"
               onClick={() => setIsAboutOpen(true)}
-              className="px-3 py-1 sm:py-1.5 rounded-lg bg-[#292113]/80 hover:bg-[#3d301b] text-[#F4E9CF] font-semibold text-xs border border-[#785e2f]/70 transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-sm"
+              className="px-3 py-1 sm:py-1.5 rounded-xl bg-[#292113]/90 hover:bg-[#3d301b] text-[#F4E9CF] hover:text-[#F5C542] font-semibold text-xs border border-[#785e2f]/70 transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-sm"
+              title="About Meenakshi Sundararajan Engineering College"
             >
-              <Info className="w-3 h-3 text-[#F5C542]" />
+              <Info className="w-3.5 h-3.5 text-[#F5C542]" />
               <span>About MSEC</span>
             </button>
-
-            {/* Direct Browser Link Button */}
-            <a
-              href="https://msec.edu.in/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-1 sm:p-1.5 rounded-lg bg-[#292113]/80 hover:bg-[#3d301b] text-[#F4E9CF] border border-[#785e2f]/70 transition-all cursor-pointer"
-              title="Open msec.edu.in in browser"
-            >
-              <ExternalLink className="w-3 h-3 text-[#C8BDA6]" />
-            </a>
-
           </div>
+
 
         </div>
       </header>
@@ -679,56 +680,7 @@ export const Login: React.FC = () => {
       {/* ========================================================= */}
       {/* 4. EMBEDDED OFFICIAL MSEC WEBSITE INTERACTIVE MODAL       */}
       {/* ========================================================= */}
-      {isWebsiteModalOpen && (
-        <div className="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-2 sm:p-6">
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 bg-black/85 backdrop-blur-md transition-opacity"
-            onClick={() => setIsWebsiteModalOpen(false)}
-          />
-
-          {/* Modal Container */}
-          <div className="relative w-full max-w-6xl h-[90vh] bg-[#18140e] border border-[#785e2f] rounded-2xl shadow-2xl flex flex-col overflow-hidden z-10">
-            {/* Modal Bar */}
-            <div className="flex items-center justify-between px-4 py-3 bg-[#241c10] border-b border-[#785e2f]/50 text-white">
-              <div className="flex items-center gap-3">
-                <Globe className="w-5 h-5 text-[#F5C542]" />
-                <span className="font-bold text-sm text-[#F4E9CF]">Meenakshi Sundararajan Engineering College — Official Portal</span>
-                <span className="text-xs font-mono text-[#A69A7D] hidden sm:inline">(https://msec.edu.in)</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <a
-                  href="https://msec.edu.in/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-1 rounded-lg bg-[#382d19] hover:bg-[#44351f] text-xs font-semibold text-[#F4E9CF] border border-[#785e2f]/40 flex items-center gap-1.5 transition-all"
-                >
-                  <span>Open in Browser</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setIsWebsiteModalOpen(false)}
-                  className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#F4E9CF] transition-all cursor-pointer"
-                  title="Close Website Preview"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Live iframe of msec.edu.in */}
-            <div className="flex-1 w-full h-full bg-white relative">
-              <iframe
-                src="https://msec.edu.in/"
-                title="MSEC Official Website"
-                className="w-full h-full border-0"
-                loading="lazy"
-              />
-            </div>
-          </div>
-        </div>
-      )}
+      <MsecWebsiteModal isOpen={isWebsiteModalOpen} onClose={() => setIsWebsiteModalOpen(false)} />
 
       {/* ========================================================= */}
       {/* 5. "ABOUT MSEC" SLIDE-OVER DRAWER (React Portal)          */}

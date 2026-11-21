@@ -49,7 +49,10 @@ export const AboutMsecModal: React.FC<AboutMsecModalProps> = ({ isOpen, onClose 
       />
 
       {/* Slide-over Content Drawer (Fixed to Right Edge, Full Height, Isolated Scrolling Body) */}
-      <div className="relative w-full max-w-2xl bg-[#18140e] border-l border-[#785e2f]/50 text-[#F4E9CF] shadow-[0_0_60px_rgba(0,0,0,0.9)] h-screen max-h-screen z-[10000] flex flex-col justify-between">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-2xl bg-[#18140e] border-l border-[#785e2f]/50 text-[#F4E9CF] shadow-[0_0_60px_rgba(0,0,0,0.9)] h-screen max-h-screen z-[10000] flex flex-col justify-between"
+      >
         {/* 1. FIXED HEADER */}
         <div className="shrink-0 p-5 sm:p-6 pb-4 border-b border-[#785e2f]/30 flex items-start justify-between bg-[#18140e]/95 backdrop-blur-md">
           <div className="flex items-center gap-3">
@@ -68,7 +71,7 @@ export const AboutMsecModal: React.FC<AboutMsecModalProps> = ({ isOpen, onClose 
                 (An Autonomous Institution | Managed by IIET Society)
               </p>
               <div className="flex flex-wrap items-center gap-2 mt-1">
-                <span className="text-[10px] text-[#A69A7D] font-mono px-2 py-0.5 rounded-full bg-black/50 border border-[#594522]/60">
+                <span className="text-[10px] text-[#F5C542] font-mono px-2 py-0.5 rounded-full bg-[#F5C542]/15 border border-[#F5C542]/30 font-bold">
                   TNEA CODE: 1309 • Estd. 2001
                 </span>
                 <span className="text-[10px] text-emerald-400 font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center gap-1">
@@ -90,7 +93,7 @@ export const AboutMsecModal: React.FC<AboutMsecModalProps> = ({ isOpen, onClose 
         </div>
 
         {/* 2. SCROLLABLE BODY */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
+        <div className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6 space-y-6">
           {/* Tagline & Legacy Hero */}
           <div className="bg-[#241c10] rounded-2xl p-5 border border-[#785e2f]/40 space-y-2.5 shadow-lg relative overflow-hidden">
             <div className="flex items-center gap-2">

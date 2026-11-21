@@ -10,10 +10,12 @@ import {
   CheckCircle2,
   Menu,
   Info,
-  Power
+  Power,
+  Globe
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AboutMsecModal } from '../common/AboutMsecModal';
+import { MsecWebsiteModal } from '../common/MsecWebsiteModal';
 
 interface NavbarProps {
   onToggleMobileMenu?: () => void;
@@ -26,6 +28,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
   const [showNotifs, setShowNotifs] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
+  const [isWebsiteModalOpen, setIsWebsiteModalOpen] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -60,6 +63,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
             </button>
           )}
 
+          {/* Official TNEA Code Badge */}
+          <div className="hidden sm:flex flex-col items-center justify-center border border-[#F5C542]/40 bg-[#16120B]/90 rounded-2xl px-3 py-1 text-center shadow-[0_0_12px_rgba(245,197,66,0.12)] shrink-0">
+            <span className="text-[8.5px] font-mono tracking-wider text-[#A69A7D] font-bold uppercase leading-none">
+              TNEA CODE
+            </span>
+            <span className="text-sm font-bold text-[#F5C542] tracking-wider leading-none mt-1 font-mono">
+              1309
+            </span>
+          </div>
+
           {/* MSEC Crest + Title */}
           <Link to="/dashboard" className="flex items-center gap-3.5 group">
             {/* Golden MSEC Crest */}
@@ -82,8 +95,30 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
           </Link>
         </div>
 
-        {/* Right Actions: Bell, User Profile, Power Off */}
-        <div className="flex items-center gap-3 sm:gap-3.5">
+        {/* Right Actions: MSEC Page, About MSEC, Bell, User Profile, Power Off */}
+        <div className="flex items-center gap-2.5 sm:gap-3.5">
+          {/* MSEC Page (Interactive In-App Portal Modal) */}
+          <button
+            type="button"
+            onClick={() => setIsWebsiteModalOpen(true)}
+            className="px-3.5 py-2 rounded-2xl border border-[#F5C542]/30 bg-[#251D12]/80 hover:bg-[#F5C542]/15 hover:border-[#F5C542]/70 text-xs font-semibold text-[#F4E9CF] transition-all hidden md:inline-flex items-center gap-1.5 shadow-sm cursor-pointer active:scale-95"
+            title="Open Official MSEC College Portal (msec.edu.in)"
+          >
+            <Globe className="w-3.5 h-3.5 text-[#F5C542]" />
+            <span>MSEC Page</span>
+          </button>
+
+          {/* About MSEC (Interactive In-App Slide-over Drawer) */}
+          <button
+            type="button"
+            onClick={() => setIsAboutOpen(true)}
+            className="px-3.5 py-2 rounded-2xl border border-[#F5C542]/30 bg-[#251D12]/80 hover:bg-[#F5C542]/15 hover:border-[#F5C542]/70 text-xs font-semibold text-[#F4E9CF] hover:text-[#F5C542] transition-all hidden sm:inline-flex items-center gap-1.5 shadow-sm cursor-pointer active:scale-95"
+            title="About Meenakshi Sundararajan Engineering College"
+          >
+            <Info className="w-3.5 h-3.5 text-[#F5C542]" />
+            <span>About MSEC</span>
+          </button>
+
           {/* Notifications Bell */}
           <div className="relative">
             <button
@@ -180,6 +215,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
                     >
                       <Info className="w-3.5 h-3.5 text-[#F5C542]" /> About MSEC (Autonomous)
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowUserMenu(false);
+                        setIsWebsiteModalOpen(true);
+                      }}
+                      className="w-full text-left px-3 py-2 rounded-xl text-[#C8BDA6] hover:text-[#F5C542] hover:bg-black/40 flex items-center gap-2 transition-colors cursor-pointer"
+                    >
+                      <Globe className="w-3.5 h-3.5 text-[#F5C542]" /> Official MSEC Portal (msec.edu.in)
+                    </button>
                     <Link
                       to="/login"
                       onClick={() => setShowUserMenu(false)}
@@ -220,6 +265,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
 
     {/* Interactive About MSEC Drawer */}
     <AboutMsecModal isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
+
+    {/* Interactive Official MSEC Website Portal Modal */}
+    <MsecWebsiteModal isOpen={isWebsiteModalOpen} onClose={() => setIsWebsiteModalOpen(false)} />
   </>
 );
 };
