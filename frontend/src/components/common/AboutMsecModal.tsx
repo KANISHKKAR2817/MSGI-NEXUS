@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   Compass,
@@ -6,11 +7,7 @@ import {
   Calendar,
   ExternalLink,
   MapPin,
-  Building,
-  GraduationCap,
-  ShieldCheck,
-  Globe,
-  Sparkles
+  ShieldCheck
 } from 'lucide-react';
 
 interface AboutMsecModalProps {
@@ -19,31 +16,38 @@ interface AboutMsecModalProps {
 }
 
 export const AboutMsecModal: React.FC<AboutMsecModalProps> = ({ isOpen, onClose }) => {
-  // Close on Escape key
+  // Close on Escape key & lock body scroll when open
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
       }
     };
+
     if (isOpen) {
       window.addEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = 'hidden';
     }
-    return () => window.removeEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = '';
+    };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 overflow-hidden flex justify-end animate-in fade-in duration-200">
-      {/* Backdrop */}
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] overflow-hidden flex justify-end">
+      {/* Full Viewport Dark Backdrop */}
       <div
-        className="fixed inset-0 bg-black/80 backdrop-blur-md transition-opacity"
+        className="fixed inset-0 bg-black/85 backdrop-blur-md transition-opacity duration-300 animate-in fade-in cursor-pointer"
         onClick={onClose}
+        aria-label="Close modal backdrop"
       />
 
       {/* Slide-over Content Drawer */}
-      <div className="relative w-full max-w-2xl bg-[#18140e] border-l border-[#785e2f]/50 text-[#F4E9CF] shadow-2xl h-full overflow-y-auto p-6 sm:p-8 z-10 flex flex-col justify-between animate-in slide-in-from-right duration-300">
+      <div className="relative w-full max-w-2xl bg-[#18140e] border-l border-[#785e2f]/50 text-[#F4E9CF] shadow-[0_0_50px_rgba(0,0,0,0.9)] h-full overflow-y-auto p-6 sm:p-8 z-[10000] flex flex-col justify-between animate-in slide-in-from-right duration-300">
         <div className="space-y-6">
           {/* Drawer Header */}
           <div className="flex items-start justify-between pb-4 border-b border-[#785e2f]/30">
@@ -198,6 +202,7 @@ export const AboutMsecModal: React.FC<AboutMsecModalProps> = ({ isOpen, onClose 
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

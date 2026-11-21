@@ -10,11 +10,9 @@ import {
   User,
   KeyRound,
   CheckCircle2,
-  Menu,
-  Info
+  Menu
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AboutMsecModal } from '../common/AboutMsecModal';
 
 interface NavbarProps {
   onToggleMobileMenu?: () => void;
@@ -27,7 +25,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
   const [showNotifs, setShowNotifs] = useState(false);
   const [showRoleMenu, setShowRoleMenu] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
-  const [isAboutOpen, setIsAboutOpen] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -107,7 +104,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
         <div className="flex items-center gap-3 sm:gap-3.5">
           {/* Explore msec.edu.in */}
           <a
-            href="https://msec.edu.in/"
+            href="https://msec.edu.in"
             target="_blank"
             rel="noopener noreferrer"
             className="px-4 py-2 rounded-2xl border border-[#F5C542]/30 bg-[#251D12]/80 hover:bg-[#F5C542]/15 hover:border-[#F5C542]/70 text-xs font-medium text-[#F4E9CF] transition-all hidden sm:inline-flex items-center gap-1.5 shadow-sm"
@@ -115,15 +112,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
             Explore msec.edu.in
           </a>
 
-          {/* About MSEC (Interactive In-App Slide-over Drawer) */}
-          <button
-            type="button"
-            onClick={() => setIsAboutOpen(true)}
-            className="px-4 py-2 rounded-2xl border border-[#F5C542]/30 bg-[#251D12]/80 hover:bg-[#F5C542]/15 hover:border-[#F5C542]/70 text-xs font-medium text-[#F4E9CF] hover:text-[#F5C542] transition-all hidden sm:inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
+          {/* About MSEC */}
+          <a
+            href="https://msec.edu.in/about"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-4 py-2 rounded-2xl border border-[#F5C542]/30 bg-[#251D12]/80 hover:bg-[#F5C542]/15 hover:border-[#F5C542]/70 text-xs font-medium text-[#F4E9CF] transition-all hidden sm:inline-flex items-center gap-1.5 shadow-sm"
           >
-            <Info className="w-3.5 h-3.5 text-[#F5C542]" />
             About MSEC
-          </button>
+          </a>
 
           {/* Quick Persona Switcher Pill */}
           <div className="relative">
@@ -267,16 +264,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
                     >
                       <KeyRound className="w-3.5 h-3.5 text-[#F5C542]" /> Register New Account
                     </Link>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowUserMenu(false);
-                        setIsAboutOpen(true);
-                      }}
-                      className="w-full text-left px-3 py-2 rounded-xl text-[#C8BDA6] hover:text-[#F5C542] hover:bg-black/40 flex items-center gap-2 transition-colors cursor-pointer"
-                    >
-                      <Info className="w-3.5 h-3.5 text-[#F5C542]" /> About MSEC (Autonomous)
-                    </button>
                   </div>
 
                   <div className="border-t border-[#F5C542]/15 pt-2">
@@ -293,9 +280,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu }) => {
           )}
         </div>
       </div>
-
-      {/* Interactive About MSEC Drawer */}
-      <AboutMsecModal isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
     </header>
   );
 };

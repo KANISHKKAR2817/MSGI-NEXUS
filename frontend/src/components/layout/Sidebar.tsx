@@ -31,10 +31,8 @@ import {
   PanelLeftOpen,
   X,
   Network,
-  Info,
   LucideIcon
 } from 'lucide-react';
-import { AboutMsecModal } from '../common/AboutMsecModal';
 
 export interface NavItem {
   id: string;
@@ -78,7 +76,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
   const [isProfileOpen, setIsProfileOpen] = useState<boolean>(false);
-  const [isAboutOpen, setIsAboutOpen] = useState<boolean>(false);
 
   const toggleCollapse = () => {
     setIsCollapsed(prev => {
@@ -803,19 +800,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span>Help &amp; Support</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setIsProfileOpen(false);
-                  setIsAboutOpen(true);
-                  if (mobileView && onCloseMobile) onCloseMobile();
-                }}
-                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[#E8D6A8] hover:bg-[#D6AD55]/15 transition-colors cursor-pointer text-left"
-              >
-                <Info className="w-3.5 h-3.5 text-[#D6AD55]" />
-                <span>About MSEC</span>
-              </button>
-
               <div className="my-1 border-t border-[#D6AD55]/15" />
 
               <button
@@ -886,8 +870,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         </div>
       )}
-      {/* 3. ABOUT MSEC MODAL DRAWER */}
-      <AboutMsecModal isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
     </>
   );
 };
