@@ -512,19 +512,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
         </div>
 
-        {/* ===================================================================
-         * PORTAL PURPOSE BANNER (Only in expanded desktop & mobile)
-         * =================================================================== */}
-        {!collapsed && (
-          <div className="px-3.5 pt-2.5 pb-1 shrink-0">
-            <div className="p-2 rounded-xl bg-black/35 border border-[#D6AD55]/15 text-[10.5px] text-[#C8BDA6] leading-snug">
-              <span className="text-[#F5C542] font-bold font-mono block text-[9.5px] uppercase tracking-wider mb-0.5">
-                {portal.portalTitle}
-              </span>
-              <span>{portal.portalTagline}</span>
-            </div>
-          </div>
-        )}
 
         {/* ===================================================================
          * NAVIGATION ITEMS WITH ACTIVE HIGHLIGHTING & TOOLTIPS
