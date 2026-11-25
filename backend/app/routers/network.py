@@ -614,6 +614,7 @@ def get_my_connections(
         
         if other_user:
             results.append({
+                "id": c.id,
                 "connection_id": c.id,
                 "status": c.status,
                 "connected_since": c.created_at.strftime("%b %d, %Y"),
@@ -654,19 +655,22 @@ def get_connection_requests(
         sender = db.query(User).filter(User.id == c.requester_id).first()
         alum = db.query(AlumniProfile).filter(AlumniProfile.user_id == c.requester_id).first()
         if sender:
+            sender_info = {
+                "id": sender.id,
+                "full_name": sender.full_name,
+                "avatar_url": sender.avatar_url,
+                "headline": sender.headline or (f"{alum.current_designation} at {alum.current_company}" if alum else sender.role),
+                "department": sender.department,
+                "company": alum.current_company if alum else None,
+                "location": f"{alum.location_city}, {alum.location_country}" if alum else sender.location
+            }
             received_items.append({
+                "id": c.id,
                 "connection_id": c.id,
                 "note": c.note,
                 "sent_at": c.created_at.strftime("%b %d, %Y"),
-                "sender": {
-                    "id": sender.id,
-                    "full_name": sender.full_name,
-                    "avatar_url": sender.avatar_url,
-                    "headline": sender.headline or (f"{alum.current_designation} at {alum.current_company}" if alum else sender.role),
-                    "department": sender.department,
-                    "company": alum.current_company if alum else None,
-                    "location": f"{alum.location_city}, {alum.location_country}" if alum else sender.location
-                }
+                "sender": sender_info,
+                "requester": sender_info
             })
 
     sent_items = []
@@ -675,6 +679,7 @@ def get_connection_requests(
         alum = db.query(AlumniProfile).filter(AlumniProfile.user_id == c.recipient_id).first()
         if recipient:
             sent_items.append({
+                "id": c.id,
                 "connection_id": c.id,
                 "note": c.note,
                 "sent_at": c.created_at.strftime("%b %d, %Y"),
@@ -1254,51 +1259,209 @@ def get_collaboration_opportunities():
 # 10E. CAREER INSPIRATION & TRAJECTORIES (STUDENTS)
 # ==========================================
 @router.get("/career-inspiration")
-def get_career_inspiration():
+def get_career_inspiration(db: Session = Depends(get_db)):
+    def get_user_meta(email: str, default_name: str, default_avatar: str):
+        u = db.query(User).filter(User.email == email).first()
+        if u:
+            return {"user_id": u.id, "name": u.full_name, "avatar": u.avatar_url or default_avatar}
+        return {"user_id": "", "name": default_name, "avatar": default_avatar}
+
+    kenji = get_user_meta("alumni@msgi.nexus", "Kenji Sato", "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300")
+    maya = get_user_meta("alumni2@msgi.nexus", "Dr. Maya Lin", "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300")
+    akira = get_user_meta("alumni3@msgi.nexus", "Akira Tanaka", "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300")
+    priya = get_user_meta("priya.ramanathan@msgi.nexus", "Priya Ramanathan", "https://images.unsplash.com/photo-1598550874175-4d0ef436c909?w=300")
+    ananya = get_user_meta("ananya.deshmukh@msgi.nexus", "Ananya Deshmukh", "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=300")
+    arjun = get_user_meta("arjun.venkatesh@msgi.nexus", "Arjun Venkatesh", "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=300")
+    rahul = get_user_meta("rahul.balaji@msgi.nexus", "Rahul Balaji", "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=300")
+    siddharth = get_user_meta("siddharth.menon@msgi.nexus", "Siddharth Menon", "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=300")
+    karthik = get_user_meta("karthik.sundaram@msgi.nexus", "Karthik Sundaram", "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=300")
+    sneha = get_user_meta("sneha.ramaswamy@msgi.nexus", "Sneha Ramaswamy", "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=300")
+    naveen = get_user_meta("naveen.pranav@msgi.nexus", "Naveen Pranav", "https://images.unsplash.com/photo-1480429370139-e0132c086e2a?w=300")
+
     return {
         "trajectories": [
             {
-                "title": "From MSEC Embedded Labs to Sony AI Tokyo",
-                "alumnus": "Priya Sharma",
-                "role": "Lead AI Systems Engineer · Sony AI Tokyo",
+                "id": "traj-1",
+                "title": "From MSEC Campus Projects to Google Staff Engineer & Tech Lead",
+                "alumnus": priya["name"],
+                "user_id": priya["user_id"],
+                "role": "Staff Software Engineer & Tech Lead · Google Bengaluru",
+                "domain": "Distributed Systems & Cloud",
+                "batch": "Class of 2014 · CSE",
                 "milestones": [
-                    {"phase": "Year 2", "desc": "Led the autonomous robotics club at MSEC; published first student paper on sensor fusion."},
-                    {"phase": "Year 4", "desc": "Capstone project on edge accelerators was selected for Tokyo Institute of Technology exchange."},
-                    {"phase": "Post-Grad", "desc": "Joined Sony AI Tokyo directly as AI Research Engineer; promoted to Lead Engineer in 2024."}
+                    {"phase": "Year 2", "desc": "Built fault-tolerant distributed key-value store in college lab; won Smart India Hackathon internal track."},
+                    {"phase": "Year 4", "desc": "Cracked competitive programming screens; joined tier-1 product firm as Systems Software Engineer."},
+                    {"phase": "Tech Leadership", "desc": "Joined Google Cloud Spanner team; promoted to Staff Engineer leading petabyte-scale transaction engines."}
                 ],
-                "skills_to_master": ["C++20", "ROS 2", "Linux Concurrency", "TensorRT", "CUDA"],
-                "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120"
+                "skills_to_master": ["Distributed Consensus", "Go", "Kubernetes", "System Design", "Spanner", "Microservices"],
+                "advice": "Master operating system fundamentals, concurrent programming, and read Google research whitepapers early.",
+                "avatar": priya["avatar"]
             },
             {
-                "title": "Undergraduate ML to Google DeepMind Staff Scientist",
-                "alumnus": "Dr. Maya Lin",
-                "role": "Staff Research Scientist · Google DeepMind",
+                "id": "traj-2",
+                "title": "Undergraduate ML to Google DeepMind Staff Research Scientist",
+                "alumnus": maya["name"],
+                "user_id": maya["user_id"],
+                "role": "Staff Research Scientist · Google DeepMind London",
+                "domain": "Artificial Intelligence & Reinforcement Learning",
+                "batch": "Class of 2018 · CSE",
                 "milestones": [
-                    {"phase": "Year 3", "desc": "Applied mathematics and optimization research under MSEC faculty supervision."},
-                    {"phase": "Fellowship", "desc": "Awarded European research fellowship for breakthrough reinforcement learning thesis."},
-                    {"phase": "Leadership", "desc": "Staff Scientist leading foundation model safety architectures in London."}
+                    {"phase": "Year 3", "desc": "Published first undergraduate paper on Multi-Agent Reinforcement Learning under faculty mentorship."},
+                    {"phase": "Fellowship", "desc": "Won international doctoral fellowship at Oxford University; authored 4 top-tier NeurIPS papers."},
+                    {"phase": "Leadership", "desc": "Directing foundation model safety architectures and emergent agent coordination at DeepMind London."}
                 ],
-                "skills_to_master": ["PyTorch", "Mathematical Optimization", "Distributed RL", "Research Paper Writing"],
-                "avatar": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=120"
+                "skills_to_master": ["PyTorch", "JAX", "Reinforcement Learning", "Mathematical Optimization", "Research Methodology"],
+                "advice": "Don't just run LLM wrappers; understand loss functions, gradient dynamics, and mathematical foundations.",
+                "avatar": maya["avatar"]
             },
             {
-                "title": "Campus Prototype to Y Combinator Venture Founder",
-                "alumnus": "Akira Tanaka",
+                "id": "traj-3",
+                "title": "MSEC VLSI Labs to Nvidia Blackwell GPU Inference Acceleration",
+                "alumnus": ananya["name"],
+                "user_id": ananya["user_id"],
+                "role": "Senior GPU Computing & CUDA Engineer · Nvidia San Francisco",
+                "domain": "Semiconductors & Accelerated Computing",
+                "batch": "Class of 2017 · ECE",
+                "milestones": [
+                    {"phase": "Year 2", "desc": "Mastered digital design and computer architecture; built custom FPGA signal processors in college VLSI lab."},
+                    {"phase": "Year 4", "desc": "Wrote open-source CUDA matrix multiplication kernels; secured high-performance computing internship."},
+                    {"phase": "Silicon Engineering", "desc": "Joined Nvidia; co-developed sub-millisecond TensorRT-LLM attention kernels for Blackwell GPUs."}
+                ],
+                "skills_to_master": ["CUDA C++", "TensorRT", "GPU Architecture", "Parallel Computing", "Triton", "Low-Level Optimization"],
+                "advice": "Core branch students who combine hardware architecture understanding with CUDA have exceptional global demand.",
+                "avatar": ananya["avatar"]
+            },
+            {
+                "id": "traj-4",
+                "title": "Mechanical Engineering SAE BAJA to Tesla Autopilot Vehicle Dynamics",
+                "alumnus": arjun["name"],
+                "user_id": arjun["user_id"],
+                "role": "Autonomous Autopilot Controls Engineer · Tesla Palo Alto",
+                "domain": "Autonomous Vehicles & Robotics",
+                "batch": "Class of 2017 · Mechanical",
+                "milestones": [
+                    {"phase": "Year 2", "desc": "Vehicle dynamics lead for MSEC SAE BAJA all-terrain vehicle; programmed electronic telemetry loggers."},
+                    {"phase": "Year 4", "desc": "Combined mechanical dynamics with ROS and computer vision for autonomous obstacle avoidance."},
+                    {"phase": "Silicon Valley", "desc": "Joined Tesla Autopilot team in Palo Alto; patented novel trajectory smoothing controllers for FSD."}
+                ],
+                "skills_to_master": ["Control Theory", "C++", "MATLAB / Simulink", "ROS 2", "CAN Bus Telemetry", "Vehicle Dynamics"],
+                "advice": "Bridge mechanical principles with modern software. Robotics and autonomy require true multi-disciplinary engineers.",
+                "avatar": arjun["avatar"]
+            },
+            {
+                "id": "traj-5",
+                "title": "College Drone Club to Y Combinator $4.2M Venture Founder",
+                "alumnus": akira["name"],
+                "user_id": akira["user_id"],
                 "role": "Founder & CEO · DroneFlow Inc. San Francisco",
+                "domain": "Startups & Venture Incubation",
+                "batch": "Class of 2019 · Mechanical & Robotics",
                 "milestones": [
-                    {"phase": "Year 3", "desc": "Competed in national drone competitions; built autonomous flight controller in college lab."},
-                    {"phase": "Incubation", "desc": "Secured seed grant and initial enterprise logistics trials in Chennai."},
-                    {"phase": "Scaling", "desc": "Accepted into Y Combinator W22; raised $4.2M from Silicon Valley tier-1 VCs."}
+                    {"phase": "Year 3", "desc": "Built autonomous flight controller in college lab; won national collegiate aerial robotics cup."},
+                    {"phase": "Incubation", "desc": "Secured MSGI incubator seed grant; launched live drone logistics trials with enterprise partners."},
+                    {"phase": "Scaling", "desc": "Selected for Y Combinator W22; raised $4.2M Series A from premier Silicon Valley venture capital."}
                 ],
-                "skills_to_master": ["Rapid Prototyping", "Flight Dynamics", "Product Strategy", "Venture Pitching"],
-                "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120"
+                "skills_to_master": ["Venture Strategy", "Autonomous Avionics", "Product-Market Fit", "Rapid Prototyping", "Team Building"],
+                "advice": "Build real hardware/software prototypes that solve tangible painful problems. Pitching real prototypes wins investors.",
+                "avatar": akira["avatar"]
+            },
+            {
+                "id": "traj-6",
+                "title": "Campus Graduate to Heading 120-Engineer SaaS Org at Zoho",
+                "alumnus": rahul["name"],
+                "user_id": rahul["user_id"],
+                "role": "Director of Product Engineering · Zoho Corporation Chennai",
+                "domain": "Enterprise Software & SaaS",
+                "batch": "Class of 2012 · CSE",
+                "milestones": [
+                    {"phase": "Year 4", "desc": "Joined Zoho fresh out of MSEC campus placements as Junior Java Developer."},
+                    {"phase": "Architect", "desc": "Designed zero-downtime database sharding layers powering millions of Zoho Creator business users."},
+                    {"phase": "Director", "desc": "Now oversees product engineering for entire Zoho Creator suite; hires dozens of MSEC graduates each year."}
+                ],
+                "skills_to_master": ["Java High-Performance", "Distributed Databases", "SaaS Multi-Tenancy", "Engineering Leadership", "System Design"],
+                "advice": "Focus on high code quality and deep product commitment. Long-term technical excellence compound exponentially.",
+                "avatar": rahul["avatar"]
+            },
+            {
+                "id": "traj-7",
+                "title": "Open Source Contributions to Global Payments Scaling at Stripe",
+                "alumnus": sneha["name"],
+                "user_id": sneha["user_id"],
+                "role": "Senior Backend Engineer (Global Payments) · Stripe Singapore",
+                "domain": "FinTech & Distributed Ledgers",
+                "batch": "Class of 2019 · CSE",
+                "milestones": [
+                    {"phase": "Year 2", "desc": "Active open source contributor in Go and distributed systems; maintained popular developer CLI tools."},
+                    {"phase": "Year 4", "desc": "Cracked international screening for FinTech infrastructure; relocated to Singapore tech hub."},
+                    {"phase": "High Availability", "desc": "Architected automated currency settlement rails processing over $12B annually with 99.999% SLA."}
+                ],
+                "skills_to_master": ["Go", "Kafka", "Idempotent API Design", "High-Availability Systems", "PostgreSQL Internals", "Payment Security"],
+                "advice": "Open source is your best portfolio. High-quality GitHub contributions get you direct recruiter attention globally.",
+                "avatar": sneha["avatar"]
+            },
+            {
+                "id": "traj-8",
+                "title": "Operating Systems Enthusiast to Apple CoreOS Runtime Engineer",
+                "alumnus": siddharth["name"],
+                "user_id": siddharth["user_id"],
+                "role": "Senior Software Engineer (CoreOS & Metal) · Apple Cupertino",
+                "domain": "Systems Programming & Operating Systems",
+                "batch": "Class of 2016 · IT",
+                "milestones": [
+                    {"phase": "Year 2", "desc": "Wrote custom Unix-like mini kernel in C for campus systems programming symposium."},
+                    {"phase": "Year 4", "desc": "Specialized in GPU graphics drivers and Metal shaders; presented at Apple Developer Labs."},
+                    {"phase": "Cupertino Core", "desc": "Shipped critical memory subsystem optimizations and Metal 3 runtimes on Apple Silicon."}
+                ],
+                "skills_to_master": ["Swift Concurrency", "C++", "Kernel Memory Models", "Metal Graphics API", "Low-Latency Runtimes"],
+                "advice": "Don't treat computers as black boxes. Understand assembly, cache hierarchies, and memory management.",
+                "avatar": siddharth["avatar"]
+            },
+            {
+                "id": "traj-9",
+                "title": "Student Developer to Microsoft Principal AI Cloud Architect",
+                "alumnus": karthik["name"],
+                "user_id": karthik["user_id"],
+                "role": "Principal AI Architect · Microsoft Cloud & AI Seattle",
+                "domain": "Enterprise AI & Cloud Architectures",
+                "batch": "Class of 2013 · CSE",
+                "milestones": [
+                    {"phase": "Year 3", "desc": "Microsoft Student Partner lead at MSEC; organised campus workshops on cloud computing and C#."},
+                    {"phase": "Solutions", "desc": "Joined Microsoft as Enterprise Solutions Engineer; architected initial Azure migrations for Fortune 500s."},
+                    {"phase": "Principal AI", "desc": "Architecting Azure OpenAI, enterprise copilot models, and multi-agent reasoning systems worldwide."}
+                ],
+                "skills_to_master": ["Azure OpenAI", "Semantic Kernel", "Cloud Scale Architectures", "Enterprise Security", "Technical Strategy"],
+                "advice": "Combine strong communication skills with deep architectural breadth to become a trusted enterprise technical leader.",
+                "avatar": karthik["avatar"]
+            },
+            {
+                "id": "traj-10",
+                "title": "Civil Engineering to Mega Smart Airport Digital Twins in Dubai",
+                "alumnus": naveen["name"],
+                "user_id": naveen["user_id"],
+                "role": "Lead Project Engineer & Smart Infrastructure Consultant · L&T Dubai",
+                "domain": "Smart Infrastructure & Digital Construction",
+                "batch": "Class of 2016 · Civil",
+                "milestones": [
+                    {"phase": "Year 3", "desc": "Pioneered sensorized structural load monitoring project in MSEC concrete & structural testing labs."},
+                    {"phase": "Digital Construction", "desc": "Mastered BIM 360, IoT sensor networks, and automated telemetry for metro rail projects."},
+                    {"phase": "Global Megaprojects", "desc": "Leads digital twin monitoring and sustainable smart infrastructure expansions in Dubai and the GCC."}
+                ],
+                "skills_to_master": ["BIM 360 / Revit", "Digital Twins", "IoT Structural Sensors", "Sustainable Engineering", "Project Management"],
+                "advice": "Civil engineers who embrace digital twins, IoT, and automated monitoring lead the future of world-class infrastructure.",
+                "avatar": naveen["avatar"]
             }
         ],
         "top_recruiting_companies": [
-            {"company": "Sony AI", "hub": "Tokyo", "alumni_count": 38, "open_roles": "Perception Engineer, Robotics AI"},
-            {"company": "Google", "hub": "London & Mountain View", "alumni_count": 92, "open_roles": "Software Engineer, Research Scientist"},
-            {"company": "Amazon AWS", "hub": "Seattle & Bangalore", "alumni_count": 140, "open_roles": "Cloud Architect, SDE II"},
-            {"company": "Zoho Corporation", "hub": "Chennai", "alumni_count": 480, "open_roles": "Full-Stack Dev, Security Analyst"}
+            {"company": "Google", "hub": "Mountain View, London & Bengaluru", "alumni_count": 92, "open_roles": "Distributed Systems, Machine Learning, Cloud"},
+            {"company": "Microsoft", "hub": "Seattle, Redmond & Hyderabad", "alumni_count": 84, "open_roles": "Azure AI Architect, Systems Engineer, Copilot"},
+            {"company": "Nvidia", "hub": "Santa Clara & Bengaluru", "alumni_count": 46, "open_roles": "CUDA Engineer, TensorRT Kernel Dev, Hardware Verification"},
+            {"company": "Apple", "hub": "Cupertino & Singapore", "alumni_count": 52, "open_roles": "CoreOS Systems, Metal Graphics, Firmware"},
+            {"company": "Amazon AWS", "hub": "Seattle, Chennai & Bengaluru", "alumni_count": 140, "open_roles": "Solutions Architect, Serverless SDE II, DevOps"},
+            {"company": "Zoho Corporation", "hub": "Chennai", "alumni_count": 480, "open_roles": "Product Engineer, Security Analyst, Low-Code Platform Dev"},
+            {"company": "Sony AI", "hub": "Tokyo", "alumni_count": 38, "open_roles": "Perception Engineer, Robotic Intelligence, ROS 2"},
+            {"company": "Tesla", "hub": "Palo Alto & Berlin", "alumni_count": 28, "open_roles": "Autopilot Controls, Embedded Vehicle Systems, Telemetry"},
+            {"company": "Stripe", "hub": "Singapore & Dublin", "alumni_count": 34, "open_roles": "High-Availability Backend, Payment Rails, Distributed Data"},
+            {"company": "Freshworks", "hub": "Chennai & San Mateo", "alumni_count": 195, "open_roles": "Frontend Architect, Customer Experience Cloud, SRE"}
         ]
     }
 

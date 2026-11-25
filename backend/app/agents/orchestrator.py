@@ -64,38 +64,77 @@ class MasterOrchestrator:
         return "GENERAL_INSTITUTIONAL_INTELLIGENCE"
 
     @classmethod
+    @classmethod
     def _decompose_goal(cls, goal: str, user: User) -> List[WorkflowStep]:
         g = goal.lower()
         plan = []
         
+        # Detect target role
+        target_role = "AI Engineer"
+        for role_candidate in ["machine learning engineer", "data scientist", "full stack developer", "robotics engineer", "cloud architect", "quantitative analyst", "product manager", "cybersecurity specialist", "founder"]:
+            if role_candidate in g:
+                target_role = role_candidate.title()
+                break
+
+        # Detect target geography
+        target_country = "Global"
+        target_city = "Global"
+        if "japan" in g or "tokyo" in g:
+            target_country = "Japan"
+            target_city = "Tokyo"
+        elif "uk" in g or "london" in g:
+            target_country = "United Kingdom"
+            target_city = "London"
+        elif "us" in g or "usa" in g or "san francisco" in g or "silicon valley" in g or "new york" in g:
+            target_country = "United States"
+            target_city = "San Francisco"
+        elif "singapore" in g:
+            target_country = "Singapore"
+            target_city = "Singapore"
+        elif "germany" in g or "berlin" in g or "munich" in g:
+            target_country = "Germany"
+            target_city = "Berlin"
+        elif "india" in g or "bengaluru" in g or "chennai" in g:
+            target_country = "India"
+            target_city = "Bengaluru"
+
         # 1. Career & Profile Analysis
         plan.append(WorkflowStep(
             step_id=str(uuid.uuid4())[:8],
             agent_name="Career Intelligence Agent",
-            description="Analyze student profile and assess skill gaps for target role",
+            description=f"Analyze student profile and assess skill gaps for {target_role} ({target_city})",
             tool="analyze_skill_gap",
-            input_data={"target_role": "AI Engineer (Tokyo, Japan)"},
+            input_data={"target_role": f"{target_role} ({target_city}, {target_country})"},
             status="pending"
         ))
         
         # 2. Alumni Discovery in Target Geography
-        target_country = "Japan" if ("japan" in g or "tokyo" in g) else "Global"
         plan.append(WorkflowStep(
             step_id=str(uuid.uuid4())[:8],
             agent_name="Alumni Discovery Agent",
-            description=f"Discover verified institutional alumni working in {target_country}",
+            description=f"Discover verified institutional alumni working in {target_city if target_city != 'Global' else target_country}",
             tool="search_alumni_directory",
-            input_data={"country": target_country, "skills": "AI", "willing_to_mentor": True},
+            input_data={"country": target_country, "skills": "Tech", "willing_to_mentor": True},
             status="pending"
         ))
         
         # 3. Learning Pathway Generation
+        learning_focus = ["Core Engineering", "System Design", "Cloud Infrastructure"]
+        if "ai" in g or "machine learning" in g or "data" in g:
+            learning_focus = ["PyTorch", "FastAPI", "Transformers", "CUDA Acceleration"]
+        elif "web" in g or "full stack" in g:
+            learning_focus = ["TypeScript", "React", "Node.js", "PostgreSQL"]
+        if target_country == "Japan":
+            learning_focus.append("JLPT Japanese")
+        elif target_country == "Germany":
+            learning_focus.append("Goethe German")
+
         plan.append(WorkflowStep(
             step_id=str(uuid.uuid4())[:8],
             agent_name="Learning Intelligence Agent",
-            description="Formulate tailored learning pathway and technical curriculum",
+            description=f"Formulate tailored learning pathway and technical curriculum for {target_role}",
             tool="recommend_learning_pathway",
-            input_data={"focus_areas": ["PyTorch", "FastAPI", "Robotics", "JLPT Japanese"]},
+            input_data={"focus_areas": learning_focus},
             status="pending"
         ))
         
@@ -103,19 +142,25 @@ class MasterOrchestrator:
         plan.append(WorkflowStep(
             step_id=str(uuid.uuid4())[:8],
             agent_name="Opportunity Radar Agent",
-            description=f"Match verified career opportunities and internships in {target_country}",
+            description=f"Match verified career opportunities and internships in {target_city if target_city != 'Global' else target_country}",
             tool="match_jobs",
-            input_data={"target_location": target_country},
+            input_data={"target_location": target_city if target_city != "Global" else target_country},
             status="pending"
         ))
         
         # 5. Actionable Human Approval Gate
+        mentor_target = f"Senior Alumni Lead ({target_city}, {target_country})"
+        if target_country == "Japan":
+            mentor_target = "Priya Sharma (Sony AI, Tokyo)"
+        elif target_country == "United States":
+            mentor_target = "Akira Tanaka (DroneFlow, San Francisco)"
+
         plan.append(WorkflowStep(
             step_id=str(uuid.uuid4())[:8],
             agent_name="Trust & Safety Agent",
-            description="Submit mentorship connection proposal to verified Senior Alum in Tokyo",
+            description=f"Submit mentorship connection proposal to verified Senior Alum in {target_city}",
             tool="request_mentorship_connection",
-            input_data={"action": "connect_mentor", "target": "Kenji Sato (Sony AI, Tokyo)"},
+            input_data={"action": "connect_mentor", "target": mentor_target},
             requires_approval=True,
             status="awaiting_approval"
         ))

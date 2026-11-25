@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { CustomDropdown } from '../components/common/CustomDropdown';
 import {
   Building2,
   TrendingUp,
@@ -52,17 +53,18 @@ export const DepartmentAnalytics: React.FC = () => {
         </div>
 
         {/* Department Switcher */}
-        <select
+        <CustomDropdown
           value={department}
-          onChange={e => setDepartment(e.target.value)}
-          className="bg-black/50 border border-[#785e2f]/70 rounded-xl px-3.5 py-2 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542]"
-        >
-          <option value="Computer Science & Engineering">Computer Science & Engineering</option>
-          <option value="Information Technology">Information Technology</option>
-          <option value="Artificial Intelligence & Data Science">AI & Data Science</option>
-          <option value="Electronics & Communication">Electronics & Communication</option>
-          <option value="Mechanical & Mechatronics">Mechanical & Mechatronics</option>
-        </select>
+          onChange={(val) => setDepartment(val)}
+          menuWidth="w-72"
+          options={[
+            { value: 'Computer Science & Engineering', label: 'Computer Science & Engineering' },
+            { value: 'Information Technology', label: 'Information Technology' },
+            { value: 'Artificial Intelligence & Data Science', label: 'AI & Data Science' },
+            { value: 'Electronics & Communication', label: 'Electronics & Communication' },
+            { value: 'Mechanical & Mechatronics', label: 'Mechanical & Mechatronics' }
+          ]}
+        />
       </div>
 
       {/* Primary KPI Metrics */}

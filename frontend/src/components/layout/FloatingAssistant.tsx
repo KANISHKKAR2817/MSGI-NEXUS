@@ -154,13 +154,12 @@ export const FloatingAssistant: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <div>
                       <span className="text-[10px] uppercase font-bold text-slate-400">Workflow Status:</span>{' '}
-                      <span className={`text-xs font-bold uppercase px-2.5 py-0.5 rounded-full ${
-                        workflow.status === 'completed'
-                          ? 'bg-emerald-400/15 text-emerald-300 border border-emerald-400/30'
-                          : workflow.status === 'awaiting_approval'
+                      <span className={`text-xs font-bold uppercase px-2.5 py-0.5 rounded-full ${workflow.status === 'completed'
+                        ? 'bg-emerald-400/15 text-emerald-300 border border-emerald-400/30'
+                        : workflow.status === 'awaiting_approval'
                           ? 'bg-amber-400/15 text-amber-300 border border-amber-400/30'
                           : 'bg-sky-400/15 text-sky-300 border border-sky-400/30'
-                      }`}>
+                        }`}>
                         {workflow.status.replace('_', ' ')}
                       </span>
                     </div>
@@ -206,11 +205,10 @@ export const FloatingAssistant: React.FC = () => {
                         <div
                           key={step.step_id}
                           onClick={() => setActiveStepTab(idx)}
-                          className={`p-3.5 rounded-xl border text-xs cursor-pointer transition-all ${
-                            activeStepTab === idx
-                              ? 'bg-amber-400/15 border-amber-400/50 shadow-[0_0_15px_rgba(212,175,55,0.15)] ring-1 ring-amber-400/40'
-                              : 'glass-inner hover:border-white/[0.16]'
-                          }`}
+                          className={`p-3.5 rounded-xl border text-xs cursor-pointer transition-all ${activeStepTab === idx
+                            ? 'bg-amber-400/15 border-amber-400/50 shadow-[0_0_15px_rgba(212,175,55,0.15)] ring-1 ring-amber-400/40'
+                            : 'glass-inner hover:border-white/[0.16]'
+                            }`}
                         >
                           <div className="flex items-center justify-between mb-1">
                             <span className="font-semibold text-white truncate">{step.agent_name}</span>

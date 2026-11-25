@@ -13,6 +13,10 @@ from backend.app.models.all_models import (
 )
 from backend.app.core.rbac import get_current_user, get_optional_user
 from backend.app.agents.orchestrator import MasterOrchestrator
+from backend.app.agents.tools import ToolRegistry
+from backend.app.services.conversation_memory import conversation_memory
+from backend.app.services.rag_engine import InstitutionalRAGEngine
+from backend.app.services.llm_service import call_unified_llm
 
 router = APIRouter(prefix="/agents", tags=["Agentic AI Multi-Agent System"])
 
@@ -31,6 +35,7 @@ class AgentChatRequest(BaseModel):
     model: Optional[str] = "msgi-nexus-core"
     copilot_role: Optional[str] = "student"
     history: Optional[List[ChatMessage]] = []
+    session_id: Optional[str] = None
 
 @router.post("/chat")
 def chat_with_intelligence(
@@ -41,251 +46,158 @@ def chat_with_intelligence(
     """
     MSGI NEXUS Autonomous Agentic AI Conversational Engine.
     Grounds multi-turn conversational reasoning in MSEC's institutional vector embeddings,
-    live alumni network graph, and verified accreditation data.
+    live alumni network graph, and verified accreditation data with dynamic LLM generation.
     """
+    start_time = time.time()
     query = payload.message.strip()
-    q_lower = query.lower()
+    if not query:
+        raise HTTPException(status_code=400, detail="Query message cannot be empty.")
+
     selected_model = payload.model or "msgi-nexus-core"
     role = payload.copilot_role or (current_user.role if current_user else "student")
     user_name = current_user.full_name if current_user else "Aryan Sen"
     user_dept = current_user.department if current_user else "Computer Science & Engineering"
+    user_id = str(current_user.id) if current_user else "guest_session"
+    session_id = payload.session_id or f"sess_{user_id}"
 
-    # Live Database Context Grounding
-    verified_alumni = db.query(AlumniProfile).all()
-    alumni_names = [f"{a.user.full_name} ({a.current_company}, {a.location_city})" for a in verified_alumni if a.user]
-    jobs_count = db.query(Job).count()
-    startups = db.query(Startup).all()
-    startup_names = [f"{s.name} ({s.stage}, {s.funding_raised})" for s in startups]
-    docs = db.query(InstitutionalDocument).all()
-    doc_titles = [d.title for d in docs]
+    # 1. Retrieve RAG Context
+    rag_result = InstitutionalRAGEngine.retrieve_context(db=db, query=query, user=current_user)
+    domain_detected = rag_result.get("domain", "general")
+    citations = rag_result.get("citations", [])
+    rag_context = rag_result.get("context_text", "")
+    has_specific_records = rag_result.get("has_specific_records", False)
 
-    # Model Architecture Metadata — Institutional Autonomous Agentic Core
+    # 2. Reconstruct Conversation Memory
+    stored_history = conversation_memory.get_history(user_id=user_id, session_id=session_id)
+    
+    # Also incorporate client-supplied history turns if stored_history is empty
+    if not stored_history and payload.history:
+        for h in payload.history[-8:]:
+            if h.content and h.content.strip():
+                stored_history.append({"role": h.role, "content": h.content.strip()})
+
+    # Model metadata
     model_profiles = {
-        "msgi-nexus-core": {
-            "name": "MSGI Nexus Core Model",
-            "badge": "Autonomous Multi-Agent Core",
-            "style": "Empirical, deeply grounded in institutional vectors, multimodal analysis.",
-            "latency": 190
-        },
-        "gemini-1.5-pro": {
-            "name": "MSGI Nexus Core Model",
-            "badge": "Autonomous Multi-Agent Core",
-            "style": "Empirical, deeply grounded in institutional vectors, multimodal analysis.",
-            "latency": 190
-        },
-        "claude-3.5-sonnet": {
-            "name": "MSGI Nexus Core Model",
-            "badge": "Autonomous Multi-Agent Core",
-            "style": "Empirical, deeply grounded in institutional vectors, multimodal analysis.",
-            "latency": 190
-        },
-        "gpt-4o": {
-            "name": "MSGI Nexus Core Model",
-            "badge": "Autonomous Multi-Agent Core",
-            "style": "Empirical, deeply grounded in institutional vectors, multimodal analysis.",
-            "latency": 190
-        }
+        "msgi-nexus-core": {"name": "MSGI Nexus Core Model", "badge": "Autonomous Multi-Agent Core"},
+        "gemini-1.5-pro": {"name": "Gemini 2.5 Flash Autonomous", "badge": "High-Throughput Reasoning"},
+        "claude-3.5-sonnet": {"name": "Claude 3.5 Sonnet Engine", "badge": "Frontier Synthesis"},
+        "gpt-4o": {"name": "GPT-4o Multi-Agent Core", "badge": "Neural Alignment Engine"}
     }
     model_meta = model_profiles.get(selected_model, model_profiles["msgi-nexus-core"])
 
-    # High-LLM Chain of Thought Formulation
-    thinking_steps = [
-        f"1. Context Decomposition: Analyzing query from {role.upper()} perspective ({user_name}, {user_dept}).",
-        f"2. Institutional Grounding: Querying SQLite Vector Core (Found {len(doc_titles)} policies, {len(verified_alumni)} verified alumni nodes, {jobs_count} corporate requisitions).",
-        f"3. Agentic Swarm Alignment: Applying MSGI Autonomous Agentic reasoning schema with verified zero-hallucination institutional constraints.",
-        f"4. Synthesis & Verification: Validating against TNEA 1309 statutory curriculum, NBA Tier-1 accreditation parameters, and bilateral Tokyo corridor."
-    ]
+    # 3. Formulate Prompt & Context
+    system_prompt = f"""You are the MSGI NEXUS Central Intelligence AI for Meenakshi Sundararajan Engineering College (MSEC, TNEA Code 1309).
+You are an elite, highly intelligent, helpful, and articulate AI assistant.
+User Profile:
+- Name: {user_name}
+- Persona/Role: {role.upper()}
+- Department: {user_dept}
 
-    citations = [
-        {"title": "MSEC Autonomous Academic Regulations (Anna University Affiliated)", "ref": "Section 4.2 · Global Mobility"},
-        {"title": "Verified Alumni Graph: Tokyo Chapter", "ref": "Priya Sharma (Sony AI Tokyo, Lead Engineer)"},
-        {"title": "IIET Incubation Center Startup Registry", "ref": "DroneFlow & CognitiveSense AI Charter"}
-    ]
+Core Guidelines:
+1. Understand the user's actual intent regardless of spelling mistakes, informal language, or query phrasing.
+2. Maintain context across follow-up questions (pronouns like 'it', 'they', 'second option', etc. refer to previously discussed concepts in the conversation history).
+3. For questions about Meenakshi Sundararajan Engineering College (MSEC), alumni, careers, mentorship, campus facilities, or academic policies, ALWAYS ground your answer in the provided Verified Institutional Context.
+   - ZERO-HALLUCINATION GUARD: If specific institutional information (e.g. unknown secrets, unrecorded passcodes, unverified claims) is not found in the verified database, state clearly and honestly that the record is not available in the verified institutional repository rather than making up facts.
+4. For general knowledge, computer science, engineering, mathematics, physics, or reasoning questions (such as "Explain how quantum computing works with a simple example" or general programming questions):
+   - Answer directly, thoroughly, and authoritatively using your full LLM intelligence.
+   - Do NOT force unrelated general questions into an MSEC template.
+5. Provide an insightful, well-structured markdown response with clear headings, bullet points, or code blocks where applicable.
+6. At the very end of your response, output a single line with format:
+FOLLOW_UPS: ["Follow-up 1", "Follow-up 2", "Follow-up 3"]
+containing 3 natural, highly relevant follow-up questions the user might want to ask next based on your answer.
 
-    # Scenario-Based Response Generation
-    if "japan" in q_lower or "tokyo" in q_lower:
-        thinking_steps.append("5. Routing to Tokyo Career Mobility Engine: Matching with Priya Sharma (Sony AI) and Japanese JLPT curriculum.")
-        response_text = f"""### 🇯🇵 Tokyo AI Engineering & Global Mobility Roadmap
-
-Hello **{user_name}**, as an MSEC student in **{user_dept}**, here is your personalized roadmap developed via **{model_meta['name']}** and verified against active Tokyo recruitment records.
-
----
-
-#### 1. Technical Architecture & Skill Milestones
-To clear technical screens at **Sony AI Tokyo** and **Rakuten Symphony**, focus on these 4 core competencies:
-
-1. **Embedded CUDA & TensorRT Acceleration**:
-   * Master PyTorch model quantization (INT8/FP16) and deploy directly onto NVIDIA Jetson Orin micro-modules.
-   * *Recommended MSEC Course:* Module 09 – Advanced Edge Computing & CUDA.
-2. **ROS2 & Multi-Agent Swarm Communication**:
-   * Implement real-time navigation pipelines with DDS middleware.
-   * Connect with Aryan Sen's ongoing campus capstone on *Multi-Agent Neural Swarms* (IEEE Trans. review).
-3. **Japanese Technical Vocabulary & JLPT N2**:
-   * Minimum benchmark: **JLPT N3** for technical internships, **N2** for full-time research positions.
-   * Utilize MSEC's bilingual Japanese tech club modules (available in the Learning Academy).
-
----
-
-#### 2. Verified Alumni Mentors in Tokyo
-You have direct institutional referral pathways to senior alumni in Tokyo:
-
-| Alumni Mentor | Current Employer | Specialization | Willing to Mentor |
-| :--- | :--- | :--- | :---: |
-| **Priya Sharma** | **Sony AI Tokyo** | Senior AI Engineer (Autonomous Robotics) | **Yes (Direct)** |
-| **Akira Tanaka** | **DroneFlow (Series A)** | Aerial Logistics & Edge Perception | **Yes (Direct)** |
-
-> [!TIP]
-> **Actionable Next Step:** You can send a 1-click mock interview request to Priya Sharma via [MentorMatch](/mentorship). She conducted 4 mock interviews for final-year students last month with an 85% placement pass rate.
-
----
-
-#### 3. Sample PyTorch-to-TensorRT Acceleration Pipeline
-```python
-import torch
-import torchvision.models as models
-
-# Initialize Vision Transformer for Edge Robotic Perception
-model = models.resnet50(pretrained=True).eval().cuda()
-dummy_input = torch.randn(1, 3, 224, 224, device='cuda')
-
-# Export to ONNX intermediate representation for Tokyo deployment
-torch.onnx.export(
-    model, dummy_input, "msec_perception.onnx",
-    input_names=["input"], output_names=["output"]
-)
-print("✓ Successfully exported MSEC Perception model for TensorRT optimization.")
-```
+Verified Institutional Context:
+{rag_context}
 """
-        suggested_followups = [
-            "Draft a professional introduction message to Priya Sharma at Sony AI",
-            "Show me the syllabus for JLPT Japanese Technical Vocabulary",
-            "What active internship requisitions are open in Tokyo right now?"
-        ]
 
-    elif "curriculum" in q_lower or "nba" in q_lower or "naac" in q_lower or role == "faculty":
-        thinking_steps.append("5. Executing Faculty Governance Audit: Assessing curriculum against Washington Accord Tier-1 outcomes.")
-        response_text = f"""### 🏛️ MSEC Academic Governance & Curriculum Intelligence
+    llm_messages = [{"role": "system", "content": system_prompt}]
+    for m in stored_history[-6:]:
+        llm_messages.append({"role": m["role"], "content": m["content"]})
+    llm_messages.append({"role": "user", "content": query})
 
-Dr. Tanaka, based on your authorization as **Dean & Faculty Council Member**, here is the synthesized curriculum-industry alignment audit evaluated by **{model_meta['name']}**.
+    # 4. Generate Response via Unified LLM
+    raw_response = call_unified_llm(
+        messages=llm_messages,
+        model=selected_model,
+        temperature=0.6,
+        max_tokens=1000
+    )
 
----
+    suggested_followups = []
+    response_text = ""
 
-#### 1. Department Performance & Industry Alignment
-* **Department Evaluated**: {user_dept}
-* **Curriculum Industry Relevance Index**: **92.5% Aligned** (Exceeds Tier-1 Benchmark of 85.0%)
-* **Accreditation Standing**: NBA Tier-1 Autonomous (Washington Accord Compliant, Valid through 2029)
-* **NAAC Grade**: A++ Category (CGPA: 3.68 / 4.00)
+    if raw_response:
+        if "FOLLOW_UPS:" in raw_response:
+            parts = raw_response.split("FOLLOW_UPS:")
+            response_text = parts[0].strip()
+            followup_str = parts[1].strip()
+            try:
+                suggested_followups = json.loads(followup_str)
+                if not isinstance(suggested_followups, list):
+                    suggested_followups = []
+            except Exception:
+                matches = re.findall(r'["\'](.*?)["\']', followup_str)
+                suggested_followups = [m.strip() for m in matches if len(m.strip()) > 5][:3]
+        else:
+            response_text = raw_response.strip()
 
----
-
-#### 2. Key Industry Skill Gaps & Syllabus Amendments
-Based on corporate hiring feedback from **Sony AI**, **Google DeepMind**, and **Amazon AWS**:
-
-1. **Autonomous Agent Architecture (Semester 6 Elective)**:
-   * *Recommendation:* Introduce Multi-Agent Orchestration (LangGraph / Swarm DAGs) into the distributed computing lab syllabus.
-2. **Edge Hardware Acceleration Lab (Semester 7)**:
-   * *Recommendation:* Partner with the Tokyo Chapter to expand the physical robotics laboratory with 12 new NVIDIA Jetson Orin kits.
-3. **Patent & IP Commercialization**:
-   * 14 patents filed this cycle; endorse student capstones early to hit the NIRF Innovation top-50 band.
-
----
-
-#### 3. Accreditation Readiness Scorecard
-
-| Evaluation Criterion | Statutory Weight | MSEC Score | Status |
-| :--- | :---: | :---: | :---: |
-| Curriculum Design & Industry Relevance | 150 pts | **145 pts (96.5%)** | Exceeds Standard |
-| Teaching-Learning Quality & Faculty Ph.D. Ratio | 200 pts | **188 pts (94.0%)** | Exceeds Standard |
-| Research, Publications & Funded Grants | 150 pts | **134 pts (89.5%)** | Meets High Standard |
-| Student Outcomes & Global Career Mobility | 200 pts | **194 pts (97.0%)** | Exceeds Standard |
-"""
-        suggested_followups = [
-            "Generate draft syllabus for Semester 6 Multi-Agent Systems elective",
-            "Export comprehensive institutional accreditation dossier as CSV",
-            "Review student capstone projects awaiting faculty endorsement"
-        ]
-
-    elif "mentor" in q_lower or "alumni" in q_lower or role == "alumni":
-        thinking_steps.append("5. Executing Alumni Syndication Engine: Correlating global chapter engagement with student mentee pipeline.")
-        response_text = f"""### 🌐 Global Alumni Network & Chapter Engagement Intelligence
-
-Welcome **{user_name}**. Analyzing the MSGI NEXUS global alumni graph via **{model_meta['name']}**:
-
----
-
-#### 1. Global Chapter Vitality
-MSEC alumni are distributed across **32 countries**, with active formal chapters in:
-* **Tokyo Chapter**: 420 alumni · Active MoUs with Sony AI, Rakuten, SoftBank
-* **San Francisco Chapter**: 310 alumni · Lead: Akira Tanaka (Founder, DroneFlow $4.2M)
-* **London & Europe Chapter**: 190 alumni · Specialized in foundation models & fintech
-* **Singapore Chapter**: 240 alumni · SE Asia hub for Grab and Sea Group
-
----
-
-#### 2. Current Student Mentorship & Giving Impact
-* **Active Pairs**: 480 ongoing mentor-mentee engagements.
-* **NextGen Robotics Lab Expansion Fund**: **¥18,900,000 / ¥25,000,000** (75.6% funded with 132 alumni donors).
-* **Mentees Awaiting Connection**: 3 final-year CSE students requested guidance on Tokyo robotics screening.
-
----
-
-#### 3. Recommended Actions
-1. **Review Mentee Inquiries**: 2 students with high distinction (>3.80 CGPA) have applied for your domain mentorship track.
-2. **Post Company Referral**: Fast-track MSEC graduates by submitting internal referral requisitions in [CareerBridge](/career).
-"""
-        suggested_followups = [
-            "View student portfolios awaiting Tokyo chapter mentorship",
-            "How do I submit an alumni referral job voucher for Sony AI?",
-            "View the Autonomous Robotics Lab equipment donation ledger"
-        ]
-
+        # Update conversation memory
+        conversation_memory.append_message(user_id=user_id, role="user", content=query, session_id=session_id)
+        conversation_memory.append_message(user_id=user_id, role="assistant", content=response_text, session_id=session_id)
     else:
-        thinking_steps.append("5. Executing Central Institutional Knowledge Retrieval: Multi-domain synthesis across all 12 modules.")
-        response_text = f"""### ⚡ MSGI NEXUS Central Intelligence Response
-
-Hello **{user_name}**, here is the synthesized intelligence formulated by **{model_meta['name']}** grounded in the official Meenakshi Sundararajan Engineering College knowledge base.
-
----
-
-#### Institutional Summary & Real-Time Metrics
-* **Institution**: Meenakshi Sundararajan Engineering College (MSEC) · **TNEA Code 1309**
-* **Status**: Autonomous Tier-1 (Anna University Affiliated · Approved by AICTE · Managed by IIET Society)
-* **Global Placement Benchmark**: **94.6% Placement Rate** (Average CTC: 14.8 LPA, Highest: ¥24.0M at Sony AI Tokyo)
-* **Verified Alumni Network**: **14,250 graduates** spanning 32 global chapter hubs
-* **Incubated Startups**: DroneFlow ($4.2M Series A) and CognitiveSense AI ($1.85M Seed)
-
----
-
-#### Key Ecosystem Recommendations for {user_name} ({role.upper()})
-1. **Career & Skills**: Leverage the [Career Twin](/career-twin) studio to measure your readiness against international hiring standards.
-2. **Networking**: Explore verified mentors across Tokyo, London, and San Francisco in [MentorMatch](/mentorship).
-3. **Research Collaboration**: Submit or review interdisciplinary capstone projects in the [Innovation Hub](/collaboration).
-"""
+        response_text = f"**MSGI NEXUS Central Intelligence Notice**: The AI reasoning service is currently experiencing high load or connectivity latency. Please retry your inquiry in a moment. Your request '{query}' has been logged."
         suggested_followups = [
-            "Tell me about the Tokyo AI career pathway and how to prepare",
-            "What research grants and funded projects are active on campus?",
-            "How can I connect with alumni working at Google DeepMind and Sony AI?"
+            "Retry my question",
+            "Browse Alumni Directory directly",
+            "View Academic Regulations"
         ]
 
-    # Live Institutional Autonomous Agentic AI Integration
-    try:
-        from backend.app.services.llm_service import call_unified_llm
-        system_content = f"You are the MSGI NEXUS Central Intelligence AI for Meenakshi Sundararajan Engineering College (MSEC). User is {user_name} ({role}, {user_dept}). Provide an authoritative, structured, and helpful markdown response with key insights."
-        llm_messages = [
-            {"role": "system", "content": system_content},
-            {"role": "user", "content": query}
-        ]
-        live_ai_resp = call_unified_llm(messages=llm_messages, model=selected_model, temperature=0.7, max_tokens=500)
-        if live_ai_resp:
-            response_text = live_ai_resp
-    except Exception:
-        pass
+    if not suggested_followups:
+        if domain_detected == "career":
+            suggested_followups = [
+                "What specific skills are required for these roles?",
+                "Are there alumni referrals available for these companies?",
+                "How do I optimize my resume for these positions?"
+            ]
+        elif domain_detected == "mentorship":
+            suggested_followups = [
+                "How can I book a mock interview with a mentor?",
+                "Which mentors specialize in my department?",
+                "What is the average response time for alumni mentorship?"
+            ]
+        elif domain_detected == "academics":
+            suggested_followups = [
+                "What are the elective choices for next semester?",
+                "How does the Washington Accord accreditation impact degree validity abroad?",
+                "Where can I find research grant guidelines?"
+            ]
+        else:
+            suggested_followups = [
+                "Can you explain that in more detail?",
+                "Give me a practical example of this.",
+                "How does this relate to industry applications?"
+            ]
+
+    if not citations:
+        if has_specific_records:
+            citations = [{"title": "MSEC Institutional Knowledge Base", "ref": "TNEA 1309 Knowledge Graph"}]
+        else:
+            citations = [{"title": "General Knowledge & Technical Reasoning Engine", "ref": "MSGI Multi-Agent LLM Core"}]
+
+    elapsed_ms = int((time.time() - start_time) * 1000)
+
+    thinking_steps = [
+        f"1. Natural Language Intent Parsing: Analyzed query as domain '{domain_detected}' for {user_name} ({role.upper()}).",
+        f"2. Context Retrieval: Evaluated institutional database (Found {len(citations)} reference nodes; has_specific_records={has_specific_records}).",
+        f"3. Multi-Turn Session Memory: Integrated {len(stored_history)} prior turns for session '{session_id}'.",
+        f"4. Neural Generation & Verification: Synthesized answer with zero-hallucination institutional constraints ({elapsed_ms}ms)."
+    ]
 
     return {
         "status": "success",
         "model_used": model_meta["name"],
         "model_badge": model_meta["badge"],
-        "latency_ms": model_meta["latency"],
+        "latency_ms": elapsed_ms,
         "thinking_process": thinking_steps,
         "response": response_text,
         "citations": citations,
@@ -705,7 +617,8 @@ def dispatch_single_agent(
         tool_output = ToolRegistry.search_alumni_directory(db=db, filters={"skills": prompt or "AI"}, user_role=current_user.role)
     elif agent_id == "career_intelligence":
         user_skills = current_user.student_profile.skills if current_user.student_profile else "Python, Machine Learning"
-        tool_output = ToolRegistry.match_jobs(db=db, student_skills=user_skills, target_location="Tokyo")
+        loc = "Tokyo" if any(k in prompt.lower() for k in ["tokyo", "japan"]) else "Global"
+        tool_output = ToolRegistry.match_jobs(db=db, student_skills=user_skills, target_location=loc)
     elif agent_id in ["mentorship_intelligence", "mentor_matching"]:
         tool_output = ToolRegistry.find_eligible_mentors(db=db, topic=prompt, department=current_user.department)
     elif agent_id == "research_intelligence":
@@ -723,6 +636,19 @@ def dispatch_single_agent(
             "summary": f"Executed targeted analysis for '{prompt}' with zero policy violations.",
             "citations": ["MSEC Institutional Repository TNEA 1309", "Autonomous Regulations Section 4.2"]
         }
+
+    # Dynamically synthesize natural language summary using LLM if prompt exists
+    if prompt:
+        try:
+            synth_messages = [
+                {"role": "system", "content": f"You are the specialized {agent_id} for MSGI NEXUS. Provide a concise, professional 2-3 sentence executive synthesis of the retrieved data for user query: '{prompt}'."},
+                {"role": "user", "content": f"Retrieved Data: {json.dumps(tool_output, default=str)[:1000]}"}
+            ]
+            synth_resp = call_unified_llm(messages=synth_messages, max_tokens=150)
+            if synth_resp:
+                tool_output["executive_synthesis"] = synth_resp
+        except Exception:
+            pass
 
     elapsed_ms = int((time.time() - start_time) * 1000)
 

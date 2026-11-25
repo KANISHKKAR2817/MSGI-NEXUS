@@ -29,6 +29,7 @@ class User(Base):
     location = Column(String(100), default="Tokyo, Japan")
     is_active = Column(Boolean, default=True)
     is_verified = Column(Boolean, default=True)
+    settings_json = Column(Text, default="{}")
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
 
@@ -395,7 +396,7 @@ class Event(Base):
     
     id = Column(String(36), primary_key=True, default=generate_uuid)
     title = Column(String(200), nullable=False)
-    event_type = Column(String(50), default="conference")  # reunion, webinar, conference, workshop, networking
+    event_type = Column(String(50), default="conference")  # reunion, webinar, conference, workshop, networking, hackathon
     organizer_id = Column(String(36), ForeignKey("users.id"), nullable=True)
     organizer_name = Column(String(100), default="MSGI Global Alumni Association")
     department = Column(String(100), default="Institutional Wide")
@@ -408,7 +409,16 @@ class Event(Base):
     banner_url = Column(String(500), default="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800")
     description = Column(Text, nullable=False)
     qr_code = Column(String(255), default="MSGI-NEXUS-EVT-2026")
+    target_batch = Column(String(100), default="All Batches")
+    agenda = Column(Text, nullable=True)
+    tags = Column(String(200), default="Alumni, Tech, Reunion")
+    reunion_coordinator = Column(String(100), nullable=True)
+    highlight_quote = Column(String(255), nullable=True)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+    organizer = relationship("User", foreign_keys=[organizer_id])
+    registrations = relationship("EventRegistration", back_populates="event", cascade="all, delete-orphan")
+    memories = relationship("EventMemory", back_populates="event", cascade="all, delete-orphan")
 
 class EventRegistration(Base):
     __tablename__ = "event_registrations"
@@ -417,7 +427,30 @@ class EventRegistration(Base):
     event_id = Column(String(36), ForeignKey("events.id"), nullable=False)
     user_id = Column(String(36), ForeignKey("users.id"), nullable=False)
     status = Column(String(50), default="confirmed")  # confirmed, waitlist, attended
+    ticket_code = Column(String(50), nullable=True)
+    batch_year = Column(String(50), nullable=True)
+    note = Column(Text, nullable=True)
+    checked_in = Column(Boolean, default=False)
     registered_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+    event = relationship("Event", back_populates="registrations")
+    user = relationship("User", foreign_keys=[user_id])
+
+class EventMemory(Base):
+    __tablename__ = "event_memories"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    event_id = Column(String(36), ForeignKey("events.id"), nullable=False)
+    user_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    author_name = Column(String(100), nullable=False)
+    author_role = Column(String(50), default="alumni")
+    author_avatar = Column(String(500), nullable=True)
+    author_batch = Column(String(50), nullable=True)
+    message = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+    event = relationship("Event", back_populates="memories")
+    user = relationship("User", foreign_keys=[user_id])
 
 # ==========================================
 # MODULE 07: INNOVATION & COLLABORATION HUB
@@ -428,15 +461,64 @@ class Project(Base):
     id = Column(String(36), primary_key=True, default=generate_uuid)
     title = Column(String(200), nullable=False)
     abstract = Column(Text, nullable=False)
+    category = Column(String(100), default="AI & Machine Learning")
     department = Column(String(100), default="Computer Science & Engineering")
+    stage = Column(String(50), default="Prototype PoC")  # Ideation & Feasibility, Prototype PoC, Lab Validation, IEEE / Scopus Published, Pre-Incubation
+    funding_status = Column(String(100), default="Institutional Seed Grant")
+    funding_amount = Column(String(50), default="₹2,50,000")
+    faculty_advisor = Column(String(150), default="Dr. Maya Lin")
+    co_leads = Column(String(200), default="")
+    open_roles = Column(Text, default="Frontend UI Architect, Embedded Firmware Dev")
+    publications = Column(String(255), default="")
+    patent_status = Column(String(255), default="")
     lead_name = Column(String(100), default="Prof. Elena Vance & Aryan Sen")
     lead_user_id = Column(String(36), ForeignKey("users.id"), nullable=True)
     status = Column(String(50), default="ongoing")  # idea, ongoing, completed
     required_skills = Column(Text, default="PyTorch, Graph Neural Networks, FastAPI, React")
     collaborators_count = Column(Integer, default=4)
+    likes_count = Column(Integer, default=0)
     github_url = Column(String(255), default="https://github.com/msgi-nexus/neural-agent-graph")
     demo_url = Column(String(255), default="https://demo.nexus.msgi.edu/agent-graph")
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+    applications = relationship("ProjectApplication", back_populates="project", cascade="all, delete-orphan")
+    sponsorships = relationship("ProjectSponsorship", back_populates="project", cascade="all, delete-orphan")
+
+class ProjectApplication(Base):
+    __tablename__ = "project_applications"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    project_id = Column(String(36), ForeignKey("projects.id"), nullable=False)
+    user_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    applicant_name = Column(String(100), default="Aryan Sen")
+    applicant_email = Column(String(120), default="aryan.sen@student.msgi.edu")
+    applicant_role = Column(String(50), default="student")
+    applicant_department = Column(String(100), default="Computer Science & Engineering")
+    preferred_role = Column(String(100), default="Full Stack Engineer")
+    pitch_note = Column(Text, nullable=False)
+    portfolio_url = Column(String(255), default="")
+    status = Column(String(50), default="pending")  # pending, accepted, rejected
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    
+    project = relationship("Project", back_populates="applications")
+    user = relationship("User", foreign_keys=[user_id])
+
+class ProjectSponsorship(Base):
+    __tablename__ = "project_sponsorships"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    project_id = Column(String(36), ForeignKey("projects.id"), nullable=False)
+    sponsor_user_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    sponsor_name = Column(String(100), default="Kenji Sato")
+    sponsor_role = Column(String(50), default="alumni")
+    sponsor_type = Column(String(50), default="financial_grant")  # financial_grant, compute_gpu, mentorship_advisory, lab_equipment
+    amount_or_details = Column(String(100), default="₹1,50,000 Research Grant")
+    notes = Column(Text, default="Pledged by Sony AI Alumni Group for edge hardware testing.")
+    status = Column(String(50), default="approved")  # pledged, approved, transferred
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    
+    project = relationship("Project", back_populates="sponsorships")
+    sponsor = relationship("User", foreign_keys=[sponsor_user_id])
 
 # ==========================================
 # MODULE 08: STARTUP ECOSYSTEM
@@ -449,15 +531,43 @@ class Startup(Base):
     tagline = Column(String(255), nullable=False)
     founder_name = Column(String(100), default="Akira Tanaka (Class of 2019)")
     founder_id = Column(String(36), ForeignKey("users.id"), nullable=True)
-    industry = Column(String(100), default="Autonomous Logistics & AI")
-    stage = Column(String(50), default="Series A")  # idea, pre-seed, seed, series-a, growth
+    co_founders = Column(String(200), default="")
+    batch_year = Column(String(50), default="Class of 2019")
+    industry = Column(String(100), default="Autonomous Robotics & Supply Chain")
+    stage = Column(String(50), default="Series A")  # Pre-Seed, Seed, Series A, Series B, Bootstrapped, Incubation
     website = Column(String(255), default="https://droneflow.io")
     pitch_deck_url = Column(String(500), default="https://storage.msgi.nexus/decks/droneflow.pdf")
-    funding_raised = Column(String(50), default="$4.2M USD")
-    hiring_status = Column(String(50), default="Actively Hiring")
+    funding_raised = Column(String(50), default="$4,200,000")
+    valuation = Column(String(50), default="$24,000,000")
+    hiring_status = Column(String(50), default="Actively Hiring (3 Roles)")
+    open_roles = Column(Text, default="Founding ROS2 Robotics Engineer, Vision Perception Lead, Full Stack Next.js Intern")
+    incubation_status = Column(String(150), default="MSGI Technology Business Incubator (TBI) Fellow & Techstars Tokyo Alum")
+    headquarters = Column(String(150), default="Tokyo, Japan & Bangalore, India")
+    team_size = Column(Integer, default=14)
+    upvotes_count = Column(Integer, default=42)
     description = Column(Text, nullable=False)
-    logo_url = Column(String(500), default="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200")
+    logo_url = Column(String(500), default="https://images.unsplash.com/photo-1508614589041-895b88991e3e?w=200")
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+    inquiries = relationship("StartupInquiry", back_populates="startup", cascade="all, delete-orphan")
+
+class StartupInquiry(Base):
+    __tablename__ = "startup_inquiries"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    startup_id = Column(String(36), ForeignKey("startups.id"), nullable=False)
+    user_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    inquiry_type = Column(String(50), default="investor_syndicate")  # investor_syndicate, cofounder_interest, internship_job, mentorship
+    sender_name = Column(String(100), default="Kenji Sato")
+    sender_email = Column(String(120), default="kenji.sato@sony.ai")
+    sender_role = Column(String(50), default="alumni")
+    message = Column(Text, nullable=False)
+    cheque_size_or_skills = Column(String(150), default="$50,000 Angel Ticket")
+    status = Column(String(50), default="pending")  # pending, reviewed, connected
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    
+    startup = relationship("Startup", back_populates="inquiries")
+    user = relationship("User", foreign_keys=[user_id])
 
 # ==========================================
 # MODULE 09: LEARNING ACADEMY
@@ -476,6 +586,9 @@ class Course(Base):
     rating = Column(Float, default=4.94)
     thumbnail_url = Column(String(500), default="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600")
     description = Column(Text, nullable=False)
+    certification_name = Column(String(150), default="MSGI Accredited Masterclass Certificate")
+    prerequisites = Column(String(255), default="Python, Linear Algebra")
+    syllabus_json = Column(Text, default="[]")
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
 
 class CourseEnrollment(Base):
@@ -489,7 +602,7 @@ class CourseEnrollment(Base):
     enrolled_at = Column(DateTime, default=datetime.datetime.utcnow)
 
 # ==========================================
-# MODULE 10: COMMUNITIES
+# MODULE 06: MSGI COMMUNITY
 # ==========================================
 class Community(Base):
     __tablename__ = "communities"
@@ -497,12 +610,24 @@ class Community(Base):
     id = Column(String(36), primary_key=True, default=generate_uuid)
     name = Column(String(150), nullable=False)
     slug = Column(String(100), unique=True, nullable=False)
-    category = Column(String(50), default="technical")  # department, batch, technical, interest
+    category = Column(String(50), default="technical")  # technical, entrepreneurship, research, placements, regional, department, batch
     description = Column(Text, nullable=False)
     member_count = Column(Integer, default=328)
     cover_image = Column(String(500), default="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600")
     is_private = Column(Boolean, default=False)
+    is_official = Column(Boolean, default=False)
+    rules = Column(Text, default="Respect peers, uphold institutional ethics, and share constructive knowledge.")
+    created_by_id = Column(String(36), ForeignKey("users.id"), nullable=True)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+class CommunityMembership(Base):
+    __tablename__ = "community_memberships"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    community_id = Column(String(36), ForeignKey("communities.id"), nullable=False)
+    user_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    role = Column(String(50), default="member")  # member, moderator, admin
+    joined_at = Column(DateTime, default=datetime.datetime.utcnow)
 
 class CommunityPost(Base):
     __tablename__ = "community_posts"
@@ -511,11 +636,73 @@ class CommunityPost(Base):
     community_id = Column(String(36), ForeignKey("communities.id"), nullable=False)
     author_id = Column(String(36), ForeignKey("users.id"), nullable=False)
     author_name = Column(String(100), default="Tatsuya Mori")
+    author_role = Column(String(50), default="student")  # student, alumni, faculty, recruiter, admin
+    author_avatar = Column(String(500), nullable=True)
     title = Column(String(255), nullable=False)
     content = Column(Text, nullable=False)
+    image_url = Column(String(500), nullable=True)
+    post_type = Column(String(50), default="discussion")  # discussion, announcement, question, opportunity, update
+    is_pinned = Column(Boolean, default=False)
     tags = Column(String(255), default="AI, Careers, Tokyo, Robotics")
     likes_count = Column(Integer, default=42)
     comments_count = Column(Integer, default=8)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
+
+class PostLike(Base):
+    __tablename__ = "post_likes"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    post_id = Column(String(36), ForeignKey("community_posts.id"), nullable=False)
+    user_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+class PostComment(Base):
+    __tablename__ = "post_comments"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    post_id = Column(String(36), ForeignKey("community_posts.id"), nullable=False)
+    author_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    author_name = Column(String(100), default="Anonymous")
+    author_role = Column(String(50), default="student")
+    author_avatar = Column(String(500), nullable=True)
+    content = Column(Text, nullable=False)
+    parent_id = Column(String(36), ForeignKey("post_comments.id"), nullable=True)  # for nested replies
+    likes_count = Column(Integer, default=0)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+class SavedPost(Base):
+    __tablename__ = "saved_posts"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    post_id = Column(String(36), ForeignKey("community_posts.id"), nullable=False)
+    user_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    saved_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+class PostReport(Base):
+    __tablename__ = "post_reports"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    post_id = Column(String(36), ForeignKey("community_posts.id"), nullable=False)
+    reporter_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    reporter_name = Column(String(100), default="Anonymous")
+    reason = Column(String(255), nullable=False)
+    details = Column(Text, nullable=True)
+    status = Column(String(50), default="pending")  # pending, reviewed, dismissed, resolved
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+class CommunityNotification(Base):
+    __tablename__ = "community_notifications"
+    
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    user_id = Column(String(36), ForeignKey("users.id"), nullable=False)
+    actor_name = Column(String(100), nullable=False)
+    actor_role = Column(String(50), default="student")
+    actor_avatar = Column(String(500), nullable=True)
+    action_type = Column(String(50), nullable=False)  # like, comment, reply, mention, join, announcement
+    entity_id = Column(String(36), nullable=True)
+    message = Column(String(255), nullable=False)
+    is_read = Column(Boolean, default=False)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
 
 # ==========================================
@@ -529,8 +716,10 @@ class DonationCampaign(Base):
     category = Column(String(100), default="Scholarship Endowment")  # scholarship, emergency_fund, research_grant, campus_infrastructure
     target_amount = Column(Float, default=10000000.0)
     raised_amount = Column(Float, default=7450000.0)
-    currency = Column(String(10), default="JPY")
+    currency = Column(String(10), default="INR")
     donors_count = Column(Integer, default=184)
+    beneficiary_type = Column(String(100), default="Student Scholarship")
+    impact_stat = Column(String(150), default="Directly supports 12 full-tuition students")
     description = Column(Text, nullable=False)
     banner_url = Column(String(500), default="https://images.unsplash.com/photo-1532619675605-1ede6c2ed2b0?w=600")
     is_active = Column(Boolean, default=True)

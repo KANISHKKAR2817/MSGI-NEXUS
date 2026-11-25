@@ -1256,14 +1256,257 @@ def analyze_skill_gap(
 
 @router.post("/ai/interview-prep")
 def generate_interview_prep(payload: AIInterviewPrepRequest):
-    return {
-        "role": payload.job_title,
-        "company": payload.company,
-        "questions": [
+    company_lower = (payload.company or "").lower()
+    title = payload.job_title or "Technical Engineer"
+    company = payload.company or "Tech Leader"
+
+    if "deepmind" in company_lower or "google" in company_lower:
+        questions = [
+            {
+                "id": "q1",
+                "type": "Frontier Reasoning & Search",
+                "question": "How do Monte Carlo Tree Search (MCTS) and value networks collaborate in AlphaZero-style planning? How would you adapt this for tool-use agents?",
+                "key_concepts": "MCTS, UCB1 exploration-exploitation, Policy-Value dual heads, rollout pruning",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q2",
+                "type": "Reinforcement Learning",
+                "question": "Compare PPO (Proximal Policy Optimization) and SAC (Soft Actor-Critic) in continuous action spaces. What causes policy collapse during distributed off-policy training?",
+                "key_concepts": "Entropy regularization, clipping ratio, replay buffer bias, target network Polyak averaging",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q3",
+                "type": "Distributed Infrastructure",
+                "question": "How does JAX pmap and shard_map differ from PyTorch FSDP when scaling 70B parameter models across TPU v5e pods?",
+                "key_concepts": "SPMD programming model, XLA compilation, all-gather / reduce-scatter collectives",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q4",
+                "type": "Optimization & Theory",
+                "question": "Explain the phenomenon of grokking in overparameterized neural networks and how weight decay influences phase transitions.",
+                "key_concepts": "Representation learning, algorithmic circuits, regularized loss landscapes",
+                "difficulty": "Medium"
+            },
+            {
+                "id": "q5",
+                "type": "Research Methodology",
+                "question": "How do you systematically isolate whether an unexpected agent failure stems from reward gaming, insufficient exploration, or environment distribution shift?",
+                "key_concepts": "Ablation testing, counterfactual rollouts, state visitation entropy",
+                "difficulty": "Behavioral"
+            }
+        ]
+        strategy = "Review DeepMind's seminal papers on MCTS and AlphaFold, master JAX/XLA tensor sharding, and prepare a concise derivation of policy gradient algorithms."
+
+    elif "nvidia" in company_lower:
+        questions = [
+            {
+                "id": "q1",
+                "type": "CUDA GPU Architecture",
+                "question": "Explain warp divergence, memory coalescing, and bank conflicts in GPU shared memory. How do you design a matrix multiplication kernel that maximizes occupancy?",
+                "key_concepts": "32-thread warp, coalesced 128-byte transactions, padding shared memory banks, tensor core WMMA",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q2",
+                "type": "TensorRT & Acceleration",
+                "question": "How does TensorRT perform layer fusion and INT8 calibration? Describe the PTQ (Post-Training Quantization) vs QAT trade-off for Vision Transformers.",
+                "key_concepts": "KL-divergence minimization, operator fusion, dynamic range scaling, FP16 fallback",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q3",
+                "type": "Triton & Kernel Optimization",
+                "question": "When writing custom fused attention kernels in OpenAI Triton vs native CUDA C++, what are the trade-offs in registers per thread and compilation latency?",
+                "key_concepts": "Block-level parallelism, register pressure, memory staging, autotuning",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q4",
+                "type": "Systems & Networking",
+                "question": "How does GPUDirect RDMA bypass the CPU and host memory when streaming high-bandwidth sensor data directly to GPU VRAM?",
+                "key_concepts": "PCIe peer-to-peer, NVLink fabric, InfiniBand NIC DMA, zero-copy buffers",
+                "difficulty": "Medium"
+            },
+            {
+                "id": "q5",
+                "type": "Systems Debugging",
+                "question": "A production CUDA kernel intermittently triggers an illegal memory access trap (cudaErrorIllegalAddress) only under 100% compute load. How do you isolate the bug?",
+                "key_concepts": "Compute Sanitizer, cuda-gdb, asynchronous error checking, race conditions in __syncthreads()",
+                "difficulty": "Hard"
+            }
+        ]
+        strategy = "Practice low-level CUDA thread hierarchy profiling using Nsight Compute, optimize shared memory stride patterns, and brush up on TensorRT C++ runtime APIs."
+
+    elif "apple" in company_lower:
+        questions = [
+            {
+                "id": "q1",
+                "type": "CoreOS & Concurrency",
+                "question": "How does Apple Silicon's unified memory architecture affect zero-copy buffer sharing between CPU threads and Metal GPU compute shaders?",
+                "key_concepts": "Unified Memory Architecture (UMA), MTLResourceStorageModeShared, cache coherency, memory barriers",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q2",
+                "type": "Systems Programming",
+                "question": "Explain the difference between Grand Central Dispatch (GCD) workloops, pthread cooperative scheduling, and os_unfair_lock under high lock contention.",
+                "key_concepts": "Priority inversion, QoS classes, kernel thread pool exhaustion, atomic operations",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q3",
+                "type": "Low-Level Runtimes",
+                "question": "How does Mach IPC message passing work under XNU kernel? What are the security and performance implications of Mach ports?",
+                "key_concepts": "Mach message descriptors, port rights, copy-on-write, context switch overhead",
+                "difficulty": "Medium"
+            },
+            {
+                "id": "q4",
+                "type": "Memory Management",
+                "question": "How does ARC (Automatic Reference Counting) interact with Swift strong/weak/unowned references and cyclic graphs in low-latency audio/video pipelines?",
+                "key_concepts": "Reference retain/release overhead, deinit latencies, retain cycles, autorelease pools",
+                "difficulty": "Medium"
+            },
+            {
+                "id": "q5",
+                "type": "Display & Graphics",
+                "question": "How do you ensure zero-frame-drop rendering in an embedded display pipeline with strict 120Hz ProMotion constraints?",
+                "key_concepts": "Frame pacing, triple buffering, DisplayLink synchronization, GPU command buffer profiling",
+                "difficulty": "Hard"
+            }
+        ]
+        strategy = "Review Apple's Metal Performance Shaders, XNU kernel fundamentals, POSIX thread synchronization primitives, and Instruments time-profiler best practices."
+
+    elif "tesla" in company_lower:
+        questions = [
+            {
+                "id": "q1",
+                "type": "Autonomous Perception",
+                "question": "How do multi-camera video streams get projected into a unified 3D bird's-eye-view (BEV) occupancy grid in real time?",
+                "key_concepts": "Cross-attention, deformable attention, depth distribution prediction, temporal voxel aggregation",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q2",
+                "type": "Motion Planning",
+                "question": "How do you guarantee kinematic feasibility and collision avoidance in real-time trajectory optimization when navigating crowded intersections?",
+                "key_concepts": "Model Predictive Control (MPC), Quintic Splines, Quadratic Programming, dynamic obstacle bounds",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q3",
+                "type": "Embedded Hardware",
+                "question": "How do you deploy neural networks to Tesla FSD Computer hardware accelerators with strict deterministic execution and power limits?",
+                "key_concepts": "Dual-chip redundancy, hardware weight quantization, SRAM cache locality, DMA pipelining",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q4",
+                "type": "Control Theory",
+                "question": "Explain how you handle actuator latency and steer-by-wire delay compensation in high-speed highway lane changes.",
+                "key_concepts": "Smith predictor, feedforward curvature control, PID tuning, state estimation lag",
+                "difficulty": "Medium"
+            },
+            {
+                "id": "q5",
+                "type": "Mission-Critical Safety",
+                "question": "Describe your approach to handling corner cases where perception uncertainty is high (e.g., blinding sun glare or emergency vehicle sirens).",
+                "key_concepts": "Bayesian uncertainty estimation, fallback safe-stop states, multimodal sensor fusion",
+                "difficulty": "Behavioral"
+            }
+        ]
+        strategy = "Master Model Predictive Control, real-time spatial transformations in C++, and understand occupancy network latency profiling on edge compute."
+
+    elif "zoho" in company_lower:
+        questions = [
+            {
+                "id": "q1",
+                "type": "High-Concurrency Backend",
+                "question": "How would you design a multi-tenant database architecture that handles 500,000 queries per second while strictly isolating tenant data?",
+                "key_concepts": "Schema-per-tenant vs shared-schema with tenant_id, connection pooling, sharding keys, cache partitioning",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q2",
+                "type": "Distributed Systems",
+                "question": "Explain how to implement distributed locks using Redis/Zookeeper without risking deadlock or split-brain during node network partitions.",
+                "key_concepts": "Redlock algorithm, TTL fencing tokens, heartbeat leases, consensus quorums",
+                "difficulty": "Medium"
+            },
+            {
+                "id": "q3",
+                "type": "Compiler & DSL Engine",
+                "question": "In Zoho Creator's scripting engine, how do you parse, validate, and safely execute user-defined business logic scripts without risking denial of service?",
+                "key_concepts": "AST generation, bytecode interpretation, instruction quotas, memory sandboxing",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q4",
+                "type": "Microservice Resilience",
+                "question": "How do you prevent cascading failures across 50+ interconnected services during a sudden upstream database slowdown?",
+                "key_concepts": "Circuit breakers, bulkhead isolation, adaptive rate limiting, exponential backoff with jitter",
+                "difficulty": "Medium"
+            },
+            {
+                "id": "q5",
+                "type": "Engineering Philosophy",
+                "question": "At Zoho, software is built organically from scratch without heavy third-party dependencies. How do you balance build-vs-buy and ensure maintainability for 10+ years?",
+                "key_concepts": "Low-dependency philosophy, clean interfaces, modular architecture, long-term regression testing",
+                "difficulty": "Behavioral"
+            }
+        ]
+        strategy = "Focus on core Java/C++ concurrency, deep database internals (B-Trees, WAL, query execution plans), and clean object-oriented architecture without reliance on bloated frameworks."
+
+    elif "amazon" in company_lower or "aws" in company_lower:
+        questions = [
+            {
+                "id": "q1",
+                "type": "Distributed Systems",
+                "question": "Explain the CAP theorem and PACELC trade-offs in Amazon DynamoDB. How does Dynamo handle partition tolerance and eventual consistency?",
+                "key_concepts": "Consistent hashing, vector clocks, sloppy quorums, hinted handoff, read repair",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q2",
+                "type": "High-Throughput Streaming",
+                "question": "Design a high-throughput real-time telemetry ingestion pipeline capable of absorbing 10 million events per second with sub-5-second end-to-end latency.",
+                "key_concepts": "Kinesis/Kafka partitioning, fan-out lambda consumers, S3 tiered cold storage, Athena querying",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q3",
+                "type": "Fault Tolerance",
+                "question": "How do you architect a multi-region active-active database replication system with conflict-free replicated data types (CRDTs)?",
+                "key_concepts": "CRDT state convergence, cross-region replication latency, last-write-wins clock skew, consensus",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q4",
+                "type": "Cloud Security & IAM",
+                "question": "Explain IAM policy evaluation logic, permission boundaries, and SCPs (Service Control Policies) in multi-account enterprise AWS organizations.",
+                "key_concepts": "Explicit deny overrides, identity vs resource-based policies, least-privilege enforcement",
+                "difficulty": "Medium"
+            },
+            {
+                "id": "q5",
+                "type": "Amazon Leadership Principles",
+                "question": "Describe a situation where you had to disagree and commit on a major architectural design decision while meeting a critical customer launch date.",
+                "key_concepts": "Customer obsession, bias for action, backbone to challenge, commitment to execution",
+                "difficulty": "Behavioral"
+            }
+        ]
+        strategy = "Prepare examples aligned with Amazon's 16 Leadership Principles using the STAR method, and practice distributed system design for high-availability cloud services."
+
+    else:
+        # Default Sony AI / Tokyo track
+        questions = [
             {
                 "id": "q1",
                 "type": "Technical Architecture",
-                "question": f"At {payload.company}, how would you design a low-latency real-time inference pipeline that ingests 60 FPS multi-camera video streams without causing GPU memory fragmentation?",
+                "question": f"At {company}, how would you design a low-latency real-time inference pipeline that ingests 60 FPS multi-camera video streams without causing GPU memory fragmentation?",
                 "key_concepts": "TensorRT, Double Buffering, CUDA Streams, Shared Memory IPC",
                 "difficulty": "Hard"
             },
@@ -1295,8 +1538,14 @@ def generate_interview_prep(payload: AIInterviewPrepRequest):
                 "key_concepts": "HNSW Vector Indexing, Embeddings, Asynchronous Queues, Redis Caching",
                 "difficulty": "Hard"
             }
-        ],
-        "preparation_strategy": f"Review {payload.company}'s engineering blog, brush up on C++ memory management, and prepare a 3-minute walkthrough of your most complex Capstone repository."
+        ]
+        strategy = f"Review {company}'s engineering blog, brush up on C++ memory management, and prepare a 3-minute walkthrough of your most complex Capstone repository."
+
+    return {
+        "role": title,
+        "company": company,
+        "questions": questions,
+        "preparation_strategy": strategy
     }
 
 @router.post("/ai/career-path")

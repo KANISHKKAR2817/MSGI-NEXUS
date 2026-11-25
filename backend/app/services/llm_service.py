@@ -6,24 +6,35 @@ from backend.app.config import settings
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
-# Map requested models to verified available OpenRouter endpoints
+# Map requested models to verified high-performance OpenRouter endpoints
 MODEL_MAPPINGS = {
+    "msgi-nexus-core": "google/gemini-2.5-flash",
     "gemini-1.5-pro": "google/gemini-2.5-flash",
+    "gemini-2.5-flash": "google/gemini-2.5-flash",
     "gpt-4o": "openai/gpt-4o-mini",
+    "gpt-4o-mini": "openai/gpt-4o-mini",
     "claude-3.5-sonnet": "google/gemini-2.5-flash",
+    "llama-3.3-70b": "meta-llama/llama-3.3-70b-instruct",
     "default": "google/gemini-2.5-flash"
 }
+
+FALLBACK_MODELS = [
+    "google/gemini-2.5-flash",
+    "openai/gpt-4o-mini",
+    "meta-llama/llama-3.3-70b-instruct"
+]
 
 def call_gemini_direct(
     prompt_or_messages: Any,
     model: str = "gemini-flash-latest",
-    timeout: float = 6.0
+    timeout: float = 3.0
 ) -> Optional[str]:
     """
     Direct Google Gemini Developer API inference using user GEMINI_API_KEY.
+    Only called if api_key looks like a valid Google AI Studio key (starts with AIzaSy).
     """
     api_key = settings.GEMINI_API_KEY or settings.GOOGLE_API_KEY
-    if not api_key:
+    if not api_key or not str(api_key).startswith("AIzaSy"):
         return None
 
     clean_model = model.replace("models/", "")
@@ -56,12 +67,11 @@ def call_openrouter(
     messages: List[Dict[str, str]],
     model: str = "google/gemini-2.5-flash",
     temperature: float = 0.7,
-    max_tokens: int = 400,
-    timeout: float = 8.0
+    max_tokens: int = 1200,
+    timeout: float = 12.0
 ) -> Optional[str]:
     """
-    Direct LLM inference via OpenRouter API (supports Gemini 2.5 Flash, GPT-4o-mini).
-    Returns response string or None if unavailable.
+    Direct LLM inference via OpenRouter API with automated frontier failover.
     """
     api_key = settings.OPENROUTER_API_KEY
     if not api_key:
@@ -73,26 +83,35 @@ def call_openrouter(
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
         "HTTP-Referer": "https://msec.edu.in",
-        "X-Title": "MSEC NEXUS AI Career Agent"
+        "X-Title": "MSGI NEXUS Autonomous Intelligence"
     }
 
-    payload = {
-        "model": resolved_model,
-        "messages": messages,
-        "temperature": temperature,
-        "max_tokens": max_tokens
-    }
+    # Try requested model, then fallback list if needed
+    models_to_try = [resolved_model]
+    for fb in FALLBACK_MODELS:
+        if fb not in models_to_try:
+            models_to_try.append(fb)
 
-    try:
-        with httpx.Client(timeout=timeout) as client:
-            resp = client.post(OPENROUTER_URL, headers=headers, json=payload)
-            if resp.status_code == 200:
-                data = resp.json()
-                choices = data.get("choices", [])
-                if choices and "message" in choices[0]:
-                    return choices[0]["message"]["content"].strip()
-    except Exception:
-        pass
+    for current_model in models_to_try:
+        payload = {
+            "model": current_model,
+            "messages": messages,
+            "temperature": temperature,
+            "max_tokens": max_tokens
+        }
+
+        try:
+            with httpx.Client(timeout=timeout) as client:
+                resp = client.post(OPENROUTER_URL, headers=headers, json=payload)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    choices = data.get("choices", [])
+                    if choices and "message" in choices[0]:
+                        content = choices[0]["message"]["content"]
+                        if content and content.strip():
+                            return content.strip()
+        except Exception:
+            continue
 
     return None
 
@@ -100,12 +119,12 @@ def call_unified_llm(
     messages: List[Dict[str, str]],
     model: str = "gemini-1.5-pro",
     temperature: float = 0.7,
-    max_tokens: int = 400
+    max_tokens: int = 1200
 ) -> Optional[str]:
     """
     Unified AI inference router:
-    1. Tries Google Gemini direct API first with GEMINI_API_KEY.
-    2. Seamlessly falls back to OpenRouter Gemini (high-reliability, sub-second latency).
+    1. Tries Google Gemini direct API first ONLY if standard AI Studio key is present.
+    2. Uses OpenRouter with frontier failover (Gemini 2.5 Flash, GPT-4o-mini, Llama 3.3 70B).
     """
     direct_result = call_gemini_direct(messages)
     if direct_result:
@@ -147,7 +166,7 @@ Return ONLY the raw JSON without markdown code fences or backticks.
         {"role": "user", "content": f"Query: {query}"}
     ]
 
-    raw_reply = call_unified_llm(messages, model=model, temperature=0.6, max_tokens=300)
+    raw_reply = call_unified_llm(messages, model=model, temperature=0.6, max_tokens=500)
     if raw_reply:
         try:
             cleaned = raw_reply.strip()

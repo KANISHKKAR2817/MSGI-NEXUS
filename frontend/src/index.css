@@ -63,6 +63,10 @@
   }
 
   /* Custom golden chat scrollbar for AI Career Agent */
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(245, 197, 66, 0.35) rgba(0, 0, 0, 0.25);
+  }
   .custom-scrollbar::-webkit-scrollbar,
   .chat-scrollbar::-webkit-scrollbar {
     width: 6px;
@@ -187,4 +191,23 @@
     linear-gradient(to right, rgba(245, 197, 66, 0.14) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(245, 197, 66, 0.14) 1px, transparent 1px);
   background-size: 24px 24px;
+}
+
+/* Custom Select styling to eliminate OS native styling */
+select {
+  background-color: #141009 !important;
+  color: #F4E9CF !important;
+  border-color: #594522 !important;
+}
+
+select option {
+  background-color: #17120A !important;
+  color: #F4E9CF !important;
+  padding: 8px 12px;
+}
+
+select option:checked {
+  background-color: #2A2012 !important;
+  color: #F5C542 !important;
+  font-weight: bold;
 }

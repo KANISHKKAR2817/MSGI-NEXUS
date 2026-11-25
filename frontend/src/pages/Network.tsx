@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
+import { CustomDropdown } from '../components/common/CustomDropdown';
 import {
   Users,
   Search,
@@ -133,6 +134,7 @@ export const Network: React.FC = () => {
   const [industryConnections, setIndustryConnections] = useState<any[]>([]);
   const [collaborationOps, setCollaborationOps] = useState<any[]>([]);
   const [careerInspiration, setCareerInspiration] = useState<any>(null);
+  const [inspirationFilter, setInspirationFilter] = useState('All');
   const [achievements, setAchievements] = useState<any[]>([]);
 
   // Activity Feed
@@ -1054,83 +1056,88 @@ export const Network: React.FC = () => {
               </button>
             </div>
 
-            {/* Filter Pills Grid (Auto-refreshes immediately on change) */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 border-t border-[#F5C542]/15 text-xs">
-              <select
+            {/* Filter Pills Grid with Custom Luxury Dropdowns */}
+            <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-[#F5C542]/15 text-xs">
+              <CustomDropdown
                 value={selectedDept}
-                onChange={e => {
-                  const val = e.target.value;
+                onChange={(val) => {
                   setSelectedDept(val);
                   fetchAlumni({ department: val || undefined });
                 }}
-                className="bg-black/50 border border-[#F5C542]/20 rounded-xl px-2.5 py-1.5 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542] cursor-pointer"
-              >
-                <option value="">All Departments</option>
-                <option value="Computer Science">Computer Science</option>
-                <option value="Information Technology">Information Technology</option>
-                <option value="Artificial Intelligence">AI &amp; Data Science</option>
-                <option value="Electronics">ECE</option>
-                <option value="Electrical">EEE</option>
-                <option value="Mechanical">Mechanical</option>
-                <option value="Civil">Civil</option>
-              </select>
+                label="Department"
+                menuWidth="w-56"
+                options={[
+                  { value: '', label: 'All Departments' },
+                  { value: 'Computer Science', label: 'Computer Science' },
+                  { value: 'Information Technology', label: 'Information Technology' },
+                  { value: 'Artificial Intelligence', label: 'AI & Data Science' },
+                  { value: 'Electronics', label: 'ECE' },
+                  { value: 'Electrical', label: 'EEE' },
+                  { value: 'Mechanical', label: 'Mechanical' },
+                  { value: 'Civil', label: 'Civil' }
+                ]}
+              />
 
-              <select
-                value={selectedBatch || ''}
-                onChange={e => {
-                  const val = e.target.value ? Number(e.target.value) : undefined;
-                  setSelectedBatch(val);
-                  fetchAlumni({ graduation_year: val });
+              <CustomDropdown
+                value={selectedBatch ? String(selectedBatch) : ''}
+                onChange={(val) => {
+                  const numVal = val ? Number(val) : undefined;
+                  setSelectedBatch(numVal);
+                  fetchAlumni({ graduation_year: numVal });
                 }}
-                className="bg-black/50 border border-[#F5C542]/20 rounded-xl px-2.5 py-1.5 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542] cursor-pointer"
-              >
-                <option value="">All Batches</option>
-                <option value="2025">Class of 2025</option>
-                <option value="2024">Class of 2024</option>
-                <option value="2023">Class of 2023</option>
-                <option value="2022">Class of 2022</option>
-                <option value="2021">Class of 2021</option>
-                <option value="2020">Class of 2020</option>
-                <option value="2019">Class of 2019</option>
-                <option value="2018">Class of 2018</option>
-              </select>
+                label="Batch"
+                menuWidth="w-48"
+                options={[
+                  { value: '', label: 'All Batches' },
+                  { value: '2025', label: 'Class of 2025' },
+                  { value: '2024', label: 'Class of 2024' },
+                  { value: '2023', label: 'Class of 2023' },
+                  { value: '2022', label: 'Class of 2022' },
+                  { value: '2021', label: 'Class of 2021' },
+                  { value: '2020', label: 'Class of 2020' },
+                  { value: '2019', label: 'Class of 2019' },
+                  { value: '2018', label: 'Class of 2018' }
+                ]}
+              />
 
-              <select
+              <CustomDropdown
                 value={selectedCountry}
-                onChange={e => {
-                  const val = e.target.value;
+                onChange={(val) => {
                   setSelectedCountry(val);
                   fetchAlumni({ country: val || undefined });
                 }}
-                className="bg-black/50 border border-[#F5C542]/20 rounded-xl px-2.5 py-1.5 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542] cursor-pointer"
-              >
-                <option value="">All Countries</option>
-                <option value="India">India</option>
-                <option value="Japan">Japan</option>
-                <option value="United States">United States</option>
-                <option value="United Kingdom">United Kingdom</option>
-                <option value="Germany">Germany</option>
-                <option value="Singapore">Singapore</option>
-                <option value="Canada">Canada</option>
-              </select>
+                label="Country"
+                menuWidth="w-48"
+                options={[
+                  { value: '', label: 'All Countries' },
+                  { value: 'India', label: 'India' },
+                  { value: 'Japan', label: 'Japan' },
+                  { value: 'United States', label: 'United States' },
+                  { value: 'United Kingdom', label: 'United Kingdom' },
+                  { value: 'Germany', label: 'Germany' },
+                  { value: 'Singapore', label: 'Singapore' },
+                  { value: 'Canada', label: 'Canada' }
+                ]}
+              />
 
-              <select
+              <CustomDropdown
                 value={selectedIndustry}
-                onChange={e => {
-                  const val = e.target.value;
+                onChange={(val) => {
                   setSelectedIndustry(val);
                   fetchAlumni({ industry: val || undefined });
                 }}
-                className="bg-black/50 border border-[#F5C542]/20 rounded-xl px-2.5 py-1.5 text-xs text-[#F4E9CF] focus:outline-none focus:border-[#F5C542] cursor-pointer"
-              >
-                <option value="">All Industries</option>
-                <option value="Artificial Intelligence">AI &amp; Robotics</option>
-                <option value="Software">Enterprise Software</option>
-                <option value="Cloud">Cloud &amp; DevOps</option>
-                <option value="Hardware">Semiconductor &amp; VLSI</option>
-                <option value="Automotive">Autonomous Vehicles</option>
-                <option value="Biotech">Healthcare AI</option>
-              </select>
+                label="Industry"
+                menuWidth="w-56"
+                options={[
+                  { value: '', label: 'All Industries' },
+                  { value: 'Artificial Intelligence', label: 'AI & Robotics' },
+                  { value: 'Software', label: 'Enterprise Software' },
+                  { value: 'Cloud', label: 'Cloud & DevOps' },
+                  { value: 'Hardware', label: 'Semiconductor & VLSI' },
+                  { value: 'Automotive', label: 'Autonomous Vehicles' },
+                  { value: 'Biotech', label: 'Healthcare AI' }
+                ]}
+              />
 
               <button
                 type="button"
@@ -1836,47 +1843,226 @@ export const Network: React.FC = () => {
        * ========================================================================= */}
       {activeTab === 'career-inspiration' && (
         <div className="space-y-6 animate-in fade-in">
-          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
-            <h3 className="text-sm sm:text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
-              <Compass className="w-4 h-4 text-[#F5C542]" />
-              Proven Career Blueprints: From MSEC to Global Tech Leadership
-            </h3>
-            <p className="text-xs text-[#A69A7D]">
-              Deconstructed milestone roadmaps illustrating how previous MSEC undergraduates secured global roles.
-            </p>
+          {/* Main Blueprints Container */}
+          <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#F5C542]/15">
+              <div>
+                <h3 className="text-base sm:text-lg font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
+                  <Compass className="w-5 h-5 text-[#F5C542]" />
+                  Proven Career Blueprints: From MSEC to Global Tech Leadership
+                </h3>
+                <p className="text-xs text-[#A69A7D] mt-1">
+                  Deconstructed milestone roadmaps illustrating how previous MSEC undergraduates secured tier-1 global engineering &amp; leadership roles.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="px-3 py-1 rounded-full bg-[#F5C542]/15 border border-[#F5C542]/30 text-xs font-mono text-[#F5C542] font-semibold shrink-0">
+                  {careerInspiration?.trajectories?.length || 10} Verified Trajectories
+                </span>
+              </div>
+            </div>
 
-            <div className="space-y-6 pt-2">
-              {(careerInspiration?.trajectories || []).map((t: any, idx: number) => (
-                <div key={idx} className="p-5 rounded-2xl bg-black/40 border border-[#F5C542]/20 space-y-4">
-                  <div className="flex items-center gap-3">
-                    <img src={t.avatar} alt={t.alumnus} className="w-12 h-12 rounded-xl object-cover border border-[#F5C542]/40" />
-                    <div>
-                      <h4 className="text-sm font-bold text-[#F4E9CF]">{t.title}</h4>
-                      <p className="text-xs text-[#F5C542] font-semibold">{t.alumnus} · {t.role}</p>
+            {/* Domain Filter Pills */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[
+                'All',
+                'Distributed Systems & Cloud',
+                'Artificial Intelligence & Reinforcement Learning',
+                'Semiconductors & Accelerated Computing',
+                'Autonomous Vehicles & Robotics',
+                'Startups & Venture Incubation',
+                'Enterprise Software & SaaS',
+                'FinTech & Distributed Ledgers',
+                'Systems Programming & Operating Systems',
+                'Smart Infrastructure & Digital Construction'
+              ].map(domain => {
+                const isSelected = inspirationFilter === domain;
+                return (
+                  <button
+                    key={domain}
+                    type="button"
+                    onClick={() => setInspirationFilter(domain)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#F5C542] text-[#141009] font-bold shadow-md scale-105'
+                        : 'bg-black/40 text-[#C8BDA6] border border-[#F5C542]/20 hover:border-[#F5C542]/50 hover:text-[#F4E9CF]'
+                    }`}
+                  >
+                    {domain}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Trajectories Cards */}
+            <div className="space-y-6 pt-1">
+              {(careerInspiration?.trajectories || [])
+                .filter((t: any) => inspirationFilter === 'All' || t.domain === inspirationFilter)
+                .map((t: any, idx: number) => (
+                  <div
+                    key={t.id || idx}
+                    className="p-5 sm:p-6 rounded-2xl bg-black/40 border border-[#F5C542]/20 hover:border-[#F5C542]/50 transition-all space-y-4 shadow-lg group"
+                  >
+                    {/* Trajectory Header */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div className="flex items-start sm:items-center gap-3.5">
+                        <img
+                          src={t.avatar}
+                          alt={t.alumnus}
+                          className="w-13 h-13 rounded-2xl object-cover border-2 border-[#F5C542]/40 shrink-0 shadow-md"
+                        />
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="px-2 py-0.5 rounded-md bg-[#F5C542]/15 text-[#F5C542] text-[10px] font-mono font-bold uppercase tracking-wide border border-[#F5C542]/25">
+                              {t.domain}
+                            </span>
+                            <span className="text-[10px] font-mono text-[#A69A7D]">
+                              {t.batch}
+                            </span>
+                          </div>
+                          <h4 className="text-sm sm:text-base font-bold text-[#F4E9CF] mt-1 group-hover:text-[#F5C542] transition-colors">
+                            {t.title}
+                          </h4>
+                          <p className="text-xs text-[#C8BDA6] font-medium">
+                            <strong className="text-[#F5C542]">{t.alumnus}</strong> · {t.role}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Action buttons */}
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const mockTarget = {
+                              id: t.user_id || 'priya-google',
+                              full_name: t.alumnus,
+                              current_company: t.role.split('·')[1]?.trim() || 'Tech Leader',
+                              current_designation: t.role.split('·')[0]?.trim() || 'Engineering Lead',
+                              department: t.batch,
+                              avatar_url: t.avatar
+                            };
+                            openInquiryModal(mockTarget, 'mentorship');
+                          }}
+                          className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] text-xs font-bold hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
+                        >
+                          <UserPlus className="w-3.5 h-3.5 text-[#141009]" />
+                          <span>Request Mentorship</span>
+                        </button>
+                        {t.user_id && (
+                          <button
+                            type="button"
+                            onClick={() => openAlumniDetail(t.user_id)}
+                            className="px-3 py-1.5 rounded-xl bg-[#261E13] hover:bg-[#342817] border border-[#F5C542]/30 text-xs text-[#F4E9CF] transition-colors cursor-pointer"
+                          >
+                            Profile
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* 3-Phase Milestone Roadmap */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+                      {t.milestones?.map((m: any, mIdx: number) => (
+                        <div
+                          key={mIdx}
+                          className="p-3.5 rounded-xl bg-[#16120B] border border-[#F5C542]/15 space-y-1.5 relative overflow-hidden group/milestone hover:border-[#F5C542]/35 transition-all"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-mono text-[#F5C542] uppercase font-bold tracking-wider flex items-center gap-1.5">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#F5C542]" />
+                              Phase 0{mIdx + 1} · {m.phase}
+                            </span>
+                            <CheckCircle2 className="w-3 h-3 text-emerald-400 opacity-60" />
+                          </div>
+                          <p className="text-xs text-[#C8BDA6] leading-relaxed">
+                            {m.desc}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Technical Stack & Advice Section */}
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-3 border-t border-[#F5C542]/15">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10.5px] font-mono text-[#A69A7D] mr-1">Skills to Master:</span>
+                        {t.skills_to_master?.map((s: string, sIdx: number) => (
+                          <span
+                            key={sIdx}
+                            className="text-[10px] px-2 py-0.5 rounded-md bg-black/60 border border-[#F5C542]/20 text-[#F4E9CF] font-medium"
+                          >
+                            {s}
+                          </span>
+                        ))}
+                      </div>
+
+                      {t.advice && (
+                        <div className="flex items-center gap-2 text-xs italic text-[#D4A333] bg-[#16120B] px-3 py-1.5 rounded-xl border border-[#F5C542]/20 max-w-xl">
+                          <Lightbulb className="w-3.5 h-3.5 text-[#F5C542] shrink-0 not-italic" />
+                          <span className="line-clamp-1">"{t.advice}"</span>
+                        </div>
+                      )}
                     </div>
                   </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    {t.milestones?.map((m: any, mIdx: number) => (
-                      <div key={mIdx} className="p-3 rounded-xl bg-[#16120B] border border-[#F5C542]/15 space-y-1">
-                        <span className="text-[10px] font-mono text-[#F5C542] uppercase font-bold">{m.phase}</span>
-                        <p className="text-xs text-[#C8BDA6] leading-snug">{m.desc}</p>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#F5C542]/15">
-                    <span className="text-[10.5px] font-mono text-[#A69A7D]">Key Technical Stack:</span>
-                    {t.skills_to_master?.map((s: string, sIdx: number) => (
-                      <span key={sIdx} className="text-[9.5px] px-2 py-0.5 rounded bg-black/60 border border-[#F5C542]/20 text-[#F4E9CF]">
-                        {s}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
+                ))}
             </div>
           </div>
+
+          {/* Top Recruiting Companies Hub */}
+          {careerInspiration?.top_recruiting_companies && (
+            <div className="rounded-3xl p-6 bg-[#211C12]/90 border border-[#F5C542]/25 shadow-xl space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-base font-serif font-bold text-[#F4E9CF] flex items-center gap-2">
+                    <Building className="w-4 h-4 text-[#F5C542]" />
+                    Top Global Tech Recruiting Hubs for MSEC Alumni
+                  </h3>
+                  <p className="text-xs text-[#A69A7D] mt-0.5">
+                    Companies with the largest verified MSEC engineering chapters worldwide.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5 pt-1">
+                {careerInspiration.top_recruiting_companies.map((c: any, cIdx: number) => (
+                  <div
+                    key={cIdx}
+                    className="p-4 rounded-2xl bg-black/45 border border-[#F5C542]/20 hover:border-[#F5C542]/60 transition-all flex flex-col justify-between gap-3 group"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-xs font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors">
+                          {c.company}
+                        </h4>
+                        <span className="px-2 py-0.5 rounded-full bg-[#F5C542]/15 text-[#F5C542] text-[10px] font-mono font-bold">
+                          {c.alumni_count} Alumni
+                        </span>
+                      </div>
+                      <p className="text-[10.5px] text-[#A69A7D] flex items-center gap-1">
+                        <Globe className="w-3 h-3 text-[#D6AD55] shrink-0" />
+                        <span className="truncate">{c.hub}</span>
+                      </p>
+                      <p className="text-[10px] text-[#C8BDA6] line-clamp-2 bg-[#16120B] p-2 rounded-lg border border-[#F5C542]/10">
+                        Tracks: <strong className="text-[#F4E9CF] font-normal">{c.open_roles}</strong>
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery(c.company);
+                        setActiveTab('discover');
+                      }}
+                      className="w-full py-1.5 px-2 rounded-xl bg-[#261E13] hover:bg-[#342817] border border-[#F5C542]/30 text-[11px] font-semibold text-[#F4E9CF] hover:text-[#F5C542] transition-all flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      <span>Explore Alumni</span>
+                      <ArrowRight className="w-3 h-3 text-[#F5C542]" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -1984,18 +2170,19 @@ export const Network: React.FC = () => {
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {myConnections.map(c => (
-                      <div key={c.id} className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <img src={c.other_user?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'} alt={c.other_user?.full_name} className="w-10 h-10 rounded-xl object-cover border border-[#F5C542]/30" />
-                          <div>
-                            <h4 className="text-xs font-bold text-[#F4E9CF]">{c.other_user?.full_name}</h4>
-                            <p className="text-[10px] text-[#A69A7D]">{c.other_user?.department}</p>
+                      <div key={c.id || c.connection_id} className="p-4 rounded-2xl bg-[#1D170F]/90 border border-[#F5C542]/25 hover:border-[#F5C542]/60 shadow-lg transition-all flex items-center justify-between gap-3 group">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <img src={c.other_user?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'} alt={c.other_user?.full_name} className="w-11 h-11 rounded-xl object-cover border border-[#F5C542]/35 shrink-0" />
+                          <div className="min-w-0">
+                            <h4 className="text-xs font-bold text-[#F4E9CF] truncate group-hover:text-[#F5C542] transition-colors">{c.other_user?.full_name}</h4>
+                            <p className="text-[10.5px] text-[#F5C542] font-semibold truncate">{c.other_user?.company || c.other_user?.department}</p>
+                            <p className="text-[10px] text-[#A69A7D] truncate">{c.other_user?.headline || c.other_user?.location}</p>
                           </div>
                         </div>
                         <button
                           type="button"
                           onClick={() => openAlumniDetail(c.other_user?.id)}
-                          className="px-3 py-1 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs text-[#F4E9CF] hover:border-[#F5C542] cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-xl bg-[#261E13] hover:bg-[#342817] border border-[#F5C542]/30 hover:border-[#F5C542]/70 text-xs font-semibold text-[#F4E9CF] transition-all cursor-pointer shrink-0 shadow-sm"
                         >
                           Profile
                         </button>

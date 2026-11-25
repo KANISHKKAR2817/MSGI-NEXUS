@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { CustomDropdown } from '../components/common/CustomDropdown';
 import {
   Building2,
   TrendingUp,
@@ -170,9 +171,6 @@ export const Institutional: React.FC = () => {
             </div>
             <div>
               <div className="flex items-center gap-2.5 flex-wrap">
-                <span className="font-mono text-[10px] uppercase font-bold tracking-widest text-[#F5C542] bg-[#F5C542]/15 px-2.5 py-0.5 rounded-full border border-[#F5C542]/30">
-                  MODULE 12 · INSTITUTIONAL INTELLIGENCE
-                </span>
                 <span className="font-mono text-[10px] font-bold text-[#A69A7D] bg-black/40 px-2 py-0.5 rounded-full border border-white/[0.08]">
                   TNEA CODE 1309
                 </span>
@@ -766,17 +764,18 @@ export const Institutional: React.FC = () => {
               <h3 className="text-base font-bold text-[#F4E9CF]">{selectedDept}</h3>
             </div>
 
-            <select
+            <CustomDropdown
               value={selectedDept}
-              onChange={(e) => handleDepartmentChange(e.target.value)}
-              className="px-3.5 py-2 rounded-xl bg-black/60 border border-[#F5C542]/40 text-xs text-[#F5C542] font-semibold focus:outline-none focus:border-[#F5C542] cursor-pointer"
-            >
-              <option value="Computer Science & Engineering">Computer Science & Engineering</option>
-              <option value="Information Technology">Information Technology</option>
-              <option value="Artificial Intelligence & Data Science">Artificial Intelligence & Data Science</option>
-              <option value="Electronics & Communication">Electronics & Communication</option>
-              <option value="Mechanical & Mechatronics">Mechanical & Mechatronics</option>
-            </select>
+              onChange={(val) => handleDepartmentChange(val)}
+              menuWidth="w-72"
+              options={[
+                { value: 'Computer Science & Engineering', label: 'Computer Science & Engineering' },
+                { value: 'Information Technology', label: 'Information Technology' },
+                { value: 'Artificial Intelligence & Data Science', label: 'Artificial Intelligence & Data Science' },
+                { value: 'Electronics & Communication', label: 'Electronics & Communication' },
+                { value: 'Mechanical & Mechatronics', label: 'Mechanical & Mechatronics' }
+              ]}
+            />
           </div>
 
           {/* Department KPIs */}

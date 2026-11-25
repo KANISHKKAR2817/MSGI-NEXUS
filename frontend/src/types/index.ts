@@ -10,6 +10,8 @@ export interface User {
   bio: string;
   location: string;
   avatar_url: string;
+  phone?: string;
+  settings?: Record<string, any>;
   is_verified: boolean;
   student_profile?: {
     student_id: string;
@@ -28,8 +30,8 @@ export interface User {
     skills: string;
     willing_to_mentor: boolean;
     willing_to_refer: boolean;
-    location_city: string;
-    location_country: string;
+    location_city?: string;
+    location_country?: string;
   };
 }
 
@@ -69,6 +71,15 @@ export interface GlobalChapter {
   member_count: number;
   description: string;
   banner_url: string;
+  timezone?: string;
+  utc_offset?: string;
+  key_companies?: string[];
+  upcoming_event?: string;
+  lead_email?: string;
+  lead_role?: string;
+  guide_title?: string;
+  hub_status?: string;
+  latency_ms?: number;
 }
 
 export interface Job {
@@ -198,6 +209,7 @@ export interface EventItem {
   id: string;
   title: string;
   event_type: string;
+  organizer_id?: string;
   organizer_name: string;
   department: string;
   date_time: string;
@@ -209,18 +221,90 @@ export interface EventItem {
   banner_url: string;
   description: string;
   qr_code: string;
+  target_batch?: string;
+  agenda?: Array<{ time: string; title: string; desc?: string; speaker?: string }>;
+  tags?: string[];
+  reunion_coordinator?: string;
+  highlight_quote?: string;
+  is_registered?: boolean;
+  ticket_code?: string;
+  registration_status?: string;
+  created_at?: string;
+  attendees_preview?: Array<{ id: string; name: string; role: string; department?: string; avatar_url: string; batch_year?: string }>;
+  memories?: Array<{ id: string; author_name: string; author_role: string; author_avatar?: string; author_batch?: string; message: string; created_at: string }>;
+  attendee_name?: string;
+  attendee_role?: string;
+  user_batch?: string;
+  registered_at?: string;
 }
 
 export interface ProjectItem {
   id: string;
   title: string;
   abstract: string;
+  category?: string;
   department: string;
+  stage?: string;
+  funding_status?: string;
+  funding_amount?: string;
+  faculty_advisor?: string;
+  co_leads?: string;
+  open_roles?: string[];
+  publications?: string;
+  patent_status?: string;
   lead_name: string;
+  lead_user_id?: string;
   status: string;
   required_skills: string[];
   collaborators_count: number;
+  likes_count?: number;
   github_url: string;
+  demo_url?: string;
+  created_at?: string;
+  has_applied?: boolean;
+  is_lead?: boolean;
+  applications_count?: number;
+  sponsorships_count?: number;
+}
+
+export interface ProjectApplicationItem {
+  id: string;
+  project_id: string;
+  project_title?: string;
+  department?: string;
+  applicant_name?: string;
+  applicant_email?: string;
+  applicant_role?: string;
+  applicant_department?: string;
+  preferred_role: string;
+  pitch_note: string;
+  portfolio_url?: string;
+  status: string;
+  created_at?: string;
+}
+
+export interface ProjectSponsorshipItem {
+  id: string;
+  project_id: string;
+  project_title?: string;
+  sponsor_name?: string;
+  sponsor_role?: string;
+  sponsor_type: string;
+  amount_or_details: string;
+  notes?: string;
+  status: string;
+  created_at?: string;
+}
+
+export interface InnovationMetrics {
+  total_projects: number;
+  total_collaborators: number;
+  total_funding_pledged: string;
+  total_patents_and_papers: number;
+  total_open_roles: number;
+  sponsorships_count: number;
+  applications_count: number;
+  categories_breakdown: Record<string, number>;
 }
 
 export interface StartupItem {
@@ -228,13 +312,51 @@ export interface StartupItem {
   name: string;
   tagline: string;
   founder_name: string;
+  founder_id?: string;
+  co_founders?: string;
+  batch_year?: string;
   industry: string;
   stage: string;
   website: string;
+  pitch_deck_url?: string;
   funding_raised: string;
+  valuation?: string;
   hiring_status: string;
+  open_roles?: string[];
+  incubation_status?: string;
+  headquarters?: string;
+  team_size?: number;
+  upvotes_count?: number;
   description: string;
   logo_url: string;
+  created_at?: string;
+  has_inquired?: boolean;
+  is_founder?: boolean;
+  inquiries_count?: number;
+}
+
+export interface StartupInquiryItem {
+  id: string;
+  startup_id: string;
+  startup_name?: string;
+  sender_name?: string;
+  sender_email?: string;
+  sender_role?: string;
+  inquiry_type: string;
+  message: string;
+  cheque_size_or_skills?: string;
+  status: string;
+  created_at?: string;
+}
+
+export interface StartupMetrics {
+  total_startups: number;
+  total_capital_raised: string;
+  active_founders: number;
+  open_startup_jobs: number;
+  total_inquiries: number;
+  incubated_count: number;
+  industries_breakdown: Record<string, number>;
 }
 
 export interface CourseItem {
@@ -249,6 +371,16 @@ export interface CourseItem {
   rating: number;
   thumbnail_url: string;
   description: string;
+  certification_name?: string;
+  prerequisites?: string;
+  syllabus?: Array<{
+    module_number: number;
+    title: string;
+    hours: number;
+    topics: string[];
+    lab_project?: string;
+  }>;
+  is_enrolled?: boolean;
 }
 
 export interface CommunityItem {
@@ -259,6 +391,8 @@ export interface CommunityItem {
   description: string;
   member_count: number;
   cover_image: string;
+  rules?: string;
+  is_member?: boolean;
 }
 
 export interface CampaignItem {
@@ -272,6 +406,8 @@ export interface CampaignItem {
   progress_percent: number;
   description: string;
   banner_url: string;
+  beneficiary_type?: string;
+  impact_stat?: string;
 }
 
 export interface CareerTwinData {

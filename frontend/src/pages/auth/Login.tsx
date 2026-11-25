@@ -180,53 +180,68 @@ export const Login: React.FC = () => {
       {/* ========================================================= */}
       {/* 2. TOP HEADER BAR — FULLSCREEN FLUID WIDTH (EDGE-TO-EDGE) */}
       {/* ========================================================= */}
-      <header className="w-full bg-black/45 border-b border-[#785e2f]/40 shadow-2xl sticky top-0 z-40 backdrop-blur-md shrink-0">
-        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-1.5 sm:py-2 flex flex-col md:flex-row items-center justify-between gap-2 sm:gap-3">
+      <header className="w-full bg-[#0E0C07]/75 border-b border-white/10 shadow-[0_10px_30px_rgba(0,0,0,0.65)] sticky top-0 z-40 backdrop-blur-2xl backdrop-saturate-[180%] shrink-0">
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-2 sm:py-2.5 flex flex-col md:flex-row items-center justify-between gap-3">
 
-          {/* Left: TNEA Code + College Crest + Name & Subtitles */}
-          <div className="flex items-center gap-2.5 sm:gap-3 w-full md:w-auto justify-between md:justify-start">
+          {/* Left: TNEA Code + College Crest + Redesigned Institutional Brand Header */}
+          <div className="flex items-center gap-3 sm:gap-3.5 w-full md:w-auto justify-between md:justify-start">
 
-            {/* Official TNEA Code Badge */}
-            <div className="hidden sm:flex flex-col items-center justify-center border border-[#F5C542]/40 bg-[#16120B]/90 rounded-xl px-2.5 py-1 text-center shadow-[0_0_12px_rgba(245,197,66,0.12)] shrink-0">
-              <span className="text-[8px] font-mono tracking-wider text-[#A69A7D] font-bold uppercase leading-none">
+            {/* Official TNEA Code Glass Badge */}
+            <div className="hidden sm:flex flex-col items-center justify-center border border-[#F5C542]/45 bg-black/55 rounded-xl px-2.5 py-1 text-center shadow-[0_0_15px_rgba(245,197,66,0.18),inset_0_1px_0_rgba(255,255,255,0.15)] backdrop-blur-xl shrink-0">
+              <span className="text-[7.5px] font-mono tracking-widest text-[#B3A588] font-bold uppercase leading-none">
                 TNEA CODE
               </span>
-              <span className="text-xs font-bold text-[#F5C542] tracking-wider leading-none mt-0.5 font-mono">
+              <span className="text-xs font-extrabold text-[#F5C542] tracking-wider leading-none mt-0.5 font-mono drop-shadow-[0_1px_6px_rgba(245,197,66,0.4)]">
                 1309
               </span>
             </div>
 
-            {/* Official MSEC Shield Crest */}
-            <div className="p-1 rounded-lg bg-[#241c10]/60 border border-[#785e2f]/40 shrink-0">
+            {/* Official MSEC Shield Crest Container */}
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-white/10 to-black/35 border border-[#F5C542]/40 backdrop-blur-xl p-1 shrink-0 shadow-[0_4px_16px_rgba(245,197,66,0.22),inset_0_1px_0_rgba(255,255,255,0.2)] flex items-center justify-center hover:scale-105 transition-transform duration-300">
               <img
                 src="/images/msec-crest.svg"
                 alt="Meenakshi Sundararajan Engineering College Crest"
-                className="w-8 h-8 sm:w-9 sm:h-9 object-contain drop-shadow"
+                className="w-full h-full object-contain drop-shadow"
               />
             </div>
 
-            {/* College Title & Institutional Details */}
-            <div className="flex flex-col">
-              <h1 className="text-xs sm:text-sm md:text-base font-serif font-bold text-[#F4E9CF] tracking-tight leading-snug">
-                Meenakshi Sundararajan Engineering College
-              </h1>
-              <p className="text-[9px] sm:text-[10px] text-[#C8BDA6] leading-tight mt-0.5">
-                (An Autonomous Institution | Managed by IIET Society)
-              </p>
-              <p className="text-[8.5px] sm:text-[9.5px] text-[#A69A7D] leading-tight mt-0.5 hidden sm:block">
-                Approved by AICTE, New Delhi | Affiliated to Anna University, Chennai • A Recognized Research Center
-              </p>
+            {/* Redesigned Prestigious College Title & Accreditation Micro-Strip */}
+            <div className="flex flex-col min-w-0">
+              {/* Primary College Title with Gold Gradient Sheen */}
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-sm sm:text-base lg:text-[17px] font-serif font-extrabold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-[#FFF8E7] via-[#F5C542] to-[#E5B636] drop-shadow-[0_2px_12px_rgba(245,197,66,0.25)] leading-tight truncate">
+                  Meenakshi Sundararajan Engineering College
+                </h1>
+                <span className="px-1.5 py-0.2 rounded-md bg-[#F5C542]/15 border border-[#F5C542]/40 text-[#F5C542] text-[8.5px] font-mono font-bold tracking-wider uppercase backdrop-blur-sm shadow-[0_0_8px_rgba(245,197,66,0.15)] shrink-0 hidden md:inline-flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#F5C542] animate-pulse shadow-[0_0_6px_#F5C542]" />
+                  Autonomous
+                </span>
+              </div>
+
+              {/* Sub-Strip: Management & Accreditations */}
+              <div className="flex items-center gap-2 mt-0.5 text-[9.5px] sm:text-[10px] text-[#C8BDA6] font-medium flex-wrap">
+                <span className="text-[#E0D5BE]">Managed by IIET Society</span>
+                <span className="w-1 h-1 rounded-full bg-[#F5C542]/50 shrink-0 hidden sm:inline-block" />
+                <span className="hidden sm:inline-block text-[#A99D83]">Approved by AICTE, New Delhi</span>
+                <span className="w-1 h-1 rounded-full bg-[#F5C542]/50 shrink-0 hidden md:inline-block" />
+                <span className="hidden md:inline-block text-[#A99D83]">Affiliated to Anna University, Chennai</span>
+                <span className="w-1 h-1 rounded-full bg-[#F5C542]/50 shrink-0 hidden lg:inline-block" />
+                <span className="hidden lg:inline-flex items-center gap-1 text-[#F5C542] font-semibold">
+                  <span className="w-1 h-1 rounded-full bg-[#F5C542]" />
+                  Recognized Research Center
+                </span>
+              </div>
             </div>
 
           </div>
 
-          {/* Right: "Explore msec.edu.in" & "About MSEC" Action Buttons */}
-          <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
+          {/* Right: Glassmorphism Action Buttons */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 self-end md:self-center">
             {/* Explore msec.edu.in Button */}
             <button
               type="button"
               onClick={() => setIsWebsiteModalOpen(true)}
-              className="px-3 py-1 sm:py-1.5 rounded-xl bg-[#292113]/90 hover:bg-[#3d301b] text-[#F4E9CF] font-semibold text-xs border border-[#785e2f]/70 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
+              className="px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] text-[#F4E9CF] hover:text-[#F5C542] font-semibold text-xs border border-white/10 hover:border-[#F5C542]/50 backdrop-blur-xl transition-all flex items-center gap-1.5 cursor-pointer shadow-[0_4px_16px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.15)] active:scale-95"
               title="Explore Official MSEC College Portal (msec.edu.in)"
             >
               <Globe className="w-3.5 h-3.5 text-[#F5C542]" />
@@ -237,14 +252,13 @@ export const Login: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsAboutOpen(true)}
-              className="px-3 py-1 sm:py-1.5 rounded-xl bg-[#292113]/90 hover:bg-[#3d301b] text-[#F4E9CF] hover:text-[#F5C542] font-semibold text-xs border border-[#785e2f]/70 transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-sm"
+              className="px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] text-[#F4E9CF] hover:text-[#F5C542] font-semibold text-xs border border-white/10 hover:border-[#F5C542]/50 backdrop-blur-xl transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-[0_4px_16px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.15)]"
               title="About Meenakshi Sundararajan Engineering College"
             >
               <Info className="w-3.5 h-3.5 text-[#F5C542]" />
               <span>About MSEC</span>
             </button>
           </div>
-
 
         </div>
       </header>
@@ -369,10 +383,10 @@ export const Login: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleDemoQuickLogin('student')}
-                    className="p-2 sm:p-2.5 rounded-xl bg-[#292113]/90 hover:bg-[#382D19] border border-[#785e2f]/60 hover:border-[#F5C542] text-center transition-all cursor-pointer group shadow-sm active:scale-95 flex flex-col items-center justify-center"
+                    className="p-2 sm:p-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.10] border border-[#D6AD55]/30 hover:border-[#F5C542]/70 backdrop-blur-xl text-center transition-all cursor-pointer group shadow-[0_4px_16px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.15)] active:scale-95 flex flex-col items-center justify-center"
                     title="Login directly as Student (Aryan Sen)"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-black/40 border border-[#F5C542]/30 flex items-center justify-center text-[#F5C542] mb-1 group-hover:scale-110 transition-transform">
+                    <div className="w-7 h-7 rounded-lg bg-[#F5C542]/10 border border-[#F5C542]/30 flex items-center justify-center text-[#F5C542] mb-1 group-hover:scale-110 group-hover:bg-[#F5C542]/20 group-hover:shadow-[0_0_12px_rgba(245,197,66,0.35)] transition-all">
                       <GraduationCap className="w-3.5 h-3.5" />
                     </div>
                     <div className="text-[11px] font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors leading-tight">
@@ -387,10 +401,10 @@ export const Login: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleDemoQuickLogin('alumni')}
-                    className="p-2 sm:p-2.5 rounded-xl bg-[#292113]/90 hover:bg-[#382D19] border border-[#785e2f]/60 hover:border-[#F5C542] text-center transition-all cursor-pointer group shadow-sm active:scale-95 flex flex-col items-center justify-center"
+                    className="p-2 sm:p-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.10] border border-[#D6AD55]/30 hover:border-[#F5C542]/70 backdrop-blur-xl text-center transition-all cursor-pointer group shadow-[0_4px_16px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.15)] active:scale-95 flex flex-col items-center justify-center"
                     title="Login directly as Alumni (Priya Sharma)"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-black/40 border border-[#F5C542]/30 flex items-center justify-center text-[#F5C542] mb-1 group-hover:scale-110 transition-transform">
+                    <div className="w-7 h-7 rounded-lg bg-[#F5C542]/10 border border-[#F5C542]/30 flex items-center justify-center text-[#F5C542] mb-1 group-hover:scale-110 group-hover:bg-[#F5C542]/20 group-hover:shadow-[0_0_12px_rgba(245,197,66,0.35)] transition-all">
                       <Globe className="w-3.5 h-3.5" />
                     </div>
                     <div className="text-[11px] font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors leading-tight">
@@ -405,10 +419,10 @@ export const Login: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleDemoQuickLogin('faculty')}
-                    className="p-2 sm:p-2.5 rounded-xl bg-[#292113]/90 hover:bg-[#382D19] border border-[#785e2f]/60 hover:border-[#F5C542] text-center transition-all cursor-pointer group shadow-sm active:scale-95 flex flex-col items-center justify-center"
+                    className="p-2 sm:p-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.10] border border-[#D6AD55]/30 hover:border-[#F5C542]/70 backdrop-blur-xl text-center transition-all cursor-pointer group shadow-[0_4px_16px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.15)] active:scale-95 flex flex-col items-center justify-center"
                     title="Login directly as Faculty (Dr. Akira Tanaka)"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-black/40 border border-[#F5C542]/30 flex items-center justify-center text-[#F5C542] mb-1 group-hover:scale-110 transition-transform">
+                    <div className="w-7 h-7 rounded-lg bg-[#F5C542]/10 border border-[#F5C542]/30 flex items-center justify-center text-[#F5C542] mb-1 group-hover:scale-110 group-hover:bg-[#F5C542]/20 group-hover:shadow-[0_0_12px_rgba(245,197,66,0.35)] transition-all">
                       <BookOpen className="w-3.5 h-3.5" />
                     </div>
                     <div className="text-[11px] font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors leading-tight">

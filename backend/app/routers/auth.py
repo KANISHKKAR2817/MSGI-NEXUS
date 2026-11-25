@@ -1,4 +1,5 @@
 import time
+import json
 from datetime import datetime, timedelta
 from typing import Optional, Dict, Any
 from fastapi import APIRouter, Depends, HTTPException, status, Query, Request
@@ -82,11 +83,48 @@ class ResendVerificationRequest(BaseModel):
 class QuickSwitchRequest(BaseModel):
     role: str
 
+class ProfileUpdateRequest(BaseModel):
+    headline: Optional[str] = None
+    bio: Optional[str] = None
+    location: Optional[str] = None
+    department: Optional[str] = None
+    phone: Optional[str] = None
+    skills: Optional[str] = None
+    interests: Optional[str] = None
+    career_goals: Optional[str] = None
+    current_company: Optional[str] = None
+    current_designation: Optional[str] = None
+    willing_to_mentor: Optional[bool] = None
+    willing_to_refer: Optional[bool] = None
+    github_url: Optional[str] = None
+    linkedin_url: Optional[str] = None
+
+class SettingsUpdateRequest(BaseModel):
+    language: Optional[str] = "English"
+    timezone: Optional[str] = "Asia/Tokyo"
+    theme: Optional[str] = "msgi-gold"
+    email_digest: Optional[str] = "daily"
+    allow_mentorship_requests: Optional[bool] = True
+    career_twin_visible: Optional[bool] = True
+    directory_visibility: Optional[str] = "verified_alumni"
+    two_factor_enabled: Optional[bool] = False
+    notify_mentorship: Optional[bool] = True
+    notify_events: Optional[bool] = True
+    notify_jobs: Optional[bool] = True
+    notify_endowment: Optional[bool] = True
+
 
 # ==========================================
 # HELPER FUNCTIONS
 # ==========================================
 def serialize_user(user: User) -> Dict[str, Any]:
+    settings_dict = {}
+    if getattr(user, "settings_json", None):
+        try:
+            settings_dict = json.loads(user.settings_json)
+        except Exception:
+            settings_dict = {}
+
     return {
         "id": user.id,
         "email": user.email,
@@ -97,6 +135,8 @@ def serialize_user(user: User) -> Dict[str, Any]:
         "bio": user.bio,
         "location": user.location,
         "avatar_url": user.avatar_url,
+        "phone": user.phone,
+        "settings": settings_dict,
         "is_verified": user.is_verified,
         "is_active": user.is_active,
         "has_student_profile": bool(user.student_profile),
@@ -436,3 +476,100 @@ def get_me(current_user: User = Depends(get_current_user), db: Session = Depends
             "willing_to_refer": current_user.alumni_profile.willing_to_refer,
         }
     return user_data
+
+@router.put("/profile")
+def update_profile(
+    payload: ProfileUpdateRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    if payload.headline is not None:
+        current_user.headline = payload.headline
+    if payload.bio is not None:
+        current_user.bio = payload.bio
+    if payload.location is not None:
+        current_user.location = payload.location
+    if payload.department is not None:
+        current_user.department = payload.department
+    if payload.phone is not None:
+        current_user.phone = payload.phone
+        
+    # Role-specific profiles
+    if current_user.student_profile:
+        sp = current_user.student_profile
+        if payload.skills is not None:
+            sp.skills = payload.skills
+        if payload.interests is not None:
+            sp.interests = payload.interests
+        if payload.career_goals is not None:
+            sp.career_goals = payload.career_goals
+        if payload.github_url is not None:
+            sp.github_url = payload.github_url
+        if payload.linkedin_url is not None:
+            sp.linkedin_url = payload.linkedin_url
+            
+    if current_user.alumni_profile:
+        ap = current_user.alumni_profile
+        if payload.skills is not None:
+            ap.skills = payload.skills
+        if payload.current_company is not None:
+            ap.current_company = payload.current_company
+        if payload.current_designation is not None:
+            ap.current_designation = payload.current_designation
+        if payload.willing_to_mentor is not None:
+            ap.willing_to_mentor = payload.willing_to_mentor
+        if payload.willing_to_refer is not None:
+            ap.willing_to_refer = payload.willing_to_refer
+        if payload.linkedin_url is not None:
+            ap.linkedin_url = payload.linkedin_url
+
+    db.commit()
+    db.refresh(current_user)
+    return {"message": "Profile updated successfully", "user": serialize_user(current_user)}
+
+@router.get("/settings")
+def get_settings(current_user: User = Depends(get_current_user)):
+    default_settings = {
+        "language": "English",
+        "timezone": "Asia/Tokyo",
+        "theme": "msgi-gold",
+        "email_digest": "daily",
+        "allow_mentorship_requests": True,
+        "career_twin_visible": True,
+        "directory_visibility": "verified_alumni",
+        "two_factor_enabled": False,
+        "notify_mentorship": True,
+        "notify_events": True,
+        "notify_jobs": True,
+        "notify_endowment": True
+    }
+    user_settings = {}
+    if getattr(current_user, "settings_json", None):
+        try:
+            user_settings = json.loads(current_user.settings_json)
+        except Exception:
+            user_settings = {}
+            
+    default_settings.update(user_settings)
+    return default_settings
+
+@router.put("/settings")
+def update_settings(
+    payload: SettingsUpdateRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    current_settings = {}
+    if getattr(current_user, "settings_json", None):
+        try:
+            current_settings = json.loads(current_user.settings_json)
+        except Exception:
+            current_settings = {}
+            
+    updates = {k: v for k, v in payload.dict().items() if v is not None}
+    current_settings.update(updates)
+    
+    current_user.settings_json = json.dumps(current_settings)
+    db.commit()
+    db.refresh(current_user)
+    return {"message": "Settings updated successfully", "settings": current_settings}

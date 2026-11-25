@@ -1,9 +1,10 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Navbar } from './components/layout/Navbar';
 import { Sidebar } from './components/layout/Sidebar';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
+import { CinematicEntryAnimation } from './components/cinematic/CinematicEntryAnimation';
 
 // Authentication Pages
 import { Login } from './pages/auth/Login';
@@ -37,6 +38,7 @@ import { RelationshipGraph } from './pages/RelationshipGraph';
 import { InstitutionalMemory } from './pages/InstitutionalMemory';
 import { Notifications } from './pages/Notifications';
 import { Profile } from './pages/Profile';
+import { Settings } from './pages/Settings';
 import { Contributions } from './pages/Contributions';
 import { DepartmentAnalytics } from './pages/DepartmentAnalytics';
 import { InstitutionalManagement } from './pages/InstitutionalManagement';
@@ -45,6 +47,8 @@ import { InstitutionalManagement } from './pages/InstitutionalManagement';
 const AppLayout: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const videoRef = React.useRef<HTMLVideoElement | null>(null);
+  const location = useLocation();
+  const isNoScrollPage = location.pathname === '/intelligence';
 
   return (
     <div className="h-screen w-screen bg-[#211C12] text-[#F4E9CF] flex flex-col overflow-hidden relative selection:bg-[#F5C542] selection:text-black">
@@ -73,7 +77,7 @@ const AppLayout: React.FC = () => {
           isMobileOpen={isMobileMenuOpen}
           onCloseMobile={() => setIsMobileMenuOpen(false)}
         />
-        <main className="flex-1 min-w-0 h-full overflow-y-auto pr-1 pb-0">
+        <main className={`flex-1 min-w-0 h-full ${isNoScrollPage ? 'overflow-hidden' : 'overflow-y-auto'} pr-1 pb-0`}>
           <Outlet />
         </main>
       </div>
@@ -82,13 +86,26 @@ const AppLayout: React.FC = () => {
 };
 
 export const App: React.FC = () => {
+  const [replayIntro, setReplayIntro] = React.useState(false);
+
+  React.useEffect(() => {
+    const handleReplay = () => setReplayIntro(true);
+    window.addEventListener('msgi-replay-intro', handleReplay);
+    return () => window.removeEventListener('msgi-replay-intro', handleReplay);
+  }, []);
+
   return (
     <AuthProvider>
+      <CinematicEntryAnimation
+        forcePlay={replayIntro}
+        onComplete={() => setReplayIntro(false)}
+      />
       <Router>
         <Routes>
           {/* ======================================================= */}
-          {/* AUTHENTICATION SUITE (Full-Screen Dedicated Immersion)   */}
+          {/* AUTHENTICATION SUITE (Always start with Login page)      */}
           {/* ======================================================= */}
+          <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -110,7 +127,6 @@ export const App: React.FC = () => {
               </ProtectedRoute>
             }
           >
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/network" element={<Network />} />
             <Route path="/global-connect" element={<GlobalConnect />} />
@@ -123,7 +139,14 @@ export const App: React.FC = () => {
             <Route path="/learning" element={<Learning />} />
             <Route path="/communities" element={<Communities />} />
             <Route path="/social-impact" element={<SocialImpact />} />
-            <Route path="/institution" element={<Institutional />} />
+            <Route
+              path="/institution"
+              element={
+                <ProtectedRoute allowedRoles={['alumni', 'faculty']}>
+                  <Institutional />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/institution/department"
               element={
@@ -150,6 +173,7 @@ export const App: React.FC = () => {
             />
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/settings" element={<Settings />} />
             <Route path="/career-twin" element={<CareerTwin />} />
             <Route path="/radar" element={<OpportunityRadar />} />
             <Route path="/relationship-graph" element={<RelationshipGraph />} />

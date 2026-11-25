@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { CustomDropdown } from '../components/common/CustomDropdown';
 import {
   AgentDirectoryItem,
   MissionItem,
@@ -782,50 +783,23 @@ export const Intelligence: React.FC = () => {
 
             {/* Agentic Swarm Selector & Actions */}
             <div className="flex flex-wrap items-center gap-2">
-              {/* Chat History Toggle Button */}
-              <button
-                type="button"
-                onClick={() => setIsHistoryOpen((prev) => !prev)}
-                className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center space-x-1.5 cursor-pointer transition-colors ${
-                  isHistoryOpen
-                    ? 'bg-[#251D12] border-[#F5C542] text-[#F5C542]'
-                    : 'bg-[#141009] border-[#594522] text-[#A89D88] hover:text-[#F4E9CF] hover:border-[#F5C542]'
-                }`}
-                title={isHistoryOpen ? 'Collapse Chat History' : 'Expand Chat History'}
-              >
-                <PanelLeft className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">History</span>
-                <span className="px-1.5 py-0.2 rounded-full bg-[#1C160E] border border-[#594522] text-[10px] text-[#F5C542] font-mono">
-                  {sessions.length}
-                </span>
-              </button>
-
               {/* Agentic Mode Dropdown */}
-              <div className="flex items-center bg-[#141009] border border-[#594522] rounded-xl px-2.5 py-1.5 text-xs">
-                <Cpu className="w-3.5 h-3.5 text-[#F5C542] mr-1.5 shrink-0" />
-                <span className="text-[10px] font-mono text-[#A89D88] mr-1.5 hidden sm:inline">Agentic Mode:</span>
-                <select
-                  value={selectedAgent}
-                  onChange={(e) => {
-                    setSelectedAgent(e.target.value);
-                    const chosen = ALL_SPECIALISED_AGENTS.find(a => a.id === e.target.value);
-                    showToast(`Routing to ${chosen?.name || e.target.value}`);
-                  }}
-                  className="bg-transparent text-[#F4E9CF] text-xs font-semibold outline-none cursor-pointer max-w-[210px] truncate pr-1"
-                >
-                  {ALL_SPECIALISED_AGENTS.map((ag) => (
-                    <option
-                      key={ag.id}
-                      value={ag.id}
-                      className={`bg-[#1C160E] ${
-                        ag.id === 'all_agents' ? 'text-[#F5C542] font-bold' : 'text-[#F4E9CF]'
-                      }`}
-                    >
-                      {ag.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <CustomDropdown
+                value={selectedAgent}
+                onChange={(val) => {
+                  setSelectedAgent(val);
+                  const chosen = ALL_SPECIALISED_AGENTS.find(a => a.id === val);
+                  showToast(`Routing to ${chosen?.name || val}`);
+                }}
+                prefixIcon={Cpu}
+                label="Agentic Mode"
+                menuWidth="w-72"
+                options={ALL_SPECIALISED_AGENTS.map(ag => ({
+                  value: ag.id,
+                  label: ag.name,
+                  badge: ag.id === 'all_agents' ? 'Swarm' : undefined
+                }))}
+              />
 
               {/* Agents Directory Button */}
               <button
@@ -891,11 +865,10 @@ export const Intelligence: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setIsHistoryMaximized((prev) => !prev)}
-                        className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
-                          isHistoryMaximized
-                            ? 'bg-[#F5C542]/20 border-[#F5C542] text-[#F5C542]'
-                            : 'bg-[#1C160E] border-[#594522] text-[#C8BDA6] hover:text-[#F5C542] hover:border-[#F5C542]'
-                        }`}
+                        className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${isHistoryMaximized
+                          ? 'bg-[#F5C542]/20 border-[#F5C542] text-[#F5C542]'
+                          : 'bg-[#1C160E] border-[#594522] text-[#C8BDA6] hover:text-[#F5C542] hover:border-[#F5C542]'
+                          }`}
                         title={isHistoryMaximized ? 'Restore standard width (280px)' : 'Maximize Chat History (wider view)'}
                       >
                         {isHistoryMaximized ? (
@@ -966,17 +939,15 @@ export const Intelligence: React.FC = () => {
                                   <div
                                     key={session.id}
                                     onClick={() => handleSelectSession(session)}
-                                    className={`w-full group rounded-xl px-2.5 py-2 text-left transition-all cursor-pointer flex items-center justify-between border ${
-                                      isActive
-                                        ? 'bg-[#251D12] border-[#F5C542]/60 text-[#F5C542] shadow-sm'
-                                        : 'bg-transparent border-transparent text-[#C8BDA6] hover:bg-[#1C160E] hover:text-[#F4E9CF]'
-                                    }`}
+                                    className={`w-full group rounded-xl px-2.5 py-2 text-left transition-all cursor-pointer flex items-center justify-between border ${isActive
+                                      ? 'bg-[#251D12] border-[#F5C542]/60 text-[#F5C542] shadow-sm'
+                                      : 'bg-transparent border-transparent text-[#C8BDA6] hover:bg-[#1C160E] hover:text-[#F4E9CF]'
+                                      }`}
                                   >
                                     <div className="flex items-center space-x-2.5 min-w-0 pr-1">
                                       <MessageSquare
-                                        className={`w-3.5 h-3.5 shrink-0 ${
-                                          isActive ? 'text-[#F5C542]' : 'text-[#8A7E68] group-hover:text-[#F5C542]'
-                                        }`}
+                                        className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-[#F5C542]' : 'text-[#8A7E68] group-hover:text-[#F5C542]'
+                                          }`}
                                       />
                                       <div className="min-w-0">
                                         <p className="text-xs font-medium truncate leading-tight">
@@ -1019,484 +990,482 @@ export const Intelligence: React.FC = () => {
 
             {/* Active Conversation & Input Panel */}
             <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden relative">
+              {!isHistoryOpen && (
+                <button
+                  type="button"
+                  onClick={() => setIsHistoryOpen(true)}
+                  title="Expand Chat History"
+                  className="absolute left-3 top-3 z-20 p-2 rounded-xl bg-[#1C160E] border border-[#594522] text-[#A89D88] hover:text-[#F5C542] hover:border-[#F5C542] transition-colors shadow-lg cursor-pointer"
+                >
+                  <PanelLeft className="w-4 h-4" />
+                </button>
+              )}
               {/* Chatbox Message Stream */}
               <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-6">
-            {/* If conversation has only initial greeting, show the Hero & Quick Action Launchpad */}
-            {chatMessages.length <= 1 && (
-              <div className="space-y-6 max-w-3xl mx-auto py-4">
-                <div className="text-center space-y-2">
-                  <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#F4E9CF] tracking-tight">
-                    Your Intelligence. One Command.
-                  </h2>
-                  <p className="text-xs sm:text-sm text-[#C8BDA6] leading-relaxed max-w-xl mx-auto">
-                    Tell MSGI Intelligence what you want to accomplish. Your common foundation model and specialised agentic AI copilots coordinate to make it happen.
-                  </p>
-                </div>
+                {/* If conversation has only initial greeting, show the Hero & Quick Action Launchpad */}
+                {chatMessages.length <= 1 && (
+                  <div className="space-y-6 max-w-3xl mx-auto py-4">
+                    <div className="text-center space-y-2">
+                      <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#F4E9CF] tracking-tight">
+                        Your Intelligence. One Command.
+                      </h2>
+                      <p className="text-xs sm:text-sm text-[#C8BDA6] leading-relaxed max-w-xl mx-auto">
+                        Tell MSGI Intelligence what you want to accomplish. Your common foundation model and specialised agentic AI copilots coordinate to make it happen.
+                      </p>
+                    </div>
 
-                {/* 6 Quick Action Pills */}
-                <div className="space-y-2">
-                  <span className="text-[10px] font-mono font-bold text-[#A89D88] uppercase tracking-wider block text-center">
-                    Quick Action Launchpad ({activeRole.toUpperCase()}):
-                  </span>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                    {[
-                      { label: 'Analyse Resume', prompt: 'Analyse my resume content for ATS score and suggest structural improvements.', icon: FileCheck },
-                      { label: 'Find Opportunities', prompt: 'Find verified active internships and job requisitions matching my profile in Tokyo and global corridors.', icon: Briefcase },
-                      { label: 'Discover Mentors', prompt: 'Discover suitable alumni and faculty mentors aligned with my career goals and check availability.', icon: GraduationCap },
-                      { label: 'Research Assistant', prompt: 'Search interdisciplinary research opportunities, active grants, and patent clusters.', icon: Compass },
-                      { label: 'Create Learning Plan', prompt: 'Formulate an autonomous curriculum learning roadmap for production AI engineering.', icon: BookOpen },
-                      { label: 'Generate Report', prompt: 'Generate an executive institutional placement and skill gap intelligence report.', icon: FileText }
-                    ].map((action, idx) => {
-                      const Icon = action.icon;
-                      return (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => handleSendChatMessage(action.prompt)}
-                          className="p-3.5 rounded-2xl bg-[#141009] border border-[#594522]/60 hover:border-[#F5C542] hover:bg-[#251D12] transition-all text-left flex items-center space-x-3 group cursor-pointer"
-                        >
-                          <div className="w-8 h-8 rounded-xl bg-[#1C160E] border border-[#594522] flex items-center justify-center shrink-0 group-hover:border-[#F5C542] transition-colors">
-                            <Icon className="w-4 h-4 text-[#F5C542]" />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="text-xs font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors truncate">
-                              {action.label}
-                            </div>
-                            <div className="text-[10px] text-[#A89D88]">One-click action</div>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Role-tailored suggested prompts */}
-                <div className="space-y-2 pt-2">
-                  <span className="text-[10px] font-mono font-bold text-[#A89D88] uppercase tracking-wider block text-center">
-                    Recommended Prompts:
-                  </span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {activeRolePrompts.map((item, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => handleSendChatMessage(item.prompt)}
-                        className="p-3 rounded-xl bg-[#141009]/80 border border-[#594522]/40 hover:border-[#F5C542] text-left transition-all group cursor-pointer"
-                      >
-                        <div className="flex items-center justify-between text-xs font-bold text-[#F5C542] mb-1">
-                          <span>{item.title}</span>
-                          <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
-                        </div>
-                        <p className="text-[11px] text-[#C8BDA6] line-clamp-1">{item.prompt}</p>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Conversation Messages */}
-            {chatMessages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`flex items-start space-x-3 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
-              >
-                {msg.sender === 'assistant' && (
-                  <div className="w-9 h-9 rounded-xl bg-[#141009] border border-[#594522] text-[#F5C542] flex items-center justify-center shrink-0 mt-1 shadow-md">
-                    <Brain className="w-4.5 h-4.5 text-[#F5C542]" />
-                  </div>
-                )}
-
-                <div className={`max-w-2xl space-y-2 ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}>
-                  <div
-                    className={`p-4 md:p-5 rounded-2xl text-xs md:text-sm leading-relaxed ${
-                      msg.sender === 'user'
-                        ? 'bg-[#F5C542] text-[#120D05] font-medium rounded-tr-none shadow-md'
-                        : 'bg-[#141009] text-[#F4E9CF] border border-[#594522] rounded-tl-none shadow-lg'
-                    }`}
-                  >
-                    {/* Agentic Plan Execution Trail */}
-                    {msg.sender === 'assistant' && msg.agenticPlan && (
-                      <div className="mb-3.5 p-3 rounded-xl bg-[#1C160E] border border-[#594522]/60 space-y-2">
-                        <div className="text-[10px] font-mono text-[#F5C542] uppercase tracking-wider font-bold flex items-center space-x-1.5">
-                          <Cpu className="w-3 h-3 text-[#F5C542]" />
-                          <span>Autonomous Agentic Execution Trail</span>
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
-                          {msg.agenticPlan.map((p, idx) => (
-                            <div key={idx} className="flex items-start space-x-2 text-[#C8BDA6]">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
-                              <div>
-                                <span className="font-semibold text-[#F4E9CF]">{p.step}: </span>
-                                <span className="text-[#A89D88]">{p.detail}</span>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Multi-type Attached items indicator (Resume, Photo, ETS, Projects, Links) */}
-                    {msg.attachments && msg.attachments.length > 0 ? (
-                      <div className="mb-2.5 flex flex-wrap gap-1.5">
-                        {msg.attachments.map((att) => {
-                          const isLink = att.type === 'link';
+                    {/* 6 Quick Action Pills */}
+                    <div className="space-y-2">
+                      <span className="text-[10px] font-mono font-bold text-[#A89D88] uppercase tracking-wider block text-center">
+                        Quick Action Launchpad ({activeRole.toUpperCase()}):
+                      </span>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        {[
+                          { label: 'Analyse Resume', prompt: 'Analyse my resume content for ATS score and suggest structural improvements.', icon: FileCheck },
+                          { label: 'Find Opportunities', prompt: 'Find verified active internships and job requisitions matching my profile in Tokyo and global corridors.', icon: Briefcase },
+                          { label: 'Discover Mentors', prompt: 'Discover suitable alumni and faculty mentors aligned with my career goals and check availability.', icon: GraduationCap },
+                          { label: 'Research Assistant', prompt: 'Search interdisciplinary research opportunities, active grants, and patent clusters.', icon: Compass },
+                          { label: 'Create Learning Plan', prompt: 'Formulate an autonomous curriculum learning roadmap for production AI engineering.', icon: BookOpen },
+                          { label: 'Generate Report', prompt: 'Generate an executive institutional placement and skill gap intelligence report.', icon: FileText }
+                        ].map((action, idx) => {
+                          const Icon = action.icon;
                           return (
-                            <div
-                              key={att.id}
-                              className={`inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold border shadow-sm ${
-                                msg.sender === 'user'
-                                  ? 'bg-[#120D05]/20 text-[#120D05] border-[#120D05]/30'
-                                  : 'bg-[#1C160E] text-[#F4E9CF] border-[#594522]'
-                              }`}
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => handleSendChatMessage(action.prompt)}
+                              className="p-3.5 rounded-2xl bg-[#141009] border border-[#594522]/60 hover:border-[#F5C542] hover:bg-[#251D12] transition-all text-left flex items-center space-x-3 group cursor-pointer"
                             >
-                              {att.type === 'resume' && <FileText className="w-3 h-3 text-amber-500 shrink-0" />}
-                              {att.type === 'photo' && <ImageIcon className="w-3 h-3 text-cyan-400 shrink-0" />}
-                              {att.type === 'ets' && <Award className="w-3 h-3 text-yellow-400 shrink-0" />}
-                              {att.type === 'project' && <Code className="w-3 h-3 text-purple-400 shrink-0" />}
-                              {att.type === 'link' && <Globe className="w-3 h-3 text-sky-400 shrink-0" />}
-                              <span className="uppercase text-[9px] opacity-75 font-semibold">[{att.type}]:</span>
-                              {isLink && att.url ? (
-                                <a
-                                  href={att.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="underline hover:opacity-80 flex items-center space-x-1"
-                                >
-                                  <span>{att.name}</span>
-                                  <ExternalLink className="w-2.5 h-2.5" />
-                                </a>
-                              ) : (
-                                <span>{att.name}</span>
-                              )}
-                              {att.sizeOrDetail && !isLink && (
-                                <span className="opacity-70 text-[9px]">({att.sizeOrDetail})</span>
-                              )}
-                            </div>
+                              <div className="w-8 h-8 rounded-xl bg-[#1C160E] border border-[#594522] flex items-center justify-center shrink-0 group-hover:border-[#F5C542] transition-colors">
+                                <Icon className="w-4 h-4 text-[#F5C542]" />
+                              </div>
+                              <div className="min-w-0">
+                                <div className="text-xs font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors truncate">
+                                  {action.label}
+                                </div>
+                                <div className="text-[10px] text-[#A89D88]">One-click action</div>
+                              </div>
+                            </button>
                           );
                         })}
                       </div>
-                    ) : msg.attachedFile ? (
-                      <div className="mb-2 inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-[#120D05]/20 text-[#120D05] font-mono text-[10px] font-bold">
-                        <Paperclip className="w-3 h-3" />
-                        <span>Attached: {msg.attachedFile}</span>
-                      </div>
-                    ) : null}
+                    </div>
 
-                    <p className="whitespace-pre-wrap">{msg.content}</p>
-
-                    {/* Structured Outputs */}
-                    {msg.structuredData && (
-                      <div className="mt-4 pt-3 border-t border-[#594522]/40 space-y-3">
-                        {/* Jobs */}
-                        {msg.structuredData.type === 'jobs' && (
-                          <div className="space-y-2">
-                            <div className="text-xs font-bold text-[#F5C542] flex items-center space-x-1.5">
-                              <Briefcase className="w-3.5 h-3.5" />
-                              <span>Opportunity Requisitions:</span>
-                            </div>
-                            {msg.structuredData.items.map((job: any) => (
-                              <div
-                                key={job.id}
-                                className="p-3 bg-[#1C160E] rounded-xl border border-[#594522] flex items-center justify-between"
-                              >
-                                <div>
-                                  <div className="font-bold text-[#F4E9CF] text-xs">{job.title}</div>
-                                  <div className="text-[11px] text-[#A89D88]">
-                                    {job.company} &bull; {job.location}
-                                  </div>
-                                </div>
-                                <div className="flex items-center space-x-2">
-                                  <span className="text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                                    {job.match}
-                                  </span>
-                                  <button
-                                    onClick={() => showToast(`Initiated application for ${job.title}`)}
-                                    className="px-2.5 py-1 bg-[#F5C542] text-[#120D05] rounded-lg text-[10px] font-bold hover:bg-[#d6ad55] cursor-pointer"
-                                  >
-                                    Apply
-                                  </button>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-
-                        {/* Mentors */}
-                        {msg.structuredData.type === 'mentors' && (
-                          <div className="space-y-2">
-                            <div className="text-xs font-bold text-[#F5C542] flex items-center space-x-1.5">
-                              <GraduationCap className="w-3.5 h-3.5" />
-                              <span>Mentor Compatibility Matches:</span>
-                            </div>
-                            {msg.structuredData.items.map((mentor: any) => (
-                              <div
-                                key={mentor.id}
-                                className="p-3 bg-[#1C160E] rounded-xl border border-[#594522] flex items-center justify-between"
-                              >
-                                <div>
-                                  <div className="font-bold text-[#F4E9CF] text-xs">{mentor.name}</div>
-                                  <div className="text-[11px] text-[#A89D88]">
-                                    {mentor.role} &bull; {mentor.dept}
-                                  </div>
-                                </div>
-                                <div className="flex items-center space-x-2">
-                                  <span className="text-[10px] font-mono font-bold text-[#F5C542] bg-[#F5C542]/10 px-2 py-0.5 rounded border border-[#594522]">
-                                    {mentor.compatibility}
-                                  </span>
-                                  <button
-                                    onClick={() => showToast(`Requested mentorship with ${mentor.name}`)}
-                                    className="px-2.5 py-1 bg-[#F5C542] text-[#120D05] rounded-lg text-[10px] font-bold hover:bg-[#d6ad55] cursor-pointer"
-                                  >
-                                    Request
-                                  </button>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-
-                        {/* Resume */}
-                        {msg.structuredData.type === 'resume' && (
-                          <div className="p-3.5 bg-[#1C160E] rounded-xl border border-[#594522] space-y-2 text-xs">
-                            <div className="flex items-center justify-between">
-                              <span className="font-bold text-[#F4E9CF]">ATS Semantic Score</span>
-                              <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                                {msg.structuredData.atsScore} / 100
-                              </span>
-                            </div>
-                            <div className="text-[11px] text-[#C8BDA6]">
-                              <strong className="text-[#F4E9CF]">Missing Vectors:</strong>{' '}
-                              {msg.structuredData.missing.join(', ')}
-                            </div>
-                            <div className="text-[11px] text-[#F5C542] bg-[#F5C542]/10 p-2 rounded-lg border border-[#594522]">
-                              {msg.structuredData.recommendation}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Learning */}
-                        {msg.structuredData.type === 'learning' && (
-                          <div className="space-y-1.5 text-xs">
-                            <div className="font-bold text-[#F5C542]">Formulated Learning Pathway:</div>
-                            {msg.structuredData.steps.map((st: any) => (
-                              <div key={st.order} className="p-2.5 bg-[#1C160E] rounded-lg border border-[#594522] flex items-center justify-between">
-                                <span className="font-medium text-[#F4E9CF]">{st.order}. {st.title}</span>
-                                <span className="text-[10px] text-[#A89D88] font-mono">{st.duration}</span>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Citations */}
-                    {msg.citations && msg.citations.length > 0 && (
-                      <div className="mt-3 pt-2 border-t border-[#594522]/40 flex flex-wrap gap-1.5">
-                        {msg.citations.map((c: any, i: number) => (
-                          <span
-                            key={i}
-                            className="text-[10px] font-mono text-[#A89D88] bg-[#1C160E] px-2 py-0.5 rounded border border-[#594522]"
+                    {/* Role-tailored suggested prompts */}
+                    <div className="space-y-2 pt-2">
+                      <span className="text-[10px] font-mono font-bold text-[#A89D88] uppercase tracking-wider block text-center">
+                        Recommended Prompts:
+                      </span>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {activeRolePrompts.map((item, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => handleSendChatMessage(item.prompt)}
+                            className="p-3 rounded-xl bg-[#141009]/80 border border-[#594522]/40 hover:border-[#F5C542] text-left transition-all group cursor-pointer"
                           >
-                            Ref: {c.title}
-                          </span>
+                            <div className="flex items-center justify-between text-xs font-bold text-[#F5C542] mb-1">
+                              <span>{item.title}</span>
+                              <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+                            </div>
+                            <p className="text-[11px] text-[#C8BDA6] line-clamp-1">{item.prompt}</p>
+                          </button>
                         ))}
                       </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Conversation Messages */}
+                {chatMessages.map((msg) => (
+                  <div
+                    key={msg.id}
+                    className={`flex items-start space-x-3 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
+                  >
+                    {msg.sender === 'assistant' && (
+                      <div className="w-9 h-9 rounded-xl bg-[#141009] border border-[#594522] text-[#F5C542] flex items-center justify-center shrink-0 mt-1 shadow-md">
+                        <Brain className="w-4.5 h-4.5 text-[#F5C542]" />
+                      </div>
                     )}
 
-                    {/* Actions on Assistant Message: Copy Button */}
-                    {msg.sender === 'assistant' && (
-                      <div className="mt-3 pt-2 border-t border-[#594522]/30 flex items-center justify-end space-x-2">
-                        <button
-                          type="button"
-                          onClick={() => handleCopyMessage(msg.id, msg.content)}
-                          className="inline-flex items-center space-x-1 text-[10px] font-mono text-[#A89D88] hover:text-[#F5C542] transition-colors cursor-pointer"
-                        >
-                          {copiedMsgId === msg.id ? (
-                            <>
-                              <Check className="w-3 h-3 text-emerald-400" />
-                              <span className="text-emerald-400">Copied</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3 h-3" />
-                              <span>Copy Response</span>
-                            </>
-                          )}
-                        </button>
+                    <div className={`max-w-2xl space-y-2 ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}>
+                      <div
+                        className={`p-4 md:p-5 rounded-2xl text-xs md:text-sm leading-relaxed ${msg.sender === 'user'
+                          ? 'bg-[#F5C542] text-[#120D05] font-medium rounded-tr-none shadow-md'
+                          : 'bg-[#141009] text-[#F4E9CF] border border-[#594522] rounded-tl-none shadow-lg'
+                          }`}
+                      >
+                        {/* Agentic Plan Execution Trail */}
+                        {msg.sender === 'assistant' && msg.agenticPlan && (
+                          <div className="mb-3.5 p-3 rounded-xl bg-[#1C160E] border border-[#594522]/60 space-y-2">
+                            <div className="text-[10px] font-mono text-[#F5C542] uppercase tracking-wider font-bold flex items-center space-x-1.5">
+                              <Cpu className="w-3 h-3 text-[#F5C542]" />
+                              <span>Autonomous Agentic Execution Trail</span>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+                              {msg.agenticPlan.map((p, idx) => (
+                                <div key={idx} className="flex items-start space-x-2 text-[#C8BDA6]">
+                                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                                  <div>
+                                    <span className="font-semibold text-[#F4E9CF]">{p.step}: </span>
+                                    <span className="text-[#A89D88]">{p.detail}</span>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Multi-type Attached items indicator (Resume, Photo, ETS, Projects, Links) */}
+                        {msg.attachments && msg.attachments.length > 0 ? (
+                          <div className="mb-2.5 flex flex-wrap gap-1.5">
+                            {msg.attachments.map((att) => {
+                              const isLink = att.type === 'link';
+                              return (
+                                <div
+                                  key={att.id}
+                                  className={`inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold border shadow-sm ${msg.sender === 'user'
+                                    ? 'bg-[#120D05]/20 text-[#120D05] border-[#120D05]/30'
+                                    : 'bg-[#1C160E] text-[#F4E9CF] border-[#594522]'
+                                    }`}
+                                >
+                                  {att.type === 'resume' && <FileText className="w-3 h-3 text-amber-500 shrink-0" />}
+                                  {att.type === 'photo' && <ImageIcon className="w-3 h-3 text-cyan-400 shrink-0" />}
+                                  {att.type === 'ets' && <Award className="w-3 h-3 text-yellow-400 shrink-0" />}
+                                  {att.type === 'project' && <Code className="w-3 h-3 text-purple-400 shrink-0" />}
+                                  {att.type === 'link' && <Globe className="w-3 h-3 text-sky-400 shrink-0" />}
+                                  <span className="uppercase text-[9px] opacity-75 font-semibold">[{att.type}]:</span>
+                                  {isLink && att.url ? (
+                                    <a
+                                      href={att.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="underline hover:opacity-80 flex items-center space-x-1"
+                                    >
+                                      <span>{att.name}</span>
+                                      <ExternalLink className="w-2.5 h-2.5" />
+                                    </a>
+                                  ) : (
+                                    <span>{att.name}</span>
+                                  )}
+                                  {att.sizeOrDetail && !isLink && (
+                                    <span className="opacity-70 text-[9px]">({att.sizeOrDetail})</span>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ) : msg.attachedFile ? (
+                          <div className="mb-2 inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-[#120D05]/20 text-[#120D05] font-mono text-[10px] font-bold">
+                            <Paperclip className="w-3 h-3" />
+                            <span>Attached: {msg.attachedFile}</span>
+                          </div>
+                        ) : null}
+
+                        <p className="whitespace-pre-wrap">{msg.content}</p>
+
+                        {/* Structured Outputs */}
+                        {msg.structuredData && (
+                          <div className="mt-4 pt-3 border-t border-[#594522]/40 space-y-3">
+                            {/* Jobs */}
+                            {msg.structuredData.type === 'jobs' && (
+                              <div className="space-y-2">
+                                <div className="text-xs font-bold text-[#F5C542] flex items-center space-x-1.5">
+                                  <Briefcase className="w-3.5 h-3.5" />
+                                  <span>Opportunity Requisitions:</span>
+                                </div>
+                                {msg.structuredData.items.map((job: any) => (
+                                  <div
+                                    key={job.id}
+                                    className="p-3 bg-[#1C160E] rounded-xl border border-[#594522] flex items-center justify-between"
+                                  >
+                                    <div>
+                                      <div className="font-bold text-[#F4E9CF] text-xs">{job.title}</div>
+                                      <div className="text-[11px] text-[#A89D88]">
+                                        {job.company} &bull; {job.location}
+                                      </div>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                      <span className="text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                                        {job.match}
+                                      </span>
+                                      <button
+                                        onClick={() => showToast(`Initiated application for ${job.title}`)}
+                                        className="px-2.5 py-1 bg-[#F5C542] text-[#120D05] rounded-lg text-[10px] font-bold hover:bg-[#d6ad55] cursor-pointer"
+                                      >
+                                        Apply
+                                      </button>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+
+                            {/* Mentors */}
+                            {msg.structuredData.type === 'mentors' && (
+                              <div className="space-y-2">
+                                <div className="text-xs font-bold text-[#F5C542] flex items-center space-x-1.5">
+                                  <GraduationCap className="w-3.5 h-3.5" />
+                                  <span>Mentor Compatibility Matches:</span>
+                                </div>
+                                {msg.structuredData.items.map((mentor: any) => (
+                                  <div
+                                    key={mentor.id}
+                                    className="p-3 bg-[#1C160E] rounded-xl border border-[#594522] flex items-center justify-between"
+                                  >
+                                    <div>
+                                      <div className="font-bold text-[#F4E9CF] text-xs">{mentor.name}</div>
+                                      <div className="text-[11px] text-[#A89D88]">
+                                        {mentor.role} &bull; {mentor.dept}
+                                      </div>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                      <span className="text-[10px] font-mono font-bold text-[#F5C542] bg-[#F5C542]/10 px-2 py-0.5 rounded border border-[#594522]">
+                                        {mentor.compatibility}
+                                      </span>
+                                      <button
+                                        onClick={() => showToast(`Requested mentorship with ${mentor.name}`)}
+                                        className="px-2.5 py-1 bg-[#F5C542] text-[#120D05] rounded-lg text-[10px] font-bold hover:bg-[#d6ad55] cursor-pointer"
+                                      >
+                                        Request
+                                      </button>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+
+                            {/* Resume */}
+                            {msg.structuredData.type === 'resume' && (
+                              <div className="p-3.5 bg-[#1C160E] rounded-xl border border-[#594522] space-y-2 text-xs">
+                                <div className="flex items-center justify-between">
+                                  <span className="font-bold text-[#F4E9CF]">ATS Semantic Score</span>
+                                  <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                                    {msg.structuredData.atsScore} / 100
+                                  </span>
+                                </div>
+                                <div className="text-[11px] text-[#C8BDA6]">
+                                  <strong className="text-[#F4E9CF]">Missing Vectors:</strong>{' '}
+                                  {msg.structuredData.missing.join(', ')}
+                                </div>
+                                <div className="text-[11px] text-[#F5C542] bg-[#F5C542]/10 p-2 rounded-lg border border-[#594522]">
+                                  {msg.structuredData.recommendation}
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Learning */}
+                            {msg.structuredData.type === 'learning' && (
+                              <div className="space-y-1.5 text-xs">
+                                <div className="font-bold text-[#F5C542]">Formulated Learning Pathway:</div>
+                                {msg.structuredData.steps.map((st: any) => (
+                                  <div key={st.order} className="p-2.5 bg-[#1C160E] rounded-lg border border-[#594522] flex items-center justify-between">
+                                    <span className="font-medium text-[#F4E9CF]">{st.order}. {st.title}</span>
+                                    <span className="text-[10px] text-[#A89D88] font-mono">{st.duration}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Citations */}
+                        {msg.citations && msg.citations.length > 0 && (
+                          <div className="mt-3 pt-2 border-t border-[#594522]/40 flex flex-wrap gap-1.5">
+                            {msg.citations.map((c: any, i: number) => (
+                              <span
+                                key={i}
+                                className="text-[10px] font-mono text-[#A89D88] bg-[#1C160E] px-2 py-0.5 rounded border border-[#594522]"
+                              >
+                                Ref: {c.title}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Actions on Assistant Message: Copy Button */}
+                        {msg.sender === 'assistant' && (
+                          <div className="mt-3 pt-2 border-t border-[#594522]/30 flex items-center justify-end space-x-2">
+                            <button
+                              type="button"
+                              onClick={() => handleCopyMessage(msg.id, msg.content)}
+                              className="inline-flex items-center space-x-1 text-[10px] font-mono text-[#A89D88] hover:text-[#F5C542] transition-colors cursor-pointer"
+                            >
+                              {copiedMsgId === msg.id ? (
+                                <>
+                                  <Check className="w-3 h-3 text-emerald-400" />
+                                  <span className="text-emerald-400">Copied</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="w-3 h-3" />
+                                  <span>Copy Response</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                      <div className="text-[10px] text-[#8A7E68] px-1 font-mono">{msg.timestamp}</div>
+                    </div>
+
+                    {msg.sender === 'user' && (
+                      <div className="w-9 h-9 rounded-xl bg-[#F5C542] text-[#120D05] flex items-center justify-center shrink-0 mt-1 font-bold text-xs shadow-md">
+                        U
                       </div>
                     )}
                   </div>
-                  <div className="text-[10px] text-[#8A7E68] px-1 font-mono">{msg.timestamp}</div>
-                </div>
+                ))}
 
-                {msg.sender === 'user' && (
-                  <div className="w-9 h-9 rounded-xl bg-[#F5C542] text-[#120D05] flex items-center justify-center shrink-0 mt-1 font-bold text-xs shadow-md">
-                    U
+                {/* Thinking Indicator */}
+                {isChatThinking && (
+                  <div className="flex items-center space-x-3">
+                    <div className="w-9 h-9 rounded-xl bg-[#141009] border border-[#594522] flex items-center justify-center">
+                      <RotateCw className="w-4.5 h-4.5 animate-spin text-[#F5C542]" />
+                    </div>
+                    <div className="p-3.5 bg-[#141009] border border-[#594522] rounded-2xl text-xs text-[#C8BDA6] flex items-center space-x-2.5 shadow-md">
+                      <span className="w-2 h-2 rounded-full bg-[#F5C542] animate-pulse" />
+                      <span>Autonomous Agentic AI Swarm formulating verified multi-agent execution plan...</span>
+                    </div>
                   </div>
                 )}
+                <div ref={chatEndRef} />
               </div>
-            ))}
 
-            {/* Thinking Indicator */}
-            {isChatThinking && (
-              <div className="flex items-center space-x-3">
-                <div className="w-9 h-9 rounded-xl bg-[#141009] border border-[#594522] flex items-center justify-center">
-                  <RotateCw className="w-4.5 h-4.5 animate-spin text-[#F5C542]" />
-                </div>
-                <div className="p-3.5 bg-[#141009] border border-[#594522] rounded-2xl text-xs text-[#C8BDA6] flex items-center space-x-2.5 shadow-md">
-                  <span className="w-2 h-2 rounded-full bg-[#F5C542] animate-pulse" />
-                  <span>Autonomous Agentic AI Swarm formulating verified multi-agent execution plan...</span>
-                </div>
-              </div>
-            )}
-            <div ref={chatEndRef} />
-          </div>
+              {/* Sticky Chatbox Command Input Bar */}
+              <div className="p-4 bg-[#17120A] border-t border-[#594522] space-y-2 shrink-0">
+                {/* Hidden native file input */}
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileChange}
+                  multiple
+                  className="hidden"
+                />
 
-          {/* Sticky Chatbox Command Input Bar */}
-          <div className="p-4 bg-[#17120A] border-t border-[#594522] space-y-2 shrink-0">
-            {/* Hidden native file input */}
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={handleFileChange}
-              multiple
-              className="hidden"
-            />
-
-            {/* Multi-type Attachment preview chips (Resume, Photo, ETS, Projects, Links) */}
-            {attachments.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 px-3 py-2 bg-[#141009] border border-[#594522] rounded-xl text-xs">
-                {attachments.map((att) => (
-                  <div
-                    key={att.id}
-                    className="flex items-center space-x-1.5 px-2.5 py-1 bg-[#1C160E] border border-[#594522] rounded-lg text-xs text-[#F4E9CF] font-mono shadow-sm group"
-                  >
-                    {att.type === 'resume' && <FileText className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
-                    {att.type === 'photo' && <ImageIcon className="w-3.5 h-3.5 text-cyan-400 shrink-0" />}
-                    {att.type === 'ets' && <Award className="w-3.5 h-3.5 text-yellow-400 shrink-0" />}
-                    {att.type === 'project' && <Code className="w-3.5 h-3.5 text-purple-400 shrink-0" />}
-                    {att.type === 'link' && <Globe className="w-3.5 h-3.5 text-sky-400 shrink-0" />}
-                    <span className="text-[10px] uppercase font-bold text-[#F5C542]">[{att.type}]</span>
-                    <span className="truncate max-w-[140px] text-[11px]">{att.name}</span>
-                    {att.sizeOrDetail && (
-                      <span className="text-[9px] text-[#8A7E68]">({att.sizeOrDetail})</span>
-                    )}
+                {/* Multi-type Attachment preview chips (Resume, Photo, ETS, Projects, Links) */}
+                {attachments.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2 px-3 py-2 bg-[#141009] border border-[#594522] rounded-xl text-xs">
+                    {attachments.map((att) => (
+                      <div
+                        key={att.id}
+                        className="flex items-center space-x-1.5 px-2.5 py-1 bg-[#1C160E] border border-[#594522] rounded-lg text-xs text-[#F4E9CF] font-mono shadow-sm group"
+                      >
+                        {att.type === 'resume' && <FileText className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+                        {att.type === 'photo' && <ImageIcon className="w-3.5 h-3.5 text-cyan-400 shrink-0" />}
+                        {att.type === 'ets' && <Award className="w-3.5 h-3.5 text-yellow-400 shrink-0" />}
+                        {att.type === 'project' && <Code className="w-3.5 h-3.5 text-purple-400 shrink-0" />}
+                        {att.type === 'link' && <Globe className="w-3.5 h-3.5 text-sky-400 shrink-0" />}
+                        <span className="text-[10px] uppercase font-bold text-[#F5C542]">[{att.type}]</span>
+                        <span className="truncate max-w-[140px] text-[11px]">{att.name}</span>
+                        {att.sizeOrDetail && (
+                          <span className="text-[9px] text-[#8A7E68]">({att.sizeOrDetail})</span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveAttachment(att.id)}
+                          className="text-[#8A7E68] hover:text-rose-400 ml-1 cursor-pointer"
+                          title="Remove attachment"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
                     <button
                       type="button"
-                      onClick={() => handleRemoveAttachment(att.id)}
-                      className="text-[#8A7E68] hover:text-rose-400 ml-1 cursor-pointer"
-                      title="Remove attachment"
+                      onClick={handleAttachClick}
+                      className="px-2 py-1 rounded-lg border border-dashed border-[#594522] hover:border-[#F5C542] text-[11px] text-[#A89D88] hover:text-[#F4E9CF] flex items-center space-x-1 cursor-pointer"
                     >
-                      <X className="w-3 h-3" />
+                      <Plus className="w-3 h-3 text-[#F5C542]" />
+                      <span>Add More Files</span>
                     </button>
                   </div>
-                ))}
-                <button
-                  type="button"
-                  onClick={handleAttachClick}
-                  className="px-2 py-1 rounded-lg border border-dashed border-[#594522] hover:border-[#F5C542] text-[11px] text-[#A89D88] hover:text-[#F4E9CF] flex items-center space-x-1 cursor-pointer"
-                >
-                  <Plus className="w-3 h-3 text-[#F5C542]" />
-                  <span>Add More Files</span>
-                </button>
-              </div>
-            )}
+                )}
 
-            {/* Input Box Container */}
-            <div className="bg-[#141009] border border-[#594522] rounded-2xl p-3 shadow-2xl focus-within:border-[#F5C542] transition-colors space-y-2.5">
-              <textarea
-                value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    handleSendChatMessage();
-                  }
-                }}
-                placeholder="Ask MSGI Intelligence anything or assign an autonomous multi-agent task... (Press Enter to send)"
-                rows={2}
-                className="w-full bg-transparent text-xs sm:text-sm text-[#F4E9CF] placeholder-[#8A7E68] outline-none resize-none leading-relaxed"
-              />
+                {/* Input Box Container */}
+                <div className="bg-[#141009] border border-[#594522] rounded-2xl p-3 shadow-2xl focus-within:border-[#F5C542] transition-colors space-y-2.5">
+                  <textarea
+                    value={chatInput}
+                    onChange={(e) => setChatInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        handleSendChatMessage();
+                      }
+                    }}
+                    placeholder="Ask MSGI Intelligence anything or assign an autonomous multi-agent task... (Press Enter to send)"
+                    rows={2}
+                    className="w-full bg-transparent text-xs sm:text-sm text-[#F4E9CF] placeholder-[#8A7E68] outline-none resize-none leading-relaxed"
+                  />
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#594522]/30">
-                <div className="flex items-center space-x-2">
-                  {/* File Attachment Button: Directly opens computer file dialog */}
-                  <button
-                    type="button"
-                    onClick={handleAttachClick}
-                    title="Attach files from your computer (Resumes, Photos, ETS Scorecards, Projects)"
-                    className={`p-2 rounded-xl border transition-colors cursor-pointer flex items-center space-x-1.5 text-xs ${
-                      attachments.length > 0
-                        ? 'bg-[#F5C542]/20 border-[#F5C542] text-[#F5C542]'
-                        : 'bg-[#1C160E] border-[#594522] text-[#A89D88] hover:text-[#F4E9CF] hover:border-[#F5C542]'
-                    }`}
-                  >
-                    <Paperclip className="w-3.5 h-3.5" />
-                    <span className="text-[11px] hidden sm:inline">Attach Files</span>
-                    {attachments.length > 0 && (
-                      <span className="px-1.5 py-0.2 rounded-full bg-[#F5C542] text-[#120D05] font-bold text-[9px]">
-                        {attachments.length}
-                      </span>
-                    )}
-                  </button>
-
-                  {/* Add Web / GitHub Link */}
-                  <button
-                    type="button"
-                    onClick={() => setShowLinkModal(true)}
-                    title="Add Web Link or GitHub Repository"
-                    className="p-2 rounded-xl bg-[#1C160E] border border-[#594522] text-[#A89D88] hover:text-[#F4E9CF] hover:border-[#F5C542] transition-colors cursor-pointer flex items-center space-x-1 text-xs"
-                  >
-                    <Link2 className="w-3.5 h-3.5 text-sky-400" />
-                    <span className="text-[11px] hidden sm:inline">Add Link</span>
-                  </button>
-
-                  {/* Agentic AI Selector in Input Bar */}
-                  <div className="flex items-center bg-[#1C160E] border border-[#594522] rounded-xl px-2.5 py-1.5 text-xs">
-                    <Cpu className="w-3.5 h-3.5 text-[#F5C542] mr-1.5 shrink-0" />
-                    <span className="text-[10px] font-mono text-[#A89D88] mr-1.5 hidden sm:inline">Agentic AI:</span>
-                    <select
-                      value={selectedAgent}
-                      onChange={(e) => {
-                        setSelectedAgent(e.target.value);
-                        const chosen = ALL_SPECIALISED_AGENTS.find(a => a.id === e.target.value);
-                        showToast(`Switched to ${chosen?.name || e.target.value}`);
-                      }}
-                      className="bg-transparent text-[#F4E9CF] text-xs font-semibold outline-none cursor-pointer max-w-[210px] truncate"
-                    >
-                      {ALL_SPECIALISED_AGENTS.map((ag) => (
-                        <option
-                          key={ag.id}
-                          value={ag.id}
-                          className={`bg-[#1C160E] ${
-                            ag.id === 'all_agents' ? 'text-[#F5C542] font-bold' : 'text-[#F4E9CF]'
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#594522]/30">
+                    <div className="flex items-center space-x-2">
+                      {/* File Attachment Button: Directly opens computer file dialog */}
+                      <button
+                        type="button"
+                        onClick={handleAttachClick}
+                        title="Attach files from your computer (Resumes, Photos, ETS Scorecards, Projects)"
+                        className={`p-2 rounded-xl border transition-colors cursor-pointer flex items-center space-x-1.5 text-xs ${attachments.length > 0
+                          ? 'bg-[#F5C542]/20 border-[#F5C542] text-[#F5C542]'
+                          : 'bg-[#1C160E] border-[#594522] text-[#A89D88] hover:text-[#F4E9CF] hover:border-[#F5C542]'
                           }`}
-                        >
-                          {ag.name}
-                        </option>
-                      ))}
-                    </select>
+                      >
+                        <Paperclip className="w-3.5 h-3.5" />
+                        <span className="text-[11px] hidden sm:inline">Attach Files</span>
+                        {attachments.length > 0 && (
+                          <span className="px-1.5 py-0.2 rounded-full bg-[#F5C542] text-[#120D05] font-bold text-[9px]">
+                            {attachments.length}
+                          </span>
+                        )}
+                      </button>
+
+                      {/* Add Web / GitHub Link */}
+                      <button
+                        type="button"
+                        onClick={() => setShowLinkModal(true)}
+                        title="Add Web Link or GitHub Repository"
+                        className="p-2 rounded-xl bg-[#1C160E] border border-[#594522] text-[#A89D88] hover:text-[#F4E9CF] hover:border-[#F5C542] transition-colors cursor-pointer flex items-center space-x-1 text-xs"
+                      >
+                        <Link2 className="w-3.5 h-3.5 text-sky-400" />
+                        <span className="text-[11px] hidden sm:inline">Add Link</span>
+                      </button>
+
+                      {/* Agentic AI Selector in Input Bar */}
+                      <CustomDropdown
+                        value={selectedAgent}
+                        onChange={(val) => {
+                          setSelectedAgent(val);
+                          const chosen = ALL_SPECIALISED_AGENTS.find(a => a.id === val);
+                          showToast(`Switched to ${chosen?.name || val}`);
+                        }}
+                        prefixIcon={Cpu}
+                        label="Agentic AI"
+                        menuWidth="w-72"
+                        options={ALL_SPECIALISED_AGENTS.map(ag => ({
+                          value: ag.id,
+                          label: ag.name,
+                          badge: ag.id === 'all_agents' ? 'Swarm' : undefined
+                        }))}
+                      />
+                    </div>
+
+                    {/* Send Button */}
+                    <button
+                      type="button"
+                      disabled={isChatThinking || (!chatInput.trim() && attachments.length === 0)}
+                      onClick={() => handleSendChatMessage()}
+                      className="px-5 py-2.5 rounded-xl bg-[#F5C542] text-[#120D05] font-bold text-xs hover:bg-[#d6ad55] transition-all disabled:opacity-40 flex items-center space-x-2 shadow-md cursor-pointer shrink-0"
+                    >
+                      <Send className="w-3.5 h-3.5 text-[#120D05]" />
+                      <span>Send Command</span>
+                    </button>
                   </div>
                 </div>
-
-                {/* Send Button */}
-                <button
-                  type="button"
-                  disabled={isChatThinking || (!chatInput.trim() && attachments.length === 0)}
-                  onClick={() => handleSendChatMessage()}
-                  className="px-5 py-2.5 rounded-xl bg-[#F5C542] text-[#120D05] font-bold text-xs hover:bg-[#d6ad55] transition-all disabled:opacity-40 flex items-center space-x-2 shadow-md cursor-pointer shrink-0"
-                >
-                  <Send className="w-3.5 h-3.5 text-[#120D05]" />
-                  <span>Send Command</span>
-                </button>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </div>
-  )}
+      )}
 
       {/* =========================================================================
           ITEM 2: AI AGENTS DIRECTORY — ALL SPECIALISED AGENTS CATALOG

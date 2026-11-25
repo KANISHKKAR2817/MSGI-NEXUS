@@ -1,9 +1,44 @@
+# Dependencies
 node_modules/
+frontend/node_modules/
 .venv/
+env/
+venv/
+
+# Python Cache & Bytecode
 __pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
 *.pyc
 .pytest_cache/
-uploads/
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+msgi_nexus.db
+sql_app.db
+backend/sql_app.db
+
+# Build Artifacts
 dist/
-.DS_Store
+frontend/dist/
+build/
+*.tsbuildinfo
+frontend/tsconfig.tsbuildinfo
+
+# Uploads & User Media
+uploads/
+scratch/
+.system_generated/
+
+# Environment Variables & Secrets
 .env
+.env.*
+!.env.example
+
+# OS Files
+.DS_Store
+*/.DS_Store
+Thumbs.db
