@@ -51,15 +51,22 @@ def seed_connections():
     create_or_update_conn("vikram.nair@msgi.nexus", "student@msgi.nexus", "accepted", "Let's connect regarding cloud certifications and AWS architecture", days_ago=5)
     create_or_update_conn("sneha.ramaswamy@msgi.nexus", "student@msgi.nexus", "accepted", "Great to connect, feel free to reach out for mock interview practice", days_ago=4)
     create_or_update_conn("meera.krishnakumar@msgi.nexus", "student@msgi.nexus", "accepted", "Delighted to mentor MSEC frontend developers", days_ago=2)
+    create_or_update_conn("aarohi.sen@msgi.nexus", "student@msgi.nexus", "accepted", "Connected through MSEC VLSI & Silicon Alumni Network", days_ago=6)
+    create_or_update_conn("hiroshi.takahashi@msgi.nexus", "student@msgi.nexus", "accepted", "Happy to share notes on Tokyo MN-Core supercomputing clusters", days_ago=5)
+    create_or_update_conn("ren.tanaka@msgi.nexus", "student@msgi.nexus", "accepted", "Let's sync regarding autonomous robotics perception at Woven by Toyota", days_ago=3)
+    create_or_update_conn("devika.pillai@msgi.nexus", "student@msgi.nexus", "accepted", "Welcome! Feel free to reach out for Munich autonomous drive insights", days_ago=3)
+    create_or_update_conn("kavya.nambiar@msgi.nexus", "student@msgi.nexus", "accepted", "Great connecting with you, Aryan! Excited to mentor your AI alignment research", days_ago=1)
 
     # Received Requests (Pending approval by student)
     create_or_update_conn("ananya.deshmukh@msgi.nexus", "student@msgi.nexus", "pending", "Hi Aryan, saw your recent open-source AI projects. Impressive work on agentic workflows! Let's connect.", days_ago=1)
     create_or_update_conn("keerthana.natarajan@msgi.nexus", "student@msgi.nexus", "pending", "Hey Aryan, love your work on real-time systems. Would be happy to share notes on Kafka and distributed data.", days_ago=1)
     create_or_update_conn("vignesh.sridharan@msgi.nexus", "student@msgi.nexus", "pending", "Greetings from Canva Sydney! Always glad to connect with fellow MSEC engineers working on modern stacks.", days_ago=2)
+    create_or_update_conn("lucas.moreau@msgi.nexus", "student@msgi.nexus", "pending", "Bonjour Aryan, noticed your autonomous perception portfolio. Let's exchange perspectives on aerospace sensor telemetry.", days_ago=1)
 
     # Sent Requests (Pending approval by recipient)
     create_or_update_conn("student@msgi.nexus", "karthik.sundaram@msgi.nexus", "pending", "Hello Karthik sir, seeking your guidance on Azure AI architecture and enterprise LLMOps interview prep.", days_ago=1)
     create_or_update_conn("student@msgi.nexus", "gautam.rajagopal@msgi.nexus", "pending", "Hi Gautam, really inspired by your PyTorch compiler contributions. Would love to stay connected.", days_ago=2)
+    create_or_update_conn("student@msgi.nexus", "sunita.subramanian@msgi.nexus", "pending", "Respected Ma'am, hoping to seek your mentorship on large-scale financial cloud architectures.", days_ago=1)
 
     # 2. Connections for alumni@msgi.nexus (Kenji Sato)
     create_or_update_conn("alumni@msgi.nexus", "alumni2@msgi.nexus", "accepted", "Class of 2018-2021 collaboration network", days_ago=30)

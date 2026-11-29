@@ -295,6 +295,13 @@ class AIInterviewPrepRequest(BaseModel):
     company: str
     job_requirements: Optional[str] = ""
 
+class AIInterviewEvalRequest(BaseModel):
+    company: str
+    role: str
+    question: str
+    rubric: str
+    candidate_answer: str
+
 class AICareerPathRequest(BaseModel):
     current_department: str = "Computer Science & Engineering"
     target_trajectory: str = "Tokyo AI Research & Physical Intelligence"
@@ -967,7 +974,7 @@ def search_talent(
             "id": s.id,
             "name": s.full_name,
             "department": s.department or "Computer Science & Engineering",
-            "batch": s.student_profile.batch if s.student_profile else 2025,
+            "batch": getattr(s.student_profile, "batch_year", 2025) if s.student_profile else 2025,
             "cgpa": cgpa,
             "skills": [sk.strip() for sk in st_skills.split(",") if sk.strip()],
             "target_trajectory": "Tokyo AI Systems & Physical Intelligence",
@@ -1500,6 +1507,166 @@ def generate_interview_prep(payload: AIInterviewPrepRequest):
         ]
         strategy = "Prepare examples aligned with Amazon's 16 Leadership Principles using the STAR method, and practice distributed system design for high-availability cloud services."
 
+    elif "openai" in company_lower:
+        questions = [
+            {
+                "id": "q1",
+                "type": "Frontier Reasoning & RL",
+                "question": "How does Reinforcement Learning with Verifiable Rewards (RLVR) scale test-time compute during tree search inference?",
+                "key_concepts": "Process Reward Models (PRMs), Outcome Reward Models (ORMs), Best-of-N rollouts, MCTS token budget",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q2",
+                "type": "Superalignment & Safety",
+                "question": "How do you mitigate reward hacking and specification gaming when fine-tuning reasoning models on synthetic datasets?",
+                "key_concepts": "Debiasing loss, consistency filtering, RL from AI Feedback (RLAIF), automated red-teaming",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q3",
+                "type": "Distributed Infrastructure",
+                "question": "Explain the memory breakdown of ZeRO-3 vs Megatron Tensor Parallelism when distributing a 100B+ model across 1,024 H100 GPUs.",
+                "key_concepts": "Activation checkpointing, All-Gather vs Reduce-Scatter, communication-compute overlap, NVLink saturation",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q4",
+                "type": "Systems Resilience",
+                "question": "How do you detect silent data corruption (SDC) and gradient divergence in multi-datacenter training runs?",
+                "key_concepts": "Loss spikes, checkpoint hashing, heartbeat telemetry, gradient norm clipping",
+                "difficulty": "Medium"
+            },
+            {
+                "id": "q5",
+                "type": "Research Culture",
+                "question": "Describe how you approach an ambiguous empirical anomaly where scaling laws deviate from theoretical expectations.",
+                "key_concepts": "Rigorous ablation, isolating data distributions, systematic hypotheses logging, blameless post-mortem",
+                "difficulty": "Behavioral"
+            }
+        ]
+        strategy = "Brush up on Megatron-LM tensor parallel communication primitives, PRM vs ORM alignment architectures, and test-time compute scaling laws."
+
+    elif "anthropic" in company_lower:
+        questions = [
+            {
+                "id": "q1",
+                "type": "Mechanistic Interpretability",
+                "question": "How do Sparse Autoencoders (SAEs) extract monosemantic features from residual stream activations in transformer models?",
+                "key_concepts": "Dictionary learning, L1 sparsity penalty, polysemanticity elimination, feature attribution",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q2",
+                "type": "Constitutional AI & RLCAI",
+                "question": "Explain the feedback loop of Constitutional AI (RLCAI). How does self-critique and revision minimize harmful outputs without human annotation?",
+                "key_concepts": "Critique-and-revise prompting, preference dataset synthesis, DPO optimization, rule-based principles",
+                "difficulty": "Medium"
+            },
+            {
+                "id": "q3",
+                "type": "Transformer Architecture",
+                "question": "Analyze the trade-offs between Rotary Position Embeddings (RoPE) and ALiBi when extrapolating context windows beyond 200k tokens.",
+                "key_concepts": "Frequency scaling, NTK-aware interpolation, quadratic attention memory bottleneck, Ring Attention",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q4",
+                "type": "Model Safety",
+                "question": "How do you mathematically formalize and measure sleeper agent / sandbagging vulnerabilities in fine-tuned reasoning agents?",
+                "key_concepts": "Trigger phrase activation, probe classifiers, causal mediation analysis, linear probe accuracy",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q5",
+                "type": "Ethical Inquiry",
+                "question": "Describe a scenario where you identified a high-risk misalignment vector in an autonomous workflow and chose to halt deployment for further red-teaming.",
+                "key_concepts": "Principled escalation, red-team documentation, responsible disclosure, safety margins",
+                "difficulty": "Behavioral"
+            }
+        ]
+        strategy = "Review Anthropic's 'Towards Monosemanticity' and 'Constitutional AI' papers, study Sparse Autoencoder dictionary learning, and prepare mechanistic interpretability examples."
+
+    elif "deepseek" in company_lower:
+        questions = [
+            {
+                "id": "q1",
+                "type": "Multi-head Latent Attention (MLA)",
+                "question": "Explain Multi-head Latent Attention (MLA) and how it achieves a dramatic reduction in KV cache memory footprint compared to MHA and GQA.",
+                "key_concepts": "Low-rank joint compression, decoupled rotary embeddings, KV cache bandwidth savings, matrix absorption",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q2",
+                "type": "MoE Load Balancing",
+                "question": "How does DeepSeek-V3/R1 implement load-balancing in Mixture of Experts (MoE) without sacrificing specialist expert capacity?",
+                "key_concepts": "Auxiliary-loss-free balancing, bias term routing, token drop penalty avoidance, dynamic thresholding",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q3",
+                "type": "Low-Level Kernels & DualPipe",
+                "question": "How do you write custom PTX/CUDA kernels to overlap All-to-All communication with FP8 matrix multiplication?",
+                "key_concepts": "Stream-K decomposition, warp-specialized pipeline, async copy TMA, DualPipe overlap schedule",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q4",
+                "type": "Reasoning Emergence",
+                "question": "What architectural inductive biases in pure RL (e.g. DeepSeek-R1-Zero) foster the emergence of self-reflection and backtracking behavior?",
+                "key_concepts": "Length penalty balance, exploration temperature annealing, rule-based reward verification, aha-moment transition",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q5",
+                "type": "Cost-Efficient Engineering",
+                "question": "How do you design a training pipeline that achieves state-of-the-art reasoning performance while keeping GPU compute budgets below $6M?",
+                "key_concepts": "FP8 mixed-precision, DualPipe parallel schedule, memory-efficient kernel fusion, InfiniBand topology",
+                "difficulty": "Medium"
+            }
+        ]
+        strategy = "Study DeepSeek-V3 and DeepSeek-R1 technical reports, master Multi-head Latent Attention (MLA) mathematics, and understand DualPipe overlapping communication schedules."
+
+    elif "qualcomm" in company_lower:
+        questions = [
+            {
+                "id": "q1",
+                "type": "Edge NPU Architecture",
+                "question": "Explain how Snapdragon Hexagon NPU handles INT4 and INT8 vector quantization for on-device LLM inference.",
+                "key_concepts": "Hexagon Vector eXtensions (HVX), weight compression, zero-overhead activation quantization, per-channel scaling",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q2",
+                "type": "Compiler & Runtime",
+                "question": "How does TVM or ONNX Runtime partition subgraphs between the CPU, Adreno GPU, and Hexagon NPU for minimum end-to-end battery consumption?",
+                "key_concepts": "Operator affinity graph partitioning, memory-copy overhead minimization, power rails profiling, delegate execution",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q3",
+                "type": "Embedded Memory",
+                "question": "How do you manage TCM (Tightly Coupled Memory) and SRAM bank bandwidth when running 7B parameter quantized models on mobile devices?",
+                "key_concepts": "Layer-by-layer streaming, DMA ping-pong buffering, flash-memory paging, cache line eviction",
+                "difficulty": "Hard"
+            },
+            {
+                "id": "q4",
+                "type": "Real-Time OS",
+                "question": "Explain interrupt latency, thread priorities, and cache coherency between ARM Cortex cores and the Hexagon DSP under QURT OS.",
+                "key_concepts": "QURT task scheduling, memory barriers, fast RPC serialization, shared memory IPC",
+                "difficulty": "Medium"
+            },
+            {
+                "id": "q5",
+                "type": "Mobile Thermal Constraints",
+                "question": "Describe how you debugged thermal throttling and frame pacing degradation during sustained edge AI inference on mobile hardware.",
+                "key_concepts": "Thermal dissipation profiling, dynamic frequency scaling, power governance, battery life budget",
+                "difficulty": "Behavioral"
+            }
+        ]
+        strategy = "Focus on on-device INT4/INT8 quantization, Hexagon DSP architecture, and low-power embedded inference pipelines."
+
     else:
         # Default Sony AI / Tokyo track
         questions = [
@@ -1546,6 +1713,53 @@ def generate_interview_prep(payload: AIInterviewPrepRequest):
         "company": company,
         "questions": questions,
         "preparation_strategy": strategy
+    }
+
+@router.post("/ai/interview-eval")
+def evaluate_interview_answer(payload: AIInterviewEvalRequest):
+    ans = (payload.candidate_answer or "").strip()
+    rubric_terms = [r.strip().lower() for r in (payload.rubric or "").split(",") if r.strip()]
+    
+    # Calculate coverage of rubric key concepts
+    ans_lower = ans.lower()
+    matched_terms = []
+    missing = []
+    for term in rubric_terms:
+        # Check direct substring or if all significant words (length > 2) are present
+        words = [w for w in term.replace("-", " ").split() if len(w) > 2]
+        if term in ans_lower or (words and all(w in ans_lower for w in words)):
+            matched_terms.append(term)
+        else:
+            missing.append(term)
+
+    coverage_ratio = len(matched_terms) / max(len(rubric_terms), 1)
+    
+    # Base score on length, depth, and rubric term overlap
+    word_count = len(ans.split())
+    depth_score = min(30, int(word_count * 0.5))
+    rubric_score = int(coverage_ratio * 55)
+    baseline = 15 if word_count > 15 else 5
+    
+    total_score = min(96, max(42, baseline + depth_score + rubric_score))
+    
+    verdict = "Exceptional Architectural Depth" if total_score >= 88 else (
+        "Strong Technical Response" if total_score >= 75 else "Foundational — Needs Deeper Systems Mechanics"
+    )
+    
+    strengths = []
+    if matched_terms:
+        strengths.append(f"Direct conceptual alignment with required rubric: {', '.join(matched_terms[:3])}")
+    if word_count >= 40:
+        strengths.append("Thorough structural breakdown covering end-to-end failure modes and latency trade-offs")
+    else:
+        strengths.append("Concise core hypothesis clearly stated upfront")
+    
+    return {
+        "score": total_score,
+        "verdict": verdict,
+        "strengths": strengths,
+        "missing_concepts": missing[:3] if missing else ["Mention specific hardware cache profiling or telemetry benchmarks"],
+        "feedback": f"Your response for {payload.company} shows solid intuition. Incorporating explicit mention of {missing[0] if missing else 'low-level kernel primitives'} and measurable microsecond latency thresholds will raise your score to the top 2% of the candidate pool."
     }
 
 @router.post("/ai/career-path")

@@ -234,6 +234,8 @@ export const Network: React.FC = () => {
     if (!isMounted.current) {
       isMounted.current = true;
       fetchAlumni();
+      api.getMyConnections().then(res => setMyConnections(res.items || [])).catch(() => {});
+      api.getConnectionRequests().then(setConnectionRequests).catch(() => {});
       return;
     }
 
@@ -2161,7 +2163,7 @@ export const Network: React.FC = () => {
 
             {/* View 1: Accepted Connections */}
             {connectionSubTab === 'accepted' && (
-              <div>
+              <div className="space-y-6">
                 {myConnections.length === 0 ? (
                   <div className="py-12 text-center space-y-2">
                     <UserCheck className="w-8 h-8 text-[#A69A7D] mx-auto opacity-60" />
@@ -2170,26 +2172,102 @@ export const Network: React.FC = () => {
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {myConnections.map(c => (
-                      <div key={c.id || c.connection_id} className="p-4 rounded-2xl bg-[#1D170F]/90 border border-[#F5C542]/25 hover:border-[#F5C542]/60 shadow-lg transition-all flex items-center justify-between gap-3 group">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <img src={c.other_user?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'} alt={c.other_user?.full_name} className="w-11 h-11 rounded-xl object-cover border border-[#F5C542]/35 shrink-0" />
-                          <div className="min-w-0">
-                            <h4 className="text-xs font-bold text-[#F4E9CF] truncate group-hover:text-[#F5C542] transition-colors">{c.other_user?.full_name}</h4>
-                            <p className="text-[10.5px] text-[#F5C542] font-semibold truncate">{c.other_user?.company || c.other_user?.department}</p>
-                            <p className="text-[10px] text-[#A69A7D] truncate">{c.other_user?.headline || c.other_user?.location}</p>
+                      <div key={c.id || c.connection_id} className="p-4 rounded-2xl bg-[#1D170F]/90 border border-[#F5C542]/25 hover:border-[#F5C542]/60 shadow-lg transition-all flex flex-col justify-between gap-3 group">
+                        <div className="flex items-start gap-3 min-w-0">
+                          <div className="relative shrink-0">
+                            <img
+                              src={c.other_user?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}
+                              alt={c.other_user?.full_name}
+                              className="w-12 h-12 rounded-xl object-cover border border-[#F5C542]/40"
+                            />
+                            <span className="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-emerald-500 border-2 border-[#1D170F]" title="Connected" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <h4 className="text-xs sm:text-sm font-bold text-[#F4E9CF] truncate group-hover:text-[#F5C542] transition-colors flex items-center gap-1.5">
+                              <span>{c.other_user?.full_name}</span>
+                              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                            </h4>
+                            <p className="text-[11px] text-[#F5C542] font-semibold truncate">{c.other_user?.company || c.other_user?.headline}</p>
+                            <p className="text-[10px] text-[#A69A7D] truncate">{c.other_user?.department} · {c.other_user?.location}</p>
+                            {c.connected_since && (
+                              <p className="text-[9.5px] font-mono text-[#D6AD55]/80 mt-1">
+                                Connected since {c.connected_since}
+                              </p>
+                            )}
                           </div>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => openAlumniDetail(c.other_user?.id)}
-                          className="px-3.5 py-1.5 rounded-xl bg-[#261E13] hover:bg-[#342817] border border-[#F5C542]/30 hover:border-[#F5C542]/70 text-xs font-semibold text-[#F4E9CF] transition-all cursor-pointer shrink-0 shadow-sm"
-                        >
-                          Profile
-                        </button>
+
+                        <div className="flex items-center gap-2 pt-2 border-t border-[#F5C542]/15">
+                          <button
+                            type="button"
+                            onClick={() => openAlumniDetail(c.other_user?.id)}
+                            className="flex-1 py-1.5 px-3 rounded-xl bg-black/40 hover:bg-[#261E13] border border-[#F5C542]/25 hover:border-[#F5C542]/60 text-xs font-semibold text-[#F4E9CF] transition-all cursor-pointer text-center"
+                          >
+                            View Profile
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openInquiryModal(c.other_user, 'general')}
+                            className="flex-1 py-1.5 px-3 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] text-xs font-bold hover:brightness-110 active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1 shadow-sm"
+                          >
+                            <MessageSquare className="w-3.5 h-3.5 text-[#141009]" />
+                            <span>Message</span>
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>
                 )}
+
+                {/* Fast-Connect: Recommended Alumni to Grow Network */}
+                <div className="pt-4 border-t border-[#F5C542]/20 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h4 className="text-xs sm:text-sm font-bold text-[#F4E9CF] flex items-center gap-2">
+                        <Sparkles className="w-4 h-4 text-[#F5C542]" />
+                        Recommended Alumni to Grow Your Network
+                      </h4>
+                      <p className="text-[11px] text-[#A69A7D]">Suggested connections based on your CSE department and Tokyo AI placement corridor.</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('discover')}
+                      className="text-xs text-[#F5C542] hover:underline font-semibold cursor-pointer"
+                    >
+                      Explore All Alumni →
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    {alumniList
+                      .filter(a => !myConnections.some(c => c.other_user?.id === a.id || c.other_user?.id === a.user_id))
+                      .slice(0, 4)
+                      .map(alum => (
+                        <div key={alum.id} className="p-3.5 rounded-2xl bg-black/40 border border-[#F5C542]/20 hover:border-[#F5C542]/50 transition-all flex flex-col justify-between gap-2.5">
+                          <div className="flex items-center gap-2.5">
+                            <img
+                              src={alum.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}
+                              alt={alum.full_name}
+                              className="w-10 h-10 rounded-xl object-cover border border-[#F5C542]/30 shrink-0"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <h5 className="text-xs font-bold text-[#F4E9CF] truncate">{alum.full_name}</h5>
+                              <p className="text-[10px] text-[#F5C542] font-semibold truncate">{alum.current_company}</p>
+                              <p className="text-[9.5px] text-[#A69A7D] truncate">{alum.location_city}, {alum.location_country}</p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => openInquiryModal(alum, 'general')}
+                            className="w-full py-1.5 rounded-xl bg-[#261E13] hover:bg-[#F5C542] text-[#F5C542] hover:text-[#141009] border border-[#F5C542]/30 hover:border-[#F5C542] text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                          >
+                            <UserPlus className="w-3.5 h-3.5" />
+                            <span>Connect</span>
+                          </button>
+                        </div>
+                      ))}
+                  </div>
+                </div>
               </div>
             )}
 
@@ -2204,27 +2282,45 @@ export const Network: React.FC = () => {
                 ) : (
                   <div className="space-y-3">
                     {connectionRequests.received.map(req => (
-                      <div key={req.id} className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div className="flex items-center gap-3">
-                          <img src={req.requester?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'} alt={req.requester?.full_name} className="w-10 h-10 rounded-xl object-cover border border-[#F5C542]/30" />
-                          <div>
-                            <h4 className="text-xs font-bold text-[#F4E9CF]">{req.requester?.full_name}</h4>
-                            <p className="text-[10px] text-[#A69A7D]">{req.requester?.department}</p>
-                            {req.note && <p className="text-xs text-[#C8BDA6] mt-1 bg-[#16120B] p-2 rounded-xl">"{req.note}"</p>}
+                      <div key={req.id} className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/25 hover:border-[#F5C542]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all shadow-md">
+                        <div className="flex items-start gap-3 min-w-0 flex-1">
+                          <img
+                            src={req.requester?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}
+                            alt={req.requester?.full_name}
+                            className="w-12 h-12 rounded-xl object-cover border border-[#F5C542]/35 shrink-0"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h4 className="text-xs sm:text-sm font-bold text-[#F4E9CF]">{req.requester?.full_name}</h4>
+                              <span className="px-2 py-0.5 rounded text-[9.5px] font-mono font-bold bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30">
+                                {req.requester?.company || req.requester?.department}
+                              </span>
+                              {req.sent_at && (
+                                <span className="text-[10px] font-mono text-[#A69A7D]">
+                                  Received on {req.sent_at}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[11px] text-[#A69A7D] mt-0.5">{req.requester?.headline || req.requester?.location}</p>
+                            {req.note && (
+                              <p className="text-xs text-[#D6AD55] mt-2 bg-[#171109] p-2.5 rounded-xl border border-[#F5C542]/20 italic leading-relaxed">
+                                "{req.note}"
+                              </p>
+                            )}
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex sm:flex-col items-center gap-2 shrink-0">
                           <button
                             type="button"
                             onClick={() => handleRespond(req.id, 'accept')}
-                            className="px-4 py-1.5 rounded-xl bg-[#F5C542] text-black text-xs font-bold hover:brightness-110 cursor-pointer shadow-sm"
+                            className="w-full px-5 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-black text-xs font-bold hover:brightness-110 active:scale-95 cursor-pointer shadow-md"
                           >
-                            Accept
+                            Accept Request
                           </button>
                           <button
                             type="button"
                             onClick={() => handleRespond(req.id, 'reject')}
-                            className="px-4 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs text-[#C8BDA6] hover:text-[#F4E9CF] cursor-pointer"
+                            className="w-full px-4 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-xs text-[#C8BDA6] hover:text-[#F4E9CF] hover:bg-black/80 cursor-pointer"
                           >
                             Decline
                           </button>
@@ -2247,23 +2343,41 @@ export const Network: React.FC = () => {
                 ) : (
                   <div className="space-y-3">
                     {connectionRequests.sent.map(req => (
-                      <div key={req.id} className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div className="flex items-center gap-3">
-                          <img src={req.recipient?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'} alt={req.recipient?.full_name} className="w-10 h-10 rounded-xl object-cover border border-[#F5C542]/30" />
-                          <div>
-                            <h4 className="text-xs font-bold text-[#F4E9CF]">{req.recipient?.full_name}</h4>
-                            <p className="text-[10px] text-[#A69A7D]">{req.recipient?.department}</p>
-                            {req.note && <p className="text-xs text-[#C8BDA6] mt-1 bg-[#16120B] p-2 rounded-xl">"{req.note}"</p>}
+                      <div key={req.id} className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex items-start gap-3 min-w-0 flex-1">
+                          <img
+                            src={req.recipient?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}
+                            alt={req.recipient?.full_name}
+                            className="w-11 h-11 rounded-xl object-cover border border-[#F5C542]/30 shrink-0"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h4 className="text-xs sm:text-sm font-bold text-[#F4E9CF]">{req.recipient?.full_name}</h4>
+                              <span className="px-2 py-0.5 rounded text-[9.5px] font-mono font-bold bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30">
+                                {req.recipient?.company || req.recipient?.department}
+                              </span>
+                              {req.sent_at && (
+                                <span className="text-[10px] font-mono text-[#A69A7D]">
+                                  Sent on {req.sent_at}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[11px] text-[#A69A7D] mt-0.5">{req.recipient?.headline || req.recipient?.location}</p>
+                            {req.note && (
+                              <p className="text-xs text-[#C8BDA6] mt-2 bg-[#171109] p-2.5 rounded-xl border border-[#F5C542]/15 italic leading-relaxed">
+                                Note sent: "{req.note}"
+                              </p>
+                            )}
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="px-3 py-1 rounded-xl bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30 text-xs font-mono">
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="px-3 py-1.5 rounded-xl bg-[#F5C542]/15 text-[#F5C542] border border-[#F5C542]/30 text-xs font-mono font-bold">
                             Pending Approval
                           </span>
                           <button
                             type="button"
                             onClick={() => handleWithdraw(req.id)}
-                            className="px-3 py-1 rounded-xl bg-black/50 border border-red-500/30 text-xs text-red-300 hover:bg-red-500/20 cursor-pointer"
+                            className="px-3.5 py-1.5 rounded-xl bg-black/50 border border-red-500/30 text-xs text-red-300 hover:bg-red-500/20 cursor-pointer transition-colors"
                           >
                             Withdraw
                           </button>

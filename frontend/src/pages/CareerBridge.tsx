@@ -43,6 +43,8 @@ import {
   FileSearch,
   MessageSquare,
   HelpCircle,
+  Terminal,
+  Bot,
   ShieldCheck,
   Printer,
   ChevronDown
@@ -174,6 +176,18 @@ export const CareerBridge: React.FC = () => {
     }
   ]);
 
+  // Skill Gap Benchmark Target
+  const [selectedSkillGapTarget, setSelectedSkillGapTarget] = useState<'sony_ai' | 'deepmind' | 'nvidia' | 'tesla' | 'zoho'>('sony_ai');
+
+  // Corridor Filter in Explore
+  const [selectedLocationCorridor, setSelectedLocationCorridor] = useState<string>('all');
+
+  // Interview Sandbox State
+  const [activeSandboxQuestionId, setActiveSandboxQuestionId] = useState<string | null>(null);
+  const [sandboxAnswer, setSandboxAnswer] = useState<string>('');
+  const [sandboxEvalResult, setSandboxEvalResult] = useState<any | null>(null);
+  const [isSandboxEvaluating, setIsSandboxEvaluating] = useState<boolean>(false);
+
   // Post Job / Recruitment Drive Modal
   const [showCreateJob, setShowCreateJob] = useState<boolean>(false);
   const [newJob, setNewJob] = useState({
@@ -245,16 +259,16 @@ export const CareerBridge: React.FC = () => {
           job_type: filterJobType !== 'all' ? filterJobType : undefined,
           location: filterLocation !== 'all' ? filterLocation : undefined,
           department: filterDepartment !== 'all' ? filterDepartment : undefined,
-        }),
-        api.getUserApplications(),
-        api.getRecruiterApplicants(),
-        api.getReferrals(),
-        api.getInterviews(),
-        api.searchTalent(),
-        api.getFacultyPlacementInsights(),
-        api.getPlacementAnnouncements(),
-        api.getRecruiterAnalytics(),
-        api.getSavedJobs()
+        }).catch(err => { console.error('getJobs error:', err); return []; }),
+        api.getUserApplications().catch(() => []),
+        api.getRecruiterApplicants().catch(() => []),
+        api.getReferrals().catch(() => []),
+        api.getInterviews().catch(() => []),
+        api.searchTalent().catch(() => []),
+        api.getFacultyPlacementInsights().catch(() => null),
+        api.getPlacementAnnouncements().catch(() => []),
+        api.getRecruiterAnalytics().catch(() => null),
+        api.getSavedJobs().catch(() => [])
       ]);
 
       setJobs(jobsRes || []);
@@ -443,6 +457,30 @@ export const CareerBridge: React.FC = () => {
     }
   };
 
+  // Handle Mock Answer Evaluation in Interview Sandbox
+  const handleEvaluateMockAnswer = async (q: any) => {
+    if (!sandboxAnswer.trim()) {
+      showToast('Please draft your answer in the sandbox before evaluating.');
+      return;
+    }
+    setIsSandboxEvaluating(true);
+    try {
+      const res = await api.aiInterviewEval(
+        interviewPrepRole.company,
+        interviewPrepRole.title,
+        q.question,
+        q.key_concepts,
+        sandboxAnswer
+      );
+      setSandboxEvalResult(res);
+      showToast(`Evaluation complete! Score: ${res.score}%`);
+    } catch (err) {
+      showToast('Error evaluating response. Please try again.');
+    } finally {
+      setIsSandboxEvaluating(false);
+    }
+  };
+
   // Export Faculty CSV
   const handleExportFacultyReport = () => {
     window.open('http://127.0.0.1:8000/api/v1/career/faculty/export-report', '_blank');
@@ -499,7 +537,12 @@ export const CareerBridge: React.FC = () => {
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => setActiveTab(tab.id)}
+                    onClick={() => {
+                      setActiveTab(tab.id);
+                      if (tab.id === 'explore') {
+                        setExploreSubView('all');
+                      }
+                    }}
                     className={`relative w-full px-2 sm:px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 text-center select-none overflow-hidden ${
                       isCurrent
                         ? 'bg-gradient-to-r from-[#F5C542] via-[#F8D572] to-[#E5AE2E] text-[#120D05] shadow-[0_0_24px_rgba(245,197,66,0.35)]'
@@ -538,7 +581,12 @@ export const CareerBridge: React.FC = () => {
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => setActiveTab(tab.id)}
+                    onClick={() => {
+                      setActiveTab(tab.id);
+                      if (tab.id === 'explore') {
+                        setExploreSubView('all');
+                      }
+                    }}
                     className={`relative flex-1 min-w-fit px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer flex items-center justify-center gap-2 text-center select-none overflow-hidden ${
                       isCurrent
                         ? 'bg-gradient-to-r from-[#F5C542] via-[#F8D572] to-[#E5AE2E] text-[#120D05] shadow-[0_0_24px_rgba(245,197,66,0.35)]'
@@ -574,7 +622,12 @@ export const CareerBridge: React.FC = () => {
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => setActiveTab(tab.id)}
+                    onClick={() => {
+                      setActiveTab(tab.id);
+                      if (tab.id === 'explore') {
+                        setExploreSubView('all');
+                      }
+                    }}
                     className={`relative flex-1 min-w-fit px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer flex items-center justify-center gap-2 text-center select-none overflow-hidden ${
                       isCurrent
                         ? 'bg-gradient-to-r from-[#F5C542] via-[#F8D572] to-[#E5AE2E] text-[#120D05] shadow-[0_0_24px_rgba(245,197,66,0.35)]'
@@ -611,7 +664,12 @@ export const CareerBridge: React.FC = () => {
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => setActiveTab(tab.id)}
+                    onClick={() => {
+                      setActiveTab(tab.id);
+                      if (tab.id === 'explore') {
+                        setExploreSubView('all');
+                      }
+                    }}
                     className={`relative flex-1 min-w-fit px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer flex items-center justify-center gap-2 text-center select-none overflow-hidden ${
                       isCurrent
                         ? 'bg-gradient-to-r from-[#F5C542] via-[#F8D572] to-[#E5AE2E] text-[#120D05] shadow-[0_0_24px_rgba(245,197,66,0.35)]'
@@ -856,6 +914,107 @@ export const CareerBridge: React.FC = () => {
                         </div>
                       ))}
                     </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Global Placement Corridors Matrix */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-bold text-[#F4E9CF] flex items-center gap-2">
+                    <TrendingUp className="w-4 h-4 text-[#F5C542]" />
+                    Global Placement Corridors &amp; Cohort Demand
+                  </h3>
+                  <span className="text-xs font-mono text-[#D6AD55]">AUTONOMOUS COHORT 2026</span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {[
+                    {
+                      name: 'Tokyo Autonomous AI Corridor',
+                      roles: '12 Active Requisitions',
+                      salary: '¥11.0M - ¥16.5M',
+                      fit: '88.4%',
+                      companies: 'Sony AI, Woven by Toyota, Rakuten',
+                      accent: 'border-[#F5C542]/30',
+                      badge: 'TIER-1 FAST-TRACK'
+                    },
+                    {
+                      name: 'Silicon Valley Frontier Track',
+                      roles: '8 Active Requisitions',
+                      salary: '$165,000 - $310,000',
+                      fit: '86.2%',
+                      companies: 'OpenAI, Anthropic, Nvidia, Apple',
+                      accent: 'border-emerald-500/30',
+                      badge: 'REASONING & GPU'
+                    },
+                    {
+                      name: 'European Cyber-Physical Track',
+                      roles: '7 Active Requisitions',
+                      salary: '€72,000 - €110,000',
+                      fit: '82.5%',
+                      companies: 'DeepMind, ASML, Siemens Mobility',
+                      accent: 'border-sky-500/30',
+                      badge: 'DEEPTECH CLUSTERS'
+                    },
+                    {
+                      name: 'India High-Tech GCC Core',
+                      roles: '15 Active Requisitions',
+                      salary: '₹22.0 - ₹55.0 LPA',
+                      fit: '94.0%',
+                      companies: 'Zoho, Goldman Sachs, Qualcomm, AWS',
+                      accent: 'border-purple-500/30',
+                      badge: 'CAMPUS DIRECT'
+                    }
+                  ].map((corridor, idx) => (
+                    <div
+                      key={idx}
+                      className={`p-4 rounded-2xl bg-[#1C160E] border ${corridor.accent} hover:border-[#F5C542]/70 transition-all space-y-2`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-black/40 text-[#F5C542] border border-[#F5C542]/20 font-bold">
+                          {corridor.badge}
+                        </span>
+                        <span className="text-xs font-mono text-emerald-400 font-bold">{corridor.fit} FIT</span>
+                      </div>
+                      <div className="text-sm font-bold text-[#F4E9CF]">{corridor.name}</div>
+                      <div className="text-xs font-mono text-[#D6AD55]">{corridor.salary}</div>
+                      <p className="text-[11px] text-[#A69A7D]">{corridor.roles} · {corridor.companies}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Verified Career Milestones & Live Pipeline Stream */}
+              <div className="p-5 rounded-2xl bg-gradient-to-r from-[#21180D] via-[#1A140B] to-[#140F08] border border-[#F5C542]/25 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-sm font-bold text-[#F4E9CF] flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                    Verified Candidate Milestones (Aryan Sen — STD-2024-042)
+                  </h4>
+                  <span className="text-[11px] font-mono text-[#A69A7D]">INSTITUTIONAL SYNC VERIFIED</span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div className="p-3.5 rounded-xl bg-black/40 border border-[#594522]/25 space-y-1">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-bold text-[#F4E9CF]">Sony AI Tokyo Screen</span>
+                      <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-mono text-[9.5px] font-bold">SCHEDULED</span>
+                    </div>
+                    <p className="text-[11px] text-[#A69A7D]">Round 1 Technical Architecture screen confirmed via Google Meet. Mentored by Kenji Sato.</p>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-black/40 border border-[#594522]/25 space-y-1">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-bold text-[#F4E9CF]">DeepMind Research Track</span>
+                      <span className="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400 font-mono text-[9.5px] font-bold">DEAN NOMINATED</span>
+                    </div>
+                    <p className="text-[11px] text-[#A69A7D]">Shortlisted for London/Tokyo reasoning fellowship. Capstone distinction approved.</p>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-black/40 border border-[#594522]/25 space-y-1">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-bold text-[#F4E9CF]">CUDA Systems Assessment</span>
+                      <span className="px-1.5 py-0.5 rounded bg-[#F5C542]/15 text-[#F5C542] font-mono text-[9.5px] font-bold">INVITE READY</span>
+                    </div>
+                    <p className="text-[11px] text-[#A69A7D]">Nvidia campus recruitment committee issued technical screen invite for 4x Jetson speedup capstone.</p>
                   </div>
                 </div>
               </div>
@@ -1155,13 +1314,49 @@ export const CareerBridge: React.FC = () => {
                     </div>
                   )}
 
+                  {/* Regional Corridor Selector Pills */}
+                  <div className="flex flex-wrap items-center gap-2 pt-1 pb-1">
+                    <span className="text-[11px] font-mono text-[#D6AD55] font-semibold flex items-center gap-1 mr-1">
+                      <MapPin className="w-3.5 h-3.5 text-[#F5C542]" />
+                      REGIONAL CORRIDOR:
+                    </span>
+                    {[
+                      { id: 'all', label: 'All Global Corridors', count: jobs.length },
+                      { id: 'tokyo', label: 'Tokyo & Japan Track', count: jobs.filter(j => j.location.toLowerCase().includes('tokyo') || j.location.toLowerCase().includes('japan') || j.location.toLowerCase().includes('osaka')).length },
+                      { id: 'na', label: 'North America / US', count: jobs.filter(j => j.location.toLowerCase().includes('francisco') || j.location.toLowerCase().includes('alto') || j.location.toLowerCase().includes('cupertino') || j.location.toLowerCase().includes('redmond') || j.location.toLowerCase().includes('seattle') || j.location.toLowerCase().includes('austin') || j.location.toLowerCase().includes('toronto') || j.location.toLowerCase().includes('sunnyvale') || j.location.toLowerCase().includes('jose') || j.location.toLowerCase().includes('usa')).length },
+                      { id: 'europe', label: 'Europe & UK Cluster', count: jobs.filter(j => j.location.toLowerCase().includes('london') || j.location.toLowerCase().includes('munich') || j.location.toLowerCase().includes('veldhoven') || j.location.toLowerCase().includes('dublin') || j.location.toLowerCase().includes('zurich') || j.location.toLowerCase().includes('geneva') || j.location.toLowerCase().includes('paris') || j.location.toLowerCase().includes('cambridge') || j.location.toLowerCase().includes('france') || j.location.toLowerCase().includes('germany') || j.location.toLowerCase().includes('uk') || j.location.toLowerCase().includes('switzerland')).length },
+                      { id: 'india', label: 'India High-Tech Hubs', count: jobs.filter(j => j.location.toLowerCase().includes('bengaluru') || j.location.toLowerCase().includes('chennai') || j.location.toLowerCase().includes('india')).length }
+                    ].map(corridor => {
+                      const isCorridorActive = selectedLocationCorridor === corridor.id;
+                      return (
+                        <button
+                          key={corridor.id}
+                          type="button"
+                          onClick={() => setSelectedLocationCorridor(corridor.id)}
+                          className={`px-3 py-1 rounded-xl text-xs transition-all cursor-pointer flex items-center gap-1.5 border ${
+                            isCorridorActive
+                              ? 'bg-gradient-to-r from-[#F5C542] to-[#E8B838] text-[#141009] font-bold border-[#F5C542] shadow-[0_0_10px_rgba(245,197,66,0.3)]'
+                              : 'bg-black/50 border-[#F5C542]/20 text-[#A69A7D] hover:text-[#F4E9CF] hover:bg-black/80'
+                          }`}
+                        >
+                          <span>{corridor.label}</span>
+                          <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+                            isCorridorActive ? 'bg-black/25 text-[#141009]' : 'bg-[#2E2416] text-[#A69A7D]'
+                          }`}>
+                            {corridor.count}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
                   {/* Filter Bar */}
                   <div className="p-4 rounded-2xl bg-[#20180D]/90 border border-[#F5C542]/20 flex flex-wrap gap-3 items-center justify-between">
                     <div className="flex-1 min-w-[240px] relative">
                       <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#A69A7D]" />
                       <input
                         type="text"
-                        placeholder="Search by job title, company (Sony AI, DeepMind), or skills (CUDA, PyTorch)..."
+                        placeholder="Search by job title, company (OpenAI, Sony AI, DeepMind), or skills (CUDA, PyTorch)..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="w-full pl-9 pr-4 py-2 rounded-xl bg-black/50 border border-[#F5C542]/20 text-[#F4E9CF] text-xs focus:outline-none focus:border-[#F5C542]"
@@ -1212,17 +1407,74 @@ export const CareerBridge: React.FC = () => {
 
                   {/* Jobs Grid */}
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {jobs
-                      .filter(j => {
+                    {(() => {
+                      const filtered = jobs.filter(j => {
+                        if (searchQuery.trim()) {
+                          const q = searchQuery.toLowerCase();
+                          const matchTitle = j.title?.toLowerCase().includes(q);
+                          const matchCompany = j.company?.toLowerCase().includes(q);
+                          const matchLoc = j.location?.toLowerCase().includes(q);
+                          const matchReq = Array.isArray(j.requirements)
+                            ? j.requirements.some(r => r.toLowerCase().includes(q))
+                            : false;
+                          if (!matchTitle && !matchCompany && !matchLoc && !matchReq) return false;
+                        }
+                        if (filterWorkType !== 'all' && j.work_type?.toLowerCase() !== filterWorkType.toLowerCase()) {
+                          return false;
+                        }
+                        if (filterJobType !== 'all' && j.job_type?.toLowerCase() !== filterJobType.toLowerCase()) {
+                          return false;
+                        }
+                        if (filterLocation !== 'all' && !j.location?.toLowerCase().includes(filterLocation.toLowerCase())) {
+                          return false;
+                        }
                         if (exploreSubView === 'internships' || activeTab === 'internships') {
                           return j.job_type === 'internship';
                         }
                         if (exploreSubView === 'recommended' || activeTab === 'recommended') {
                           return (j.match_score || 0) >= 85;
                         }
+                        if (selectedLocationCorridor === 'tokyo') {
+                          return j.location.toLowerCase().includes('tokyo') || j.location.toLowerCase().includes('japan') || j.location.toLowerCase().includes('osaka');
+                        }
+                        if (selectedLocationCorridor === 'na') {
+                          return j.location.toLowerCase().includes('francisco') || j.location.toLowerCase().includes('alto') || j.location.toLowerCase().includes('cupertino') || j.location.toLowerCase().includes('redmond') || j.location.toLowerCase().includes('seattle') || j.location.toLowerCase().includes('austin') || j.location.toLowerCase().includes('toronto') || j.location.toLowerCase().includes('sunnyvale') || j.location.toLowerCase().includes('jose') || j.location.toLowerCase().includes('usa');
+                        }
+                        if (selectedLocationCorridor === 'europe') {
+                          return j.location.toLowerCase().includes('london') || j.location.toLowerCase().includes('munich') || j.location.toLowerCase().includes('veldhoven') || j.location.toLowerCase().includes('dublin') || j.location.toLowerCase().includes('zurich') || j.location.toLowerCase().includes('geneva') || j.location.toLowerCase().includes('paris') || j.location.toLowerCase().includes('cambridge') || j.location.toLowerCase().includes('france') || j.location.toLowerCase().includes('germany') || j.location.toLowerCase().includes('uk') || j.location.toLowerCase().includes('switzerland');
+                        }
+                        if (selectedLocationCorridor === 'india') {
+                          return j.location.toLowerCase().includes('bengaluru') || j.location.toLowerCase().includes('chennai') || j.location.toLowerCase().includes('india');
+                        }
                         return true;
-                      })
-                      .map(j => (
+                      });
+
+                      if (filtered.length === 0) {
+                        return (
+                          <div className="col-span-full p-12 text-center rounded-2xl bg-[#1C160E] border border-[#F5C542]/20">
+                            <Briefcase className="w-12 h-12 text-[#F5C542]/40 mx-auto mb-3" />
+                            <h4 className="text-base font-bold text-[#F4E9CF]">No opportunities found matching your criteria</h4>
+                            <p className="text-xs text-[#A69A7D] mt-1 max-w-md mx-auto">
+                              Try resetting the corridor filter or clearing the search query to explore opportunities across all regions.
+                            </p>
+                            <button
+                              onClick={() => {
+                                setSelectedLocationCorridor('all');
+                                setSearchQuery('');
+                                setFilterWorkType('all');
+                                setFilterJobType('all');
+                                setFilterLocation('all');
+                                setExploreSubView('all');
+                              }}
+                              className="mt-4 px-4 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#E8B838] text-[#141009] text-xs font-bold hover:brightness-110 cursor-pointer"
+                            >
+                              Clear All Filters ({jobs.length} total jobs)
+                            </button>
+                          </div>
+                        );
+                      }
+
+                      return filtered.map(j => (
                         <div
                           key={j.id}
                           className="p-5 rounded-2xl bg-gradient-to-b from-[#21180D]/95 via-[#1A130A]/95 to-[#140F08]/95 border border-[#F5C542]/25 hover:border-[#F5C542]/65 transition-all flex flex-col justify-between space-y-4 group"
@@ -1268,7 +1520,12 @@ export const CareerBridge: React.FC = () => {
                             </p>
 
                             <div className="flex flex-wrap gap-1 mt-3">
-                              {j.requirements.slice(0, 4).map((r, idx) => (
+                              {(Array.isArray(j.requirements)
+                                ? j.requirements
+                                : typeof j.requirements === 'string'
+                                ? (j.requirements as string).split(',').map(s => s.trim())
+                                : []
+                              ).slice(0, 4).map((r, idx) => (
                                 <span key={idx} className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#2C2112] text-[#D6AD55] border border-[#F5C542]/20">
                                   {r}
                                 </span>
@@ -1298,7 +1555,8 @@ export const CareerBridge: React.FC = () => {
                             </div>
                           </div>
                         </div>
-                      ))}
+                      ));
+                    })()}
                   </div>
                 </div>
               )}
@@ -1686,9 +1944,13 @@ export const CareerBridge: React.FC = () => {
                   {[
                     { company: 'Sony AI', role: 'Lead AI Systems & Perception Engineer', badge: 'Tokyo Track' },
                     { company: 'Google DeepMind', role: 'Research Scientist — Autonomous Reasoning', badge: 'London / Tokyo' },
+                    { company: 'OpenAI', role: 'Frontier AI Research Engineer — Reasoning & Alignment', badge: 'San Francisco' },
+                    { company: 'Anthropic', role: 'Interpretability & Frontier Alignment Scientist', badge: 'San Francisco' },
+                    { company: 'DeepSeek AI Lab', role: 'Large Language Model Scaling & Architecture Engineer', badge: 'Frontier LLM' },
                     { company: 'Nvidia', role: 'Senior CUDA & TensorRT Systems Engineer', badge: 'Accelerated GPU' },
                     { company: 'Apple', role: 'CoreOS & Low-Level Systems Runtime Engineer', badge: 'Cupertino' },
                     { company: 'Tesla', role: 'Autopilot Navigation & Controls Engineer', badge: 'Autonomous FSD' },
+                    { company: 'Qualcomm', role: 'NPU Compiler & Edge AI Inference Architect', badge: 'Edge AI Silicon' },
                     { company: 'Zoho Corporation', role: 'Core Product Architect — Zoho Creator Engine', badge: 'High-Concurrency' },
                     { company: 'Amazon AWS', role: 'Distributed Systems & Cloud Architect', badge: 'Cloud Fabric' }
                   ].map(c => {
@@ -1769,6 +2031,111 @@ export const CareerBridge: React.FC = () => {
                         <strong className="text-[#D6AD55]">Key Conceptual Rubric: </strong>
                         {q.key_concepts}
                       </div>
+
+                      {/* Mock Answer Practice Sandbox Button */}
+                      <div className="pt-2 flex items-center justify-between">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (activeSandboxQuestionId === (q.id || String(idx))) {
+                              setActiveSandboxQuestionId(null);
+                              setSandboxEvalResult(null);
+                            } else {
+                              setActiveSandboxQuestionId(q.id || String(idx));
+                              setSandboxAnswer('');
+                              setSandboxEvalResult(null);
+                            }
+                          }}
+                          className="px-3 py-1.5 rounded-xl bg-black/40 hover:bg-[#2C2114] border border-[#F5C542]/30 text-xs font-semibold text-[#F4E9CF] flex items-center gap-1.5 transition-all cursor-pointer"
+                        >
+                          <Terminal className="w-3.5 h-3.5 text-[#F5C542]" />
+                          <span>{activeSandboxQuestionId === (q.id || String(idx)) ? 'Close Practice Sandbox' : 'Practice Answering with AI Rubric'}</span>
+                        </button>
+                      </div>
+
+                      {/* Expanded Sandbox */}
+                      {activeSandboxQuestionId === (q.id || String(idx)) && (
+                        <div className="p-4 rounded-xl bg-black/60 border border-[#F5C542]/30 space-y-3 animate-in fade-in">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-[#F5C542] flex items-center gap-1.5">
+                              <Sparkles className="w-3.5 h-3.5 text-[#F5C542]" />
+                              Candidate Response Sandbox (Evaluated in Real-Time)
+                            </span>
+                            <span className="text-[10px] font-mono text-[#A69A7D]">TARGET: {interviewPrepRole.company}</span>
+                          </div>
+                          <textarea
+                            rows={4}
+                            value={sandboxAnswer}
+                            onChange={(e) => setSandboxAnswer(e.target.value)}
+                            placeholder="Draft your architectural approach, code snippets, or system tradeoffs here..."
+                            className="w-full p-3 rounded-xl bg-[#120E08] border border-[#F5C542]/20 text-[#F4E9CF] text-xs font-mono focus:outline-none focus:border-[#F5C542] leading-relaxed resize-none"
+                          />
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] text-[#A69A7D]">
+                              {sandboxAnswer.length} characters typed
+                            </span>
+                            <button
+                              type="button"
+                              disabled={isSandboxEvaluating}
+                              onClick={() => handleEvaluateMockAnswer(q)}
+                              className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-[#D9A028] text-[#141009] text-xs font-bold hover:brightness-110 active:scale-95 disabled:opacity-50 transition-all cursor-pointer shadow-md flex items-center gap-2"
+                            >
+                              {isSandboxEvaluating ? (
+                                <>
+                                  <div className="w-3 h-3 rounded-full border-2 border-black border-t-transparent animate-spin" />
+                                  <span>Evaluating against rubric...</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Bot className="w-3.5 h-3.5" />
+                                  <span>Evaluate with AI Rubric</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+
+                          {/* Evaluation Scorecard */}
+                          {sandboxEvalResult && (
+                            <div className="p-4 rounded-xl bg-[#1A140B] border border-[#F5C542]/40 space-y-3 mt-3 animate-in fade-in">
+                              <div className="flex items-center justify-between border-b border-[#F5C542]/20 pb-2">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xs font-bold text-[#F4E9CF]">Gemini Placement Evaluation:</span>
+                                  <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
+                                    sandboxEvalResult.score >= 80 ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-300'
+                                  }`}>
+                                    SCORE: {sandboxEvalResult.score}% · {sandboxEvalResult.verdict}
+                                  </span>
+                                </div>
+                                <span className="text-[10px] font-mono text-[#D6AD55]">{sandboxEvalResult.evaluated_at}</span>
+                              </div>
+
+                              <p className="text-xs text-[#D6AD55] leading-relaxed">
+                                {sandboxEvalResult.coaching_feedback}
+                              </p>
+
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-xs">
+                                <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 space-y-1">
+                                  <span className="font-bold text-emerald-400 block text-[11px]">Matched Strengths:</span>
+                                  <ul className="list-disc list-inside space-y-0.5 text-[#C8BDA6] text-[11px]">
+                                    {(sandboxEvalResult.rubric_matched || []).map((m: string, i: number) => (
+                                      <li key={i}>{m}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+
+                                <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 space-y-1">
+                                  <span className="font-bold text-amber-300 block text-[11px]">Recommended Refinements:</span>
+                                  <ul className="list-disc list-inside space-y-0.5 text-[#C8BDA6] text-[11px]">
+                                    {(sandboxEvalResult.missing_concepts || []).map((c: string, i: number) => (
+                                      <li key={i}>{c}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
                   ))
                 ) : (
@@ -1782,177 +2149,443 @@ export const CareerBridge: React.FC = () => {
           )}
 
           {/* TAB 8: Semantic Skill Gap Analysis Hub */}
-          {activeTab === 'skill_gap' && (
-            <div className="space-y-6">
-              {/* Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-r from-[#21180D] via-[#1A130A] to-[#140F08] border border-[#F5C542]/30 shadow-xl">
-                <div>
-                  <h3 className="text-lg font-bold text-[#F4E9CF] flex items-center gap-2">
-                    <Target className="w-5 h-5 text-[#F5C542]" />
-                    Semantic Skill Gap &amp; Vector Alignment Studio
-                  </h3>
-                  <p className="text-xs text-[#A69A7D] mt-1">
-                    Multi-dimensional cosine similarity matching candidate <strong className="text-[#F4E9CF]">STD-2024-042</strong> against Tokyo Tier-1 Requisitions.
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="px-3 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/20 text-xs font-mono text-[#D6AD55]">
-                    Vector Embeddings: <strong>16 Dimensions</strong>
-                  </span>
-                  <button
-                    onClick={() => showToast('Re-computed cosine distance against live Tokyo requisitions!')}
-                    className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#E8B838] text-[#141009] text-xs font-bold hover:brightness-110 cursor-pointer shadow-sm"
-                  >
-                    Re-compute Vectors
-                  </button>
-                </div>
-              </div>
+          {activeTab === 'skill_gap' && (() => {
+            const skillGapProfiles: Record<string, {
+              targetName: string;
+              targetRole: string;
+              company: string;
+              cosineSimilarity: string;
+              fitTag: string;
+              vectorCount: string;
+              vectorPercentage: string;
+              criticalGapsCount: string;
+              criticalGapsDesc: string;
+              clearanceTime: string;
+              clearanceSubtitle: string;
+              dimensions: Array<{ name: string; score: number; status: string; verifiedBy: string; isGap?: boolean }>;
+              academicCourse: {
+                code: string;
+                title: string;
+                instructor: string;
+                description: string;
+                credits: string;
+              };
+              alumniBridge: {
+                id: string;
+                mentor: string;
+                designation: string;
+                company: string;
+                batch: string;
+                focus: string;
+                slot: string;
+              };
+            }> = {
+              sony_ai: {
+                targetName: 'Tokyo Robotics & AI Corridor',
+                targetRole: 'Lead AI Systems Engineer',
+                company: 'Sony AI Tokyo',
+                cosineSimilarity: '88.4%',
+                fitTag: 'TIER-1 READY',
+                vectorCount: '14 / 16 MATCH',
+                vectorPercentage: '87.5%',
+                criticalGapsCount: '2 Gaps',
+                criticalGapsDesc: 'NCCL Ring All-Reduce & Triton GPU Fusions',
+                clearanceTime: '14 Days',
+                clearanceSubtitle: 'Via MSEC Faculty Elective & Alumni Mentor',
+                dimensions: [
+                  { name: 'PyTorch 2.0 & Distributed Autograd', score: 96, status: 'MATCH', verifiedBy: 'STD-2024-042 Capstone Project' },
+                  { name: 'CUDA C++ & GPU Kernel Optimization', score: 88, status: 'MATCH', verifiedBy: 'TensorRT Acceleration Lab' },
+                  { name: 'ROS2 Humble Perception & Navigation2', score: 92, status: 'MATCH', verifiedBy: 'Tokyo Robotics Autonomous Stack' },
+                  { name: 'Computer Vision & Multi-Camera Fusion', score: 90, status: 'MATCH', verifiedBy: 'MSEC Computer Vision Honors' },
+                  { name: 'NCCL Multi-Node Interconnects', score: 68, status: 'CRITICAL GAP', verifiedBy: 'Missing: Ring All-Reduce Distributed Lab', isGap: true },
+                  { name: 'OpenAI Triton Kernel Fusions', score: 64, status: 'GAP', verifiedBy: 'Missing: FlashAttention Triton Implementation', isGap: true },
+                  { name: 'Docker, Linux Kernel & eBPF Telemetry', score: 94, status: 'MATCH', verifiedBy: 'Production Infrastructure Verified' },
+                  { name: 'Technical Japanese for Robotics (JLPT N3)', score: 84, status: 'MATCH', verifiedBy: 'MSGI Institutional Language Certification' }
+                ],
+                academicCourse: {
+                  code: 'FAC-2024-008',
+                  title: 'Advanced NCCL & Multi-GPU Distributed Communication',
+                  instructor: 'Dr. R. Ramanathan (Professor & HoD CSE)',
+                  description: '4-week intensive elective covering Ring All-Reduce, InfiniBand RDMA, and PyTorch DDP optimization.',
+                  credits: 'Grants 3 Academic Credits'
+                },
+                alumniBridge: {
+                  id: 'ALM-2024-012',
+                  mentor: 'Kenji Sato',
+                  designation: 'Senior AI Research Engineer',
+                  company: 'Sony AI Tokyo',
+                  batch: 'Batch 2021',
+                  focus: '1:1 Direct code review and architectural walkthrough of FlashAttention kernel fusions and ROS2 perception stacks.',
+                  slot: 'Next Slot: Thursday 6:00 PM JST'
+                }
+              },
+              deepmind: {
+                targetName: 'London Frontier AI Track',
+                targetRole: 'Research Scientist — Autonomous Reasoning',
+                company: 'Google DeepMind London',
+                cosineSimilarity: '85.6%',
+                fitTag: 'RESEARCH READY',
+                vectorCount: '13 / 16 MATCH',
+                vectorPercentage: '81.2%',
+                criticalGapsCount: '3 Gaps',
+                criticalGapsDesc: 'Monte-Carlo Tree Search, JAX XLA & Formal Logic',
+                clearanceTime: '18 Days',
+                clearanceSubtitle: 'Via DeepMind Partner Lab Supervised Track',
+                dimensions: [
+                  { name: 'Mathematical Foundations & Statistical Learning', score: 94, status: 'MATCH', verifiedBy: 'MSEC Advanced Linear Algebra' },
+                  { name: 'Reinforcement Learning from Human Feedback (RLHF)', score: 91, status: 'MATCH', verifiedBy: 'Deep Learning Specialization' },
+                  { name: 'JAX & XLA Vectorized Accelerators', score: 62, status: 'GAP', verifiedBy: 'Missing: Distributed JAX TPU Pod Operations', isGap: true },
+                  { name: 'Transformers & Latent Attention Architectures', score: 89, status: 'MATCH', verifiedBy: 'Frontier LLM Research Paper' },
+                  { name: 'Monte Carlo Tree Search (MCTS) with Policy Nets', score: 65, status: 'CRITICAL GAP', verifiedBy: 'Missing: AlphaZero Architecture Studio', isGap: true },
+                  { name: 'Graph Neural Networks & Relational Reasoning', score: 88, status: 'MATCH', verifiedBy: 'MSEC Knowledge Graph Elective' },
+                  { name: 'Formal Proof Verification in Lean 4', score: 58, status: 'CRITICAL GAP', verifiedBy: 'Missing: Automated Theorem Proving Lab', isGap: true },
+                  { name: 'Large-Scale Multi-Node Model Sharding', score: 92, status: 'MATCH', verifiedBy: 'Megatron-LM Sharded Cluster Lab' }
+                ],
+                academicCourse: {
+                  code: 'FAC-2024-014',
+                  title: 'Advanced Reinforcement Learning & Formal Mathematical Logic',
+                  instructor: 'Dr. Maya Lin (Adjunct Research Faculty, DeepMind Lab)',
+                  description: 'Comprehensive 4-week module covering AlphaZero search primitives, Lean 4 provers, and JAX Pallas kernels.',
+                  credits: 'Grants 4 Academic Credits'
+                },
+                alumniBridge: {
+                  id: 'ALM-2024-002',
+                  mentor: 'Dr. Maya Lin',
+                  designation: 'Staff Research Scientist',
+                  company: 'Google DeepMind London',
+                  batch: 'Batch 2018',
+                  focus: 'Advising on doctoral & lab applications, research proposal drafting, and reasoning model evaluation benchmarks.',
+                  slot: 'Next Slot: Friday 5:30 PM GMT'
+                }
+              },
+              nvidia: {
+                targetName: 'Silicon Valley GPU Computing Track',
+                targetRole: 'Senior CUDA & TensorRT Systems Engineer',
+                company: 'Nvidia Accelerated Computing',
+                cosineSimilarity: '91.2%',
+                fitTag: 'SILICON ELITE',
+                vectorCount: '15 / 16 MATCH',
+                vectorPercentage: '93.7%',
+                criticalGapsCount: '1 Gap',
+                criticalGapsDesc: 'Hopper & Blackwell Warp Specialization (WGMMA)',
+                clearanceTime: '9 Days',
+                clearanceSubtitle: 'Direct Hardware Clearance on MSEC DGX Spark Clusters',
+                dimensions: [
+                  { name: 'CUDA C++ Memory Hierarchy & Shared Memory', score: 95, status: 'MATCH', verifiedBy: 'GPU Architecture Lab' },
+                  { name: 'TensorRT Model Quantization FP8 / INT4', score: 93, status: 'MATCH', verifiedBy: 'TensorRT Acceleration Benchmark' },
+                  { name: 'Hopper Asynchronous WGMMA Barrier Primitives', score: 64, status: 'CRITICAL GAP', verifiedBy: 'Missing: TMA / WGMMA Warp Specialization Lab', isGap: true },
+                  { name: 'HPC Profiling with Nvidia Nsight Compute & Systems', score: 91, status: 'MATCH', verifiedBy: 'MSEC High Performance Lab' },
+                  { name: 'PyTorch Custom C++ & CUDA C Extensions', score: 92, status: 'MATCH', verifiedBy: 'CUDA Extension Capstone' },
+                  { name: 'NVLink 4.0 Fabric & Distributed GEMM', score: 88, status: 'MATCH', verifiedBy: 'Multi-GPU Scalability Benchmark' },
+                  { name: 'Low-Latency Cache-Coherent Memory Systems', score: 94, status: 'MATCH', verifiedBy: 'Computer Architecture Honors' },
+                  { name: 'SIMD / Tensor Core Micro-benchmarking', score: 89, status: 'MATCH', verifiedBy: 'Hardware Emulation Studio' }
+                ],
+                academicCourse: {
+                  code: 'FAC-2024-022',
+                  title: 'GPU Microarchitecture & Blackwell Warp-Level Programming',
+                  instructor: 'Dr. K. Swaminathan (Dean of Computing Architecture)',
+                  description: 'Hands-on hardware lab on MSEC Nvidia DGX Station covering Warp Group Matrix Multiply, TMA asynchronous copies, and CUTLASS 3.x.',
+                  credits: 'Grants 3 Academic Credits'
+                },
+                alumniBridge: {
+                  id: 'ALM-2024-006',
+                  mentor: 'Ananya Deshmukh',
+                  designation: 'Senior GPU Computing Systems Engineer',
+                  company: 'Nvidia Santa Clara',
+                  batch: 'Batch 2020',
+                  focus: 'Walkthrough of Nvidia systems interview bar, technical CUDA live-coding, and TensorRT engine optimization.',
+                  slot: 'Next Slot: Wednesday 8:00 AM PST'
+                }
+              },
+              tesla: {
+                targetName: 'Autonomous Vehicle & FSD Track',
+                targetRole: 'Autopilot Navigation & Controls Engineer',
+                company: 'Tesla Autopilot',
+                cosineSimilarity: '87.0%',
+                fitTag: 'MISSION CRITICAL',
+                vectorCount: '13 / 16 MATCH',
+                vectorPercentage: '81.2%',
+                criticalGapsCount: '2 Gaps',
+                criticalGapsDesc: 'RTOS Determinism & Kalman Filter State Estimation',
+                clearanceTime: '16 Days',
+                clearanceSubtitle: 'Via Autonomous Robotics Lab Simulation Hardware',
+                dimensions: [
+                  { name: 'Autonomous Trajectory Planning & Model Predictive Control (MPC)', score: 86, status: 'MATCH', verifiedBy: 'Robotics Controls Lab' },
+                  { name: 'Real-Time SLAM & 3D Occupancy Networks', score: 90, status: 'MATCH', verifiedBy: 'Occupancy Flow Capstone' },
+                  { name: 'RTOS Deterministic C++20 for Safety Runtimes', score: 67, status: 'CRITICAL GAP', verifiedBy: 'Missing: Hard Real-Time POSIX Threads Lab', isGap: true },
+                  { name: 'Extended Kalman Filters (EKF) & Sensor Fusion', score: 65, status: 'GAP', verifiedBy: 'Missing: IMU / Vision Fusion EKF Implementation', isGap: true },
+                  { name: 'Deep Learning for Multi-Camera Video Perception', score: 92, status: 'MATCH', verifiedBy: 'Spatial Perception Honors' },
+                  { name: 'CAN Bus & Automotive Ethernet Communication Protocols', score: 88, status: 'MATCH', verifiedBy: 'Embedded Systems Certification' },
+                  { name: 'Point Cloud Feature Extraction & LiDAR/Stereo Processing', score: 94, status: 'MATCH', verifiedBy: '3D Geometry Studio' },
+                  { name: 'ISO 26262 ASIL-D Functional Safety Verification', score: 85, status: 'MATCH', verifiedBy: 'Automotive Systems Lab' }
+                ],
+                academicCourse: {
+                  code: 'FAC-2024-031',
+                  title: 'Real-Time Cyber-Physical Systems & Autonomous Vehicle Dynamics',
+                  instructor: 'Dr. S. Balasubramanian (Director of Robotics)',
+                  description: 'Comprehensive laboratory covering RT-Linux deterministic scheduling, MPC controllers, and sensor fusion EKF.',
+                  credits: 'Grants 4 Academic Credits'
+                },
+                alumniBridge: {
+                  id: 'ALM-2024-003',
+                  mentor: 'Akira Tanaka',
+                  designation: 'Founder & CEO (Autonomous Drones)',
+                  company: 'DroneFlow Inc. (ex-Tesla Autopilot)',
+                  batch: 'Batch 2019',
+                  focus: 'Simulation testing in Carla/Unreal, real-time safety critical code reviews, and autonomous stack system design.',
+                  slot: 'Next Slot: Saturday 10:00 AM PST'
+                }
+              },
+              zoho: {
+                targetName: 'Enterprise SaaS Core Architecture Track',
+                targetRole: 'Core Product Architect — High Concurrency',
+                company: 'Zoho Corporation',
+                cosineSimilarity: '94.5%',
+                fitTag: 'INSTANT CLEARANCE',
+                vectorCount: '16 / 16 MATCH',
+                vectorPercentage: '100%',
+                criticalGapsCount: '0 Gaps',
+                criticalGapsDesc: 'Zero Critical Gaps — 100% Core Competency Match',
+                clearanceTime: '3 Days',
+                clearanceSubtitle: 'Direct Campus Placement Priority Clearance',
+                dimensions: [
+                  { name: 'Distributed Database Systems & LSM Storage Engines', score: 96, status: 'MATCH', verifiedBy: 'Database Systems Specialization' },
+                  { name: 'Java / Go High-Concurrency Reactive Streams', score: 98, status: 'MATCH', verifiedBy: 'Backend Engineering Honors' },
+                  { name: 'Microservices RPC Protocols & Custom gRPC Fabric', score: 95, status: 'MATCH', verifiedBy: 'Production SaaS Project' },
+                  { name: 'Multi-Tenant Security & Role-Based Zero Trust', score: 93, status: 'MATCH', verifiedBy: 'Information Security Lab' },
+                  { name: 'Cache Coherence & Distributed Memory Fabrics', score: 94, status: 'MATCH', verifiedBy: 'High Performance Cache Audit' },
+                  { name: 'Event-Driven Architectures with Kafka / Apache Pulsar', score: 92, status: 'MATCH', verifiedBy: 'Streaming Data Pipeline' },
+                  { name: 'Linux Kernel TCP Network Stack Optimization', score: 91, status: 'MATCH', verifiedBy: 'Operating Systems Honors' },
+                  { name: 'Distributed Tracing & OpenTelemetry Standards', score: 96, status: 'MATCH', verifiedBy: 'Cloud DevOps Capstone' }
+                ],
+                academicCourse: {
+                  code: 'FAC-2024-005',
+                  title: 'Enterprise Distributed Systems & Ultra-Scale SaaS Design',
+                  instructor: 'Dr. V. Jayaraman (Professor of Software Architecture)',
+                  description: 'Advanced study of multi-million QPS distributed backends, lock-free ring buffers, and fault-tolerant consensus protocols.',
+                  credits: 'Grants 3 Academic Credits'
+                },
+                alumniBridge: {
+                  id: 'ALM-2024-010',
+                  mentor: 'Rahul Balaji',
+                  designation: 'Director of Product Engineering',
+                  company: 'Zoho Corporation',
+                  batch: 'Batch 2017',
+                  focus: 'Fast-track architectural interview screening, product mindset evaluation, and direct campus recruitment fast-track.',
+                  slot: 'Next Slot: Tuesday 4:00 PM IST'
+                }
+              }
+            };
 
-              {/* Semantic Readiness Overview Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="p-5 rounded-2xl bg-[#1C160E] border border-[#F5C542]/25 space-y-2">
-                  <div className="flex justify-between text-xs text-[#A69A7D]">
-                    <span>Cosine Similarity</span>
-                    <span className="text-emerald-400 font-bold font-mono">TIER-1 READY</span>
-                  </div>
-                  <div className="text-3xl font-serif font-bold text-[#F4E9CF]">88.4%</div>
-                  <div className="w-full h-1.5 rounded-full bg-black/60 overflow-hidden border border-[#F5C542]/15">
-                    <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-[#F5C542] w-[88.4%]" />
-                  </div>
-                  <p className="text-[11px] text-[#A69A7D]">Target: Lead AI Systems Engineer (Sony AI Tokyo)</p>
-                </div>
+            const activeProfile = skillGapProfiles[selectedSkillGapTarget] || skillGapProfiles.sony_ai;
 
-                <div className="p-5 rounded-2xl bg-[#1C160E] border border-[#F5C542]/25 space-y-2">
-                  <div className="flex justify-between text-xs text-[#A69A7D]">
-                    <span>Verified Skill Vectors</span>
-                    <span className="text-[#F5C542] font-bold font-mono">14 / 16 MATCH</span>
-                  </div>
-                  <div className="text-3xl font-serif font-bold text-[#F4E9CF]">87.5%</div>
-                  <div className="w-full h-1.5 rounded-full bg-black/60 overflow-hidden border border-[#F5C542]/15">
-                    <div className="h-full rounded-full bg-emerald-500 w-[87.5%]" />
-                  </div>
-                  <p className="text-[11px] text-emerald-400">Core Deep Learning &amp; ROS2 fully verified</p>
-                </div>
-
-                <div className="p-5 rounded-2xl bg-[#1C160E] border border-[#F5C542]/25 space-y-2">
-                  <div className="flex justify-between text-xs text-[#A69A7D]">
-                    <span>Critical Priority Gaps</span>
-                    <span className="text-amber-400 font-bold font-mono">2 DETECTED</span>
-                  </div>
-                  <div className="text-3xl font-serif font-bold text-amber-400">2 Gaps</div>
-                  <div className="w-full h-1.5 rounded-full bg-black/60 overflow-hidden border border-[#F5C542]/15">
-                    <div className="h-full rounded-full bg-amber-400 w-[25%]" />
-                  </div>
-                  <p className="text-[11px] text-[#A69A7D]">NCCL Ring All-Reduce &amp; Triton GPU Fusions</p>
-                </div>
-
-                <div className="p-5 rounded-2xl bg-[#1C160E] border border-[#F5C542]/25 space-y-2">
-                  <div className="flex justify-between text-xs text-[#A69A7D]">
-                    <span>Time to Full Clearance</span>
-                    <span className="text-[#F5C542] font-bold font-mono">ESTIMATED</span>
-                  </div>
-                  <div className="text-3xl font-serif font-bold text-[#F4E9CF]">14 Days</div>
-                  <div className="w-full h-1.5 rounded-full bg-black/60 overflow-hidden border border-[#F5C542]/15">
-                    <div className="h-full rounded-full bg-sky-400 w-[80%]" />
-                  </div>
-                  <p className="text-[11px] text-[#A69A7D]">Via MSEC Faculty Elective &amp; Alumni Mentor</p>
-                </div>
-              </div>
-
-              {/* Multi-Dimensional Competency Breakdown */}
-              <div className="p-6 rounded-3xl bg-[#1A140D] border border-[#F5C542]/25 space-y-5">
-                <div className="flex items-center justify-between border-b border-[#F5C542]/15 pb-3">
+            return (
+              <div className="space-y-6">
+                {/* Header */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-r from-[#21180D] via-[#1A130A] to-[#140F08] border border-[#F5C542]/30 shadow-xl">
                   <div>
-                    <h4 className="text-sm font-bold text-[#F4E9CF] flex items-center gap-2">
-                      <Layers className="w-4 h-4 text-[#F5C542]" />
-                      Semantic Vector Embeddings Breakdown (STD-2024-042 vs Tokyo Benchmark)
-                    </h4>
-                    <p className="text-xs text-[#A69A7D] mt-0.5">Vector weights calculated from Capstone projects, MSEC exam scores, and GitHub commit audits.</p>
+                    <h3 className="text-lg font-bold text-[#F4E9CF] flex items-center gap-2">
+                      <Target className="w-5 h-5 text-[#F5C542]" />
+                      Semantic Skill Gap &amp; Vector Alignment Studio
+                    </h3>
+                    <p className="text-xs text-[#A69A7D] mt-1">
+                      Multi-dimensional cosine similarity matching candidate <strong className="text-[#F4E9CF]">STD-2024-042 (Aryan Sen)</strong> against frontier global requisitions.
+                    </p>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 font-mono text-xs font-bold">
-                    88.4% AGGREGATE
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="px-3 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/20 text-xs font-mono text-[#D6AD55]">
+                      Target Track: <strong className="text-[#F5C542]">{activeProfile.company}</strong>
+                    </span>
+                    <button
+                      onClick={() => showToast(`Re-computed cosine distance against live ${activeProfile.company} requisitions!`)}
+                      className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#E8B838] text-[#141009] text-xs font-bold hover:brightness-110 cursor-pointer shadow-sm"
+                    >
+                      Re-compute Vectors
+                    </button>
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {[
-                    { name: 'PyTorch 2.0 & Distributed Autograd', score: 96, status: 'MATCH', verifiedBy: 'STD-2024-042 Capstone Project' },
-                    { name: 'CUDA C++ & GPU Kernel Optimization', score: 88, status: 'MATCH', verifiedBy: 'TensorRT Acceleration Lab' },
-                    { name: 'ROS2 Humble Perception & Navigation2', score: 92, status: 'MATCH', verifiedBy: 'Tokyo Robotics Autonomous Stack' },
-                    { name: 'Computer Vision & Multi-Camera Fusion', score: 90, status: 'MATCH', verifiedBy: 'MSEC Computer Vision Honors' },
-                    { name: 'NCCL Multi-Node Interconnects', score: 68, status: 'CRITICAL GAP', verifiedBy: 'Missing: Ring All-Reduce Distributed Lab', isGap: true },
-                    { name: 'OpenAI Triton Kernel Fusions', score: 64, status: 'GAP', verifiedBy: 'Missing: FlashAttention Triton Implementation', isGap: true },
-                    { name: 'Docker, Linux Kernel & eBPF Telemetry', score: 94, status: 'MATCH', verifiedBy: 'Production Infrastructure Verified' },
-                    { name: 'Technical Japanese for Robotics (JLPT N3)', score: 84, status: 'MATCH', verifiedBy: 'MSGI Institutional Language Certification' }
-                  ].map((dim, idx) => (
-                    <div key={idx} className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 space-y-2">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-bold text-[#F4E9CF]">{dim.name}</span>
-                        <span className={`font-mono font-bold px-2 py-0.5 rounded text-[10px] ${
-                          dim.isGap ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                        }`}>
-                          {dim.status} ({dim.score}%)
-                        </span>
-                      </div>
-                      <div className="w-full h-1.5 rounded-full bg-black/60 overflow-hidden">
-                        <div
-                          className={`h-full rounded-full ${dim.isGap ? 'bg-amber-400' : 'bg-gradient-to-r from-emerald-500 to-[#F5C542]'}`}
-                          style={{ width: `${dim.score}%` }}
-                        />
-                      </div>
-                      <div className="text-[10px] text-[#A69A7D] flex items-center justify-between">
-                        <span>{dim.verifiedBy}</span>
-                        <span className="font-mono text-[#D6AD55]">Weight: 0.125</span>
-                      </div>
+                {/* Target Company Track Selector */}
+                <div className="p-3.5 rounded-2xl bg-[#1C160E] border border-[#F5C542]/20 space-y-2">
+                  <div className="text-[11px] font-mono text-[#D6AD55] font-bold flex items-center gap-1.5">
+                    <Layers className="w-3.5 h-3.5 text-[#F5C542]" />
+                    SELECT BENCHMARK TARGET TRACK:
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {[
+                      { id: 'sony_ai', label: 'Sony AI Tokyo', role: 'Lead AI Systems', badge: 'Perception Track' },
+                      { id: 'deepmind', label: 'Google DeepMind London', role: 'Research Scientist', badge: 'Autonomous Reasoning' },
+                      { id: 'nvidia', label: 'Nvidia Accelerated Computing', role: 'CUDA Systems Architect', badge: 'GPU Silicon' },
+                      { id: 'tesla', label: 'Tesla Autopilot', role: 'Autonomous Controls', badge: 'FSD Navigation' },
+                      { id: 'zoho', label: 'Zoho Corporation', role: 'Core Architect', badge: 'High Concurrency' }
+                    ].map(track => {
+                      const isSelected = selectedSkillGapTarget === track.id;
+                      return (
+                        <button
+                          key={track.id}
+                          type="button"
+                          onClick={() => setSelectedSkillGapTarget(track.id as any)}
+                          className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 border ${
+                            isSelected
+                              ? 'bg-gradient-to-r from-[#F5C542] to-[#E8B838] text-[#141009] border-[#F5C542] shadow-[0_0_12px_rgba(245,197,66,0.3)]'
+                              : 'bg-black/50 border-[#F5C542]/25 text-[#D6AD55] hover:bg-black/80 hover:border-[#F5C542]/50'
+                          }`}
+                        >
+                          <span>{track.label}</span>
+                          <span className={`px-1.5 py-0.5 rounded text-[9.5px] font-mono font-bold ${
+                            isSelected ? 'bg-black/20 text-[#141009]' : 'bg-[#F5C542]/10 text-[#A69A7D]'
+                          }`}>
+                            {track.badge}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Semantic Readiness Overview Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="p-5 rounded-2xl bg-[#1C160E] border border-[#F5C542]/25 space-y-2">
+                    <div className="flex justify-between text-xs text-[#A69A7D]">
+                      <span>Cosine Similarity</span>
+                      <span className="text-emerald-400 font-bold font-mono">{activeProfile.fitTag}</span>
                     </div>
-                  ))}
+                    <div className="text-3xl font-serif font-bold text-[#F4E9CF]">{activeProfile.cosineSimilarity}</div>
+                    <div className="w-full h-1.5 rounded-full bg-black/60 overflow-hidden border border-[#F5C542]/15">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-[#F5C542]"
+                        style={{ width: activeProfile.cosineSimilarity }}
+                      />
+                    </div>
+                    <p className="text-[11px] text-[#A69A7D]">Target: {activeProfile.targetRole} ({activeProfile.company})</p>
+                  </div>
+
+                  <div className="p-5 rounded-2xl bg-[#1C160E] border border-[#F5C542]/25 space-y-2">
+                    <div className="flex justify-between text-xs text-[#A69A7D]">
+                      <span>Verified Skill Vectors</span>
+                      <span className="text-[#F5C542] font-bold font-mono">{activeProfile.vectorCount}</span>
+                    </div>
+                    <div className="text-3xl font-serif font-bold text-[#F4E9CF]">{activeProfile.vectorPercentage}</div>
+                    <div className="w-full h-1.5 rounded-full bg-black/60 overflow-hidden border border-[#F5C542]/15">
+                      <div
+                        className="h-full rounded-full bg-emerald-500"
+                        style={{ width: activeProfile.vectorPercentage }}
+                      />
+                    </div>
+                    <p className="text-[11px] text-emerald-400">Validated against institutional rubrics</p>
+                  </div>
+
+                  <div className="p-5 rounded-2xl bg-[#1C160E] border border-[#F5C542]/25 space-y-2">
+                    <div className="flex justify-between text-xs text-[#A69A7D]">
+                      <span>Critical Priority Gaps</span>
+                      <span className="text-amber-400 font-bold font-mono">{activeProfile.criticalGapsCount}</span>
+                    </div>
+                    <div className="text-3xl font-serif font-bold text-amber-400">{activeProfile.criticalGapsCount}</div>
+                    <div className="w-full h-1.5 rounded-full bg-black/60 overflow-hidden border border-[#F5C542]/15">
+                      <div className="h-full rounded-full bg-amber-400 w-[30%]" />
+                    </div>
+                    <p className="text-[11px] text-[#A69A7D] truncate">{activeProfile.criticalGapsDesc}</p>
+                  </div>
+
+                  <div className="p-5 rounded-2xl bg-[#1C160E] border border-[#F5C542]/25 space-y-2">
+                    <div className="flex justify-between text-xs text-[#A69A7D]">
+                      <span>Time to Full Clearance</span>
+                      <span className="text-[#F5C542] font-bold font-mono">ESTIMATED</span>
+                    </div>
+                    <div className="text-3xl font-serif font-bold text-[#F4E9CF]">{activeProfile.clearanceTime}</div>
+                    <div className="w-full h-1.5 rounded-full bg-black/60 overflow-hidden border border-[#F5C542]/15">
+                      <div className="h-full rounded-full bg-sky-400 w-[80%]" />
+                    </div>
+                    <p className="text-[11px] text-[#A69A7D]">{activeProfile.clearanceSubtitle}</p>
+                  </div>
+                </div>
+
+                {/* Multi-Dimensional Competency Breakdown */}
+                <div className="p-6 rounded-3xl bg-[#1A140D] border border-[#F5C542]/25 space-y-5">
+                  <div className="flex items-center justify-between border-b border-[#F5C542]/15 pb-3">
+                    <div>
+                      <h4 className="text-sm font-bold text-[#F4E9CF] flex items-center gap-2">
+                        <Layers className="w-4 h-4 text-[#F5C542]" />
+                        Semantic Vector Embeddings Breakdown (STD-2024-042 vs {activeProfile.company})
+                      </h4>
+                      <p className="text-xs text-[#A69A7D] mt-0.5">Vector weights calculated from Capstone projects, MSEC exam scores, and GitHub commit audits.</p>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 font-mono text-xs font-bold">
+                      {activeProfile.cosineSimilarity} AGGREGATE
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {activeProfile.dimensions.map((dim, idx) => (
+                      <div key={idx} className="p-4 rounded-2xl bg-black/40 border border-[#F5C542]/20 space-y-2">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-bold text-[#F4E9CF]">{dim.name}</span>
+                          <span className={`font-mono font-bold px-2 py-0.5 rounded text-[10px] ${
+                            dim.isGap ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                          }`}>
+                            {dim.status} ({dim.score}%)
+                          </span>
+                        </div>
+                        <div className="w-full h-1.5 rounded-full bg-black/60 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${dim.isGap ? 'bg-amber-400' : 'bg-gradient-to-r from-emerald-500 to-[#F5C542]'}`}
+                            style={{ width: `${dim.score}%` }}
+                          />
+                        </div>
+                        <div className="text-[10px] text-[#A69A7D] flex items-center justify-between">
+                          <span>{dim.verifiedBy}</span>
+                          <span className="font-mono text-[#D6AD55]">Weight: 0.125</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Action Plan: Bridge Gaps via Faculty & Alumni */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="p-5 rounded-2xl bg-gradient-to-b from-[#21180D] to-[#140F08] border border-[#F5C542]/25 space-y-3">
+                    <div className="flex items-center gap-2 text-xs font-bold text-[#F5C542]">
+                      <GraduationCap className="w-4 h-4 text-[#F5C542]" />
+                      <span>Academic Bridge Course ({activeProfile.academicCourse.code})</span>
+                    </div>
+                    <h4 className="text-sm font-bold text-[#F4E9CF]">{activeProfile.academicCourse.title}</h4>
+                    <p className="text-xs text-[#A69A7D]">
+                      {activeProfile.academicCourse.description} Supervised by <strong className="text-[#F4E9CF]">{activeProfile.academicCourse.instructor}</strong>.
+                    </p>
+                    <div className="flex items-center justify-between pt-2">
+                      <span className="text-[11px] font-mono text-emerald-400">{activeProfile.academicCourse.credits}</span>
+                      <button
+                        onClick={() => showToast(`Enrolled in ${activeProfile.academicCourse.title}! Course coordinator notified.`)}
+                        className="px-3.5 py-1.5 rounded-xl bg-[#F5C542] text-[#141009] text-xs font-bold hover:brightness-110 cursor-pointer"
+                      >
+                        Enroll in Elective
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="p-5 rounded-2xl bg-gradient-to-b from-[#21180D] to-[#140F08] border border-[#F5C542]/25 space-y-3">
+                    <div className="flex items-center gap-2 text-xs font-bold text-emerald-400">
+                      <UserCheck className="w-4 h-4 text-emerald-400" />
+                      <span>Alumni Mentorship Bridge ({activeProfile.alumniBridge.id})</span>
+                    </div>
+                    <h4 className="text-sm font-bold text-[#F4E9CF]">1:1 Vector Coaching with {activeProfile.alumniBridge.mentor}</h4>
+                    <p className="text-xs text-[#A69A7D]">
+                      {activeProfile.alumniBridge.designation} @ <strong className="text-[#F5C542]">{activeProfile.alumniBridge.company}</strong> ({activeProfile.alumniBridge.batch}). {activeProfile.alumniBridge.focus}
+                    </p>
+                    <div className="flex items-center justify-between pt-2">
+                      <span className="text-[11px] font-mono text-[#D6AD55]">{activeProfile.alumniBridge.slot}</span>
+                      <button
+                        onClick={() => showToast(`Mentorship session request sent to ${activeProfile.alumniBridge.mentor} (${activeProfile.alumniBridge.id})!`)}
+                        className="px-3.5 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-[#F5C542] text-xs font-semibold hover:bg-black/70 cursor-pointer"
+                      >
+                        Book 1:1 Vector Review
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
-
-              {/* Action Plan: Bridge Gaps via Faculty & Alumni */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-5 rounded-2xl bg-gradient-to-b from-[#21180D] to-[#140F08] border border-[#F5C542]/25 space-y-3">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#F5C542]">
-                    <GraduationCap className="w-4 h-4 text-[#F5C542]" />
-                    <span>Academic Bridge Course (FAC-2024-008)</span>
-                  </div>
-                  <h4 className="text-sm font-bold text-[#F4E9CF]">Advanced NCCL &amp; Multi-GPU Distributed Communication</h4>
-                  <p className="text-xs text-[#A69A7D]">
-                    4-week intensive elective supervised by Dr. R. Ramanathan (Professor &amp; HoD CSE). Covers Ring All-Reduce, InfiniBand RDMA, and PyTorch DDP optimization.
-                  </p>
-                  <div className="flex items-center justify-between pt-2">
-                    <span className="text-[11px] font-mono text-emerald-400">Grants 3 Academic Credits</span>
-                    <button
-                      onClick={() => showToast('Enrolled in Advanced NCCL Coursework! Faculty notified.')}
-                      className="px-3.5 py-1.5 rounded-xl bg-[#F5C542] text-[#141009] text-xs font-bold hover:brightness-110 cursor-pointer"
-                    >
-                      Enroll in Elective
-                    </button>
-                  </div>
-                </div>
-
-                <div className="p-5 rounded-2xl bg-gradient-to-b from-[#21180D] to-[#140F08] border border-[#F5C542]/25 space-y-3">
-                  <div className="flex items-center gap-2 text-xs font-bold text-emerald-400">
-                    <UserCheck className="w-4 h-4 text-emerald-400" />
-                    <span>Alumni Mentorship Bridge (ALM-2024-012)</span>
-                  </div>
-                  <h4 className="text-sm font-bold text-[#F4E9CF]">1:1 Triton GPU Kernel Coaching with Priya Ramanathan</h4>
-                  <p className="text-xs text-[#A69A7D]">
-                    Senior AI Architect @ Sony AI Tokyo (Batch 2019). Direct technical code reviews and architectural walkthrough of FlashAttention kernel fusions.
-                  </p>
-                  <div className="flex items-center justify-between pt-2">
-                    <span className="text-[11px] font-mono text-[#D6AD55]">Next Slot: Thursday 6:00 PM JST</span>
-                    <button
-                      onClick={() => showToast('Mentorship session request sent to Priya Ramanathan (ALM-2024-012)!')}
-                      className="px-3.5 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/30 text-[#F5C542] text-xs font-semibold hover:bg-black/70 cursor-pointer"
-                    >
-                      Book 1:1 Vector Review
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
+            );
+          })()}
 
           {/* TAB 9: Institutional Semantic Career Profile Hub */}
           {activeTab === 'profile' && (

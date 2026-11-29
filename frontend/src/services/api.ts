@@ -425,15 +425,21 @@ export const api = {
   }): Promise<Job[]> {
     const params = new URLSearchParams();
     if (filters?.q) params.append('q', filters.q);
-    if (filters?.work_type) params.append('work_type', filters.work_type);
-    if (filters?.job_type) params.append('job_type', filters.job_type);
-    if (filters?.location) params.append('location', filters.location);
-    if (filters?.department) params.append('department', filters.department);
+    if (filters?.work_type && filters.work_type !== 'all') params.append('work_type', filters.work_type);
+    if (filters?.job_type && filters.job_type !== 'all') params.append('job_type', filters.job_type);
+    if (filters?.location && filters.location !== 'all') params.append('location', filters.location);
+    if (filters?.department && filters.department !== 'all') params.append('department', filters.department);
     if (filters?.status) params.append('status', filters.status);
-    const res = await fetch(`${API_BASE}/career/jobs?${params.toString()}`, {
-      headers: getAuthHeaders(),
-    });
-    return res.json();
+    try {
+      const res = await fetch(`${API_BASE}/career/jobs?${params.toString()}`, {
+        headers: getAuthHeaders(),
+      });
+      if (!res.ok) return [];
+      const data = await res.json();
+      return Array.isArray(data) ? data : [];
+    } catch {
+      return [];
+    }
   },
 
   async getJobDetail(job_id: string): Promise<Job> {
@@ -651,6 +657,15 @@ export const api = {
       method: 'POST',
       headers: getAuthHeaders(),
       body: JSON.stringify({ job_title, company, job_requirements }),
+    });
+    return res.json();
+  },
+
+  async aiInterviewEval(company: string, role: string, question: string, rubric: string, candidate_answer: string): Promise<any> {
+    const res = await fetch(`${API_BASE}/career/ai/interview-eval`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ company, role, question, rubric, candidate_answer }),
     });
     return res.json();
   },
