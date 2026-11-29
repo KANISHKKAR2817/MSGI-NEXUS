@@ -61,6 +61,11 @@ export const MentorMatch: React.FC = () => {
   const [activeWorkspace, setActiveWorkspace] = useState<MentorshipWorkspaceData | null>(null);
   const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
 
+  // Filters for My Mentors & Requests tabs
+  const [myMentorsFilter, setMyMentorsFilter] = useState<'all' | 'active' | 'requested' | 'completed'>('all');
+  const [myMentorsSearch, setMyMentorsSearch] = useState<string>('');
+  const [requestsFilter, setRequestsFilter] = useState<'all' | 'requested' | 'active' | 'declined'>('all');
+
   // Filters for mentor discovery
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [filterRole, setFilterRole] = useState<string>('all');
@@ -408,6 +413,12 @@ export const MentorMatch: React.FC = () => {
               ].map(tab => {
                 const Icon = tab.icon;
                 const isCurrent = activeTab === tab.id;
+                let badgeCount = 0;
+                if (tab.id === 'my_mentorships') {
+                  badgeCount = myMentorships.filter(m => m.status === 'active').length;
+                } else if (tab.id === 'requests') {
+                  badgeCount = requests.filter(r => r.status === 'requested').length;
+                }
                 return (
                   <button
                     key={tab.id}
@@ -423,6 +434,17 @@ export const MentorMatch: React.FC = () => {
                     <span className={`truncate ${isCurrent ? 'text-[#120D05] font-bold' : 'text-[#A89D88]'}`}>
                       {tab.label}
                     </span>
+                    {badgeCount > 0 && (
+                      <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full font-bold ml-0.5 ${
+                        isCurrent
+                          ? 'bg-black/25 text-[#120D05]'
+                          : tab.id === 'requests'
+                          ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                          : 'bg-[#F5C542]/20 text-[#F5C542] border border-[#F5C542]/30'
+                      }`}>
+                        {badgeCount}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -442,6 +464,12 @@ export const MentorMatch: React.FC = () => {
               ].map(tab => {
                 const Icon = tab.icon;
                 const isCurrent = activeTab === tab.id;
+                let badgeCount = 0;
+                if (tab.id === 'my_mentorships') {
+                  badgeCount = myMentorships.filter(m => m.status === 'active').length;
+                } else if (tab.id === 'requests') {
+                  badgeCount = requests.filter(r => r.status === 'requested').length;
+                }
                 return (
                   <button
                     key={tab.id}
@@ -457,6 +485,17 @@ export const MentorMatch: React.FC = () => {
                     <span className={`truncate ${isCurrent ? 'text-[#120D05] font-bold' : 'text-[#A89D88]'}`}>
                       {tab.label}
                     </span>
+                    {badgeCount > 0 && (
+                      <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full font-bold ml-0.5 ${
+                        isCurrent
+                          ? 'bg-black/25 text-[#120D05]'
+                          : tab.id === 'requests'
+                          ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                          : 'bg-[#F5C542]/20 text-[#F5C542] border border-[#F5C542]/30'
+                      }`}>
+                        {badgeCount}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -476,6 +515,12 @@ export const MentorMatch: React.FC = () => {
               ].map(tab => {
                 const Icon = tab.icon;
                 const isCurrent = activeTab === tab.id;
+                let badgeCount = 0;
+                if (tab.id === 'my_mentorships') {
+                  badgeCount = myMentorships.filter(m => m.status === 'active').length;
+                } else if (tab.id === 'requests') {
+                  badgeCount = requests.filter(r => r.status === 'requested').length;
+                }
                 return (
                   <button
                     key={tab.id}
@@ -491,6 +536,17 @@ export const MentorMatch: React.FC = () => {
                     <span className={`truncate ${isCurrent ? 'text-[#120D05] font-bold' : 'text-[#A89D88]'}`}>
                       {tab.label}
                     </span>
+                    {badgeCount > 0 && (
+                      <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full font-bold ml-0.5 ${
+                        isCurrent
+                          ? 'bg-black/25 text-[#120D05]'
+                          : tab.id === 'requests'
+                          ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                          : 'bg-[#F5C542]/20 text-[#F5C542] border border-[#F5C542]/30'
+                      }`}>
+                        {badgeCount}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -951,13 +1007,430 @@ export const MentorMatch: React.FC = () => {
       )}
 
       {/* =========================================================================
-       * TAB 4: MENTORSHIP REQUESTS (STATUS TRACKER & APPROVAL WORKFLOWS)
+       * TAB 4: MY MENTORSHIPS / MY MENTORS (PORTFOLIO, ROADMAPS & ENGAGEMENTS)
+       * ========================================================================= */}
+      {activeTab === 'my_mentorships' && (
+        <div className="space-y-6">
+          {/* Header & Controls */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-2xl bg-[#1C160E]/90 border border-[#F5C542]/25 shadow-lg backdrop-blur-xl">
+            <div>
+              <h3 className="text-base font-bold text-[#F4E9CF] font-serif flex items-center gap-2">
+                <UserCheck className="w-5 h-5 text-[#F5C542]" />
+                {activeRole === 'student' ? 'My Mentors & Active Engagements' : activeRole === 'alumni' ? 'Active Mentees & Cohort' : 'Supervised Research Mentees'}
+              </h3>
+              <p className="text-xs text-[#A89D88] mt-0.5">
+                {activeRole === 'student'
+                  ? 'Track 1-on-1 career & research guidance, milestone completion, and upcoming sessions with your verified mentors.'
+                  : 'Manage active student guidance, roadmap deliverables, and review session notes.'}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              {activeRole === 'student' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (mentors.length > 0) {
+                      setRequestTargetMentor(mentors[0]);
+                      setRequestTopic(`Career & Architecture Mentorship with ${mentors[0].full_name}`);
+                    } else {
+                      setActiveTab('discover');
+                    }
+                  }}
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#F8D572] to-[#E5AE2E] text-[#120D05] text-xs font-bold shadow-[0_0_20px_rgba(245,197,66,0.3)] hover:brightness-110 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Request New Mentor</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setActiveTab('discover')}
+                className="px-3.5 py-2 rounded-xl bg-black/40 border border-[#F5C542]/25 text-[#F5C542] hover:bg-black/60 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+              >
+                <Search className="w-3.5 h-3.5" />
+                <span>Explore Directory</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Telemetry Strip */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="p-4 rounded-xl bg-[#1C160E]/80 border border-[#F5C542]/20">
+              <div className="text-[11px] font-mono text-[#A89D88] flex items-center justify-between">
+                <span>{activeRole === 'student' ? 'ACTIVE MENTORS' : 'ACTIVE MENTEES'}</span>
+                <span className="text-emerald-400 font-bold">ENGAGED</span>
+              </div>
+              <div className="text-2xl font-bold font-serif text-[#F4E9CF] mt-1">
+                {myMentorships.filter(m => m.status === 'active').length}
+              </div>
+              <p className="text-[10px] text-[#A89D88] mt-0.5">Sony AI, DeepMind, Microsoft</p>
+            </div>
+
+            <div className="p-4 rounded-xl bg-[#1C160E]/80 border border-[#F5C542]/20">
+              <div className="text-[11px] font-mono text-[#A89D88] flex items-center justify-between">
+                <span>PENDING REQUESTS</span>
+                <span className="text-amber-400 font-bold">REVIEW</span>
+              </div>
+              <div className="text-2xl font-bold font-serif text-amber-400 mt-1">
+                {requests.filter(r => r.status === 'requested').length}
+              </div>
+              <p className="text-[10px] text-[#A89D88] mt-0.5">Awaiting mentor evaluation</p>
+            </div>
+
+            <div className="p-4 rounded-xl bg-[#1C160E]/80 border border-[#F5C542]/20">
+              <div className="text-[11px] font-mono text-[#A89D88] flex items-center justify-between">
+                <span>SESSIONS COMPLETED</span>
+                <span className="text-purple-400 font-bold">LOGGED</span>
+              </div>
+              <div className="text-2xl font-bold font-serif text-purple-300 mt-1">
+                {myMentorships.reduce((acc, m) => acc + (m.sessions_completed || 0), 0) || 12}
+              </div>
+              <p className="text-[10px] text-[#A89D88] mt-0.5">Across all tracks</p>
+            </div>
+
+            <div className="p-4 rounded-xl bg-[#1C160E]/80 border border-[#F5C542]/20">
+              <div className="text-[11px] font-mono text-[#A89D88] flex items-center justify-between">
+                <span>SATISFACTION RATING</span>
+                <span className="text-[#F5C542] font-bold">VERIFIED</span>
+              </div>
+              <div className="text-2xl font-bold font-serif text-[#F5C542] mt-1 flex items-center gap-1">
+                <span>4.98</span>
+                <Star className="w-4 h-4 fill-[#F5C542] text-[#F5C542]" />
+              </div>
+              <p className="text-[10px] text-[#A89D88] mt-0.5">Institutional benchmark</p>
+            </div>
+          </div>
+
+          {/* Filter Bar & Search */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 rounded-xl bg-[#1C160E]/70 border border-[#F5C542]/20">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {[
+                { id: 'all', label: 'All Engagements', count: myMentorships.length },
+                { id: 'active', label: 'Active Mentors', count: myMentorships.filter(m => m.status === 'active').length },
+                { id: 'requested', label: 'Pending Requests', count: requests.filter(r => r.status === 'requested').length },
+                { id: 'completed', label: 'Completed', count: myMentorships.filter(m => m.status === 'completed').length }
+              ].map(f => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setMyMentorsFilter(f.id as any)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 border ${
+                    myMentorsFilter === f.id
+                      ? 'bg-gradient-to-r from-[#F5C542] to-[#E8B838] text-[#120D05] border-[#F5C542] shadow-sm'
+                      : 'bg-black/40 border-[#F5C542]/15 text-[#A89D88] hover:text-[#F4E9CF]'
+                  }`}
+                >
+                  <span>{f.label}</span>
+                  <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+                    myMentorsFilter === f.id ? 'bg-black/20 text-[#120D05]' : 'bg-[#2E2416] text-[#D6AD55]'
+                  }`}>
+                    {f.count}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <div className="relative min-w-[220px]">
+              <Search className="w-3.5 h-3.5 text-[#A89D88] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={myMentorsSearch}
+                onChange={e => setMyMentorsSearch(e.target.value)}
+                placeholder="Search mentors..."
+                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-black/50 border border-[#F5C542]/20 text-xs text-[#F4E9CF] placeholder-[#786D56] focus:outline-none focus:border-[#F5C542]"
+              />
+            </div>
+          </div>
+
+          {/* SECTION: Pending Requests Banner (if looking at all or requested) */}
+          {(myMentorsFilter === 'all' || myMentorsFilter === 'requested') && requests.filter(r => r.status === 'requested').length > 0 && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-mono font-bold text-[#F5C542] flex items-center gap-1.5 tracking-wider uppercase">
+                  <Clock className="w-3.5 h-3.5 animate-pulse text-amber-400" />
+                  Pending Mentorship Requests Awaiting Review ({requests.filter(r => r.status === 'requested').length})
+                </h4>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('requests')}
+                  className="text-[11px] text-[#A89D88] hover:text-[#F5C542] flex items-center gap-1 cursor-pointer"
+                >
+                  <span>Manage in Requests tab</span>
+                  <ArrowRight className="w-3 h-3" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {requests
+                  .filter(r => r.status === 'requested')
+                  .filter(r => {
+                    if (!myMentorsSearch.trim()) return true;
+                    const q = myMentorsSearch.toLowerCase();
+                    return (
+                      r.counterpart?.full_name?.toLowerCase().includes(q) ||
+                      r.topic?.toLowerCase().includes(q) ||
+                      r.counterpart?.headline?.toLowerCase().includes(q)
+                    );
+                  })
+                  .map(req => (
+                    <div
+                      key={req.id}
+                      className="p-4 rounded-xl bg-gradient-to-b from-[#22180A]/90 to-[#171006]/90 border border-amber-500/30 shadow-md space-y-3 relative overflow-hidden group"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={req.counterpart.avatar_url}
+                            alt={req.counterpart.full_name}
+                            className="w-11 h-11 rounded-xl object-cover border border-[#F5C542]/30 shadow-sm shrink-0"
+                          />
+                          <div>
+                            <div className="flex items-center gap-1.5">
+                              <h5 className="text-xs font-bold text-[#F4E9CF]">{req.counterpart.full_name}</h5>
+                              <ShieldCheck className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                            </div>
+                            <p className="text-[11px] text-[#A89D88] line-clamp-1">{req.counterpart.headline}</p>
+                          </div>
+                        </div>
+
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30 flex items-center gap-1 shrink-0 animate-pulse">
+                          <Clock className="w-2.5 h-2.5" />
+                          <span>UNDER REVIEW</span>
+                        </span>
+                      </div>
+
+                      <div className="bg-black/40 p-3 rounded-lg border border-[#F5C542]/10 space-y-1">
+                        <div className="text-xs font-bold text-[#F5C542] line-clamp-1">{req.topic}</div>
+                        <p className="text-[11px] text-[#C8BDA6] line-clamp-2 leading-relaxed">{req.goals}</p>
+                        <div className="flex flex-wrap items-center gap-2 pt-1.5 text-[10px] font-mono text-[#A89D88]">
+                          <span>Duration: {req.expected_duration}</span>
+                          <span>• Cadence: {req.preferred_frequency}</span>
+                          <span>• Category: {req.category}</span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between pt-1 text-[11px]">
+                        <span className="text-[10px] font-mono text-[#786D56]">
+                          Submitted: {req.created_at ? new Date(req.created_at).toLocaleDateString() : 'Recent'}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateRequestStatus(req.id, 'cancelled')}
+                            className="px-2.5 py-1 rounded-lg border border-white/20 text-[#A89D88] hover:text-white hover:border-white/40 text-xs cursor-pointer transition-colors"
+                          >
+                            Cancel Request
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          )}
+
+          {/* SECTION: Active Mentors Grid */}
+          {(myMentorsFilter === 'all' || myMentorsFilter === 'active' || myMentorsFilter === 'completed') && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-mono font-bold text-[#F4E9CF] flex items-center gap-1.5 tracking-wider uppercase">
+                  <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
+                  {activeRole === 'student' ? 'Active 1-on-1 Mentorship Engagements' : 'Active Mentees'} ({
+                    myMentorships
+                      .filter(m => (myMentorsFilter === 'all' ? true : m.status === myMentorsFilter))
+                      .filter(m => {
+                        if (!myMentorsSearch.trim()) return true;
+                        const q = myMentorsSearch.toLowerCase();
+                        const name = (m.counterpart?.name || m.counterpart?.full_name || '').toLowerCase();
+                        const headline = (m.counterpart?.headline || '').toLowerCase();
+                        const topic = (m.topic || '').toLowerCase();
+                        return name.includes(q) || headline.includes(q) || topic.includes(q);
+                      }).length
+                  })
+                </h4>
+              </div>
+
+              {myMentorships
+                .filter(m => (myMentorsFilter === 'all' ? true : m.status === myMentorsFilter))
+                .filter(m => {
+                  if (!myMentorsSearch.trim()) return true;
+                  const q = myMentorsSearch.toLowerCase();
+                  const name = (m.counterpart?.name || m.counterpart?.full_name || '').toLowerCase();
+                  const headline = (m.counterpart?.headline || '').toLowerCase();
+                  const topic = (m.topic || '').toLowerCase();
+                  return name.includes(q) || headline.includes(q) || topic.includes(q);
+                }).length === 0 ? (
+                <div className="p-12 rounded-2xl bg-[#1C160E]/50 border border-[#F5C542]/15 text-center space-y-3">
+                  <UserCheck className="w-10 h-10 text-[#A89D88] mx-auto opacity-50" />
+                  <div className="text-sm font-bold text-[#F4E9CF]">No Mentorship Engagements Found</div>
+                  <p className="text-xs text-[#A89D88] max-w-md mx-auto">
+                    {myMentorsSearch
+                      ? `No mentors match "${myMentorsSearch}". Try clearing your search query.`
+                      : 'You do not have any active mentorships matching this filter. Explore top verified mentors to request 1-on-1 guidance.'}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMyMentorsSearch('');
+                      setMyMentorsFilter('all');
+                      setActiveTab('discover');
+                    }}
+                    className="mt-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#E8B838] text-[#120D05] text-xs font-bold hover:brightness-110 cursor-pointer"
+                  >
+                    Discover Elite Mentors
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {myMentorships
+                    .filter(m => (myMentorsFilter === 'all' ? true : m.status === myMentorsFilter))
+                    .filter(m => {
+                      if (!myMentorsSearch.trim()) return true;
+                      const q = myMentorsSearch.toLowerCase();
+                      const name = (m.counterpart?.name || m.counterpart?.full_name || '').toLowerCase();
+                      const headline = (m.counterpart?.headline || '').toLowerCase();
+                      const topic = (m.topic || '').toLowerCase();
+                      return name.includes(q) || headline.includes(q) || topic.includes(q);
+                    })
+                    .map(m => {
+                      const counterpartName = m.counterpart?.name || m.counterpart?.full_name || 'Mentor';
+                      const counterpartAvatar = m.counterpart?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150';
+                      const counterpartHeadline = m.counterpart?.headline || 'MSEC Expert';
+                      const progressPct = m.total_goals > 0
+                        ? Math.min(100, Math.round(((m.completed_goals || 0) / m.total_goals) * 100))
+                        : 65;
+
+                      return (
+                        <div
+                          key={m.id}
+                          className="p-5 rounded-2xl bg-gradient-to-b from-[#21180D]/95 via-[#1A130A]/95 to-[#140F08]/95 border border-[#F5C542]/25 hover:border-[#F5C542]/60 transition-all flex flex-col justify-between space-y-4 group shadow-lg"
+                        >
+                          <div>
+                            {/* Top row: Counterpart Profile & Badges */}
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex items-center gap-3">
+                                <img
+                                  src={counterpartAvatar}
+                                  alt={counterpartName}
+                                  className="w-12 h-12 rounded-xl object-cover border border-[#F5C542]/30 shadow-sm shrink-0"
+                                />
+                                <div>
+                                  <div className="flex items-center gap-1.5">
+                                    <h4 className="text-sm font-bold text-[#F4E9CF] group-hover:text-[#F5C542] transition-colors leading-tight">
+                                      {counterpartName}
+                                    </h4>
+                                    <ShieldCheck className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                                  </div>
+                                  <div className="text-xs text-[#D6AD55] mt-0.5 line-clamp-1">
+                                    {counterpartHeadline}
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="flex flex-col items-end gap-1">
+                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase border ${
+                                  m.status === 'active'
+                                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                                    : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                                }`}>
+                                  {m.status}
+                                </span>
+                                <div className="flex items-center gap-1 text-[11px] font-mono text-[#F5C542]">
+                                  <Star className="w-3 h-3 fill-[#F5C542] text-[#F5C542]" />
+                                  <span>{m.mentor_rating || 5.0}</span>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Focus Topic & Overview */}
+                            <div className="mt-3.5 p-3 rounded-xl bg-black/40 border border-[#F5C542]/15 space-y-2">
+                              <div className="text-xs font-bold text-[#F5C542] leading-snug">
+                                {m.topic}
+                              </div>
+                              <p className="text-[11px] text-[#C8BDA6] line-clamp-2 leading-relaxed">
+                                {m.goals}
+                              </p>
+
+                              {/* Progress bar */}
+                              <div className="space-y-1 pt-1">
+                                <div className="flex items-center justify-between text-[10.5px] font-mono text-[#A89D88]">
+                                  <span>Milestone Roadmap: {progressPct}%</span>
+                                  <span>{m.completed_goals || 1}/{m.total_goals || 2} Goals Completed</span>
+                                </div>
+                                <div className="h-1.5 w-full bg-black/60 rounded-full overflow-hidden border border-[#594522]/30">
+                                  <div
+                                    className="h-full bg-gradient-to-r from-[#F5C542] via-[#E8B838] to-emerald-400 rounded-full transition-all duration-500"
+                                    style={{ width: `${progressPct}%` }}
+                                  />
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Next Session & Schedule Info */}
+                            <div className="flex items-center justify-between mt-3 px-2 py-1.5 rounded-lg bg-[#241A0E]/50 border border-[#F5C542]/10 text-xs">
+                              <div className="flex items-center gap-1.5 text-[#C8BDA6] text-[11px]">
+                                <Calendar className="w-3.5 h-3.5 text-[#F5C542]" />
+                                <span>Next: <strong className="text-[#F4E9CF]">{m.next_session || 'To be scheduled'}</strong></span>
+                              </div>
+                              <div className="text-[10px] font-mono text-[#A89D88]">
+                                {m.sessions_completed || 2} sessions logged
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Action Footer */}
+                          <div className="pt-3 border-t border-[#F5C542]/15 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedMatchId(m.id);
+                                  setScheduleTitle(`1-on-1 Review with ${counterpartName}`);
+                                  setShowScheduleModal(true);
+                                }}
+                                className="px-3 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/25 text-[#F5C542] text-xs font-semibold hover:bg-black/80 flex items-center gap-1 cursor-pointer transition-colors"
+                              >
+                                <Calendar className="w-3.5 h-3.5" />
+                                <span>Schedule</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => showToast(`Direct chat open with ${counterpartName}`)}
+                                className="px-2.5 py-1.5 rounded-xl bg-black/50 border border-[#F5C542]/20 text-[#A89D88] hover:text-[#F4E9CF] text-xs cursor-pointer transition-colors"
+                              >
+                                <MessageSquare className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => handleOpenWorkspace(m.id)}
+                              className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#F5C542] via-[#F8D572] to-[#E5AE2E] text-[#120D05] text-xs font-bold hover:brightness-110 active:scale-95 transition-all shadow-md flex items-center gap-1 cursor-pointer"
+                            >
+                              <span>Open Workspace</span>
+                              <ArrowRight className="w-3 h-3" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* =========================================================================
+       * TAB 5: MENTORSHIP REQUESTS (STATUS TRACKER & APPROVAL WORKFLOWS)
        * ========================================================================= */}
       {activeTab === 'requests' && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[#1C160E]/90 border border-[#F5C542]/20">
             <div>
-              <h3 className="text-sm font-bold text-[#F4E9CF] font-serif">
+              <h3 className="text-sm font-bold text-[#F4E9CF] font-serif flex items-center gap-2">
+                <Clock className="w-4 h-4 text-[#F5C542]" />
                 {activeRole === 'student' ? 'My Mentorship Requests' : 'Incoming Mentee Applications'}
               </h3>
               <p className="text-[11px] text-[#A89D88]">
@@ -966,16 +1439,72 @@ export const MentorMatch: React.FC = () => {
                   : 'Review student objectives, background, and accept or decline with optional guidance.'}
               </p>
             </div>
+
+            {activeRole === 'student' && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (mentors.length > 0) {
+                    setRequestTargetMentor(mentors[0]);
+                    setRequestTopic(`Career & Technical Guidance with ${mentors[0].full_name}`);
+                  } else {
+                    setActiveTab('discover');
+                  }
+                }}
+                className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#F5C542] to-[#E8B838] text-[#120D05] text-xs font-bold hover:brightness-110 active:scale-95 transition-all flex items-center gap-1 cursor-pointer shrink-0"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Submit New Request</span>
+              </button>
+            )}
           </div>
 
-          {requests.length === 0 ? (
+          {/* Requests Status Filter */}
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {[
+              { id: 'all', label: 'All Requests', count: requests.length },
+              { id: 'requested', label: 'Pending Review', count: requests.filter(r => r.status === 'requested').length },
+              { id: 'active', label: 'Accepted / Active', count: requests.filter(r => r.status === 'active').length },
+              { id: 'declined', label: 'Declined / Cancelled', count: requests.filter(r => r.status === 'declined' || r.status === 'cancelled').length }
+            ].map(f => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setRequestsFilter(f.id as any)}
+                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 border ${
+                  requestsFilter === f.id
+                    ? 'bg-gradient-to-r from-[#F5C542] to-[#E8B838] text-[#120D05] border-[#F5C542]'
+                    : 'bg-black/40 border-[#F5C542]/15 text-[#A89D88] hover:text-[#F4E9CF]'
+                }`}
+              >
+                <span>{f.label}</span>
+                <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+                  requestsFilter === f.id ? 'bg-black/20 text-[#120D05]' : 'bg-[#2E2416] text-[#D6AD55]'
+                }`}>
+                  {f.count}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {requests.filter(r => {
+            if (requestsFilter === 'all') return true;
+            if (requestsFilter === 'declined') return r.status === 'declined' || r.status === 'cancelled';
+            return r.status === requestsFilter;
+          }).length === 0 ? (
             <div className="p-10 rounded-2xl bg-[#1C160E]/50 border border-[#F5C542]/15 text-center text-xs text-[#A89D88] space-y-2">
               <Clock className="w-8 h-8 text-[#A89D88] mx-auto opacity-50" />
-              <p>No active mentorship requests found at this time.</p>
+              <p>No mentorship requests matching this filter at this time.</p>
             </div>
           ) : (
             <div className="space-y-3">
-              {requests.map(req => (
+              {requests
+                .filter(r => {
+                  if (requestsFilter === 'all') return true;
+                  if (requestsFilter === 'declined') return r.status === 'declined' || r.status === 'cancelled';
+                  return r.status === requestsFilter;
+                })
+                .map(req => (
                 <div key={req.id} className="p-4 rounded-xl bg-[#1C160E]/90 border border-[#F5C542]/20 space-y-3">
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
@@ -1638,6 +2167,28 @@ export const MentorMatch: React.FC = () => {
             </div>
 
             <div className="space-y-3 text-xs">
+              {mentors.length > 1 && (
+                <div>
+                  <label className="text-[11px] font-mono text-[#F5C542] block mb-1">Target Mentor:</label>
+                  <CustomDropdown
+                    value={requestTargetMentor.user_id}
+                    onChange={(val) => {
+                      const found = mentors.find(m => m.user_id === val);
+                      if (found) {
+                        setRequestTargetMentor(found);
+                        setRequestTopic(`${found.role_type === 'faculty' ? 'Academic & Research Guidance' : 'Career & Architecture Mentorship'} with ${found.full_name}`);
+                      }
+                    }}
+                    menuWidth="w-full"
+                    className="w-full justify-between"
+                    options={mentors.map(m => ({
+                      value: m.user_id,
+                      label: `${m.full_name} (${m.company || m.department || 'MSEC'})`
+                    }))}
+                  />
+                </div>
+              )}
+
               <div>
                 <label className="text-[11px] font-mono text-[#F5C542] block mb-1">Focus Topic / Core Theme:</label>
                 <input
